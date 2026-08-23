@@ -1,9 +1,5 @@
 package com.ddsi.logistica.domain;
 
-import com.ddsi.logistica.dto.RequestDTO;
-
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -11,19 +7,29 @@ public class GestorRuta {
     private ArrayList<Ruta> rutas;
     private ArrayList<Camion> camiones;
     private ArrayList<Entrega> entregasPendientes;
+    private CalculoDeRutaStrategy algoritmo;
 
-    public GestorRuta(ArrayList<Ruta> rutas, ArrayList<Camion> camiones) {
+    public GestorRuta(ArrayList<Camion> camiones) {
         this.rutas = new ArrayList<>();
         this.camiones = new ArrayList<>();
+        this.entregasPendientes = new ArrayList<>();
     }
 
-    // public void solicitarCreacionRutas(ArrayList<DonacionIndependiente> donaciones) { //No retorna nada porque la recepcion debe ser realizada por otro metodo
-    //     ArrayList<Camion> camionesDisponibles = camiones.stream().filter(c -> c.getDisponible()).collect(Collectors.toCollection(ArrayList::new));
-    //     ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
-    //     ArrayList<RequestDTO> peticiones =  new ArrayList<>();
-    // }
+    public ArrayList<Ruta> crearRutas(ArrayList<DonacionIndependiente> donaciones) {
+        ArrayList<Camion> camionesDisponibles = camiones.stream()
+                                                        .filter(c -> c.getDisponible())
+                                                        .collect(Collectors.toCollection(ArrayList::new));
 
-    public ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) {
+        ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
+        entregasPendientes.addAll(entregas);
+
+        ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(entregasPendientes, camionesDisponibles);
+
+        rutas.addAll(rutasNuevas);
+        return rutasNuevas;
+    }
+
+    private ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) {
         HashMap<Direccion, ArrayList<DonacionIndependiente>> grupos = new HashMap<>();
         ArrayList<Entrega> entregas = new ArrayList<>();
 
@@ -94,27 +100,11 @@ public class GestorRuta {
         double volumenTotal = donaciones.stream().mapToDouble(DonacionIndependiente::getVolumen).sum();
 
         for (Camion camion : camiones) {
-            if (camion.getCapacidadCarga() > pesoTotal && camion.getCapacidadVolumen() > volumenTotal) {
+            if (camion.soportaEntrega(pesoTotal, volumenTotal)) {
                 return true;
             }
         }
 
         return false;
-    }
-
-    public String crearMapa(ArrayList<DonacionIndependiente> donaciones) {
-        ArrayList<String> direcciones = donaciones.stream()
-                                                  .map(d -> d.getDireccionEntidad().getDireccion())
-                                                  .distinct()
-                                                  .collect(Collectors.toCollection(ArrayList::new));
-
-        // TODO Podríamos tener un adapter para los servicios de mapeo. En este caso (por ahora) lo hard-codeamos. Perdón... :'(
-        StringBuilder url = new StringBuilder("https://www.google.com/maps/dir/");
-        for (int i = 0; i < direcciones.size(); i++) {
-            url.append(direcciones.get(i).replace(" ", "+"));
-            if (i < direcciones.size() - 1) url.append("/");
-        }
-
-        return url.toString();
     }
 }

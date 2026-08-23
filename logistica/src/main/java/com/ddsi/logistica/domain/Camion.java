@@ -31,7 +31,19 @@ public class Camion {
         return altura;
     }
 
-    public Boolean getDisponible() {
+    public boolean getDisponible() {
         return disponible;
+    }
+
+    private boolean soportaPeso(double pesoEntrega) {
+        return this.capacidadCarga >= pesoEntrega;
+    }
+
+    private boolean soportaVolumen(double volumenEntrega) {
+        return capacidadVolumen >= volumenEntrega;
+    }
+
+    public boolean soportaEntrega(double pesoEntrega, double volumenEntrega) {
+        return this.soportaPeso(pesoEntrega) && this.soportaVolumen(volumenEntrega);
     }
 }

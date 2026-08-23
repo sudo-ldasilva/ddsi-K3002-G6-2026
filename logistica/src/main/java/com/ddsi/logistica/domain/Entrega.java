@@ -28,6 +28,10 @@ public class Entrega {
         this.parada = null;
     }
 
+    public ArrayList<DonacionIndependiente> getDonaciones() {
+        return donaciones;
+    }
+
     public float getPeso() {
         return peso;
     }

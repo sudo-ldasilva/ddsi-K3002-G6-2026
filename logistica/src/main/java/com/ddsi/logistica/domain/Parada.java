@@ -1,27 +1,37 @@
 package com.ddsi.logistica.domain;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 public class Parada {
     private int nroOrden;
-    private Entrega entrega;
-    private LocalDateTime tiempoLlegada;
+    private ArrayList<Entrega> entregas;
+    private boolean visitada;
 
-    public Parada(int nroOrden, Entrega entrega, LocalDateTime tiempoLlegada) {
+    public Parada(int nroOrden, ArrayList<Entrega> entregas) {
         this.nroOrden = nroOrden;
-        this.entrega = entrega;
-        this.tiempoLlegada = tiempoLlegada;
+        this.entregas = entregas;
+        this.visitada = false;
     }
 
     public int getNroOrden() {
         return nroOrden;
     }
 
-    public Entrega getEntrega() {
-        return entrega;
+    public ArrayList<Entrega> getEntregas() {
+        return entregas;
     }
 
-    public LocalDateTime getTiempoLlegada() {
-        return tiempoLlegada;
+    public Direccion getDireccion() {
+        if (entregas.isEmpty()) return null;
+
+        return entregas.getFirst().getDireccionEntidad();
+    }
+
+    public boolean getVisitada() {
+        return visitada;
+    }
+
+    public void setVisitada(boolean visitada) {
+        this.visitada = visitada;
     }
 }
