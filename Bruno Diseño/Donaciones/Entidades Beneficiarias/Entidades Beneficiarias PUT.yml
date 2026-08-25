@@ -29,7 +29,21 @@ http:
             },
             "ubicacionCompleta": "string"
           }
-        }
+        },
+        "representantes": [
+          {
+            "contacto" : {
+              "direccion": "fulano@entidad.com",
+              "tipoContacto": "mail"
+            }
+          },
+          {
+            "contacto" : {
+              "direccion": "fulana@entidad.com",
+              "tipoContacto": "mail"
+            }
+          }
+        ]
       }
   auth: inherit
 
@@ -38,3 +52,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

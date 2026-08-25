@@ -2,6 +2,7 @@ package com.ddsi.donaciones.controller;
 
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.*;
 import com.ddsi.donaciones.domain.dto.*;
@@ -25,7 +26,7 @@ public class EntidadBeneficiariaController{
         ArrayList<EntidadBeneficiaria> entidades = GestorEntidadesBeneficiarias.getInstance().getEntidadesBeneficiarias();
         ArrayList<EntidadBeneficiariaDTO> entidadesDTO =  new ArrayList<>();
         for(EntidadBeneficiaria entidad : entidades){
-            entidadesDTO.add(new EntidadBeneficiariaDTO(entidad.getRazonSocial(), entidad.getTipo(), entidad.getContacto(), entidad.getDireccion()));
+            entidadesDTO.add(entidad.toDto());
         }
         return ResponseEntity.status(200).body(entidadesDTO);
     }
@@ -50,14 +51,18 @@ public class EntidadBeneficiariaController{
         entidadRegistrada.setRazonSocial(entidadCambiada.getRazonSocial());
         entidadRegistrada.setTipo(entidadCambiada.getTipo());
         entidadRegistrada.setDireccion(entidadCambiada.getDireccion());
+        entidadRegistrada.setRepresentantes(entidadCambiada.getRepresentantes().stream().map(r -> new RepresentanteEntidadBeneficiaria(r.getContacto(), entidadRegistrada)).collect(Collectors.toCollection(ArrayList::new)));
 
         return ResponseEntity.status(201).body(entidadRegistrada.toDto());
     }
 
     @DeleteMapping("/{telefono}")
-    public ResponseEntity<EntidadBeneficiaria> eliminarEntidadBeneficiaria(@PathVariable String telefono){
+    public ResponseEntity<EntidadBeneficiariaDTO> eliminarEntidadBeneficiaria(@PathVariable String telefono){
         EntidadBeneficiaria eliminada = GestorEntidadesBeneficiarias.getInstance().eliminarEntidad(telefono);
-        return ResponseEntity.status((eliminada != null) ? 200 : 404).body(eliminada);
+        if(eliminada == null){
+            return ResponseEntity.status(404).body(null);
+        }
+        return ResponseEntity.status(200).body(eliminada.toDto());
     }
 
     @GetMapping("/{telefono}/necesidades")

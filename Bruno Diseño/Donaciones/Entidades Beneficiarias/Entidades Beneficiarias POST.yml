@@ -12,7 +12,7 @@ http:
       {
         "razonSocial": "string",
         "tipo": "string",
-        "contacto": "123456789",
+        "telefono": "123456789",
         "direccion": {
           "callePrincipal": "string",
           "calleEntre1": "string",
@@ -30,7 +30,15 @@ http:
             },
             "ubicacionCompleta": "string"
           }
-        }
+        },
+        "representantes": [
+          {
+            "contacto" : {
+              "direccion": "fulano@entidad.com",
+              "tipoContacto": "mail"
+            }
+          }
+        ]
       }
   auth: inherit
 
@@ -39,3 +47,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

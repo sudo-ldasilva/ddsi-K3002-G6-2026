@@ -9,7 +9,7 @@ public class EntidadBeneficiaria {
 
     private String razonSocial;
     private String tipo;
-    private String contactoTelefono;
+    private String telefono;
     private Direccion direccion;
     private ArrayList<RepresentanteEntidadBeneficiaria> representantes;
     private ArrayList<CampaniaNecesidad> necesidades;
@@ -17,13 +17,13 @@ public class EntidadBeneficiaria {
     private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
 
     //Constructor
-    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion)
+    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes)
     {
         this.razonSocial = razonSocial;
         this.tipo = tipo;
-        this.contactoTelefono = telefono;
+        this.telefono = telefono;
         this.direccion = direccion;
-        this.representantes = new ArrayList<>();
+        this.representantes = representantes;
         this.necesidades = new ArrayList<>();
         this.campañasRecurrentes = new ArrayList<>();
         this.cantidadDeDonacionesDelCuatrimestre = 0;
@@ -31,7 +31,9 @@ public class EntidadBeneficiaria {
 
     //Constructor
     public EntidadBeneficiaria(EntidadBeneficiariaDTO dto) {
-        this(dto.getRazonSocial(), dto.getTipo(), dto.getTelefono(), dto.getDireccion());
+        this(dto.getRazonSocial(), dto.getTipo(), dto.getTelefono(), dto.getDireccion(), null);
+        ArrayList<RepresentanteEntidadBeneficiaria> representantes = dto.getRepresentantes().stream().map(r -> new RepresentanteEntidadBeneficiaria(r.getContacto(), this)).collect(Collectors.toCollection(ArrayList::new));
+        this.setRepresentantes(representantes);
     }
 
     //Getters
@@ -47,8 +49,8 @@ public class EntidadBeneficiaria {
         return direccion;
     }
 
-    public String getContacto() {
-        return contactoTelefono;
+    public String getTelefono() {
+        return telefono;
     }
 
     public String getTipo() {
@@ -140,7 +142,8 @@ public class EntidadBeneficiaria {
     }
 
     public EntidadBeneficiariaDTO toDto() {
-        return new EntidadBeneficiariaDTO(razonSocial, tipo, contactoTelefono, direccion);
+        ArrayList<Representante> representantesDTO = representantes.stream().map(r -> new Representante(r.getContacto())).collect(Collectors.toCollection(ArrayList::new));
+        return new EntidadBeneficiariaDTO(razonSocial, tipo, telefono, direccion, representantesDTO);
     }
 
 }

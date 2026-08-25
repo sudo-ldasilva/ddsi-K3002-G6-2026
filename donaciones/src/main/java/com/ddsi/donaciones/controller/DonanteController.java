@@ -106,8 +106,11 @@ public class DonanteController {
     }
 
     @DeleteMapping("/{mail}")
-    public ResponseEntity<Donante> deleteDonante(@PathVariable String mail) {
+    public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) {
         Donante eliminado = GestorDonantes.getInstance().eliminarDonante(mail);
-        return ResponseEntity.status((eliminado != null) ? 200 : 404).body(eliminado);
+        if(eliminado == null){
+            return ResponseEntity.status(404).body(null);
+        }
+        return ResponseEntity.status(200).body(eliminado.toDTO());
     }
 }
