@@ -26,12 +26,14 @@ public class Ruta {
     public Camion getCamion() {
         return camion;
     }
-
+    public Direccion inicio(){
+        if (paradas.isEmpty()) {return null;}
+        return paradas.getFirst().getEntregas().getFirst().getDireccionDeposito();
+    }
     public String crearMapa(ArmadoDeMapaStrategy algoritmo) {
-        ArrayList<String> direcciones = paradas.stream()
-                                               .map(p -> p.getDireccion().getDireccion())
-                                               .distinct()
-                                               .collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<Direccion> direcciones = paradas.stream()
+                .map(Parada::getDireccion)
+                .collect(Collectors.toCollection(ArrayList::new));
 
         return algoritmo.generarLinkMapa(direcciones);
     }
