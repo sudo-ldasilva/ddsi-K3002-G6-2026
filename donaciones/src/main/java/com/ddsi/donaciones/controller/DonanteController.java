@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class DonanteController {
 
     @GetMapping
-    public ResponseEntity<ArrayList<Donante>> getDonantes() {
-        return ResponseEntity.status(200).body(GestorDonantes.getInstance().getDonantes());
+    public ResponseEntity<ArrayList<DonanteDTO>> getDonantes() {
+        return ResponseEntity.status(200).body(GestorDonantes.getInstance().getDonantes().stream().map(d -> d.toDTO()).collect(Collectors.toCollection(ArrayList::new)));
     }
 
     @GetMapping("/{mail}/independientesPorMail")

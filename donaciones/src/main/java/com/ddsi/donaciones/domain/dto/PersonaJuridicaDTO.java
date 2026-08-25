@@ -3,10 +3,7 @@ package com.ddsi.donaciones.domain.dto;
 import com.ddsi.donaciones.domain.*;
 import java.util.ArrayList;
 
-public class PersonaJuridicaDTO {
-    private String mail;
-    private ArrayList<Contacto> mediosDeContacto;
-    private Documento documento;
+public class PersonaJuridicaDTO extends DonanteDTO {
     private String razonSocial;
     private TipoPersonaJuridica tipo;
     private String rubro;
@@ -14,12 +11,10 @@ public class PersonaJuridicaDTO {
 
     public PersonaJuridicaDTO() {}
     public PersonaJuridicaDTO(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<Contacto> mediosDeContacto, ArrayList<Representante> representantes) {
-        this.mail = mail;
-        this.documento = documento;
+        super(mail, mediosDeContacto, documento);
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.rubro = rubro;
-        this.mediosDeContacto = mediosDeContacto;
         this.representantes = representantes;
     }
 

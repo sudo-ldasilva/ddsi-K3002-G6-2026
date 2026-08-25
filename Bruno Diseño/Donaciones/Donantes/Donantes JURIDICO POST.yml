@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "mail": "mail": "mail@empresa.com",
+        "mail": "mail@empresa.com",
         "mediosDeContacto": [
           {
             "direccion": "mail@empresa.com",
@@ -27,7 +27,7 @@ http:
         },
         "razonSocial": "string",
         "tipo": "GUBERNAMENTAL",
-        "rubro": "string"
+        "rubro": "string",
         "representantes": [
           {
             "contacto": {
@@ -44,3 +44,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

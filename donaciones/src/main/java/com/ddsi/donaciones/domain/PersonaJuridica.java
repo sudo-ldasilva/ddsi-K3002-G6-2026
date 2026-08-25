@@ -65,6 +65,7 @@ public class PersonaJuridica extends Donante {
         this.representantes.remove(representante);
     }
 
+    @Override
     public PersonaJuridicaDTO toDTO() {
         ArrayList<Representante> representantesDTO = representantes.stream().map(r -> new Representante(r.getContacto())).collect(Collectors.toCollection(ArrayList::new));
         return new PersonaJuridicaDTO(mail, documento, razonSocial, tipo, rubro, mediosDeContacto, representantesDTO);

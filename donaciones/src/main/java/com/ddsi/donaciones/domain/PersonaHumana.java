@@ -1,5 +1,8 @@
 package com.ddsi.donaciones.domain;
 
+import com.ddsi.donaciones.domain.dto.DonanteDTO;
+import com.ddsi.donaciones.domain.dto.PersonaHumanaDTO;
+
 public class PersonaHumana extends Donante{
     private String nombreYApellido;
     private int edad;
@@ -64,5 +67,10 @@ public class PersonaHumana extends Donante{
             }
         }
         this.medioPredeterminado = medioPredeterminado;
+    }
+
+    @Override
+    public PersonaHumanaDTO toDTO() {
+        return new PersonaHumanaDTO(mail, documento, nombreYApellido, edad, genero, direccion, medioPredeterminado, mediosDeContacto);
     }
 }

@@ -1,5 +1,7 @@
 package com.ddsi.donaciones.domain;
 
+import com.ddsi.donaciones.domain.dto.DonanteDTO;
+
 import java.util.ArrayList;
 
 public abstract class Donante {
@@ -55,4 +57,6 @@ public abstract class Donante {
                 .filter(c -> contacto.getTipoContacto().equalsIgnoreCase(c.getTipoContacto()))
                 .anyMatch(c -> c.getDireccion().equalsIgnoreCase(contacto.getDireccion()));
     }
+
+    abstract public DonanteDTO toDTO();
 }
