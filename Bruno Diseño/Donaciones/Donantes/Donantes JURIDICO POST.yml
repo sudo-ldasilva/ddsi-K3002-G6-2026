@@ -10,10 +10,7 @@ http:
     type: json
     data: |-
       {
-        "mail": {
-          "direccion": "mail@empresa.com",
-          "tipoContacto": "mail"
-        },
+        "mail": "mail": "mail@empresa.com",
         "mediosDeContacto": [
           {
             "direccion": "mail@empresa.com",
@@ -31,6 +28,14 @@ http:
         "razonSocial": "string",
         "tipo": "GUBERNAMENTAL",
         "rubro": "string"
+        "representantes": [
+          {
+            "contacto": {
+              "direccion": "fulano@empresa.com",
+              "tipoContacto": "mail"
+            }
+          }
+        ]
       }
   auth: inherit
 

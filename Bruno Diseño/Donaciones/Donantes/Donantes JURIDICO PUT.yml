@@ -27,6 +27,20 @@ http:
         "razonSocial": "string",
         "tipo": "GUBERNAMENTAL",
         "rubro": "string"
+        "representantes": [
+          {
+            "contacto": {
+              "direccion": "fulano@empresa.com",
+              "tipoContacto": "mail"
+            }
+          },
+          {
+            "contacto": {
+              "direccion": "fulana@empresa.com",
+              "tipoContacto": "mail"
+            }
+          }
+        ]
       }
   auth: inherit
 

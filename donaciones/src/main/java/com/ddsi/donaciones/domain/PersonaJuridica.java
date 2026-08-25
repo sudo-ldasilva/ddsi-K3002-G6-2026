@@ -1,5 +1,7 @@
 package com.ddsi.donaciones.domain;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
+
 import com.ddsi.donaciones.domain.dto.*;
 
 
@@ -10,16 +12,17 @@ public class PersonaJuridica extends Donante {
     private ArrayList<RepresentantePersonaJuridica> representantes;
 
     public PersonaJuridica(PersonaJuridicaDTO persona) {
-        this(persona.getMail(), persona.getDocumento(), persona.getRazonSocial(), persona.getTipo(), persona.getRubro());
-        this.mediosDeContacto = persona.getMediosDeContacto();
+        this(persona.getMail(), persona.getDocumento(), persona.getRazonSocial(), persona.getTipo(), persona.getRubro(), null);
+        ArrayList<RepresentantePersonaJuridica> representantes = persona.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), this)).collect(Collectors.toCollection(ArrayList::new));
+        this.setRepresentantes(representantes);
     }
 
-    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro) {
+    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<RepresentantePersonaJuridica> representantes) {
         super(mail, documento);
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.rubro = rubro;
-        this.representantes = new ArrayList<RepresentantePersonaJuridica>();
+        this.representantes = representantes;
     }
 
     public void setRepresentantes(ArrayList<RepresentantePersonaJuridica> representantes) {
@@ -63,6 +66,7 @@ public class PersonaJuridica extends Donante {
     }
 
     public PersonaJuridicaDTO toDTO() {
-        return new PersonaJuridicaDTO(mail, documento, razonSocial, tipo, rubro, mediosDeContacto);
+        ArrayList<Representante> representantesDTO = representantes.stream().map(r -> new Representante(r.getContacto())).collect(Collectors.toCollection(ArrayList::new));
+        return new PersonaJuridicaDTO(mail, documento, razonSocial, tipo, rubro, mediosDeContacto, representantesDTO);
     }
 }

@@ -12,10 +12,7 @@ http:
       {
         "razonSocial": "string",
         "tipo": "string",
-        "contacto": {
-          "direccion": "123456789",
-          "tipoContacto": "string"
-        },
+        "contacto": "123456789",
         "direccion": {
           "callePrincipal": "string",
           "calleEntre1": "string",

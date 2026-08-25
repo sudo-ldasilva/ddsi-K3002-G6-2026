@@ -124,6 +124,7 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                         documento,
                         nombre,
                         null,
+                        null,
                         null
                 );
             }

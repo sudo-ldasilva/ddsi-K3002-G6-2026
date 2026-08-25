@@ -58,10 +58,10 @@ public class DonanteController {
     }
 
     @PostMapping("/juridicos")
-    public ResponseEntity<PersonaJuridica> crearJuridico(@RequestBody PersonaJuridicaDTO donante) {
+    public ResponseEntity<PersonaJuridicaDTO> crearJuridico(@RequestBody PersonaJuridicaDTO donante) {
         PersonaJuridica pj = new PersonaJuridica(donante);
         GestorDonantes.getInstance().registrarDonante(pj);
-        return ResponseEntity.status(201).body(pj);
+        return ResponseEntity.status(201).body(pj.toDTO());
     }
 
     @PutMapping("/humanos/{mail}")
@@ -100,7 +100,7 @@ public class DonanteController {
         juridica.setRazonSocial(cambios.getRazonSocial());
         juridica.setTipo(cambios.getTipo());
         juridica.setRubro(cambios.getRubro());
-        // TODO Tendríamos que crear un end-point de representantes
+        juridica.setRepresentantes(cambios.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), juridica)).collect(Collectors.toCollection(ArrayList::new)));
 
         return ResponseEntity.status(201).body(juridica.toDTO());
     }

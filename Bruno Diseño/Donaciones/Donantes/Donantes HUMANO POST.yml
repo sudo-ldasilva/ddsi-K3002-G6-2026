@@ -10,10 +10,7 @@ http:
     type: json
     data: |-
       {
-        "mail": {
-          "direccion": "mail@mail.com",
-          "tipoContacto": "mail"
-        },
+        "mail": "mail@mail.com",
         "mediosDeContacto": [
           {
             "direccion": "mail@mail.com",
