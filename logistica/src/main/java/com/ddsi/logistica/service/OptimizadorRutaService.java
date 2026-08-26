@@ -1,6 +1,9 @@
 package com.ddsi.logistica.service;
 import com.ddsi.logistica.domain.Direccion;
-import com.ddsi.logistica.dto.OptimizadaDTO;
+import com.ddsi.logistica.dto.ValhallaLocation;
+import com.ddsi.logistica.dto.ValhallaRequest;
+import com.ddsi.logistica.dto.ValhallaResponse;
+import com.ddsi.logistica.dto.ValhallaTrip;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -15,43 +18,21 @@ public class OptimizadorRutaService {
 
     private final RestClient restClient;
 
-    @Value("${openrouteservice.api-key}")
-    private String apiKey;
-
-    public OptimizadorRutaService(RestClient.Builder builder) {
-        this.restClient = builder.build();
+    public OptimizadorRutaService() {
+        this.restClient = RestClient.builder().baseUrl("https://valhalla1.openstreetmap.de/").build();
     }
-    public ArrayList<String> optimizar(Direccion deposito, ArrayList<Direccion> direcciones) {
-        ArrayList<Map<String, Object>> jobs = new ArrayList<>();
-        for (int i = 0; i < direcciones.size(); i++) {
-            Direccion direccion = direcciones.get(i);
-            jobs.add(Map.of("id", i, "location", List.of(direccion.getLongitud(), direccion.getLatitud())));
-        }
-        Map<String, Object> vehicle = new HashMap<>();
-        vehicle.put("id", 1);
-        vehicle.put("profile",
-                "driving-car");
-        vehicle.put("start", List.of(deposito.getLongitud(), deposito.getLatitud()));
-        Map<String, Object> body = new HashMap<>();
-        body.put("jobs", jobs);
-        body.put("vehicles", List.of(vehicle));
-        OptimizadaDTO response = restClient.post().uri("https://api.heigit.org/vroom/v0")
-                .header("Authorization", apiKey)
-                .body(body)
-                .retrieve()
-                .body(OptimizadaDTO.class);
-        if (response == null|| response.getRoutes() == null || response.getRoutes().isEmpty()){
-            throw new RuntimeException ("No se pudo optimizar la ruta");
-        }
-        ArrayList<Direccion> optimizadas = new ArrayList<>();
-        for (OptimizadaDTO.Step step :response.getRoutes().get(0).getSteps()) {
-            if ("job".equals(step.getType())) {
-                optimizadas.add(direcciones.get(step.getId()));
-            }
+
+    public ArrayList<Direccion> ordenOptimo(ArrayList<Direccion> direcciones){
+        ValhallaRequest request = new ValhallaRequest(direcciones.stream().map(d->d.toDTO()).collect(Collectors.toCollection(ArrayList::new)), "auto");
+
+        ValhallaResponse response = restClient.post().uri("/optimized_route").body(request).retrieve().body(ValhallaResponse.class);
+
+        ArrayList<Direccion> direccionesOrdenadas = new ArrayList<>();
+        ArrayList<ValhallaLocation> locations = response.getTrip().getLocations();
+        for(ValhallaLocation location : locations){
+            direccionesOrdenadas.add(direcciones.get(location.getOriginal_index()));
         }
 
-        return optimizadas.stream()
-                .map(Direccion::getDireccion)
-                .collect(Collectors.toCollection(ArrayList::new));
+        return direccionesOrdenadas;
     }
 }

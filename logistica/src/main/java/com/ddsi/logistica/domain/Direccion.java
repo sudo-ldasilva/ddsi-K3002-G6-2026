@@ -1,5 +1,7 @@
 package com.ddsi.logistica.domain;
 
+import com.ddsi.logistica.dto.DireccionDTO;
+
 public class Direccion {
     private String direccion;
     private float latitud;
@@ -21,5 +23,9 @@ public class Direccion {
 
     public float getLongitud() {
         return longitud;
+    }
+
+    public DireccionDTO toDTO(){
+        return new DireccionDTO(this.latitud, this.longitud);
     }
 }

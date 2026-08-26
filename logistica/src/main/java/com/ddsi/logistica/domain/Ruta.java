@@ -35,6 +35,6 @@ public class Ruta {
                 .map(Parada::getDireccion)
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        return algoritmo.generarLinkMapa(direcciones);
+        return algoritmo.generarLinkMapa(direcciones.stream().map(d->d.getDireccion()).collect(Collectors.toCollection(ArrayList::new)));
     }
 }

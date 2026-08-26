@@ -1,10 +1,12 @@
-package com.ddsi.logistica.domain;
+package com.ddsi.logistica.service;
+
+import com.ddsi.logistica.domain.*;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
-public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy{
+public class CalculoDeRutaAleatoria{
 
     public ArrayList<Ruta> crearRuta(ArrayList<Entrega> entregasPendientes, ArrayList<Camion> camiones) {
         ArrayList<Ruta> rutas = new ArrayList<>();
@@ -27,17 +29,17 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy{
                 }
             }
 
-            if (!entregasDelCamion.isEmpty()) {
-                AtomicInteger index = new AtomicInteger(0);
-                ArrayList<Parada> paradas = entregasDelCamion.stream()
-                                                            .collect(Collectors.groupingBy(Entrega::getDireccionEntidad))
-                                                            .values()
-                                                            .stream()
-                                                            .map( entregas -> new Parada(index.getAndIncrement(), new ArrayList<>(entregas)))
-                                                            .collect(Collectors.toCollection(ArrayList::new));
-
-                rutas.add(new Ruta(paradas, camion));
+            if(!entregasDelCamion.isEmpty()) {
+              OptimizadorRutaService optimizador = new OptimizadorRutaService();
+              ArrayList<Direccion> direccionesOptimas = optimizador.ordenOptimo(entregasDelCamion.stream().map(e -> e.getDireccionEntidad()).distinct().collect(Collectors.toCollection(ArrayList::new)));
+              AtomicInteger index = new AtomicInteger(0);
+              ArrayList<Parada> paradas = direccionesOptimas.stream().map(d -> {
+                  ArrayList<Entrega> entregasDireccion = entregasPendientes.stream().filter(e -> e.getDireccionEntidad().equals(d)).collect(Collectors.toCollection(ArrayList::new));
+                  return(new Parada(index.getAndIncrement(), entregasDireccion));
+              }).collect(Collectors.toCollection(ArrayList::new));
+              rutas.add(new Ruta(paradas, camion));
             }
+
         }
 
         return rutas;

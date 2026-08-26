@@ -1,4 +1,6 @@
-package com.ddsi.logistica.domain;
+package com.ddsi.logistica.service;
+
+import com.ddsi.logistica.domain.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -7,7 +9,6 @@ public class GestorRuta {
     private ArrayList<Ruta> rutas;
     private ArrayList<Camion> camiones;
     private ArrayList<Entrega> entregasPendientes;
-    private CalculoDeRutaStrategy algoritmo;
 
     public GestorRuta(ArrayList<Camion> camiones) {
         this.rutas = new ArrayList<>();
@@ -23,6 +24,7 @@ public class GestorRuta {
         ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
         entregasPendientes.addAll(entregas);
 
+        CalculoDeRutaAleatoria algoritmo = new CalculoDeRutaAleatoria();
         ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(entregasPendientes, camionesDisponibles);
 
         rutas.addAll(rutasNuevas);
