@@ -1,13 +1,17 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.*;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Service;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
-public class CalculoDeRutaAleatoria{
-
+@Primary
+@Service
+public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy{
+    @Override
     public ArrayList<Ruta> crearRuta(ArrayList<Entrega> entregasPendientes, ArrayList<Camion> camiones) {
         ArrayList<Ruta> rutas = new ArrayList<>();
 
