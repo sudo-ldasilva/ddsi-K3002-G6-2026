@@ -32,7 +32,7 @@ http:
         "descripcion": "string",
         "bienes": [
           {
-            "cantidad": 0,
+            "cantidad": 10,
             "bien": {
               "descripcion": "string",
               "foto": "string",

@@ -12,7 +12,7 @@ http:
       - name: archivo
         type: file
         value:
-          - /home/leonardo/test.csv
+          - /home/leonardo/github/utn/ddsi-K3002-G6-2026/donantes_import_20000_UTF8_BOM.csv
   auth: inherit
 
 settings:

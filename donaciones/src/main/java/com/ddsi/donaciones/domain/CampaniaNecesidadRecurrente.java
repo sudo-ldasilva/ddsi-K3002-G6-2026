@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.ddsi.donaciones.domain.dto.CampaniaNecesidadRecurrenteDTO;
+import com.ddsi.donaciones.domain.dto.NecesidadBaseDTO;
+
 public class CampaniaNecesidadRecurrente {
     private UUID uuid;
     private Periodo periodo;
@@ -14,11 +17,28 @@ public class CampaniaNecesidadRecurrente {
     private ArrayList<NecesidadBase> necesidadesBase;
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) throws Exception {
-        if(periodo==null) throw new Exception();
-        if(descripcion==null) throw new Exception();
-        if(necesidadesBase.size()==0) throw new Exception();
-        if(entidadBeneficiaria==null) throw new Exception();
+    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) throws Exception {
+        ArrayList<NecesidadBase> necesidades = new ArrayList<>();
+
+        for (NecesidadBaseDTO nb : dto.getNecesidadesBase()) {
+            necesidades.add(new NecesidadBase(nb));
+        }
+
+        this.campanias = null;
+        this(
+            dto.getPeriodo(),
+            dto.getDescripcion(),
+            dto.getActivo(),
+            necesidades,
+            eb
+        );
+    }
+
+    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) /* throws Exception */ {
+        // if(periodo==null) throw new Exception();
+        // if(descripcion==null) throw new Exception();
+        // if(necesidadesBase.size()==0) throw new Exception();
+        // if(entidadBeneficiaria==null) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.periodo = periodo;
         this.campanias = new ArrayList<>();
@@ -131,4 +151,16 @@ public class CampaniaNecesidadRecurrente {
         asignarFinal(periodo);
     }
      */
+
+    public CampaniaNecesidadRecurrenteDTO toDto() {
+    // public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase) /* throws Exception */ {
+        return new CampaniaNecesidadRecurrenteDTO(
+            uuid,
+            periodo,
+            campanias.stream().map(c -> c.toDTO()).collect(Collectors.toCollection(ArrayList::new)),
+            descripcion,
+            activo,
+            necesidadesBase.stream().map(nb -> nb.toDto()).collect(Collectors.toCollection(ArrayList::new))
+        );
+    }
 }

@@ -34,7 +34,9 @@ public class Donante {
 
     public ArrayList<DonacionIndependienteDTO> getDonaciones() {
         DonacionesService donacionesService = new DonacionesService();
-        return donacionesService.getDonaciones(mail);
+        ArrayList<DonacionIndependienteDTO> ds = donacionesService.getDonaciones(mail);
+        System.out.println("Ds: " + ds.size());
+        return ds;
     }
 
     public void siguienteMision() { this.indiceMisionActual = this.indiceMisionActual + 1; }

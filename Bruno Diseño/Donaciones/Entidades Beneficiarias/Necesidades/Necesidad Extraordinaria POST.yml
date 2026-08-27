@@ -28,10 +28,7 @@ http:
                 "subcategoria": "subcat1",
                 "mailDonante": "string7",
                 "cantidadBienes": 0,
-                "estadoActual": {
-                  "estado": "EN_DEPOSITO",
-                  "fechaInicio": "2026-08-08T22:21:45.456Z"
-                },
+                "estadoActual": "EN_DEPOSITO",
                 "fecha": "2026-08-08T22:21:45.456Z",
                 "comprobante": {
                   "fechaHora": "2026-08-08T22:21:45.456Z",

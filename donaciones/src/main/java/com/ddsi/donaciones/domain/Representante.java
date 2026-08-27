@@ -1,10 +1,10 @@
 package com.ddsi.donaciones.domain;
 
-public class Representante{
+public class Representante {
     private Contacto contacto;
 
-    public Representante(Contacto contacto) throws Exception {
-        if(contacto==null) throw new Exception();
+    public Representante(Contacto contacto) /*throws Exception*/ {
+        // if(contacto==null) throw new Exception();
         this.contacto = contacto;
     }
 

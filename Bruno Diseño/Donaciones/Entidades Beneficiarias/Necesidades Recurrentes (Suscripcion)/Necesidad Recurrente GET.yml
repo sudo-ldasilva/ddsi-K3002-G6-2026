@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidadesRecurrentes/a97e7847-f509-447c-bf8d-b7a1c1dcb276
+  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidadesRecurrentes/206cf65a-fb9f-461a-8366-46b6b20ba134
   auth: inherit
 
 settings:

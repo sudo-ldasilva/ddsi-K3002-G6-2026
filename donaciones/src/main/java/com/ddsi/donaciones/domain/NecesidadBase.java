@@ -1,8 +1,17 @@
 package com.ddsi.donaciones.domain;
 
+import com.ddsi.donaciones.domain.dto.NecesidadBaseDTO;
+
 public class NecesidadBase {
     private Bien bien;//que se necesita,ej)sillas,ropa,comida
     public int cantidadNecesaria;//cuanto se necesita
+
+    public NecesidadBase(NecesidadBaseDTO dto) throws Exception {
+        this(
+            new Bien(dto.getBien()),
+            dto.getCantidadNecesaria()
+        );
+    }
 
     public NecesidadBase(Bien bien, int cantidadNecesaria) throws Exception {
         if(bien==null) throw new Exception();
@@ -25,5 +34,12 @@ public class NecesidadBase {
 
     public void setCantidadNecesaria(int cantidadNecesaria) {
         this.cantidadNecesaria = cantidadNecesaria;
+    }
+
+    public NecesidadBaseDTO toDto() {
+        return new NecesidadBaseDTO(
+            bien.toDto(),
+            cantidadNecesaria
+        );
     }
 }

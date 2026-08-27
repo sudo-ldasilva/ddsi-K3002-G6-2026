@@ -1,7 +1,6 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.*;
-import com.ddsi.logistica.service.*;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 

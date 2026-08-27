@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.ddsi.donaciones.domain.dto.BienDonadoDTO;
 import com.ddsi.donaciones.domain.dto.DonacionDTO;
 
 @RestController
@@ -51,12 +52,20 @@ public class DonacionController {
         Donacion donacion = GestorDonaciones.getInstance().getDonacionByUUID(uuid);
         if (donacion == null) return ResponseEntity.status(404).body(null);
 
+        ArrayList<BienDonado> bienesListitos = new ArrayList<>();
+        for (BienDonadoDTO bien : dto.getBienes()) {
+            try {
+                bienesListitos.add(new BienDonado(bien));
+            } catch (Exception e) {
+                return ResponseEntity.status(400).body(null);
+            }
+        }
+
+        donacion.setBienes(bienesListitos);
         donacion.setDeposito(dto.getDireccionDeposito());
         donacion.setDonante(GestorDonantes.getInstance().getDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
-        donacion.setBienes(dto.getBienes().stream().map(b -> new BienDonado(b)).collect(Collectors.toCollection(ArrayList::new)));
         donacion.setFueSegmentada(dto.yaFueSegmentada());
-
         return ResponseEntity.status(200).body(donacion);
     }
 
@@ -95,7 +104,8 @@ public class DonacionController {
     @GetMapping("/independientes/{uuid}")
     public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) {
         DonacionIndependiente di = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuid);
-        return ResponseEntity.status( (di == null) ? 404 : 200).body(di.toDto());
+        if (di == null) return ResponseEntity.status(404).body(null);
+        return ResponseEntity.status(200).body(di.toDto());
     }
 
     @PutMapping("/independientes/{uuid}/comprobante")
@@ -107,8 +117,12 @@ public class DonacionController {
     }
 
     @PostMapping("/independientes/{uuidDonacion}/asignaciones/{uuidNecesidad}")
-    public ResponseEntity<String> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) throws Exception {
-        GestorDonaciones.getInstance().asignarDonacionIndependiente(uuidDonacion, uuidNecesidad);
-        return ResponseEntity.status(200).body("Donacion asignada correctamente");
+    public ResponseEntity<Void> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) {
+        try {
+            GestorDonaciones.getInstance().asignarDonacionIndependiente(uuidDonacion, uuidNecesidad);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(null);
+        }
     }
 }

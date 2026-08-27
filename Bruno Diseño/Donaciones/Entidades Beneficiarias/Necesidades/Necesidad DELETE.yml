@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidades/c1545c53-f0d0-4a76-812f-25ecd8064b3f
+  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidades/794b8720-771d-4d28-8179-56aa0d95957b
   auth: inherit
 
 settings:

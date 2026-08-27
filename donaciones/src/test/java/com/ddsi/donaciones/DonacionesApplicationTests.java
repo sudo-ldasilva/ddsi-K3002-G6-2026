@@ -42,7 +42,8 @@ class DonacionesApplicationTests {
                 )
             )
         ),
-        new Contacto("+54 11 4491-1851", "mail")
+        new Contacto("+54 11 4491-1851", "mail"),
+        new ArrayList<>()
     );
 
     public PersonaHumana donantePrevioACarga = new PersonaHumana(
@@ -67,7 +68,8 @@ class DonacionesApplicationTests {
                 )
             )
         ),
-        new Contacto("+5495353456", "mail")
+        new Contacto("+5495353456", "mail"),
+        new ArrayList<>()
     );
     int donantePosicionCSV = 4621;
 
@@ -88,7 +90,8 @@ class DonacionesApplicationTests {
                     new Pais("Argentina")
                 )
             )
-        )
+        ),
+        new ArrayList<>()
     );
 
     EntidadBeneficiaria pepita = new EntidadBeneficiaria(
@@ -108,7 +111,8 @@ class DonacionesApplicationTests {
                     new Pais("Argentina")
                 )
             )
-        )
+        ),
+        new ArrayList<>()
     );
 
     Donante donante = new PersonaHumana(
@@ -139,7 +143,8 @@ class DonacionesApplicationTests {
         new Contacto(
             "549155548487",
             "telefono"
-        )
+        ),
+        new ArrayList<>()
     );
     Subcategoria mesa = new Subcategoria("Mesa", "unidad", new Categoria("Mueble", new ArrayList<>(), false, false));
     Bien mesaBien = new Bien("Mesa xd", "", mesa);
@@ -211,7 +216,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void segmentacionDonaciones(){
+    void segmentacionDonaciones() throws Exception {
         GestorDonantes.getInstance().agregarDonante(donantePrevioACarga);
         Direccion direccionDeposito = new Direccion("Saraza", "Vegetta", "Willyrex", "777", "S06",
                 new Ciudad("CABA", new Provincia("CABA", new Pais("Argentina"))));
@@ -231,22 +236,22 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoPrioridadSubatendidos(){
+    void ejecucionAlgoritmoPrioridadSubatendidos() throws Exception {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
         // Camapaña 1
         GestorEntidadesBeneficiarias.getInstance()
-                                    .getEntidad(pepita.getContacto())
+                                    .getEntidad(pepita.getTelefono())
                                     .crearCampaniaNecesidad(campañaPepita);
         // Camapaña 2
         GestorEntidadesBeneficiarias.getInstance()
-                                    .getEntidad(pepito.getContacto())
+                                    .getEntidad(pepito.getTelefono())
                                     .crearCampaniaNecesidad(campañaPepito);
 
         // Setea que pepito tiene ya una donacion
         GestorEntidadesBeneficiarias.getInstance()
-                                    .getEntidad(pepito.getContacto())
+                                    .getEntidad(pepito.getTelefono())
                                     .setCantidadDeDonacionesDelCuatrimestre(1);
         DonacionIndependiente donacionIndependiente = new DonacionIndependiente(mesa, null, donacion);
         GestorDonaciones.getInstance()
@@ -262,7 +267,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoCompatibilidadSemantica(){
+    void ejecucionAlgoritmoCompatibilidadSemantica() throws Exception {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -270,20 +275,20 @@ class DonacionesApplicationTests {
         for (int i=0; i < 10; i++) {
             CampaniaNecesidadExtraordinaria campaña = new CampaniaNecesidadExtraordinaria(pepita, "ayuda" + i, new ArrayList<>(Arrays.asList(necesidadPepita)), "Tengo hambre", LocalDate.of(2026, 8, 20));
             GestorEntidadesBeneficiarias.getInstance()
-                                        .getEntidad(pepita.getContacto())
+                                        .getEntidad(pepita.getTelefono())
                                         .crearCampaniaNecesidad(campaña);
         }
         // Camapaña 10-19
         for (int i=0; i < 10; i++) {
             CampaniaNecesidadExtraordinaria campaña = new CampaniaNecesidadExtraordinaria(pepito, "ayuda" + i, new ArrayList<>(Arrays.asList(necesidadPepito)), "Tengo sueño", LocalDate.of(2026, 8, 10));
             GestorEntidadesBeneficiarias.getInstance()
-                                        .getEntidad(pepito.getContacto())
+                                        .getEntidad(pepito.getTelefono())
                                         .crearCampaniaNecesidad(campaña);
         }
 
         // Setea que pepito tiene ya una donacion
         GestorEntidadesBeneficiarias.getInstance()
-                                    .getEntidad(pepita.getContacto())
+                                    .getEntidad(pepita.getTelefono())
                                     .setCantidadDeDonacionesDelCuatrimestre(1);
         DonacionIndependiente donacionIndependiente = new DonacionIndependiente(mesa, null, donacion);
         GestorDonaciones.getInstance()
@@ -313,7 +318,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoInterseccion(){
+    void ejecucionAlgoritmoInterseccion() throws Exception {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -321,20 +326,20 @@ class DonacionesApplicationTests {
         for (int i=0; i < 10; i++) {
             CampaniaNecesidadExtraordinaria campaña = new CampaniaNecesidadExtraordinaria(pepita, "ayuda" + i, new ArrayList<>(Arrays.asList(necesidadPepita)), "Tengo hambre", LocalDate.of(2026, 8, 20));
             GestorEntidadesBeneficiarias.getInstance()
-                                        .getEntidad(pepita.getContacto())
+                                        .getEntidad(pepita.getTelefono())
                                         .crearCampaniaNecesidad(campaña);
         }
         // Camapaña 10-18 (crea solo 9 así los algoritmos toman una campaña de pepita)
         for (int i=0; i < 9; i++) {
             CampaniaNecesidadExtraordinaria campaña = new CampaniaNecesidadExtraordinaria(pepito, "ayuda" + i, new ArrayList<>(Arrays.asList(necesidadPepito)), "Tengo sueño", LocalDate.of(2026, 8, 10));
             GestorEntidadesBeneficiarias.getInstance()
-                                        .getEntidad(pepito.getContacto())
+                                        .getEntidad(pepito.getTelefono())
                                         .crearCampaniaNecesidad(campaña);
         }
 
         // Setea que pepito tiene ya una donacion
         GestorEntidadesBeneficiarias.getInstance()
-                                    .getEntidad(pepita.getContacto())
+                                    .getEntidad(pepita.getTelefono())
                                     .setCantidadDeDonacionesDelCuatrimestre(1);
         DonacionIndependiente donacionIndependiente = new DonacionIndependiente(mesa, null, donacion);
         GestorDonaciones.getInstance()
@@ -353,7 +358,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void campañasRecurrentesSuscripcion() {
+    void campañasRecurrentesSuscripcion() throws Exception {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
         CampaniaNecesidadRecurrente campaña = new CampaniaNecesidadRecurrente(

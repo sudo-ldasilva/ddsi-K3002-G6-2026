@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/rankingNecesidades/1b494cc8-fdd0-49a9-806c-a6c978a29774
+  url: http://localhost:8080/rankingNecesidades/1bee0709-a00e-475e-a070-d4a2337fe61c
   auth: inherit
 
 settings:

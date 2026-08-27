@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.domain.dto;
 
-import com.ddsi.donaciones.domain.EstadoDonacion;
+import com.ddsi.donaciones.domain.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.ComprobanteRecepcion;
 
 import java.time.LocalDate;
@@ -11,11 +11,11 @@ public class DonacionIndependienteDTO {
     private String subcategoria;
     private String mailDonante;
     private int cantidadBienes;
-    private EstadoDonacion estadoActual;
+    private EstadoDeDonacion estadoActual;
     private LocalDate fecha;
     private ComprobanteRecepcion comprobante;
 
-    public DonacionIndependienteDTO(UUID uuid, String categoriaBien, String mailDonante, int cantidadBienes, EstadoDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante) {
+    public DonacionIndependienteDTO(UUID uuid, String categoriaBien, String mailDonante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante) {
         this.uuid = uuid;
         this.subcategoria = categoriaBien;
         this.mailDonante = mailDonante;
@@ -41,7 +41,7 @@ public class DonacionIndependienteDTO {
         return cantidadBienes;
     }
 
-    public EstadoDonacion getEstadoActual() {
+    public EstadoDeDonacion getEstadoActual() {
         return estadoActual;
     }
 

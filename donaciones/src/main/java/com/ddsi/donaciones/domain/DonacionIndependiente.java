@@ -16,9 +16,9 @@ public class DonacionIndependiente {
     private LocalDate fechaCreacion;
     private ComprobanteRecepcion comprobante;
 
-    public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) throws Exception {
-        if(subcategoria==null) throw new Exception();
-        if(donacion==null) throw new Exception();
+    public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) /*throws Exception*/ {
+        // if(subcategoria==null) throw new Exception();
+        // if(donacion==null) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.necesidad = necesidad;
@@ -81,7 +81,7 @@ public class DonacionIndependiente {
     }
 
     public DonacionIndependienteDTO toDto() {
-        return new DonacionIndependienteDTO(uuid, subcategoria.getNombre(), donacion.getDonante().getMail(), bienes.size(), historialEstados.getLast(), fechaCreacion, comprobante);
+        return new DonacionIndependienteDTO(uuid, subcategoria.getNombre(), donacion.getDonante().getMail(), bienes.size(), historialEstados.getLast().getEstado(), fechaCreacion, comprobante);
     }
 
 }

@@ -6,13 +6,13 @@ public class BienDonado {
     private int cantidad;
     private Bien bien;
 
-    public BienDonado(BienDonadoDTO dto) {
+    public BienDonado(BienDonadoDTO dto) throws Exception {
         this(dto.getCantidad(), new Bien(dto.getBien()));
     }
 
-    public BienDonado(int cantidad, Bien bien) throws Exception{
-        if(bien==null) throw new Exception();
-        if(cantidad<=0) throw new Exception();
+    public BienDonado(int cantidad, Bien bien) /*throws Exception*/ {
+        // if(bien==null) throw new Exception();
+        // if(cantidad<=0) throw new Exception();
         this.cantidad = cantidad;
         this.bien = bien;
     }

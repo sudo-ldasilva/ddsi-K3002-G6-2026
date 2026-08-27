@@ -4,9 +4,9 @@ public class Documento {
     TipoDocumento tipoDocumento;
     String documento;
 
-    public Documento(TipoDocumento tipoDocumento, String documento) throws Exception{
-        if(tipoDocumento==null) throw new Exception();
-        if(documento==null) throw new Exception();
+    public Documento(TipoDocumento tipoDocumento, String documento) /*throws Exception*/ {
+        // if(tipoDocumento==null) throw new Exception();
+        // if(documento==null) throw new Exception();
         this.tipoDocumento = tipoDocumento;
         this.documento = documento;
     }

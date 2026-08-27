@@ -32,15 +32,21 @@ public class EntidadBeneficiariaController{
     }
 
     @PostMapping
-    public ResponseEntity<EntidadBeneficiariaDTO> agregarEntidadBeneficiaria(@RequestBody EntidadBeneficiariaDTO entidad){
-        GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(entidad);
-        return ResponseEntity.status(201).body(entidad);
+    public ResponseEntity<EntidadBeneficiariaDTO> agregarEntidadBeneficiaria(@RequestBody EntidadBeneficiariaDTO entidad) {
+        try {
+            GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(entidad);
+            return ResponseEntity.status(201).body(entidad);
+        } catch (Exception e) {
+            return ResponseEntity.status(400).body(null);
+        }
     }
 
     @GetMapping("/{telefono}")
-    public ResponseEntity<EntidadBeneficiaria> getEntidadBeneficiaria(@PathVariable String telefono){
+    public ResponseEntity<EntidadBeneficiariaDTO> getEntidadBeneficiaria(@PathVariable String telefono){
         EntidadBeneficiaria entidadRegistrada = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
-        return ResponseEntity.status( (entidadRegistrada == null) ? 404 : 200).body(entidadRegistrada);
+        if (entidadRegistrada == null) return ResponseEntity.status(404).body(null);
+
+        return ResponseEntity.status(200).body(entidadRegistrada.toDto());
     }
 
     @PutMapping("/{telefono}")
@@ -76,26 +82,36 @@ public class EntidadBeneficiariaController{
     }
 
     @PostMapping("/{telefono}/necesidadesRecurrentes")
-    public ResponseEntity<EntidadBeneficiaria> subirCampaniaNecesidad(@PathVariable String telefono, @RequestBody CampaniaNecesidadRecurrente cnr){
+    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> subirCampaniaNecesidad(@PathVariable String telefono, @RequestBody CampaniaNecesidadRecurrenteDTO cnr){
         EntidadBeneficiaria eb = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
         if (eb == null) return ResponseEntity.status(404).body(null);
-        eb.agregarCampañaRecurrente(cnr);
-        return ResponseEntity.status(201).body(eb);
+        try {
+            CampaniaNecesidadRecurrente cnrPosta = new CampaniaNecesidadRecurrente(cnr, eb);
+            eb.agregarCampañaRecurrente(cnrPosta);
+            return ResponseEntity.status(201).body(cnrPosta.toDto());
+        } catch (Exception e) {
+            return ResponseEntity.status(400).body(null);
+        }
     }
 
     @GetMapping("/{telefono}/necesidadesRecurrentes")
-    public ResponseEntity<ArrayList<CampaniaNecesidadRecurrente>> getCampaniaNecesidad(@PathVariable String telefono){
+    public ResponseEntity<ArrayList<CampaniaNecesidadRecurrenteDTO>> getCampaniaNecesidad(@PathVariable String telefono){
         EntidadBeneficiaria eb = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
         if (eb == null) return ResponseEntity.status(404).body(null);
-        return ResponseEntity.status(201).body(eb.getCampañasRecurrentes());
+        ArrayList<CampaniaNecesidadRecurrenteDTO> campañas = eb.getCampañasRecurrentes()
+                                                               .stream()
+                                                               .map(cr -> cr.toDto())
+                                                               .collect(Collectors.toCollection(ArrayList::new));
+        return ResponseEntity.status(201).body(campañas);
     }
 
     @GetMapping("/{telefono}/necesidadesRecurrentes/{uuid}")
-    public ResponseEntity<CampaniaNecesidadRecurrente> getCampaniaNecesidad(@PathVariable String telefono, @PathVariable UUID uuid){
+    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> getCampaniaNecesidad(@PathVariable String telefono, @PathVariable UUID uuid){
         EntidadBeneficiaria eb = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
         if (eb == null) return ResponseEntity.status(404).body(null);
         CampaniaNecesidadRecurrente cnr = eb.getCampañaRecurrente(uuid);
-        return ResponseEntity.status( (cnr != null) ? 200 : 404 ).body(cnr);
+        if (cnr == null) return ResponseEntity.status(404).body(null);
+        return ResponseEntity.status(200).body(cnr.toDto());
     }
 
     @PostMapping("/{telefono}/necesidadesExtraordinarias")
@@ -103,9 +119,14 @@ public class EntidadBeneficiariaController{
         EntidadBeneficiaria eb = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
         if (eb == null) return ResponseEntity.status(404).body(null);
 
-        CampaniaNecesidadExtraordinaria campañaExtraordinaria = new CampaniaNecesidadExtraordinaria(campania, eb);
-        eb.crearCampaniaNecesidad(campañaExtraordinaria);
-        return ResponseEntity.status(201).body(campañaExtraordinaria.toDTO());
+        try {
+            CampaniaNecesidadExtraordinaria campañaExtraordinaria = new CampaniaNecesidadExtraordinaria(campania, eb);
+            eb.crearCampaniaNecesidad(campañaExtraordinaria);
+            return ResponseEntity.status(201).body(campañaExtraordinaria.toDTO());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(400).body(null);
+        }
     }
 
     @GetMapping("/{telefono}/necesidades/{uuid}")

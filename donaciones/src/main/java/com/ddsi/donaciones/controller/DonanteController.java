@@ -53,14 +53,16 @@ public class DonanteController {
 
     @PostMapping("/humanos")
     public ResponseEntity<PersonaHumana> crearHumano(@RequestBody PersonaHumana donante) {
-        GestorDonantes.getInstance().registrarDonante(donante);
+        // TODO GestorDonantes.getInstance().registrarDonante(donante);
+        GestorDonantes.getInstance().registrarDonanteSinNotificar(donante);
         return ResponseEntity.status(201).body(donante);
     }
 
     @PostMapping("/juridicos")
     public ResponseEntity<PersonaJuridicaDTO> crearJuridico(@RequestBody PersonaJuridicaDTO donante) {
         PersonaJuridica pj = new PersonaJuridica(donante);
-        GestorDonantes.getInstance().registrarDonante(pj);
+        // TODO GestorDonantes.getInstance().registrarDonante(pj);
+        GestorDonantes.getInstance().registrarDonanteSinNotificar(pj);
         return ResponseEntity.status(201).body(pj.toDTO());
     }
 

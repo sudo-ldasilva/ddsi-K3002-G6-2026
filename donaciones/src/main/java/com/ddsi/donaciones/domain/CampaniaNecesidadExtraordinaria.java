@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain;
 
 import com.ddsi.donaciones.domain.dto.CampaniaNecesidadDTO;
+import com.ddsi.donaciones.domain.dto.NecesidadIndividualDTO;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.stream.Collectors;
 public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
     private String situacionExcepcional;
 
-    public CampaniaNecesidadExtraordinaria(CampaniaNecesidadDTO campaniaDto, EntidadBeneficiaria eb) {
+    public CampaniaNecesidadExtraordinaria(CampaniaNecesidadDTO campaniaDto, EntidadBeneficiaria eb) throws Exception {
         this(
             eb,
             campaniaDto.getDescripcion(),
@@ -17,11 +18,16 @@ public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
             campaniaDto.getSituacionExcepcional(),
             campaniaDto.getFechaInicio()
         );
-        this.necesidades = campaniaDto.getNecesidades().stream().map(n -> new NecesidadIndividual(n, this)).collect(Collectors.toCollection(ArrayList::new));
+
+
+        this.necesidades = new ArrayList<>();
+        for (NecesidadIndividualDTO n : campaniaDto.getNecesidades()) {
+            this.necesidades.add(new NecesidadIndividual(n, this));
+        }
     }
 
-    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) throws Exception {
-        if(situacionExcepcional==null) throw new Exception();
+    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) /*throws Exception*/ {
+        // if(situacionExcepcional==null) throw new Exception();
         super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
         this.situacionExcepcional = situacionExcepcional;
     }

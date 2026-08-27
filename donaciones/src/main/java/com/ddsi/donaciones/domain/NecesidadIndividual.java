@@ -14,14 +14,14 @@ public class NecesidadIndividual {
     public ArrayList<DonacionIndependiente> donaciones;//las donaciones independientes que se van juntando para satisfacer
     public CampaniaNecesidad campania;
 
-    public NecesidadIndividual(NecesidadIndividualDTO dto, CampaniaNecesidad cn) {
+    public NecesidadIndividual(NecesidadIndividualDTO dto, CampaniaNecesidad cn) throws Exception {
         this(new Bien(dto.getBien()), dto.getCantidadNecesaria(), cn);
     }
 
-    public NecesidadIndividual(Bien bien, int cantidadNecesaria, CampaniaNecesidad campania) throws Exception {
-        if(bien==null) throw new Exception();
-        if(campania==null) throw new Exception();
-        if(cantidadNecesaria<=0) throw new Exception();
+    public NecesidadIndividual(Bien bien, int cantidadNecesaria, CampaniaNecesidad campania) /*throws Exception*/ {
+        // if(bien==null) throw new Exception();
+        // if(campania==null) throw new Exception();
+        // if(cantidadNecesaria<=0) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.bien = bien;
         this.cantidadNecesaria = cantidadNecesaria;

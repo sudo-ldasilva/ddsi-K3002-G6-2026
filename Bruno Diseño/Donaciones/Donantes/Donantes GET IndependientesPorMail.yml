@@ -6,13 +6,6 @@ info:
 http:
   method: GET
   url: http://localhost:8080/donantes/mail@empresa.com/independientesPorMail
-  body:
-    type: json
-    data: |-
-      {
-        "direccion": "asuntoLicitos@empresa.com",
-        "tipoContacto": "mail"
-      }
   auth: inherit
 
 settings:

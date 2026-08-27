@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8082/donantes/email@email.com/mision
+  url: http://localhost:8082/donantes/mail@empresa.com/mision
   auth: inherit
 
 settings:

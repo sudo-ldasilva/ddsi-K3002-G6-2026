@@ -1,7 +1,6 @@
 package com.ddsi.donaciones.domain.dto;
 
 import com.ddsi.donaciones.domain.Direccion;
-import com.ddsi.donaciones.domain.Representante;
 
 import java.util.ArrayList;
 
@@ -10,11 +9,11 @@ public class EntidadBeneficiariaDTO {
     private String tipo;
     private String telefono;
     private Direccion direccion;
-    private ArrayList<Representante> representantes;
+    private ArrayList<RepresentanteDTO> representantes;
 
     public EntidadBeneficiariaDTO() {}
 
-    public EntidadBeneficiariaDTO(String razonSocial, String tipo, String telefono, Direccion direccion,  ArrayList<Representante> representantes) {
+    public EntidadBeneficiariaDTO(String razonSocial, String tipo, String telefono, Direccion direccion,  ArrayList<RepresentanteDTO> representantes) {
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;
@@ -38,7 +37,7 @@ public class EntidadBeneficiariaDTO {
         return direccion;
     }
 
-    public ArrayList<Representante> getRepresentantes() {
+    public ArrayList<RepresentanteDTO> getRepresentantes() {
         return representantes;
     }
 }

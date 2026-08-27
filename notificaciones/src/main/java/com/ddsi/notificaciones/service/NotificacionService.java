@@ -14,12 +14,11 @@ public class NotificacionService {
     }
 
     public boolean enviar(NotificacionRequestDTO request) {
-        boolean todoOk = true;
         for (ContactoDTO contacto : request.getContactos()) {
             boolean enviado = gestor.enviarMensaje(contacto, request.getMensaje());
-            if (!enviado) todoOk = false;
+            if (enviado) return true;
         }
-        return todoOk;
+        return false;
     }
 
     public boolean validar(NotificacionRequestDTO request) {

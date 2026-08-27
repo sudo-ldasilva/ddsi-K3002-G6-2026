@@ -48,7 +48,7 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         return candidatos;
     }
 
-    private void procesarFila(Map<String, String> fila, ArrayList<Donante> donantesActuales) {
+    private void procesarFila(Map<String, String> fila, ArrayList<Donante> donantesActuales) throws Exception {
         String email = fila.getOrDefault("Email", "").trim();
         Contacto contactoMail = new Contacto(email, "mail");
 
@@ -68,7 +68,7 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         }
     }
 
-    private void actualizarDonante(Donante donante, Map<String, String> fila) {
+    private void actualizarDonante(Donante donante, Map<String, String> fila) throws Exception {
         // No contemplamos que pueda cambiar de Tipo de donante (humano - juridico)
 
         String tipoDoc = fila.getOrDefault("TipoDoc", "").trim();
@@ -93,7 +93,7 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         }
     }
 
-    private Donante construirDonante(Map<String, String> fila) {
+    private Donante construirDonante(Map<String, String> fila) throws Exception {
         String tipoPersona = fila.getOrDefault("TipoPersona", "").trim().toUpperCase();
         String tipoDocStr  = fila.getOrDefault("TipoDoc", "").trim().toUpperCase();
         String nroDoc      = fila.getOrDefault("Documento", "").trim();
@@ -115,7 +115,8 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                         18,
                         Genero.OTRO,
                         null,
-                        null
+                        null,
+                        new ArrayList<>()
                 );
             }
             case "JURIDICA" -> {
@@ -125,7 +126,8 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                         nombre,
                         null,
                         null,
-                        null
+                        null,
+                        new ArrayList<>()
                 );
             }
             default -> {

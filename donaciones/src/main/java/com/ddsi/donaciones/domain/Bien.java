@@ -7,23 +7,27 @@ public class Bien {
     private String foto;
     private Subcategoria subcategoria;
 
-    public Bien(BienDTO dto) {
+    public Bien(BienDTO dto) throws Exception {
+        Subcategoria subcategoria = GestorCategorias.getInstance()
+                                                    .getCategorias()
+                                                    .stream()
+                                                    .flatMap(c -> c.getSubcategorias().stream())
+                                                    .filter(s -> s.getNombre().equals(dto.getSubcategoria().getNombre()))
+                                                    .findFirst()
+                                                    .orElse(null);
+
+        if (subcategoria == null) throw new Exception();
+
         this(
             dto.getDescripcion(),
             dto.getFoto(),
-            GestorCategorias.getInstance()
-                            .getCategorias()
-                            .stream()
-                            .flatMap(c -> c.getSubcategorias().stream())
-                            .filter(s -> s.getNombre().equals(dto.getSubcategoria().getNombre()))
-                            .findFirst()
-                            .orElse(null)
+            subcategoria
         );
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria) throws Exception {
-        if(subcategoria==null) throw new Exception();
-        if(descripcion==null) throw new Exception();
+    public Bien(String descripcion, String foto, Subcategoria subcategoria) /*throws Exception*/ {
+        // if(subcategoria==null) throw new Exception();
+        // if(descripcion==null) throw new Exception();
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import com.ddsi.donaciones.domain.dto.EntidadBeneficiariaDTO;
+import com.ddsi.donaciones.domain.dto.RepresentanteDTO;
 
 public class EntidadBeneficiaria {
 
@@ -17,13 +18,12 @@ public class EntidadBeneficiaria {
     private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
 
     //Constructor
-    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes) throws Exception
-    {
-        if(razonSocial==null) throw new Exception();
-        if(tipo==null) throw new Exception();
-        if(telefono==null) throw new Exception();
-        if(direccion==null) throw new Exception();
-        if(representantes.isEmpty()) throw new Exception();
+    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes) /*throws Exception*/ {
+        // if(razonSocial==null) throw new Exception();
+        // if(tipo==null) throw new Exception();
+        // if(telefono==null) throw new Exception();
+        // if(direccion==null) throw new Exception();
+        // if(representantes.isEmpty()) throw new Exception();
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;
@@ -147,8 +147,8 @@ public class EntidadBeneficiaria {
     }
 
     public EntidadBeneficiariaDTO toDto() {
-        ArrayList<Representante> representantesDTO = representantes.stream().map(r -> new Representante(r.getContacto())).collect(Collectors.toCollection(ArrayList::new));
-        return new EntidadBeneficiariaDTO(razonSocial, tipo, telefono, direccion, representantesDTO);
+        ArrayList<RepresentanteDTO> contactosRepresentantes = representantes.stream().map(r -> new RepresentanteDTO(r.getContacto())).collect(Collectors.toCollection(ArrayList::new));
+        return new EntidadBeneficiariaDTO(razonSocial, tipo, telefono, direccion, contactosRepresentantes);
     }
 
 }

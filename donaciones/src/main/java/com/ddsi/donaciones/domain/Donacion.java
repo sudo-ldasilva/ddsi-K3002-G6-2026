@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.ddsi.donaciones.domain.dto.BienDonadoDTO;
 import com.ddsi.donaciones.domain.dto.DonacionDTO;
 
 public class Donacion {
@@ -20,20 +21,25 @@ public class Donacion {
         Donante donante = GestorDonantes.getInstance().getDonante(dto.getDonante());
         if (donante == null) throw new Exception("Donante no encontrado");
 
+        ArrayList<BienDonado> bienesDonados = new ArrayList<>();
+        for (BienDonadoDTO b : dto.getBienes()) {
+            bienesDonados.add(new BienDonado(b));
+        }
+
         this(
             dto.getDireccionDeposito(),
             donante,
             dto.getDescripcion(),
-            dto.getBienes().stream().map( b -> new BienDonado(b) ).collect(Collectors.toCollection(ArrayList::new)),
+            bienesDonados,
             dto.getFecha()
         );
     }
 
-    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) throws Exception{
-        if(donante==null) throw new Exception();
-        if(descripcion==null) throw new Exception();
-        if(bienesDonados.size()==0) throw new Exception();
-        if(fecha==null) throw new Exception();
+    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) /*throws Exception*/ {
+        // if(donante==null) throw new Exception();
+        // if(descripcion==null) throw new Exception();
+        // if(bienesDonados.size()==0) throw new Exception();
+        // if(fecha==null) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;

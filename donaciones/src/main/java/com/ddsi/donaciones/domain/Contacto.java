@@ -6,9 +6,9 @@ public class Contacto {
     private String direccion;
     private String tipoContacto;
 
-    public Contacto(String direccion, String tipoContacto) throws Exception {
-        if(direccion==null) throw new Exception();
-        if(tipoContacto==null) throw new Exception();
+    public Contacto(String direccion, String tipoContacto) /*throws Exception*/ {
+        // if(direccion==null) throw new Exception();
+        // if(tipoContacto==null) throw new Exception();
         this.direccion = direccion;
         this.tipoContacto = tipoContacto;
     }

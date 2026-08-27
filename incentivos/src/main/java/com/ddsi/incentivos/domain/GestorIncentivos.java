@@ -21,14 +21,21 @@ public class GestorIncentivos {
         this.categorias = new ArrayList<>();
 
         // PARA TESTS
-        // donantes.add(new Donante(
-        //     "email@email.com",
-        //     new Categoria("pepe", new ArrayList<Mision>(Arrays.asList(new MisionCompletitud("Excelente, pero las sillas no se comen... Doná alimentos", 1000, "sillas"))), null),
-        //     0,
-        //     new ArrayList<Insignia>(Arrays.asList(new Insignia(LocalDate.now(), null))),
-        //     true
-        // ));
-        // donantes.add(new Donante("email2@email.com", new Categoria("pepe", new ArrayList<Mision>(), null), 5, new ArrayList<Insignia>(), true));
+        donantes.add(new Donante(
+            "mail@empresa.com",
+            new Categoria("Cat", new ArrayList<Mision>(Arrays.asList(new MisionCompletitud("Tacaño", 5, "cat1"))), null),
+            0,
+            new ArrayList<Insignia>(Arrays.asList(new Insignia(LocalDate.now(), null))),
+            true
+        ));
+        ArrayList<Mision> misiones = new ArrayList<>();
+        misiones.add(new MisionCompletitud("Tremendo", 1, "unidades"));
+        misiones.add(new MisionCompletitud("Buenisimo", 2, "unidades"));
+        misiones.add(new MisionCompletitud("WOW", 5, "unidades"));
+        misiones.add(new MisionCompletitud("QUE EU FAÇO AGORA?", 10, "unidades"));
+        misiones.add(new MisionCompletitud("DEMASIADAS DONACIONES AAAAAAAAAAAAAAAAAAAAAAHHH", 22, "unidades"));
+        misiones.add(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
+        donantes.add(new Donante("email2@email.com", new Categoria("Catt", misiones, null), 5, new ArrayList<Insignia>(), true));
     }
 
     public static GestorIncentivos getInstance() {
