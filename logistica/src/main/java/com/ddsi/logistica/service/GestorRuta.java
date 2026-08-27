@@ -1,7 +1,7 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.*;
-
+import com.ddsi.logistica.service.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -20,6 +20,10 @@ public class GestorRuta {
         ArrayList<Camion> camionesDisponibles = camiones.stream()
                                                         .filter(c -> c.getDisponible())
                                                         .collect(Collectors.toCollection(ArrayList::new));
+
+
+        GeolocalizadorService geolocalizador = new GeolocalizadorService();
+        geolocalizador.geolocalizarDirecciones(donaciones.stream().map(d->d.getDireccionEntidad()).collect(Collectors.toCollection(ArrayList::new)));
 
         ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
         entregasPendientes.addAll(entregas);

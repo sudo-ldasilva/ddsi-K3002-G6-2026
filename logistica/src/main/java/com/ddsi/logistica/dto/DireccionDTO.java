@@ -4,16 +4,27 @@ public class DireccionDTO {
     private float lat;
     private float lon;
 
+    public DireccionDTO() {
+    }
+
     public DireccionDTO(float lat, float lon) {
         this.lat = lat;
         this.lon = lon;
     }
 
-    public float getLatitude() {
+    public float getLat() {
         return lat;
     }
 
     public float getlon() {
         return lon;
+    }
+
+    public void setLat(float lat) {
+        this.lat = lat;
+    }
+
+    public void setLon(float lon) {
+        this.lon = lon;
     }
 }
