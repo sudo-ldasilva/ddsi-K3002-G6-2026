@@ -9,6 +9,12 @@ public class Direccion {
     private float latitud;
     private float longitud;
 
+    public Direccion() { }
+
+    public Direccion(String direccion, String ciudad, String pais) {
+        this(direccion, ciudad, pais , 0, 0);
+    }
+
     public Direccion(String direccion, String ciudad, String pais, float latitud, float longitud) {
         this.direccion = direccion;
         this.ciudad = ciudad;

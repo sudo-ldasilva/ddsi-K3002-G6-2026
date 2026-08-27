@@ -21,7 +21,7 @@ public class Parada {
         return entregas;
     }
 
-    public Direccion getDireccion() {
+    public Direccion obtenerDireccion() {
         if (entregas.isEmpty()) return null;
 
         return entregas.getFirst().getDireccionEntidad();

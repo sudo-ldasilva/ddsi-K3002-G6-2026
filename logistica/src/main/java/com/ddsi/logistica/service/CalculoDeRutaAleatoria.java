@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 
 @Primary
 @Service
-public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy{
+public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
     @Override
     public ArrayList<Ruta> crearRuta(ArrayList<Entrega> entregasPendientes, ArrayList<Camion> camiones) {
         ArrayList<Ruta> rutas = new ArrayList<>();
@@ -30,19 +30,40 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy{
                     volumenTotal = volumenNuevo;
 
                     entregasDelCamion.add(entrega);
-                    entregasPendientes.remove(entrega);
                 }
             }
 
+            for (Entrega entregaCamion : entregasDelCamion) {
+                entregasPendientes.remove(entregaCamion);
+            }
+            System.out.println("ACA LLEGA EN EL ARMADO DE LA RUTA"); // TODO Borrar
+
             if(!entregasDelCamion.isEmpty()) {
-              OptimizadorRutaService optimizador = new OptimizadorRutaService();
-              ArrayList<Direccion> direccionesOptimas = optimizador.ordenOptimo(entregasDelCamion.stream().map(e -> e.getDireccionEntidad()).distinct().collect(Collectors.toCollection(ArrayList::new)));
-              AtomicInteger index = new AtomicInteger(0);
-              ArrayList<Parada> paradas = direccionesOptimas.stream().map(d -> {
-                  ArrayList<Entrega> entregasDireccion = entregasPendientes.stream().filter(e -> e.getDireccionEntidad().equals(d)).collect(Collectors.toCollection(ArrayList::new));
-                  return(new Parada(index.getAndIncrement(), entregasDireccion));
-              }).collect(Collectors.toCollection(ArrayList::new));
-              rutas.add(new Ruta(paradas, camion));
+                OptimizadorRutaService optimizador = new OptimizadorRutaService();
+                System.out.println("Entregas size: " + entregasDelCamion.size()); // TODO Borrar
+                ArrayList<Direccion> direccionesOptimas = optimizador.ordenOptimo(
+                        entregasDelCamion.stream()
+                                         .map(e -> e.getDireccionEntidad())
+                                         .distinct()
+                                         .collect(Collectors.toCollection(ArrayList::new))
+                );
+
+                System.out.println("Direcciones optimas size: " + direccionesOptimas.size()); // TODO Borrar
+
+                AtomicInteger index = new AtomicInteger(0);
+                ArrayList<Parada> paradas = direccionesOptimas.stream()
+                    .map(d -> new Parada(
+                                  index.getAndIncrement(),
+                                  entregasDelCamion.stream()
+                                                    .filter(e -> {
+                                                        System.out.println(e.getDireccionEntidad().getDireccion() + " =?= " + d.getDireccion() + ". Equals: " + e.getDireccionEntidad().equals(d)); // TODO Borrar
+                                                        return e.getDireccionEntidad().equals(d);
+                                                    })
+                                                    .collect(Collectors.toCollection(ArrayList::new))
+                              )
+                    )
+                    .collect(Collectors.toCollection(ArrayList::new));
+                rutas.add(new Ruta(paradas, camion));
             }
 
         }

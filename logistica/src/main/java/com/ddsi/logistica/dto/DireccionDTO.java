@@ -16,7 +16,7 @@ public class DireccionDTO {
         return lat;
     }
 
-    public float getlon() {
+    public float getLon() {
         return lon;
     }
 

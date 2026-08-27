@@ -1,0 +1,50 @@
+info:
+  name: GenerarRutas
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8083/rutas
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "peso": 10,
+          "volumen": 10,
+          "razonSocial": "Pepito",
+          "direccionEntidad": {
+            "direccion": "Saraza 1002",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          },
+          "direccionDeposito": {
+            "direccion": "Mercedes 1951",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          }
+        },
+        {
+          "peso": 30,
+          "volumen": 20,
+          "razonSocial": "Pepita",
+          "direccionEntidad": {
+            "direccion": "Av. Lacarra 1945",
+            "ciudad": "CABA",
+            "pais": "Argentina"
+          },
+          "direccionDeposito": {
+            "direccion": "Mercedes 1951",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          }
+        }
+      ]
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

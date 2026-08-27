@@ -11,9 +11,9 @@ http:
     data: |-
       {
         "patente": "STR4CC14",
-        "capacidadVolumen": 2.0,
-        "capacidadCarga": 3.0,
-        "altura": 4.0,
+        "capacidadVolumen": 200.0,
+        "capacidadCarga": 300.0,
+        "altura": 400.0,
         "disponible": true
       }
   auth: inherit

@@ -32,7 +32,7 @@ public class Ruta {
     }
     public String crearMapa(ArmadoDeMapaStrategy algoritmo) {
         ArrayList<Direccion> direcciones = paradas.stream()
-                .map(Parada::getDireccion)
+                .map(Parada::obtenerDireccion)
                 .collect(Collectors.toCollection(ArrayList::new));
 
         return algoritmo.generarLinkMapa(direcciones.stream().map(d->d.getDireccion()).collect(Collectors.toCollection(ArrayList::new)));

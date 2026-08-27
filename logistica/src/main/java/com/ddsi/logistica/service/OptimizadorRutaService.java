@@ -3,6 +3,8 @@ import com.ddsi.logistica.domain.Direccion;
 import com.ddsi.logistica.dto.ValhallaLocation;
 import com.ddsi.logistica.dto.ValhallaRequest;
 import com.ddsi.logistica.dto.ValhallaResponse;
+
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import java.util.ArrayList;
@@ -18,9 +20,18 @@ public class OptimizadorRutaService {
     }
 
     public ArrayList<Direccion> ordenOptimo(ArrayList<Direccion> direcciones){
-        ValhallaRequest request = new ValhallaRequest(direcciones.stream().map(d->d.toDTO()).collect(Collectors.toCollection(ArrayList::new)), "auto");
+        if (direcciones.size() <= 1) return direcciones;
 
-        ValhallaResponse response = restClient.post().uri("/optimized_route").body(request).retrieve().body(ValhallaResponse.class);
+        ValhallaRequest request = new ValhallaRequest(direcciones.stream()
+                                                                 .map(d->d.toDTO())
+                                                                 .collect(Collectors.toCollection(ArrayList::new)),
+                                                      "auto");
+
+        ValhallaResponse response = restClient.post()
+                                              .uri("/optimized_route")
+                                              .body(request)
+                                              .retrieve()
+                                              .body(new ParameterizedTypeReference<ValhallaResponse>() {});
 
         ArrayList<Direccion> direccionesOrdenadas = new ArrayList<>();
         ArrayList<ValhallaLocation> locations = response.getTrip().getLocations();

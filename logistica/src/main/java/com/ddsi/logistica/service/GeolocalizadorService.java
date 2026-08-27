@@ -26,7 +26,7 @@ public class GeolocalizadorService {
                             .build())
                     .retrieve()
                     .body(new ParameterizedTypeReference<ArrayList<DireccionDTO>>() {});
-            direccion.setLongitud(res.getFirst().getlon());
+            direccion.setLongitud(res.getFirst().getLon());
             direccion.setLatitud(res.getFirst().getLat());
         }
     }

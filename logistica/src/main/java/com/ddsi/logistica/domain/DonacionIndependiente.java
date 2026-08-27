@@ -10,13 +10,19 @@ public class DonacionIndependiente {
     private Direccion direccionEntidad;
     private Direccion direccionDeposito;
 
-    public DonacionIndependiente(float peso, float volumen, String entidad, Direccion direccionEntidad, Direccion direccionDeposito) {
-        this.uuid = UUID.randomUUID();
+    public DonacionIndependiente() { }
+
+    public DonacionIndependiente(UUID uuid, float peso, float volumen, String entidad, Direccion direccionEntidad, Direccion direccionDeposito) {
+        this.uuid = uuid;
         this.peso = peso;
         this.volumen = volumen;
         this.razonSocial = entidad;
         this.direccionEntidad = direccionEntidad;
         this.direccionDeposito = direccionDeposito;
+    }
+
+    public UUID getUUID() {
+        return uuid;
     }
 
     public float getPeso() {

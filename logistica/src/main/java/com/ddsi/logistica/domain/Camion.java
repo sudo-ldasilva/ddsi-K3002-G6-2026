@@ -62,10 +62,12 @@ public class Camion {
     }
 
     private boolean soportaPeso(double pesoEntrega) {
+        System.out.println("Soporta peso: " + (capacidadCarga >= pesoEntrega)); // TODO Borrar
         return this.capacidadCarga >= pesoEntrega;
     }
 
     private boolean soportaVolumen(double volumenEntrega) {
+        System.out.println("Soporta volumen: " + (capacidadVolumen >= volumenEntrega)); // TODO Borrar
         return capacidadVolumen >= volumenEntrega;
     }
 
