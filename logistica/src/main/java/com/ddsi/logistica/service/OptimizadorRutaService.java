@@ -40,7 +40,8 @@ public class OptimizadorRutaService {
         ArrayList<Direccion> direccionesOrdenadas = new ArrayList<>();
         ArrayList<ValhallaLocation> locations = response.getTrip().getLocations();
         for(ValhallaLocation location : locations){
-            direccionesOrdenadas.add(direcciones.get(location.getOriginal_index()));
+            Direccion dir = direcciones.get(location.getOriginal_index());
+            direccionesOrdenadas.add(dir);
         }
 
         return direccionesOrdenadas;

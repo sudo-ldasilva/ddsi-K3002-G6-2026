@@ -115,7 +115,6 @@ public class GestorRuta {
                 ));
             } else {
                 //Si no hay ningún camión donde entre, separa las donaciones para poder armar entregas que entren en camiones
-                System.out.println("SEPARA");
                 ArrayList<ArrayList<DonacionIndependiente>> listasDonaciones = this.separarEntrega(entry.getValue());
                 // Por cada lista de donaciones que separo, construye la entrega
                 for (ArrayList<DonacionIndependiente> lista : listasDonaciones) {
