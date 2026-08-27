@@ -10,11 +10,15 @@ public class CampaniaNecesidadRecurrente {
     private Periodo periodo;
     private ArrayList<CampaniaNecesidadPeriodo> campanias;
     private String descripcion;
-    private Boolean activo;
+    private boolean activo;
     private ArrayList<NecesidadBase> necesidadesBase;
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, Boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
+    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) throws Exception {
+        if(periodo==null) throw new Exception();
+        if(descripcion==null) throw new Exception();
+        if(necesidadesBase.size()==0) throw new Exception();
+        if(entidadBeneficiaria==null) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.periodo = periodo;
         this.campanias = new ArrayList<>();

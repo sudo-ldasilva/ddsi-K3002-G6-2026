@@ -17,8 +17,13 @@ public class EntidadBeneficiaria {
     private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
 
     //Constructor
-    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes)
+    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes) throws Exception
     {
+        if(razonSocial==null) throw new Exception();
+        if(tipo==null) throw new Exception();
+        if(telefono==null) throw new Exception();
+        if(direccion==null) throw new Exception();
+        if(representantes.isEmpty()) throw new Exception();
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;

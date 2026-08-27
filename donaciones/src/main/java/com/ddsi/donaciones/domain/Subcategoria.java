@@ -11,7 +11,10 @@ public class Subcategoria {
         this(dto.getNombre(), dto.getUnidadDeConteo(), c);
     }
 
-    public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) {
+    public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) throws Exception {
+        if(nombre==null) throw new Exception();
+        if(unidadDeConteo==null) throw new Exception();
+        if(categoria==null) throw new Exception();
         this.nombre = nombre;
         this.unidadDeConteo = unidadDeConteo;
         this.categoria = categoria;

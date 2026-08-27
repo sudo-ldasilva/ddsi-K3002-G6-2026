@@ -20,7 +20,8 @@ public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
         this.necesidades = campaniaDto.getNecesidades().stream().map(n -> new NecesidadIndividual(n, this)).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) {
+    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) throws Exception {
+        if(situacionExcepcional==null) throw new Exception();
         super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
         this.situacionExcepcional = situacionExcepcional;
     }

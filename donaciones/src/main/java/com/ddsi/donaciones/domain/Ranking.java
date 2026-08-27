@@ -10,7 +10,8 @@ public class Ranking {
     private String algoritmo;
     private ArrayList<CampaniaNecesidad> campañas;
 
-    public Ranking(String algoritmo, ArrayList<CampaniaNecesidad> campañas) {
+    public Ranking(String algoritmo, ArrayList<CampaniaNecesidad> campañas) throws Exception {
+        if(algoritmo==null) throw new Exception();
         this.algoritmo = algoritmo;
         this.campañas = campañas;
     }

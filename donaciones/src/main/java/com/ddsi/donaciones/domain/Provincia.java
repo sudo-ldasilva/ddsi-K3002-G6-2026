@@ -4,7 +4,9 @@ public class Provincia{
     private String nombre;
     private Pais pais;
 
-    public Provincia(String nombre, Pais pais) {
+    public Provincia(String nombre, Pais pais) throws Exception {
+        if(nombre==null) throw new Exception();
+        if(pais==null) throw new Exception();
         this.nombre = nombre;
         this.pais = pais;
     }

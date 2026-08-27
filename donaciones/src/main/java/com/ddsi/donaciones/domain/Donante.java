@@ -9,7 +9,9 @@ public abstract class Donante {
     protected ArrayList<Contacto> mediosDeContacto;
     protected Documento documento;
 
-    public Donante(String mail, Documento documento) {
+    public Donante(String mail, Documento documento) throws Exception {
+        if(mail==null) throw new Exception();
+        if(documento==null) throw new Exception();
         this.mail = mail;
         this.documento = documento;
 

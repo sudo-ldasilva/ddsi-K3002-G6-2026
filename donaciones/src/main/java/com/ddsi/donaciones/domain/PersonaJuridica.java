@@ -17,7 +17,11 @@ public class PersonaJuridica extends Donante {
         this.setRepresentantes(representantes);
     }
 
-    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<RepresentantePersonaJuridica> representantes) {
+    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<RepresentantePersonaJuridica> representantes) throws Exception {
+        if(razonSocial==null) throw new Exception();
+        if(tipo==null) throw new Exception();
+        if(rubro==null) throw new Exception();
+        if(representantes.isEmpty()) throw new Exception();
         super(mail, documento);
         this.razonSocial = razonSocial;
         this.tipo = tipo;

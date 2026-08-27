@@ -21,7 +21,9 @@ public class Bien {
         );
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria) {
+    public Bien(String descripcion, String foto, Subcategoria subcategoria) throws Exception {
+        if(subcategoria==null) throw new Exception();
+        if(descripcion==null) throw new Exception();
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;
