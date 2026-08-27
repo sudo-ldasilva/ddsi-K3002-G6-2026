@@ -1,0 +1,25 @@
+info:
+  name: Camion POST
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8083/camiones
+  body:
+    type: json
+    data: |-
+      {
+        "patente": "STR4CC14",
+        "capacidadVolumen": 2.0,
+        "capacidadCarga": 3.0,
+        "altura": 4.0,
+        "disponible": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

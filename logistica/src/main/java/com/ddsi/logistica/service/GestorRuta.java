@@ -9,11 +9,38 @@ public class GestorRuta {
     private ArrayList<Ruta> rutas;
     private ArrayList<Camion> camiones;
     private ArrayList<Entrega> entregasPendientes;
+    private static GestorRuta instance = null;
 
-    public GestorRuta(ArrayList<Camion> camiones) {
+    private GestorRuta() {
         this.rutas = new ArrayList<>();
         this.camiones = new ArrayList<>();
         this.entregasPendientes = new ArrayList<>();
+    }
+
+    public static GestorRuta getInstance() {
+        if (instance == null) instance = new GestorRuta();
+        return instance;
+    }
+
+    public ArrayList<Camion> getCamiones() {
+        return camiones;
+    }
+
+    public void agregarCamion(Camion camion) {
+        camiones.add(camion);
+    }
+
+    public Camion buscarCamion(String patente) {
+        return camiones.stream()
+                       .filter(c -> c.getPatente().equals(patente))
+                       .findAny()
+                       .orElse(null);
+    }
+
+    public Camion eliminarCamion(String patente) {
+        Camion camion = this.buscarCamion(patente);
+        if (camion != null) camiones.remove(camion);
+        return camion;
     }
 
     public ArrayList<Ruta> crearRutas(ArrayList<DonacionIndependiente> donaciones) {

@@ -5,14 +5,16 @@ public class Camion {
     private float capacidadVolumen;
     private float capacidadCarga;
     private float altura;
-    private Boolean disponible;
+    private boolean disponible;
 
-    public Camion(String patente, float capacidadVolumen, float capacidadCarga, float altura) {
+    public Camion() { }
+
+    public Camion(String patente, float capacidadVolumen, float capacidadCarga, float altura, boolean disponible) {
         this.patente = patente;
         this.capacidadVolumen = capacidadVolumen;
         this.capacidadCarga = capacidadCarga;
         this.altura = altura;
-        this.disponible = true;
+        this.disponible = disponible;
     }
 
     public String getPatente() {
@@ -29,6 +31,30 @@ public class Camion {
 
     public float getAltura() {
         return altura;
+    }
+
+    public void setPatente(String patente) {
+        this.patente = patente;
+    }
+
+    public void setCapacidadVolumen(float capacidadVolumen) {
+        this.capacidadVolumen = capacidadVolumen;
+    }
+
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public void setCapacidadCarga(float capacidadCarga) {
+        this.capacidadCarga = capacidadCarga;
+    }
+
+    public void setAltura(float altura) {
+        this.altura = altura;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
     }
 
     public boolean getDisponible() {

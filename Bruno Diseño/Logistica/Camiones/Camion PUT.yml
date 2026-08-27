@@ -1,0 +1,25 @@
+info:
+  name: Camion PUT
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:8083/camiones/STR4CC14
+  body:
+    type: json
+    data: |-
+      {
+        "patente": "STR4CC14",
+        "capacidadVolumen": 100.0,
+        "capacidadCarga": 100.0,
+        "altura": 100.0,
+        "disponible": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
