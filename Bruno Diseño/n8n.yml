@@ -1,0 +1,23 @@
+info:
+  name: n8n
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:5678/webhook/10973e82-bed5-4563-9f2f-b2b37f836b00
+  body:
+    type: json
+    data: |-
+      {
+        "user": "Pablito",
+        "badge": "Ultra-donante",
+        "description": "Completaste 10 donaciones. Yupiiiiii"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
