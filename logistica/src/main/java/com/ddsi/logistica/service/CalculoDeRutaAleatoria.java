@@ -36,30 +36,26 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
             for (Entrega entregaCamion : entregasDelCamion) {
                 entregasPendientes.remove(entregaCamion);
             }
-            System.out.println("ACA LLEGA EN EL ARMADO DE LA RUTA"); // TODO Borrar
 
             if(!entregasDelCamion.isEmpty()) {
                 OptimizadorRutaService optimizador = new OptimizadorRutaService();
-                System.out.println("Entregas size: " + entregasDelCamion.size()); // TODO Borrar
                 ArrayList<Direccion> direccionesOptimas = optimizador.ordenOptimo(
+                        entregasDelCamion.getFirst() // Todas comparten el mismo deposito
+                                         .getDireccionDeposito(),
                         entregasDelCamion.stream()
                                          .map(e -> e.getDireccionEntidad())
                                          .distinct()
                                          .collect(Collectors.toCollection(ArrayList::new))
                 );
 
-                System.out.println("Direcciones optimas size: " + direccionesOptimas.size()); // TODO Borrar
-
                 AtomicInteger index = new AtomicInteger(0);
                 ArrayList<Parada> paradas = direccionesOptimas.stream()
                     .map(d -> new Parada(
                                   index.getAndIncrement(),
                                   entregasDelCamion.stream()
-                                                    .filter(e -> {
-                                                        System.out.println(e.getDireccionEntidad().getDireccion() + " =?= " + d.getDireccion() + ". Equals: " + e.getDireccionEntidad().equals(d)); // TODO Borrar
-                                                        return e.getDireccionEntidad().equals(d);
-                                                    })
-                                                    .collect(Collectors.toCollection(ArrayList::new))
+                                                    .filter(e -> e.getDireccionEntidad().equals(d))
+                                                    .collect(Collectors.toCollection(ArrayList::new)),
+                                  d
                               )
                     )
                     .collect(Collectors.toCollection(ArrayList::new));

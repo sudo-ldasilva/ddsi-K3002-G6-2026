@@ -31,10 +31,14 @@ public class Ruta {
         return paradas.getFirst().getEntregas().getFirst().getDireccionDeposito();
     }
     public String crearMapa(ArmadoDeMapaStrategy algoritmo) {
-        ArrayList<Direccion> direcciones = paradas.stream()
-                .map(Parada::obtenerDireccion)
+        for (Parada p : paradas) {
+            System.out.println("Parada: " + p.getDireccion().getDireccion());
+        }
+        ArrayList<String> direcciones = paradas.stream()
+                .map(Parada::getDireccion)
+                .map(Direccion::getDireccion)
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        return algoritmo.generarLinkMapa(direcciones.stream().map(d->d.getDireccion()).collect(Collectors.toCollection(ArrayList::new)));
+        return algoritmo.generarLinkMapa(direcciones);
     }
 }

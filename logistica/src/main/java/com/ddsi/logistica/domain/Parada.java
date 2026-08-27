@@ -5,12 +5,14 @@ import java.util.ArrayList;
 public class Parada {
     private int nroOrden;
     private ArrayList<Entrega> entregas;
+    private Direccion direccion;
     private boolean visitada;
 
-    public Parada(int nroOrden, ArrayList<Entrega> entregas) {
+    public Parada(int nroOrden, ArrayList<Entrega> entregas, Direccion direccion) {
         this.nroOrden = nroOrden;
         this.entregas = entregas;
         this.visitada = false;
+        this.direccion = direccion;
     }
 
     public int getNroOrden() {
@@ -21,10 +23,12 @@ public class Parada {
         return entregas;
     }
 
-    public Direccion obtenerDireccion() {
-        if (entregas.isEmpty()) return null;
+    public Direccion getDireccion() {
+        return direccion;
+    }
 
-        return entregas.getFirst().getDireccionEntidad();
+    public void setDireccion(Direccion direccion) {
+        this.direccion = direccion;
     }
 
     public boolean getVisitada() {

@@ -11,12 +11,12 @@ http:
     data: |-
       [
         {
-          "peso": 10,
-          "volumen": 10,
-          "razonSocial": "Pepito",
+          "peso": 30,
+          "volumen": 20,
+          "razonSocial": "Howards",
           "direccionEntidad": {
-            "direccion": "Saraza 1002",
-            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "direccion": "Av. España 740",
+            "ciudad": "San Pedro",
             "pais": "Argentina"
           },
           "direccionDeposito": {
@@ -26,12 +26,12 @@ http:
           }
         },
         {
-          "peso": 30,
-          "volumen": 20,
-          "razonSocial": "Pepita",
+          "peso": 10,
+          "volumen": 10,
+          "razonSocial": "Pepito",
           "direccionEntidad": {
-            "direccion": "Av. Lacarra 1945",
-            "ciudad": "CABA",
+            "direccion": "Saraza 1002",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
             "pais": "Argentina"
           },
           "direccionDeposito": {

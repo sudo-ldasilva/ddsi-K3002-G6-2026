@@ -1,7 +1,6 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.*;
-import com.ddsi.logistica.service.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -50,7 +49,16 @@ public class GestorRuta {
 
 
         GeolocalizadorService geolocalizador = new GeolocalizadorService();
-        geolocalizador.geolocalizarDirecciones(donaciones.stream().map(d->d.getDireccionEntidad()).collect(Collectors.toCollection(ArrayList::new)));
+        geolocalizador.geolocalizarDirecciones(
+            donaciones.stream()
+                  .map(d->d.getDireccionEntidad())
+                  .collect(Collectors.toCollection(ArrayList::new))
+        );
+        geolocalizador.geolocalizarDirecciones(
+            donaciones.stream()
+                  .map(d->d.getDireccionDeposito())
+                  .collect(Collectors.toCollection(ArrayList::new))
+        );
 
         ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
         entregasPendientes.addAll(entregas);
@@ -60,6 +68,13 @@ public class GestorRuta {
 
         rutas.addAll(rutasNuevas);
         return rutasNuevas;
+    }
+
+    public Ruta buscarRuta(UUID uuid) {
+        return rutas.stream()
+                    .filter(r -> r.getUUID().equals(uuid))
+                    .findAny()
+                    .orElse(null);
     }
 
     private ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) throws Exception {
@@ -76,7 +91,6 @@ public class GestorRuta {
 
         for (Map.Entry<Direccion, ArrayList<DonacionIndependiente>> entry : grupos.entrySet()) {
             //Si todas las donaciones entran en algun camion, arma la entrega
-            System.out.println("Entrega? " + this.entraEnAlgunCamion(entry.getValue())); // TODO Borrar
             if (this.entraEnAlgunCamion(entry.getValue())) {
                 entregas.add(new Entrega(
                     entry.getValue(),
@@ -112,7 +126,6 @@ public class GestorRuta {
         listasDonaciones.add(donaciones);
 
         while (listasDonaciones.stream().anyMatch(ld -> !this.entraEnAlgunCamion(ld))) { //Mientras haya listas de donaciones que no entren en un camion, las divide en dos (solo las que no pueden entrar en un camion)
-            System.out.println("WHILE SEPARA"); // TODO Borrar
             if (listasDonaciones.size() == donaciones.size()) { // En caso que ninguna donación entre en ningún camión
                 throw new Exception(); // "No hay camiones que puedan llevar las donaciones"
             }

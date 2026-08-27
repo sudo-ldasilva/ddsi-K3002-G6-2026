@@ -2,7 +2,7 @@ package com.ddsi.logistica.domain;
 
 import java.util.ArrayList;
 
-public class ArmadoDeMapaGoogleMaps {
+public class ArmadoDeMapaGoogleMaps implements ArmadoDeMapaStrategy {
 
     public String generarLinkMapa(ArrayList<String> direcciones) {
         StringBuilder url = new StringBuilder("https://www.google.com/maps/dir/");

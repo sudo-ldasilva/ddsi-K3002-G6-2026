@@ -19,8 +19,12 @@ public class OptimizadorRutaService {
         this.restClient = RestClient.builder().baseUrl("https://valhalla1.openstreetmap.de/").build();
     }
 
-    public ArrayList<Direccion> ordenOptimo(ArrayList<Direccion> direcciones){
-        if (direcciones.size() <= 1) return direcciones;
+    public ArrayList<Direccion> ordenOptimo(Direccion base, ArrayList<Direccion> destinos){
+        ArrayList<Direccion> direcciones = new ArrayList<>();
+        direcciones.add(base);
+        direcciones.addAll(destinos);
+
+        if (direcciones.size() <= 2) return direcciones;
 
         ValhallaRequest request = new ValhallaRequest(direcciones.stream()
                                                                  .map(d->d.toDTO())
