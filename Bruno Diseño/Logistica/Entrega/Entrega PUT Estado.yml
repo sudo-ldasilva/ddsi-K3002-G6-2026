@@ -1,0 +1,18 @@
+info:
+  name: Entrega PUT Estado
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:8083/entregas/7511f7fe-dc2c-4051-b59c-d2fa54c194fa/estado
+  body:
+    type: json
+    data: '"ENTREGADA"'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

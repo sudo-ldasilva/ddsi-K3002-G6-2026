@@ -7,18 +7,25 @@ import java.util.stream.Collectors;
 public class GestorRuta {
     private ArrayList<Ruta> rutas;
     private ArrayList<Camion> camiones;
-    private ArrayList<Entrega> entregasPendientes;
+    private ArrayList<Entrega> entregas;
     private static GestorRuta instance = null;
 
     private GestorRuta() {
         this.rutas = new ArrayList<>();
         this.camiones = new ArrayList<>();
-        this.entregasPendientes = new ArrayList<>();
+        this.entregas= new ArrayList<>();
     }
 
     public static GestorRuta getInstance() {
         if (instance == null) instance = new GestorRuta();
         return instance;
+    }
+
+    public Entrega buscarEntrega(UUID uuid) {
+        return entregas.stream()
+                       .filter(c -> c.getUUID().equals(uuid))
+                       .findAny()
+                       .orElse(null);
     }
 
     public ArrayList<Camion> getCamiones() {
@@ -61,13 +68,19 @@ public class GestorRuta {
         );
 
         ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
-        entregasPendientes.addAll(entregas);
+        this.entregas.addAll(entregas);
 
         CalculoDeRutaAleatoria algoritmo = new CalculoDeRutaAleatoria();
-        ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(entregasPendientes, camionesDisponibles);
+        ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(obtenerEntregasPendientes(), camionesDisponibles);
 
         rutas.addAll(rutasNuevas);
         return rutasNuevas;
+    }
+
+    public ArrayList<Entrega> obtenerEntregasPendientes() {
+        return entregas.stream()
+                       .filter(e -> e.getEstado().equals(Estado.PENDIENTE))
+                       .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public Ruta buscarRuta(UUID uuid) {

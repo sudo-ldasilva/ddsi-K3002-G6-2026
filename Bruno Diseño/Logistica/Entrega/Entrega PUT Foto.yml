@@ -1,0 +1,18 @@
+info:
+  name: Entrega PUT Foto
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://localhost:8083/entregas/7511f7fe-dc2c-4051-b59c-d2fa54c194fa/foto
+  body:
+    type: text
+    data: https://http.cat/images/403.jpg
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
