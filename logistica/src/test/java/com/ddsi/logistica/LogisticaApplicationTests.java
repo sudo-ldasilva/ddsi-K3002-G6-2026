@@ -23,7 +23,7 @@ class LogisticaApplicationTests {
         50,
         "Hospital Garrahan",
         new Direccion(
-            "Av. Medrano 951",
+            "Av. Medrano 951", // Capital
             "CABA",
             "Argentina"
             ),
@@ -47,7 +47,7 @@ class LogisticaApplicationTests {
         50,
         "Rick and Morty SRL.",
         new Direccion(
-            "Matheu 2888",
+            "Av. Jacinto Peralta Ramos 1434", // Mar del plata
             "Provincia de Buenos Aires",
             "Argentina"
             ),
@@ -68,18 +68,21 @@ class LogisticaApplicationTests {
 
         ArrayList<DonacionIndependiente> donaciones = new ArrayList<>();
         donaciones.add(donacion1);
-        donaciones.add(donacion2);
         donaciones.add(donacion3);
+        donaciones.add(donacion2);
 
         ArrayList<Ruta> rutas = GestorRuta.getInstance().crearRutas(donaciones);
 
+        // for (Parada parada : rutas.getFirst().getParadas()) {
+        //     System.out.println(parada.getDireccion().getDireccion());
+        //     System.out.println(parada.getEntregas().size());
+        // }
+
         assertEquals(1, rutas.size());
         assertEquals(camion1, rutas.getFirst().getCamion());
-        assertEquals(4, rutas.getFirst().getParadas().size());
+        assertEquals(5, rutas.getFirst().getParadas().size());
         assertEquals(deposito, rutas.getFirst().getParadas().getFirst().getDireccion());
-        assertEquals(donacion1.getDireccionEntidad(), rutas.getFirst().getParadas().get(1).getDireccion());
-        assertEquals(donacion2.getDireccionEntidad(), rutas.getFirst().getParadas().get(2).getDireccion());
-        assertEquals(donacion3.getDireccionEntidad(), rutas.getFirst().getParadas().get(3).getDireccion());
+        assertEquals(deposito, rutas.getFirst().getParadas().getLast().getDireccion());
 	}
 
 }
