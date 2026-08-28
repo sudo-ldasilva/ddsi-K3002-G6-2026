@@ -34,11 +34,11 @@ public class CampaniaNecesidadRecurrente {
         );
     }
 
-    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) /* throws Exception */ {
-        // if(periodo==null) throw new Exception();
-        // if(descripcion==null) throw new Exception();
-        // if(necesidadesBase.size()==0) throw new Exception();
-        // if(entidadBeneficiaria==null) throw new Exception();
+    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) throws Exception {
+        if(periodo==null) throw new Exception();
+        if(descripcion==null) throw new Exception();
+        if(necesidadesBase.size()==0) throw new Exception();
+        if(entidadBeneficiaria==null) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.periodo = periodo;
         this.campanias = new ArrayList<>();

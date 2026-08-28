@@ -15,9 +15,9 @@ public abstract class CampaniaNecesidad {
     LocalDate fechaInicio;
     String descripcion;
 
-    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, LocalDate fechaInicio) /*throws Exception*/ {
-        // if(descripcion==null) throw new Exception();
-        // if(necesidades.size()==0) throw new Exception();
+    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, LocalDate fechaInicio) throws Exception{
+        if(descripcion==null) throw new Exception();
+        if(necesidades.size()==0) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.necesidades = necesidades;
         this.entidadBeneficiaria = entidadBeneficiaria;

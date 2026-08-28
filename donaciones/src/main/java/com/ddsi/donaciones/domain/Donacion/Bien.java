@@ -30,9 +30,11 @@ public class Bien {
         );
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) /*throws Exception*/ {
-        // if(subcategoria==null) throw new Exception();
-        // if(descripcion==null) throw new Exception();
+    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) throws Exception {
+        if(subcategoria==null) throw new Exception();
+        if(descripcion==null) throw new Exception();
+        if(peso<=0) throw new Exception();
+        if(volumen<=0) throw new Exception();
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;

@@ -22,10 +22,11 @@ public class DonacionEstadoController {
     @PutMapping
     public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) {
         DonacionIndependiente donacion = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuid);
-        if (estado == null) return ResponseEntity.status(404).body(null);
-
-        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
-
-        return ResponseEntity.status(200).body(donacion.toDto());
+        try{
+            donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
+            return ResponseEntity.status(200).body(donacion.toDto());
+        } catch (Exception e){
+            return ResponseEntity.status(404).body(null);
+        }
     }
 }

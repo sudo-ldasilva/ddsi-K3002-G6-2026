@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 public class SegmentacionDonacionesScheduler {
     @Scheduled(cron="0 0 0 * * *")
     public void segmentarDonaciones(){
-        GestorDonaciones.getInstance().segmentarDonaciones();
+        try {
+            GestorDonaciones.getInstance().segmentarDonaciones();
+        } catch (Exception e) {}
     }
 }

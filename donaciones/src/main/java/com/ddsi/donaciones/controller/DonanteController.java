@@ -69,10 +69,15 @@ public class DonanteController {
 
     @PostMapping("/juridicos")
     public ResponseEntity<PersonaJuridicaDTO> crearJuridico(@RequestBody PersonaJuridicaDTO donante) {
-        PersonaJuridica pj = new PersonaJuridica(donante);
-        // TODO GestorDonantes.getInstance().registrarDonante(pj);
-        GestorDonantes.getInstance().registrarDonanteSinNotificar(pj);
-        return ResponseEntity.status(201).body(pj.toDTO());
+        try{
+            PersonaJuridica pj = new PersonaJuridica(donante);
+
+            // TODO GestorDonantes.getInstance().registrarDonante(pj);
+            GestorDonantes.getInstance().registrarDonanteSinNotificar(pj);
+            return ResponseEntity.status(201).body(pj.toDTO());
+        } catch (Exception e){
+            return ResponseEntity.status(400).body(null);
+        }
     }
 
     @PutMapping("/humanos/{mail}")
@@ -101,19 +106,24 @@ public class DonanteController {
     public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
 
-        if ( donante == null ) return ResponseEntity.status(404).body(null);
-        if ( !(donante instanceof PersonaJuridica) ) return ResponseEntity.status(400).body(null);
+        try {
+            if ( !(donante instanceof PersonaJuridica) ) return ResponseEntity.status(400).body(null);
 
-        PersonaJuridica juridica = (PersonaJuridica) donante;
+            PersonaJuridica juridica = (PersonaJuridica) donante;
 
-        juridica.setMediosDeContacto(cambios.getMediosDeContacto());
-        juridica.setDocumento(cambios.getDocumento());
-        juridica.setRazonSocial(cambios.getRazonSocial());
-        juridica.setTipo(cambios.getTipo());
-        juridica.setRubro(cambios.getRubro());
-        juridica.setRepresentantes(cambios.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), juridica)).collect(Collectors.toCollection(ArrayList::new)));
+            juridica.setMediosDeContacto(cambios.getMediosDeContacto());
+            juridica.setDocumento(cambios.getDocumento());
+            juridica.setRazonSocial(cambios.getRazonSocial());
+            juridica.setTipo(cambios.getTipo());
+            juridica.setRubro(cambios.getRubro());
+            juridica.setRepresentantes(cambios.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), juridica)).collect(Collectors.toCollection(ArrayList::new)));
 
-        return ResponseEntity.status(201).body(juridica.toDTO());
+            return ResponseEntity.status(201).body(juridica.toDTO());
+        } catch (Exception e){
+            return ResponseEntity.status(404).body(null);
+        }
+
+
     }
 
     @DeleteMapping("/{mail}")

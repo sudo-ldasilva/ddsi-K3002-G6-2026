@@ -60,14 +60,28 @@ public class EntidadBeneficiariaController{
     @PutMapping("/{telefono}")
     public ResponseEntity<EntidadBeneficiariaDTO> actualizarEntidadBeneficiaria(@PathVariable String telefono, @RequestBody EntidadBeneficiariaDTO entidadCambiada){
         EntidadBeneficiaria entidadRegistrada = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
-        if (entidadRegistrada == null) return ResponseEntity.status(404).body(null);
 
-        entidadRegistrada.setRazonSocial(entidadCambiada.getRazonSocial());
-        entidadRegistrada.setTipo(entidadCambiada.getTipo());
-        entidadRegistrada.setDireccion(entidadCambiada.getDireccion());
-        entidadRegistrada.setRepresentantes(entidadCambiada.getRepresentantes().stream().map(r -> new RepresentanteEntidadBeneficiaria(r.getContacto(), entidadRegistrada)).collect(Collectors.toCollection(ArrayList::new)));
+        try{
+            if (entidadRegistrada == null) return ResponseEntity.status(404).body(null);
 
-        return ResponseEntity.status(201).body(entidadRegistrada.toDto());
+            entidadRegistrada.setRazonSocial(entidadCambiada.getRazonSocial());
+            entidadRegistrada.setTipo(entidadCambiada.getTipo());
+            entidadRegistrada.setDireccion(entidadCambiada.getDireccion());
+            entidadRegistrada.setRepresentantes(entidadCambiada.getRepresentantes().stream().map(r -> {
+                try{
+                    return new RepresentanteEntidadBeneficiaria(r.getContacto(), entidadRegistrada);
+                } catch (Exception e){
+                    throw new RuntimeException();
+                }
+            }).collect(Collectors.toCollection(ArrayList::new)));
+
+            return ResponseEntity.status(201).body(entidadRegistrada.toDto());
+        }catch (Exception e){
+            return ResponseEntity.status(400).body(null);
+        }
+
+
+
     }
 
     @DeleteMapping("/{telefono}")

@@ -18,12 +18,17 @@ public class DebuggingController {
 
     @PostMapping("/donaciones/segmentar")
     public ResponseEntity<ArrayList<DonacionIndependienteDTO>> segmentate() {
-        ArrayList<DonacionIndependiente> dis = GestorDonaciones.getInstance().segmentarDonaciones();
-        return ResponseEntity.status(200).body(
-            dis.stream()
-               .map(d -> d.toDto())
-               .collect(Collectors.toCollection(ArrayList::new))
-        );
+        try {
+            ArrayList<DonacionIndependiente> dis = GestorDonaciones.getInstance().segmentarDonaciones();
+            return ResponseEntity.status(200).body(
+                    dis.stream()
+                            .map(d -> d.toDto())
+                            .collect(Collectors.toCollection(ArrayList::new))
+            );
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+
     }
 
 }

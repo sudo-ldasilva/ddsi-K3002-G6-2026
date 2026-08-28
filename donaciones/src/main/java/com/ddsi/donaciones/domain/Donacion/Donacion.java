@@ -38,11 +38,11 @@ public class Donacion {
         );
     }
 
-    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) /*throws Exception*/ {
-        // if(donante==null) throw new Exception();
-        // if(descripcion==null) throw new Exception();
-        // if(bienesDonados.size()==0) throw new Exception();
-        // if(fecha==null) throw new Exception();
+    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) throws Exception {
+        if(donante==null) throw new Exception();
+        if(descripcion==null) throw new Exception();
+        if(bienesDonados.size()==0) throw new Exception();
+        if(fecha==null) throw new Exception();
         this.uuid = UUID.randomUUID();
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;

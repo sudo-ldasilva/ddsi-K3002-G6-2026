@@ -22,12 +22,12 @@ public class EntidadBeneficiaria {
     private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
 
     //Constructor
-    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes) /*throws Exception*/ {
-        // if(razonSocial==null) throw new Exception();
-        // if(tipo==null) throw new Exception();
-        // if(telefono==null) throw new Exception();
-        // if(direccion==null) throw new Exception();
-        // if(representantes.isEmpty()) throw new Exception();
+    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes) throws Exception {
+        if(razonSocial==null) throw new Exception();
+        if(tipo==null) throw new Exception();
+        if(telefono==null) throw new Exception();
+        if(direccion==null) throw new Exception();
+        if(representantes.isEmpty()) throw new Exception();
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;
@@ -39,7 +39,7 @@ public class EntidadBeneficiaria {
     }
 
     //Constructor
-    public EntidadBeneficiaria(EntidadBeneficiariaDTO dto) {
+    public EntidadBeneficiaria(EntidadBeneficiariaDTO dto) throws Exception {
         this(dto.getRazonSocial(), dto.getTipo(), dto.getTelefono(), dto.getDireccion(), null);
         ArrayList<RepresentanteEntidadBeneficiaria> representantes = dto.getRepresentantes().stream().map(r -> new RepresentanteEntidadBeneficiaria(r.getContacto(), this)).collect(Collectors.toCollection(ArrayList::new));
         this.setRepresentantes(representantes);

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,167 +54,182 @@ import com.ddsi.donaciones.service.AlgoritmoCompatibilidadSemantica;
 @SpringBootTest
 class DonacionesApplicationTests {
 
-    public PersonaHumana donantePostCarga = new PersonaHumana(
-        "agustinaálvarez4201@contacto.ar",
-        new Documento(TipoDocumento.DNI, "35489439"),
-        "Agustina Álvarez",
-        89,
-        Genero.NOBINARIO,
-        new Direccion(
-            "Sarasa",
-            "Chamuyo",
-            "Verso",
-            "-5000",
-            "4B",
-            new Ciudad(
-                "CABA",
-                new Provincia(
-                    "CABA",
-                    new Pais(
-                        "Argentina"
-                    )
-                )
-            )
-        ),
-        new Contacto("+54 11 4491-1851", "mail"),
-        new ArrayList<>()
-    );
-
-    public PersonaHumana donantePrevioACarga = new PersonaHumana(
-        "agustinaálvarez4201@contacto.ar",
-        new Documento(TipoDocumento.LIBRETA_CIVICA, "123456"),
-        "Roberto Gonzalez Del Monte Carlo",
-        89,
-        Genero.NOBINARIO,
-        new Direccion(
-            "Sarasa",
-            "Chamuyo",
-            "Verso",
-            "-5000",
-            "4B",
-            new Ciudad(
-                "CABA",
-                new Provincia(
-                    "CABA",
-                    new Pais(
-                        "Argentina"
-                    )
-                )
-            )
-        ),
-        new Contacto("+5495353456", "mail"),
-        new ArrayList<>()
-    );
-    int donantePosicionCSV = 4621;
-
-    EntidadBeneficiaria pepito = new EntidadBeneficiaria(
-        "Pepito S.R.L.",
-        "algo",
-        "11 11112222",
-        new Direccion(
-            "Saraza",
-            "Vegetta",
-            "Willyrex",
-            "777",
-            "S06",
-            new Ciudad(
-                "CABA",
-                new Provincia(
-                    "CABA",
-                    new Pais("Argentina")
-                )
-            )
-        ),
-        new ArrayList<>()
-    );
-
-    EntidadBeneficiaria pepita = new EntidadBeneficiaria(
-        "Pepita S.R.L.",
-        "alga",
-        "11 11112223",
-        new Direccion(
-            "Saraza",
-            "Vegetta",
-            "Willyrexa",
-            "777",
-            "S06",
-            new Ciudad(
-                "CABA",
-                new Provincia(
-                    "CABA",
-                    new Pais("Argentina")
-                )
-            )
-        ),
-        new ArrayList<>()
-    );
-
-    Donante donante = new PersonaHumana(
-        "stonko@mail.com",
-        new Documento(
-            TipoDocumento.DNI,
-            "0606456"
-        ),
-        "Luciano Stonko",
-        102,
-        Genero.NOBINARIO,
-        new Direccion(
-            "Sarasa",
-            "Chamuyo",
-            "Verso",
-            "5000",
-            "4B",
-            new Ciudad(
-                "CABA",
-                new Provincia(
-                    "CABA",
-                    new Pais(
-                        "Argentina"
-                    )
-                )
-            )
-        ),
-        new Contacto(
-            "549155548487",
-            "telefono"
-        ),
-        new ArrayList<>()
-    );
-    Subcategoria mesa = new Subcategoria("Mesa", "unidad", new Categoria("Mueble", new ArrayList<>(), false, false));
-    Bien mesaBien = new Bien("Mesa xd", "", mesa, 10, 1);
-    Donacion donacion = new Donacion(
-        new Direccion(
-            "Ohm",
-            "Ampere",
-            "Volt",
-            "2500",
-            "4B",
-            new Ciudad(
-                "CABA",
-                new Provincia(
-                    "CABA",
-                    new Pais(
-                        "Argentina"
-                    )
-                )
-            )
-        ),
-        donante,
-        "Tocá madera",
-        new ArrayList<BienDonado>(Arrays.asList(new BienDonado(10, mesaBien))),
-        LocalDate.now()
-    );
-
-    NecesidadIndividual necesidadPepita = new NecesidadIndividual(mesaBien, 10, null);
-    CampaniaNecesidadExtraordinaria campañaPepita = new CampaniaNecesidadExtraordinaria(pepita, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepita)), "Tengo hambre", LocalDate.of(2026, 8, 20));
-    NecesidadIndividual necesidadPepito = new NecesidadIndividual(mesaBien, 10, null);
-    CampaniaNecesidadExtraordinaria campañaPepito = new CampaniaNecesidadExtraordinaria(pepito, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepito)), "Tengo sueño", LocalDate.of(2026, 8, 10));
+    PersonaHumana donantePostCarga;
+    PersonaHumana donantePrevioACarga;
+    int donantePosicionCSV;
+    EntidadBeneficiaria pepito;
+    EntidadBeneficiaria pepita;
+    Donante donante;
+    Subcategoria mesa;
+    Bien mesaBien;
+    Donacion donacion;
+    NecesidadIndividual necesidadPepita;
+    CampaniaNecesidadExtraordinaria campañaPepita;
+    NecesidadIndividual necesidadPepito;
+    CampaniaNecesidadExtraordinaria campañaPepito;
 
     @BeforeEach
-    public void limpiarDonantes() {
+    public void limpiarDonantes() throws Exception {
         GestorDonantes.getInstance().dropDonantes();
         GestorDonaciones.getInstance().dropDonaciones();
         GestorEntidadesBeneficiarias.getInstance().dropEntidadesBeneficiarias();
+
+        donantePostCarga = new PersonaHumana(
+                "agustinaálvarez4201@contacto.ar",
+                new Documento(TipoDocumento.DNI, "35489439"),
+                "Agustina Álvarez",
+                89,
+                Genero.NOBINARIO,
+                new Direccion(
+                        "Sarasa",
+                        "Chamuyo",
+                        "Verso",
+                        "-5000",
+                        "4B",
+                        new Ciudad(
+                                "CABA",
+                                new Provincia(
+                                        "CABA",
+                                        new Pais(
+                                                "Argentina"
+                                        )
+                                )
+                        )
+                ),
+                new Contacto("+54 11 4491-1851", "mail"),
+                new ArrayList<>()
+        );
+
+        donantePrevioACarga = new PersonaHumana(
+                "agustinaálvarez4201@contacto.ar",
+                new Documento(TipoDocumento.LIBRETA_CIVICA, "123456"),
+                "Roberto Gonzalez Del Monte Carlo",
+                89,
+                Genero.NOBINARIO,
+                new Direccion(
+                        "Sarasa",
+                        "Chamuyo",
+                        "Verso",
+                        "-5000",
+                        "4B",
+                        new Ciudad(
+                                "CABA",
+                                new Provincia(
+                                        "CABA",
+                                        new Pais(
+                                                "Argentina"
+                                        )
+                                )
+                        )
+                ),
+                new Contacto("+5495353456", "mail"),
+                new ArrayList<>()
+        );
+        donantePosicionCSV = 4621;
+
+        pepito = new EntidadBeneficiaria(
+                "Pepito S.R.L.",
+                "algo",
+                "11 11112222",
+                new Direccion(
+                        "Saraza",
+                        "Vegetta",
+                        "Willyrex",
+                        "777",
+                        "S06",
+                        new Ciudad(
+                                "CABA",
+                                new Provincia(
+                                        "CABA",
+                                        new Pais("Argentina")
+                                )
+                        )
+                ),
+                new ArrayList<>()
+        );
+
+        pepita = new EntidadBeneficiaria(
+                "Pepita S.R.L.",
+                "alga",
+                "11 11112223",
+                new Direccion(
+                        "Saraza",
+                        "Vegetta",
+                        "Willyrexa",
+                        "777",
+                        "S06",
+                        new Ciudad(
+                                "CABA",
+                                new Provincia(
+                                        "CABA",
+                                        new Pais("Argentina")
+                                )
+                        )
+                ),
+                new ArrayList<>()
+        );
+
+        donante = new PersonaHumana(
+                "stonko@mail.com",
+                new Documento(
+                        TipoDocumento.DNI,
+                        "0606456"
+                ),
+                "Luciano Stonko",
+                102,
+                Genero.NOBINARIO,
+                new Direccion(
+                        "Sarasa",
+                        "Chamuyo",
+                        "Verso",
+                        "5000",
+                        "4B",
+                        new Ciudad(
+                                "CABA",
+                                new Provincia(
+                                        "CABA",
+                                        new Pais(
+                                                "Argentina"
+                                        )
+                                )
+                        )
+                ),
+                new Contacto(
+                        "549155548487",
+                        "telefono"
+                ),
+                new ArrayList<>()
+        );
+        mesa = new Subcategoria("Mesa", "unidad", new Categoria("Mueble", new ArrayList<>(), false, false));
+        mesaBien = new Bien("Mesa xd", "", mesa, 10, 1);
+        donacion = new Donacion(
+                new Direccion(
+                        "Ohm",
+                        "Ampere",
+                        "Volt",
+                        "2500",
+                        "4B",
+                        new Ciudad(
+                                "CABA",
+                                new Provincia(
+                                        "CABA",
+                                        new Pais(
+                                                "Argentina"
+                                        )
+                                )
+                        )
+                ),
+                donante,
+                "Tocá madera",
+                new ArrayList<BienDonado>(Arrays.asList(new BienDonado(10, mesaBien))),
+                LocalDate.now()
+        );
+
+        necesidadPepita = new NecesidadIndividual(mesaBien, 10, null);
+        campañaPepita = new CampaniaNecesidadExtraordinaria(pepita, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepita)), "Tengo hambre", LocalDate.of(2026, 8, 20));
+        necesidadPepito = new NecesidadIndividual(mesaBien, 10, null);
+        campañaPepito = new CampaniaNecesidadExtraordinaria(pepito, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepito)), "Tengo sueño", LocalDate.of(2026, 8, 10));
+
     }
 
     @Test

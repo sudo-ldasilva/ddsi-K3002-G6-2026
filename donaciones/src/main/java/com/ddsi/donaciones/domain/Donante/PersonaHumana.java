@@ -13,12 +13,12 @@ public class PersonaHumana extends Donante{
     private Direccion direccion;
     private Contacto medioPredeterminado;
 
-    public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) /* throws Exception */ {
-        // if(nombreYApellido==null) throw new Exception();
-        // if(edad<=0) throw new Exception();
-        // if(medioPredeterminado==null) throw new Exception();
-        // if(direccion==null) throw new Exception();
-        // if(genero==null) throw new Exception();
+    public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) throws Exception {
+        if(nombreYApellido==null) throw new Exception();
+        if(edad<=0) throw new Exception();
+        if(medioPredeterminado==null) throw new Exception();
+        if(direccion==null) throw new Exception();
+        if(genero==null) throw new Exception();
         super(mail, documento, mediosDeContacto);
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
