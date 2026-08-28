@@ -5,9 +5,15 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.*;
-import com.ddsi.donaciones.domain.dto.DonacionIndependienteDTO;
-import com.ddsi.donaciones.domain.dto.DonacionesPorMailDTO;
+import com.ddsi.donaciones.domain.Donacion.BienDonado;
+import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
+import com.ddsi.donaciones.domain.Donacion.Donacion;
+import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
+import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
+import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
+import com.ddsi.donaciones.service.GestorDonaciones;
+import com.ddsi.donaciones.service.GestorDonantes;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,8 +24,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.ddsi.donaciones.domain.dto.BienDonadoDTO;
-import com.ddsi.donaciones.domain.dto.DonacionDTO;
+import com.ddsi.donaciones.dto.BienDonadoDTO;
+import com.ddsi.donaciones.dto.DonacionDTO;
 
 @RestController
 @RequestMapping("/donaciones")

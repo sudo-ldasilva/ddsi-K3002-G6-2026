@@ -3,8 +3,12 @@ package com.ddsi.donaciones.controller;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.ddsi.donaciones.domain.*;
-import com.ddsi.donaciones.domain.dto.DonacionIndependienteDTO;
+import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
+import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
+import com.ddsi.donaciones.service.GestorDonaciones;
+import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
+import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;

@@ -1,12 +1,13 @@
 package com.ddsi.donaciones.service;
 
-import com.ddsi.donaciones.domain.Contacto;
-import com.ddsi.donaciones.domain.dto.NotificacionRequestDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.http.MediaType;
 
 import java.util.ArrayList;
+
+import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.dto.NotificacionRequestDTO;
 
 @Service
 public class NotificacionDispatcherService {
@@ -20,8 +21,8 @@ public class NotificacionDispatcherService {
 
     public void notificar(ArrayList<Contacto> contactos, String mensaje) {
         NotificacionRequestDTO request = new NotificacionRequestDTO(
-                contactos,
-                mensaje
+            contactos,
+            mensaje
         );
 
         restClient

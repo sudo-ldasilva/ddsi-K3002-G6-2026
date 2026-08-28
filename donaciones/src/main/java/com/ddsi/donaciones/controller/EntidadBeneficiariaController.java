@@ -4,8 +4,16 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.*;
-import com.ddsi.donaciones.domain.dto.*;
+import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
+import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadExtraordinaria;
+import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadRecurrente;
+import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
+import com.ddsi.donaciones.domain.Representante.RepresentanteEntidadBeneficiaria;
+import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
+import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
+import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
+import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;

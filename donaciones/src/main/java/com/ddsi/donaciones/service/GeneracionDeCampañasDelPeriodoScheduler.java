@@ -2,8 +2,7 @@ package com.ddsi.donaciones.service;
 
 import org.springframework.scheduling.annotation.Scheduled;
 
-import com.ddsi.donaciones.domain.EntidadBeneficiaria;
-import com.ddsi.donaciones.domain.GestorEntidadesBeneficiarias;
+import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 
 public class GeneracionDeCampañasDelPeriodoScheduler {
 

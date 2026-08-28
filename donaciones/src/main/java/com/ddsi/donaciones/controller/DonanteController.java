@@ -3,8 +3,17 @@ package com.ddsi.donaciones.controller;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.*;
-import com.ddsi.donaciones.domain.dto.*;
+import com.ddsi.donaciones.domain.Donante.Donante;
+import com.ddsi.donaciones.domain.Donante.PersonaHumana;
+import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
+import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Representante.RepresentantePersonaJuridica;
+import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
+import com.ddsi.donaciones.dto.DonanteDTO;
+import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
+import com.ddsi.donaciones.service.GestorDonaciones;
+import com.ddsi.donaciones.service.GestorDonantes;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
