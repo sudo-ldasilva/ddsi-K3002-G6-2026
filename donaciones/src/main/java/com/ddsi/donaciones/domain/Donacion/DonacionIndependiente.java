@@ -81,6 +81,14 @@ public class DonacionIndependiente {
         comprobante.cargarFoto(foto);
     }
 
+    public double pesoTotal() {
+        return bienes.stream().mapToDouble(b -> b.pesoTotal()).sum();
+    }
+
+    public double volumenTotal() {
+        return bienes.stream().mapToDouble(b -> b.volumenTotal()).sum();
+    }
+
     public DonacionIndependienteDTO toDto() {
         return new DonacionIndependienteDTO(uuid, subcategoria.getNombre(), donacion.getDonante().getMail(), bienes.size(), historialEstados.getLast().getEstado(), fechaCreacion, comprobante);
     }

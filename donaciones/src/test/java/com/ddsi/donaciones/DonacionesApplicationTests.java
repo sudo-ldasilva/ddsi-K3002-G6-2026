@@ -180,7 +180,7 @@ class DonacionesApplicationTests {
         new ArrayList<>()
     );
     Subcategoria mesa = new Subcategoria("Mesa", "unidad", new Categoria("Mueble", new ArrayList<>(), false, false));
-    Bien mesaBien = new Bien("Mesa xd", "", mesa);
+    Bien mesaBien = new Bien("Mesa xd", "", mesa, 10, 1);
     Donacion donacion = new Donacion(
         new Direccion(
             "Ohm",
@@ -256,8 +256,8 @@ class DonacionesApplicationTests {
         ArrayList<BienDonado> bienesDonados = new ArrayList<>();
         Subcategoria mesa = new Subcategoria("Mesa", "unidad", new Categoria("Mueble", new ArrayList<>(), false, false));
         Subcategoria tomate = new Subcategoria("Tomate", "Kilogramo", new Categoria("Comida", new ArrayList<>(), true, false));
-        bienesDonados.add(new BienDonado(2, new Bien("Mesa xd", "", mesa)));
-        bienesDonados.add(new BienDonado(2, new Bien("Mesa xD", "", mesa)));
+        bienesDonados.add(new BienDonado(2, new Bien("Mesa xd", "", mesa, 10, 1)));
+        bienesDonados.add(new BienDonado(2, new Bien("Mesa xD", "", mesa, 10, 1)));
         bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 22))));
         bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 21))));
         GestorDonaciones.getInstance().donar(new Donacion(direccionDeposito, GestorDonantes.getInstance().getDonantes().getFirst(), "Hola :)", bienesDonados, LocalDate.now()));

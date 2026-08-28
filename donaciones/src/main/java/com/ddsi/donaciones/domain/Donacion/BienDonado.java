@@ -24,6 +24,14 @@ public class BienDonado {
         return bien;
     }
 
+    public double pesoTotal() {
+        return bien.getPeso() * cantidad;
+    }
+
+    public double volumenTotal() {
+        return bien.getVolumen() * cantidad;
+    }
+
     public BienDonadoDTO toDto() {
         return new BienDonadoDTO(
             cantidad,
