@@ -225,8 +225,8 @@ class DonacionesApplicationTests {
         Subcategoria tomate = new Subcategoria("Tomate", "Kilogramo", new Categoria("Comida", new ArrayList<>(), true, false));
         bienesDonados.add(new BienDonado(2, new Bien("Mesa xd", "", mesa)));
         bienesDonados.add(new BienDonado(2, new Bien("Mesa xD", "", mesa)));
-        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2026, 8, 22))));
-        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2026, 8, 21))));
+        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 22))));
+        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 21))));
         GestorDonaciones.getInstance().donar(new Donacion(direccionDeposito, GestorDonantes.getInstance().getDonantes().getFirst(), "Hola :)", bienesDonados, LocalDate.now()));
         GestorDonaciones.getInstance().segmentarDonaciones();
         ArrayList<DonacionIndependiente> donacionIndependientes = GestorDonaciones.getInstance().getDonacionesIndependientes();
