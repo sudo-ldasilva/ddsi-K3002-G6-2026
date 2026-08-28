@@ -1,8 +1,13 @@
 package com.ddsi.logistica.service;
 
-import com.ddsi.logistica.domain.*;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
+
+import com.ddsi.logistica.domain.Camion.Camion;
+import com.ddsi.logistica.domain.Entregas.Direccion;
+import com.ddsi.logistica.domain.Entregas.Entrega;
+import com.ddsi.logistica.domain.Rutas.Parada;
+import com.ddsi.logistica.domain.Rutas.Ruta;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;

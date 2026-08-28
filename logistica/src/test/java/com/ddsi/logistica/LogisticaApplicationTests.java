@@ -7,7 +7,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.ddsi.logistica.domain.*;
+import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.domain.Camion.Camion;
+import com.ddsi.logistica.domain.Entregas.Direccion;
+import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.service.GestorRuta;
 
 @SpringBootTest

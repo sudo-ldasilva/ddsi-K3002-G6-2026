@@ -1,6 +1,12 @@
 package com.ddsi.logistica.service;
 
-import com.ddsi.logistica.domain.*;
+import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.domain.Camion.Camion;
+import com.ddsi.logistica.domain.Entregas.Direccion;
+import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
+import com.ddsi.logistica.domain.Entregas.Entrega;
+import com.ddsi.logistica.domain.Entregas.Estado;
+
 import java.util.*;
 import java.util.stream.Collectors;
 

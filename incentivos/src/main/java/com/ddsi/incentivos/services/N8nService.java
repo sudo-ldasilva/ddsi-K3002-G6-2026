@@ -1,13 +1,10 @@
 package com.ddsi.incentivos.services;
 
-import com.ddsi.incentivos.domain.dto.N8nDto;
+import com.ddsi.incentivos.dto.N8nDto;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
-import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 
 import org.springframework.http.MediaType;

@@ -3,11 +3,11 @@ package com.ddsi.incentivos.controllers;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
-import com.ddsi.incentivos.domain.Donante;
-import com.ddsi.incentivos.domain.Mision;
-import com.ddsi.incentivos.domain.Insignia;
-import com.ddsi.incentivos.domain.dto.DonanteDTO;
-import com.ddsi.incentivos.domain.GestorIncentivos;
+import com.ddsi.incentivos.dto.DonanteDTO;
+import com.ddsi.incentivos.domain.Donante.Donante;
+import com.ddsi.incentivos.domain.Incentivos.Mision;
+import com.ddsi.incentivos.domain.Incentivos.Insignia;
+import com.ddsi.incentivos.services.GestorIncentivos;
 
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;

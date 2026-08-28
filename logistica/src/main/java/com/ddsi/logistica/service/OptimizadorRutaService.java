@@ -1,5 +1,4 @@
 package com.ddsi.logistica.service;
-import com.ddsi.logistica.domain.Direccion;
 import com.ddsi.logistica.dto.ValhallaLocation;
 import com.ddsi.logistica.dto.ValhallaRequest;
 import com.ddsi.logistica.dto.ValhallaResponse;
@@ -9,6 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
+
+import com.ddsi.logistica.domain.Entregas.Direccion;
 
 @Service
 public class OptimizadorRutaService {

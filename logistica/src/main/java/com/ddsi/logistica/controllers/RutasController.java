@@ -11,8 +11,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ddsi.logistica.domain.*;
-import com.ddsi.logistica.service.*;
+import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
+import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
+import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.service.GestorRuta;
+
 
 @RestController
 @RequestMapping("/rutas")

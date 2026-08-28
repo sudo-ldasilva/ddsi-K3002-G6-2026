@@ -1,11 +1,10 @@
 package com.ddsi.incentivos.services;
 
-import com.ddsi.incentivos.domain.Donante;
-import com.ddsi.incentivos.domain.GestorIncentivos;
-import com.ddsi.incentivos.domain.dto.DonacionIndependienteDTO;
-import com.ddsi.incentivos.domain.Contacto;
+import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
+import com.ddsi.incentivos.domain.Donante.Donante;
+import com.ddsi.incentivos.domain.Donante.Contacto;
 
-import com.ddsi.incentivos.domain.dto.DonacionesPorMailDTO;
+import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;

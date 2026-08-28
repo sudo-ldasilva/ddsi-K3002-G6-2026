@@ -1,6 +1,5 @@
 package com.ddsi.notificaciones.service;
 
-import com.ddsi.notificaciones.domain.GestorNotificaciones;
 import com.ddsi.notificaciones.dto.ContactoDTO;
 import com.ddsi.notificaciones.dto.NotificacionRequestDTO;
 import org.springframework.stereotype.Service;

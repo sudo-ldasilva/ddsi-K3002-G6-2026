@@ -1,6 +1,6 @@
 package com.ddsi.logistica.service;
 
-import com.ddsi.logistica.domain.Direccion;
+import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.dto.DireccionDTO;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.RestClient;

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ddsi.logistica.domain.*;
+import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.service.*;
 
 @RestController
