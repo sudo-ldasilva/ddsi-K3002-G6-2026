@@ -48,10 +48,10 @@ public class GestorEntidadesBeneficiarias {
         return null;
     }
 
-    public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) throws Exception {
+    public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) {
         // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
         if (entidadesBeneficiarias.stream().anyMatch(eb -> eb.getTelefono().equals(ebDto.getTelefono()))) {
-            throw new Exception();
+            throw new RuntimeException();
         }
 
         agregarEntidadBeneficiaria(new EntidadBeneficiaria(ebDto));

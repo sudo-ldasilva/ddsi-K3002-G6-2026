@@ -8,9 +8,9 @@ public class ComprobanteRecepcion {
     private String camion;
     private ArrayList<String> fotos;
 
-    public ComprobanteRecepcion(LocalDate fechaHora, String camion) throws Exception {
-        if(fechaHora==null) throw new Exception();
-        if(camion==null) throw new Exception();
+    public ComprobanteRecepcion(LocalDate fechaHora, String camion) {
+        if(fechaHora==null) throw new RuntimeException();
+        if(camion==null) throw new RuntimeException();
         this.fechaHora = fechaHora;
         this.camion = camion;
     }

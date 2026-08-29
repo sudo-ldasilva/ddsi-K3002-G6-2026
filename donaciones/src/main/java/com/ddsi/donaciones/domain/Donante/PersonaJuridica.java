@@ -14,17 +14,16 @@ public class PersonaJuridica extends Donante {
     private String rubro;
     private ArrayList<RepresentantePersonaJuridica> representantes;
 
-    public PersonaJuridica(PersonaJuridicaDTO persona) throws  Exception {
+    public PersonaJuridica(PersonaJuridicaDTO persona) {
         this(persona.getMail(), persona.getDocumento(), persona.getRazonSocial(), persona.getTipo(), persona.getRubro(), null, persona.getMediosDeContacto());
         ArrayList<RepresentantePersonaJuridica> representantes = persona.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), this)).collect(Collectors.toCollection(ArrayList::new));
         this.setRepresentantes(representantes);
     }
 
-    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<RepresentantePersonaJuridica> representantes, ArrayList<Contacto> mediosDeContacto) throws Exception{
-        if(razonSocial==null) throw new Exception();
-        if(tipo==null) throw new Exception();
-        if(rubro==null) throw new Exception();
-        if(representantes.isEmpty()) throw new Exception();
+    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<RepresentantePersonaJuridica> representantes, ArrayList<Contacto> mediosDeContacto) {
+        if(razonSocial==null) throw new RuntimeException();
+        if(tipo==null) throw new RuntimeException();
+        if(rubro==null) throw new RuntimeException();
         super(mail, documento, mediosDeContacto);
         this.razonSocial = razonSocial;
         this.tipo = tipo;

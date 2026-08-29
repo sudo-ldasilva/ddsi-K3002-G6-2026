@@ -10,7 +10,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 
 public class AlgoritmoCompatibilidadSemantica implements AlgoritmoSeleccion {
     @Override
-    public Ranking generarRanking(DonacionIndependiente donacion) throws  Exception {
+    public Ranking generarRanking(DonacionIndependiente donacion) {
         ArrayList<CampaniaNecesidad> campaniasElegidas = GestorEntidadesBeneficiarias.getInstance()
                                                                                      .getEntidadesBeneficiarias()
                                                                                      .stream()

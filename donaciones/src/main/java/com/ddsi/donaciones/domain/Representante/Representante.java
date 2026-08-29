@@ -5,8 +5,8 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 public class Representante {
     private Contacto contacto;
 
-    public Representante(Contacto contacto) throws Exception {
-        if(contacto==null) throw new Exception();
+    public Representante(Contacto contacto) {
+        if(contacto==null) throw new RuntimeException();
         this.contacto = contacto;
     }
 

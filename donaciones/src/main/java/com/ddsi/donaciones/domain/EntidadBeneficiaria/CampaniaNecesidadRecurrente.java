@@ -17,7 +17,7 @@ public class CampaniaNecesidadRecurrente {
     private ArrayList<NecesidadBase> necesidadesBase;
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) throws Exception {
+    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) {
         ArrayList<NecesidadBase> necesidades = new ArrayList<>();
 
         for (NecesidadBaseDTO nb : dto.getNecesidadesBase()) {
@@ -34,11 +34,11 @@ public class CampaniaNecesidadRecurrente {
         );
     }
 
-    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) throws Exception {
-        if(periodo==null) throw new Exception();
-        if(descripcion==null) throw new Exception();
-        if(necesidadesBase.size()==0) throw new Exception();
-        if(entidadBeneficiaria==null) throw new Exception();
+    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
+        if(periodo==null) throw new RuntimeException();
+        if(descripcion==null) throw new RuntimeException();
+        if(necesidadesBase.size()==0) throw new RuntimeException();
+        if(entidadBeneficiaria==null) throw new RuntimeException();
         this.uuid = UUID.randomUUID();
         this.periodo = periodo;
         this.campanias = new ArrayList<>();
@@ -153,7 +153,6 @@ public class CampaniaNecesidadRecurrente {
      */
 
     public CampaniaNecesidadRecurrenteDTO toDto() {
-    // public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase) /* throws Exception */ {
         return new CampaniaNecesidadRecurrenteDTO(
             uuid,
             periodo,

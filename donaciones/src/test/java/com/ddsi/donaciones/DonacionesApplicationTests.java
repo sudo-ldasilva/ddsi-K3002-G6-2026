@@ -69,7 +69,7 @@ class DonacionesApplicationTests {
     CampaniaNecesidadExtraordinaria campañaPepito;
 
     @BeforeEach
-    public void limpiarDonantes() throws Exception {
+    public void limpiarDonantes() {
         GestorDonantes.getInstance().dropDonantes();
         GestorDonaciones.getInstance().dropDonaciones();
         GestorEntidadesBeneficiarias.getInstance().dropEntidadesBeneficiarias();
@@ -265,7 +265,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void segmentacionDonaciones() throws Exception {
+    void segmentacionDonaciones(){
         GestorDonantes.getInstance().agregarDonante(donantePrevioACarga);
         Direccion direccionDeposito = new Direccion("Saraza", "Vegetta", "Willyrex", "777", "S06",
                 new Ciudad("CABA", new Provincia("CABA", new Pais("Argentina"))));
@@ -274,8 +274,8 @@ class DonacionesApplicationTests {
         Subcategoria tomate = new Subcategoria("Tomate", "Kilogramo", new Categoria("Comida", new ArrayList<>(), true, false));
         bienesDonados.add(new BienDonado(2, new Bien("Mesa xd", "", mesa, 10, 1)));
         bienesDonados.add(new BienDonado(2, new Bien("Mesa xD", "", mesa, 10, 1)));
-        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 22))));
-        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 21))));
+        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 22), 20, 2)));
+        bienesDonados.add(new BienDonado(1, new BienPerecedero("Tomate", "", tomate, LocalDate.of(2027, 8, 21), 20, 2)));
         GestorDonaciones.getInstance().donar(new Donacion(direccionDeposito, GestorDonantes.getInstance().getDonantes().getFirst(), "Hola :)", bienesDonados, LocalDate.now()));
         GestorDonaciones.getInstance().segmentarDonaciones();
         ArrayList<DonacionIndependiente> donacionIndependientes = GestorDonaciones.getInstance().getDonacionesIndependientes();
@@ -285,7 +285,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoPrioridadSubatendidos() throws Exception {
+    void ejecucionAlgoritmoPrioridadSubatendidos() {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -316,7 +316,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoCompatibilidadSemantica() throws Exception {
+    void ejecucionAlgoritmoCompatibilidadSemantica() {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -367,7 +367,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoInterseccion() throws Exception {
+    void ejecucionAlgoritmoInterseccion() {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -407,7 +407,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void campañasRecurrentesSuscripcion() throws Exception {
+    void campañasRecurrentesSuscripcion() {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
         CampaniaNecesidadRecurrente campaña = new CampaniaNecesidadRecurrente(

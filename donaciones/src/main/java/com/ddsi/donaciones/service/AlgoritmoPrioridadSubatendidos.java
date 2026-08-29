@@ -11,7 +11,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 
 public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
     @Override
-    public Ranking generarRanking(DonacionIndependiente donacion) throws  Exception {
+    public Ranking generarRanking(DonacionIndependiente donacion) {
         ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>();
         ArrayList<EntidadBeneficiaria> entidades = GestorEntidadesBeneficiarias.getInstance().getEntidadesBeneficiarias();
         entidades.stream().filter(e -> e.necesitaEstaSubcategoria(donacion.getSubcategoria()));

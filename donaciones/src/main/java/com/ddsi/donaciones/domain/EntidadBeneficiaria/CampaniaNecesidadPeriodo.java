@@ -9,8 +9,8 @@ public class CampaniaNecesidadPeriodo extends  CampaniaNecesidad {
     private LocalDate fechaInicio;
     private CampaniaNecesidadRecurrente campaniaRecurrente;
 
-    public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, ArrayList<NecesidadIndividual> necesidades) throws Exception {
-        if(campaniaRecurrente==null) throw new Exception();
+    public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, ArrayList<NecesidadIndividual> necesidades) {
+        if(campaniaRecurrente==null) throw new RuntimeException();
         super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
         this.campaniaRecurrente = campaniaRecurrente;
     }

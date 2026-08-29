@@ -67,13 +67,7 @@ public class EntidadBeneficiariaController{
             entidadRegistrada.setRazonSocial(entidadCambiada.getRazonSocial());
             entidadRegistrada.setTipo(entidadCambiada.getTipo());
             entidadRegistrada.setDireccion(entidadCambiada.getDireccion());
-            entidadRegistrada.setRepresentantes(entidadCambiada.getRepresentantes().stream().map(r -> {
-                try{
-                    return new RepresentanteEntidadBeneficiaria(r.getContacto(), entidadRegistrada);
-                } catch (Exception e){
-                    throw new RuntimeException();
-                }
-            }).collect(Collectors.toCollection(ArrayList::new)));
+            entidadRegistrada.setRepresentantes(entidadCambiada.getRepresentantes().stream().map(r -> new RepresentanteEntidadBeneficiaria(r.getContacto(), entidadRegistrada)).collect(Collectors.toCollection(ArrayList::new)));
 
             return ResponseEntity.status(201).body(entidadRegistrada.toDto());
         }catch (Exception e){

@@ -12,7 +12,7 @@ public class CampaniaNecesidadRecurrenteDTO {
     private boolean activo;
     private ArrayList<NecesidadBaseDTO> necesidadesBase;
 
-    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase) /* throws Exception */ {
+    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase) {
         this.uuid = uuid;
         this.periodo = periodo;
         this.campanias = campanias;

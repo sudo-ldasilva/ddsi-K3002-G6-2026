@@ -19,8 +19,8 @@ public class Categoria {
         );
     }
 
-    public Categoria(String nombre, ArrayList<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) throws Exception {
-        if(nombre==null) throw new Exception();
+    public Categoria(String nombre, ArrayList<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
+        if(nombre==null) throw new RuntimeException();
         this.nombre = nombre;
         this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;

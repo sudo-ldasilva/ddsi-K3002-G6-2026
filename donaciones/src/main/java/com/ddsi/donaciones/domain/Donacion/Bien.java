@@ -10,7 +10,7 @@ public class Bien {
     private double peso;
     private double volumen;
 
-    public Bien(BienDTO dto) throws Exception {
+    public Bien(BienDTO dto){
         Subcategoria subcategoria = GestorCategorias.getInstance()
                                                     .getCategorias()
                                                     .stream()
@@ -19,7 +19,7 @@ public class Bien {
                                                     .findFirst()
                                                     .orElse(null);
 
-        if (subcategoria == null) throw new Exception();
+        if (subcategoria == null) throw new RuntimeException();
 
         this(
             dto.getDescripcion(),
@@ -30,11 +30,11 @@ public class Bien {
         );
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) throws Exception {
-        if(subcategoria==null) throw new Exception();
-        if(descripcion==null) throw new Exception();
-        if(peso<=0) throw new Exception();
-        if(volumen<=0) throw new Exception();
+    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen){
+        if(subcategoria==null) throw new RuntimeException();
+        if(descripcion==null) throw new RuntimeException();
+        if(peso<=0) throw new RuntimeException();
+        if(volumen<=0) throw new RuntimeException();
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;

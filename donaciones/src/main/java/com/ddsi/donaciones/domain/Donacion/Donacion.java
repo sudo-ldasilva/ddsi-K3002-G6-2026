@@ -20,9 +20,9 @@ public class Donacion {
     private boolean fueSegmentada;
     private LocalDate fecha;
 
-    public Donacion(DonacionDTO dto) throws Exception{
+    public Donacion(DonacionDTO dto) {
         Donante donante = GestorDonantes.getInstance().getDonante(dto.getDonante());
-        if (donante == null) throw new Exception("Donante no encontrado");
+        if (donante == null) throw new RuntimeException("Donante no encontrado");
 
         ArrayList<BienDonado> bienesDonados = new ArrayList<>();
         for (BienDonadoDTO b : dto.getBienes()) {
@@ -38,11 +38,11 @@ public class Donacion {
         );
     }
 
-    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) throws Exception {
-        if(donante==null) throw new Exception();
-        if(descripcion==null) throw new Exception();
-        if(bienesDonados.size()==0) throw new Exception();
-        if(fecha==null) throw new Exception();
+    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) {
+        if(donante==null) throw new RuntimeException();
+        if(descripcion==null) throw new RuntimeException();
+        if(bienesDonados.size()==0) throw new RuntimeException();
+        if(fecha==null) throw new RuntimeException();
         this.uuid = UUID.randomUUID();
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;

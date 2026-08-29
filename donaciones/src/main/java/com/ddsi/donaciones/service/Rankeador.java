@@ -14,17 +14,10 @@ public class Rankeador {
         this.algoritmos = algoritmos;
     }
 
-    public ArrayList<Ranking> generarRankings(DonacionIndependiente donacionIndependiente) throws Exception {
+    public ArrayList<Ranking> generarRankings(DonacionIndependiente donacionIndependiente) {
         //comparo los rankings
-        //TODO Definir si usamos o no try/catch
         ArrayList<Ranking> rankings = algoritmos.stream()
-                                                .map(a -> {
-                                                    try{
-                                                        return a.generarRanking(donacionIndependiente);
-                                                    } catch(Exception e){
-                                                        throw new RuntimeException(e);
-                                                    }
-                                                })
+                                                .map(a -> a.generarRanking(donacionIndependiente))
                                                 .collect(Collectors.toCollection(ArrayList::new));
         // System.out.println("----");
         // for (Ranking r : rankings) {

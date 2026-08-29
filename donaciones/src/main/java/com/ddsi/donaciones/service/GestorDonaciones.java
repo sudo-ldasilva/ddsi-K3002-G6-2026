@@ -81,23 +81,17 @@ public class GestorDonaciones {
         return null;
     }
 
-    //TODO Definir si usamos o no try/catch
     public ArrayList<DonacionIndependiente> segmentarDonaciones() {
         ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
         donaciones.stream().filter(d->!d.yaFueSegmentada()).forEach(d -> {
-            try{
                 ArrayList<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
                 donacionesCreadas.addAll(dis);
-            }catch(Exception e){
-                //Notificar administador?? sino lo recibiria el scheduler
-            }
-
         });
         posiblesDonaciones.addAll(donacionesCreadas);
         return donacionesCreadas;
     }
 
-    public ArrayList<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) throws Exception {
+    public ArrayList<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) {
         ArrayList<DonacionIndependiente> donacionesInd = new ArrayList<>();
 
         for (BienDonado bien : donacion.getBienes()) {//para vencidos
@@ -135,16 +129,16 @@ public class GestorDonaciones {
         return donacionesInd;
     }
 
-    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) throws Exception {
+    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) {
         DonacionIndependiente donacionIndependiente = this.getDonacionIndependienteByUUID(donacionUUID);
         if (donacionIndependiente == null) {
-            throw new Exception();
+            throw new RuntimeException();
         }
 
         CampaniaNecesidad campania = GestorEntidadesBeneficiarias.getInstance().obtenerCampaniaDeNecesidad(campaniaUUID);
         NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().equals(donacionIndependiente.getSubcategoria())).findFirst().orElse(null);
         if (necesidadAsignada == null || necesidadAsignada.estaCubierta()) {
-            throw new Exception();
+            throw new RuntimeException();
         }
 
         //Asignacion
@@ -174,54 +168,38 @@ public class GestorDonaciones {
                 && d.getSubcategoria().getCategoria().esPerecedero()
                 && ((BienPerecedero) d.getBienes().get(0).getBien()).estaVencido()
             )
-            .forEach(d -> {
-                try{
-                    d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now()));
-                }catch(Exception e){
-                    //Notificar administador?? sino lo recibiria el scheduler
-                }
-            });
+            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));
     }
 
-    //TODO Definir si usamos o no try/catch
-    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) throws Exception {
+    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) {
         donacionesIndependienteUUID.stream().forEach(donacionIndependienteUUID -> {
             DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependienteUUID);
-            try{
-                donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
-                NotificacionDispatcherService notif = new NotificacionDispatcherService();
-                notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue asignada!");
-                ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-                notif.notificar(contactosEntidad, "Su donación fue asignada!");
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-
+            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
+            NotificacionDispatcherService notif = new NotificacionDispatcherService();
+            notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue asignada!");
+            ArrayList<Contacto> contactosEntidad = new ArrayList<>();
+            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
+            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
+            notif.notificar(contactosEntidad, "Su donación fue asignada!");
         });
     }
 
-    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) throws Exception {
+    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) {
         donacionesIndependienteUUID.stream().forEach(donacionIndependienteUUID -> {
-            try{
-                DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependienteUUID);
+            DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependienteUUID);
 
-                donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDate.now()));
-                NotificacionDispatcherService notif = new NotificacionDispatcherService();
-                notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación está en camino! Mapa: " + enlaceMapa);
-                ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-                notif.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + enlaceMapa);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDate.now()));
+            NotificacionDispatcherService notif = new NotificacionDispatcherService();
+            notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación está en camino! Mapa: " + enlaceMapa);
+            ArrayList<Contacto> contactosEntidad = new ArrayList<>();
+            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
+            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
+            notif.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + enlaceMapa);
 
         });
     }
 
-    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) throws Exception {
+    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) {
         DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDate.now()));
@@ -234,7 +212,7 @@ public class GestorDonaciones {
 
     }
 
-    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) throws Exception {
+    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) {
         DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDate.now()));

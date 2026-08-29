@@ -6,8 +6,8 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 public class RepresentanteEntidadBeneficiaria extends Representante{
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public RepresentanteEntidadBeneficiaria(Contacto mail, EntidadBeneficiaria entidadBeneficiaria) throws Exception {
-        if(entidadBeneficiaria==null) throw new Exception();
+    public RepresentanteEntidadBeneficiaria(Contacto mail, EntidadBeneficiaria entidadBeneficiaria) {
+        if(entidadBeneficiaria==null) throw new RuntimeException();
         super(mail);
         this.entidadBeneficiaria = entidadBeneficiaria;
     }

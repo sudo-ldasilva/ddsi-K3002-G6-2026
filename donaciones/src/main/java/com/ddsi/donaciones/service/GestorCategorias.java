@@ -16,8 +16,8 @@ public class GestorCategorias {
         return gestorCategorias;
     }
 
-    public void agregarCategoria(Categoria categoria) throws Exception {
-        if (categorias.contains(categoria)) throw new Exception("La categoria ya existe");
+    public void agregarCategoria(Categoria categoria) {
+        if (categorias.contains(categoria)) throw new RuntimeException("La categoria ya existe");
         categorias.add(categoria);
     }
 

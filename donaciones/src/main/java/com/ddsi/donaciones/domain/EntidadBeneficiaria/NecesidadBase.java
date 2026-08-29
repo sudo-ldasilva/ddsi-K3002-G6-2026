@@ -7,16 +7,16 @@ public class NecesidadBase {
     private Bien bien;//que se necesita,ej)sillas,ropa,comida
     public int cantidadNecesaria;//cuanto se necesita
 
-    public NecesidadBase(NecesidadBaseDTO dto) throws Exception {
+    public NecesidadBase(NecesidadBaseDTO dto) {
         this(
             new Bien(dto.getBien()),
             dto.getCantidadNecesaria()
         );
     }
 
-    public NecesidadBase(Bien bien, int cantidadNecesaria) throws Exception {
-        if(bien==null) throw new Exception();
-        if(cantidadNecesaria<=0) throw new Exception();
+    public NecesidadBase(Bien bien, int cantidadNecesaria) {
+        if(bien==null) throw new RuntimeException();
+        if(cantidadNecesaria<=0) throw new RuntimeException();
         this.bien = bien;
         this.cantidadNecesaria = cantidadNecesaria;
     }

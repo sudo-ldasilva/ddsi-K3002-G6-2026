@@ -59,14 +59,11 @@ public class GestorDonantes {
 
     public void registrarDonante(Donante donante) {
         this.registrarDonanteSinNotificar(donante);
-        try {
-            NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
-            ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto());
-            contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
-            notificacionDispatcherService.notificar(contactosDonante, "Bienvenida: Gracias por unirte a la iniciativa");
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
+        ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto());
+        contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
+        notificacionDispatcherService.notificar(contactosDonante, "Bienvenida: Gracias por unirte a la iniciativa");
+
     }
 
     public void registrarDonanteSinNotificar(Donante donante) {

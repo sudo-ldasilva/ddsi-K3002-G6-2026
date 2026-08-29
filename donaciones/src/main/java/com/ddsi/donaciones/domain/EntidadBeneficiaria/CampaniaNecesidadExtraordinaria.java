@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
     private String situacionExcepcional;
 
-    public CampaniaNecesidadExtraordinaria(CampaniaNecesidadDTO campaniaDto, EntidadBeneficiaria eb) throws Exception {
+    public CampaniaNecesidadExtraordinaria(CampaniaNecesidadDTO campaniaDto, EntidadBeneficiaria eb) {
         this(
             eb,
             campaniaDto.getDescripcion(),
@@ -26,8 +26,8 @@ public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
         }
     }
 
-    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) throws Exception {
-        if(situacionExcepcional==null) throw new Exception();
+    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) {
+        if(situacionExcepcional==null) throw new RuntimeException();
         super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
         this.situacionExcepcional = situacionExcepcional;
     }
