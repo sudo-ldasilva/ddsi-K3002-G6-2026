@@ -8,6 +8,7 @@ import java.util.Comparator;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.errors.DonanteNotFoundException;
 
 public class GestorDonantes {
     private static GestorDonantes gestorDonantes = null;
@@ -27,26 +28,26 @@ public class GestorDonantes {
 
     public void dropDonantes() { donantesRegistrados = new ArrayList<>(); }
 
-    public Donante getDonante(String mail) {
+    public Donante getDonante(String mail) throws DonanteNotFoundException {
         for (int i = 0; i < donantesRegistrados.size(); i++) {
             if (donantesRegistrados.get(i).getMail().equals(mail)) {
                 return donantesRegistrados.get(i);
             }
         }
-        return null;
+        throw new DonanteNotFoundException();
     }
 
     public void setDonantes(ArrayList<Donante> ds) {
         donantesRegistrados = ds;
     }
 
-    public Donante eliminarDonante(String mail) {
+    public Donante eliminarDonante(String mail) throws DonanteNotFoundException {
         for (int i = 0; i < donantesRegistrados.size(); i++) {
             if (donantesRegistrados.get(i).getMail().equals(mail)) {
                 return donantesRegistrados.remove(i);
             }
         }
-        return null;
+        throw new DonanteNotFoundException();
     }
 
     public static GestorDonantes getInstance() {

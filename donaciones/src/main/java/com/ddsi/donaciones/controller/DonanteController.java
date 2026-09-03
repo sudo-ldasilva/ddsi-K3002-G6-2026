@@ -11,6 +11,9 @@ import com.ddsi.donaciones.domain.Representante.RepresentantePersonaJuridica;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonanteDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
+import com.ddsi.donaciones.errors.DonanteNotFoundException;
+import com.ddsi.donaciones.errors.DonanteNoEsPersonaHumanaException;
+import com.ddsi.donaciones.errors.DonanteNoEsPersonaJuridicaException;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.GestorDonantes;
 
@@ -46,16 +49,14 @@ public class DonanteController {
     }
 
     @GetMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) {
+    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) throws DonanteNotFoundException {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
-        if (donante == null) return ResponseEntity.status(404).body(null);
         return ResponseEntity.status(200).body(donante.getMediosDeContacto());
     }
 
     @PostMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
+    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) throws DonanteNotFoundException {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
-        if (donante == null) return ResponseEntity.status(404).body(null);
         donante.agregarContacto(contacto);
         return ResponseEntity.status(200).body(donante.getMediosDeContacto());
     }
@@ -81,11 +82,11 @@ public class DonanteController {
     }
 
     @PutMapping("/humanos/{mail}")
-    public ResponseEntity<PersonaHumana> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumana cambios) {
+    public ResponseEntity<PersonaHumana> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumana cambios) throws DonanteNotFoundException, DonanteNoEsPersonaHumanaException {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
 
         if ( !(donante instanceof PersonaHumana) ) {
-            return ResponseEntity.status(404).body(null);
+            throw new DonanteNoEsPersonaHumanaException();
         }
 
         PersonaHumana humana = (PersonaHumana) donante;
@@ -103,35 +104,26 @@ public class DonanteController {
     }
 
     @PutMapping("/juridicos/{mail}")
-    public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) {
+    public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) throws DonanteNotFoundException, DonanteNoEsPersonaJuridicaException {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
 
-        try {
-            if ( !(donante instanceof PersonaJuridica) ) return ResponseEntity.status(400).body(null);
+        if ( !(donante instanceof PersonaJuridica) ) throw new DonanteNoEsPersonaJuridicaException();
 
-            PersonaJuridica juridica = (PersonaJuridica) donante;
+        PersonaJuridica juridica = (PersonaJuridica) donante;
 
-            juridica.setMediosDeContacto(cambios.getMediosDeContacto());
-            juridica.setDocumento(cambios.getDocumento());
-            juridica.setRazonSocial(cambios.getRazonSocial());
-            juridica.setTipo(cambios.getTipo());
-            juridica.setRubro(cambios.getRubro());
-            juridica.setRepresentantes(cambios.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), juridica)).collect(Collectors.toCollection(ArrayList::new)));
+        juridica.setMediosDeContacto(cambios.getMediosDeContacto());
+        juridica.setDocumento(cambios.getDocumento());
+        juridica.setRazonSocial(cambios.getRazonSocial());
+        juridica.setTipo(cambios.getTipo());
+        juridica.setRubro(cambios.getRubro());
+        juridica.setRepresentantes(cambios.getRepresentantes().stream().map(r -> new RepresentantePersonaJuridica(r.getContacto(), juridica)).collect(Collectors.toCollection(ArrayList::new)));
 
-            return ResponseEntity.status(201).body(juridica.toDTO());
-        } catch (Exception e){
-            return ResponseEntity.status(404).body(null);
-        }
-
-
+        return ResponseEntity.status(201).body(juridica.toDTO());
     }
 
     @DeleteMapping("/{mail}")
-    public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) {
+    public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) throws DonanteNotFoundException {
         Donante eliminado = GestorDonantes.getInstance().eliminarDonante(mail);
-        if(eliminado == null){
-            return ResponseEntity.status(404).body(null);
-        }
         return ResponseEntity.status(200).body(eliminado.toDTO());
     }
 }

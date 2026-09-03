@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public class BienPerecedero extends Bien {
     private LocalDate fechaVencimiento;
 
-    public BienPerecedero(String descripcion, String foto, Subcategoria subcategoria, LocalDate fechaVencimiento, double peso, double volumen){
+    public BienPerecedero(String descripcion, String foto, Subcategoria subcategoria, LocalDate fechaVencimiento, double peso, double volumen) {
         if(!subcategoria.getCategoria().esPerecedero()) throw new RuntimeException();
         super(descripcion, foto, subcategoria, peso, volumen);
         this.fechaVencimiento = fechaVencimiento;

@@ -1,16 +1,17 @@
 package com.ddsi.donaciones.domain.Donacion;
 
 import com.ddsi.donaciones.dto.BienDonadoDTO;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 
 public class BienDonado {
     private int cantidad;
     private Bien bien;
 
-    public BienDonado(BienDonadoDTO dto){
+    public BienDonado(BienDonadoDTO dto) throws SubcategoriaNotFoundException {
         this(dto.getCantidad(), new Bien(dto.getBien()));
     }
 
-    public BienDonado(int cantidad, Bien bien){
+    public BienDonado(int cantidad, Bien bien) {
         if(bien==null) throw new RuntimeException();
         if(cantidad<=0) throw new RuntimeException();
         this.cantidad = cantidad;

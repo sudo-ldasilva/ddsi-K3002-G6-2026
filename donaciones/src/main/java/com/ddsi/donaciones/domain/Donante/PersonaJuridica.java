@@ -22,8 +22,8 @@ public class PersonaJuridica extends Donante {
 
     public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<RepresentantePersonaJuridica> representantes, ArrayList<Contacto> mediosDeContacto) {
         if(razonSocial==null) throw new RuntimeException();
-        if(tipo==null) throw new RuntimeException();
-        if(rubro==null) throw new RuntimeException();
+        // if(tipo==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
+        // if(rubro==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
         super(mail, documento, mediosDeContacto);
         this.razonSocial = razonSocial;
         this.tipo = tipo;

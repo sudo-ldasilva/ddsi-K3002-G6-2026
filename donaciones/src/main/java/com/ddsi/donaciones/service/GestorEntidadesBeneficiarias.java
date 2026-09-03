@@ -6,6 +6,9 @@ import java.util.UUID;
 import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
+import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
+import com.ddsi.donaciones.errors.EntidadBeneficiariaYaExisteException;
+import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
 public class GestorEntidadesBeneficiarias {
     private static GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias = null;
@@ -30,28 +33,28 @@ public class GestorEntidadesBeneficiarias {
         return entidadesBeneficiarias;
     }
 
-    public EntidadBeneficiaria getEntidad(String telefono){
+    public EntidadBeneficiaria getEntidad(String telefono) throws EntidadBeneficiariaNotFoundException {
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             if (entidadesBeneficiarias.get(i).getTelefono().equals(telefono)){
                 return entidadesBeneficiarias.get(i);
             }
         }
-        return null;
+        throw new EntidadBeneficiariaNotFoundException();
     }
 
-    public EntidadBeneficiaria eliminarEntidad(String telefono){
+    public EntidadBeneficiaria eliminarEntidad(String telefono) throws EntidadBeneficiariaNotFoundException {
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             if (entidadesBeneficiarias.get(i).getTelefono().equals(telefono)) {
                 return entidadesBeneficiarias.remove(i);
             }
         }
-        return null;
+        throw new EntidadBeneficiariaNotFoundException();
     }
 
-    public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) {
+    public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) throws EntidadBeneficiariaYaExisteException {
         // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
         if (entidadesBeneficiarias.stream().anyMatch(eb -> eb.getTelefono().equals(ebDto.getTelefono()))) {
-            throw new RuntimeException();
+            throw new EntidadBeneficiariaYaExisteException();
         }
 
         agregarEntidadBeneficiaria(new EntidadBeneficiaria(ebDto));
@@ -61,7 +64,7 @@ public class GestorEntidadesBeneficiarias {
         this.entidadesBeneficiarias.add(entidadBeneficiaria);
     }
 
-    public CampaniaNecesidad obtenerCampaniaDeNecesidad(UUID id){
+    public CampaniaNecesidad obtenerCampaniaDeNecesidad(UUID id) throws NecesidadNotFoundException{
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             for (int j = 0; j < entidadesBeneficiarias.get(i).getNecesidades().size(); j++) {
                 if(entidadesBeneficiarias.get(i).getNecesidades().get(j).getUuid().equals(id)){
@@ -69,7 +72,7 @@ public class GestorEntidadesBeneficiarias {
                 }
             }
         }
-        return null;
+        throw new NecesidadNotFoundException();
     }
 
     public void reiniciarContadoresDeDonaciones(){

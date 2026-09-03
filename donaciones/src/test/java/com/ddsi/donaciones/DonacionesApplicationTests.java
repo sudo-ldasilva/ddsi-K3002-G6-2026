@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.File;
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,6 +40,7 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Locacion.Pais;
 import com.ddsi.donaciones.domain.Locacion.Provincia;
+import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.service.AlgoritmoPrioridadSubatendidos;
 import com.ddsi.donaciones.service.CargaDeDatosDesdeCSV;
 import com.ddsi.donaciones.service.GeneracionDeCampañasDelPeriodoScheduler;
@@ -225,11 +225,13 @@ class DonacionesApplicationTests {
                 LocalDate.now()
         );
 
+    // protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
         necesidadPepita = new NecesidadIndividual(mesaBien, 10, null);
         campañaPepita = new CampaniaNecesidadExtraordinaria(pepita, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepita)), "Tengo hambre", LocalDate.of(2026, 8, 20));
+        necesidadPepita.setCampania(campañaPepita);
         necesidadPepito = new NecesidadIndividual(mesaBien, 10, null);
         campañaPepito = new CampaniaNecesidadExtraordinaria(pepito, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepito)), "Tengo sueño", LocalDate.of(2026, 8, 10));
-
+        necesidadPepito.setCampania(campañaPepito);
     }
 
     @Test
@@ -285,7 +287,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoPrioridadSubatendidos() {
+    void ejecucionAlgoritmoPrioridadSubatendidos() throws EntidadBeneficiariaNotFoundException {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -316,7 +318,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoCompatibilidadSemantica() {
+    void ejecucionAlgoritmoCompatibilidadSemantica() throws EntidadBeneficiariaNotFoundException {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 
@@ -367,7 +369,7 @@ class DonacionesApplicationTests {
     }
 
     @Test
-    void ejecucionAlgoritmoInterseccion() {
+    void ejecucionAlgoritmoInterseccion() throws EntidadBeneficiariaNotFoundException {
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepito);
         GestorEntidadesBeneficiarias.getInstance().agregarEntidadBeneficiaria(pepita);
 

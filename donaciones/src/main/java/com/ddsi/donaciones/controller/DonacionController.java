@@ -11,6 +11,12 @@ import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
+import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
+import com.ddsi.donaciones.errors.DonacionNotFoundException;
+import com.ddsi.donaciones.errors.DonanteNotFoundException;
+import com.ddsi.donaciones.errors.NecesidadNotFoundException;
+import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.GestorDonantes;
 
@@ -43,28 +49,19 @@ public class DonacionController {
     }
 
     @PostMapping
-    public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) {
-        try {
-            Donacion donacion = new Donacion(dto);
-            GestorDonaciones.getInstance().donar(donacion);
-            return ResponseEntity.status(201).body(donacion.toDto());
-        } catch (Exception e) {
-            return ResponseEntity.status(404).body(null);
-        }
+    public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) throws DonanteNotFoundException, SubcategoriaNotFoundException {
+        Donacion donacion = new Donacion(dto);
+        GestorDonaciones.getInstance().donar(donacion);
+        return ResponseEntity.status(201).body(donacion.toDto());
     }
 
     @PutMapping("/{uuid}")
-    public ResponseEntity<Donacion> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) {
+    public ResponseEntity<Donacion> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) throws DonanteNotFoundException, DonacionNotFoundException, SubcategoriaNotFoundException {
         Donacion donacion = GestorDonaciones.getInstance().getDonacionByUUID(uuid);
-        if (donacion == null) return ResponseEntity.status(404).body(null);
 
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();
         for (BienDonadoDTO bien : dto.getBienes()) {
-            try {
-                bienesListitos.add(new BienDonado(bien));
-            } catch (Exception e) {
-                return ResponseEntity.status(400).body(null);
-            }
+            bienesListitos.add(new BienDonado(bien));
         }
 
         donacion.setBienes(bienesListitos);
@@ -76,9 +73,9 @@ public class DonacionController {
     }
 
     @DeleteMapping("/{uuid}")
-    public ResponseEntity<Donacion> eliminarDonacion(@PathVariable UUID uuid) {
+    public ResponseEntity<Donacion> eliminarDonacion(@PathVariable UUID uuid) throws DonacionNotFoundException {
         Donacion donacion = GestorDonaciones.getInstance().eliminarDonacionByUUID(uuid);
-        return ResponseEntity.status( (donacion != null) ? 200 : 404).body(donacion);
+        return ResponseEntity.status(200).body(donacion);
     }
 
     @GetMapping("/independientes")
@@ -108,27 +105,21 @@ public class DonacionController {
     }
 
     @GetMapping("/independientes/{uuid}")
-    public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) {
+    public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) throws DonacionIndependienteNotFoundException {
         DonacionIndependiente di = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuid);
-        if (di == null) return ResponseEntity.status(404).body(null);
         return ResponseEntity.status(200).body(di.toDto());
     }
 
     @PutMapping("/independientes/{uuid}/comprobante")
-    public ResponseEntity<DonacionIndependienteDTO> reemplazarComprobanteDonacion(@PathVariable UUID uuid, @RequestBody ComprobanteRecepcion comprobante) {
+    public ResponseEntity<DonacionIndependienteDTO> reemplazarComprobanteDonacion(@PathVariable UUID uuid, @RequestBody ComprobanteRecepcion comprobante) throws DonacionIndependienteNotFoundException {
         DonacionIndependiente donacion = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuid);
-        if (donacion == null) return ResponseEntity.status(404).body(null);
         donacion.setComprobante(comprobante);
         return ResponseEntity.status(200).body(donacion.toDto());
     }
 
     @PostMapping("/independientes/{uuidDonacion}/asignaciones/{uuidNecesidad}")
-    public ResponseEntity<Void> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) {
-        try {
-            GestorDonaciones.getInstance().asignarDonacionIndependiente(uuidDonacion, uuidNecesidad);
-            return ResponseEntity.noContent().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(404).body(null);
-        }
+    public ResponseEntity<Void> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) throws DonacionIndependienteNotFoundException, NecesidadNotFoundException, NecesidadYaCubiertaException {
+        GestorDonaciones.getInstance().asignarDonacionIndependiente(uuidDonacion, uuidNecesidad);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ddsi.donaciones.domain.Donacion.Categoria;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.dto.CategoriaDTO;
+import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.service.GestorCategorias;
 
 @RestController
@@ -42,9 +43,8 @@ public class CategoriaController {
     }
 
     @PutMapping("/{nombre}")
-    public ResponseEntity<CategoriaDTO> reemplazarCategoria(@PathVariable String nombre, @RequestBody CategoriaDTO dto) {
+    public ResponseEntity<CategoriaDTO> reemplazarCategoria(@PathVariable String nombre, @RequestBody CategoriaDTO dto) throws CategoriaNotFoundException {
         Categoria c = GestorCategorias.getInstance().buscarCategoria(nombre);
-        if (c == null) ResponseEntity.status(404).body(null);
 
         c.setNombre(dto.getNombre());
         c.setSubcategorias(dto.getSubcategorias().stream().map(s -> new Subcategoria(s, c)).collect(Collectors.toCollection(ArrayList::new)));
@@ -55,9 +55,8 @@ public class CategoriaController {
     }
 
     @DeleteMapping("/{nombre}")
-    public ResponseEntity<CategoriaDTO> eliminarCategoria(@PathVariable String nombre) {
+    public ResponseEntity<CategoriaDTO> eliminarCategoria(@PathVariable String nombre) throws CategoriaNotFoundException {
         Categoria c = GestorCategorias.getInstance().eliminarCategoria(nombre);
-        if (c == null) ResponseEntity.status(404).body(null);
 
         return ResponseEntity.status(200).body(c.toDto());
     }

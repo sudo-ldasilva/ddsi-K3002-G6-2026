@@ -9,6 +9,7 @@ import com.ddsi.donaciones.dto.RepresentanteDTO;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Representante.RepresentanteEntidadBeneficiaria;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
+import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
 public class EntidadBeneficiaria {
 
@@ -27,6 +28,7 @@ public class EntidadBeneficiaria {
         if(tipo==null) throw new RuntimeException();
         if(telefono==null) throw new RuntimeException();
         if(direccion==null) throw new RuntimeException();
+        // if(representantes.isEmpty()) throw new RuntimeException(); // Comentado para poder instanciarlo (hay interdependencia recursiva)
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;
@@ -102,22 +104,22 @@ public class EntidadBeneficiaria {
         necesidades.add(campaniaNecesidad);
     }
 
-    public CampaniaNecesidad obtenerCampaniaNecesidad(UUID uuid){
+    public CampaniaNecesidad obtenerCampaniaNecesidad(UUID uuid) throws NecesidadNotFoundException{
         for (int i = 0; i < necesidades.size(); i++) {
             if (necesidades.get(i).getUuid().equals(uuid)) {
                 return necesidades.get(i);
             }
         }
-        return null;
+        throw new NecesidadNotFoundException();
     }
 
-    public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid){
+    public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid) throws NecesidadNotFoundException{
         for (int i = 0; i < necesidades.size(); i++) {
             if (necesidades.get(i).getUuid().equals(uuid)) {
                 return necesidades.remove(i);
             }
         }
-        return null;
+        throw new NecesidadNotFoundException();
     }
 
     //Otros
@@ -145,8 +147,10 @@ public class EntidadBeneficiaria {
         return campañasRecurrentes;
     }
 
-    public CampaniaNecesidadRecurrente getCampañaRecurrente(UUID uuid) {
-        return campañasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
+    public CampaniaNecesidadRecurrente getCampañaRecurrente(UUID uuid) throws NecesidadNotFoundException {
+        CampaniaNecesidadRecurrente cnr = campañasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
+        if (cnr == null) throw new NecesidadNotFoundException();
+        return cnr;
     }
 
     public EntidadBeneficiariaDTO toDto() {

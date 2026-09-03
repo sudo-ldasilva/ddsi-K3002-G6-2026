@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
+import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
@@ -20,13 +21,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 @RequestMapping("/donaciones/independientes/{uuid}/estado")
 public class DonacionEstadoController {
     @PutMapping
-    public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) {
+    public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) throws DonacionIndependienteNotFoundException {
         DonacionIndependiente donacion = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuid);
-        try{
-            donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
-            return ResponseEntity.status(200).body(donacion.toDto());
-        } catch (Exception e){
-            return ResponseEntity.status(404).body(null);
-        }
+        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
+        return ResponseEntity.status(200).body(donacion.toDto());
     }
 }

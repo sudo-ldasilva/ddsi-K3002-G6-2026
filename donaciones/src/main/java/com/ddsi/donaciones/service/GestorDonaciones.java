@@ -17,6 +17,10 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
+import com.ddsi.donaciones.errors.DonacionNotFoundException;
+import com.ddsi.donaciones.errors.NecesidadNotFoundException;
+import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
 
 public class GestorDonaciones {
     private static GestorDonaciones gestorDonaciones = null;
@@ -51,34 +55,34 @@ public class GestorDonaciones {
         return donaciones.stream().filter(d -> d.getDonante().equals(donante)).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) {
+    public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) throws DonacionIndependienteNotFoundException {
         for (int i = 0; i < posiblesDonaciones.size(); i++) {
             DonacionIndependiente donacion = posiblesDonaciones.get(i);
             if (donacion.getUUID().equals(uuid)) {
                 return donacion;
             }
         }
-        return null;
+        throw new DonacionIndependienteNotFoundException();
     }
 
-    public Donacion getDonacionByUUID(UUID uuid) {
+    public Donacion getDonacionByUUID(UUID uuid) throws DonacionNotFoundException {
         for (int i = 0; i < donaciones.size(); i++) {
             Donacion donacion = donaciones.get(i);
             if (donacion.getUUID().equals(uuid)) {
                 return donacion;
             }
         }
-        return null;
+        throw new DonacionNotFoundException();
     }
 
-    public Donacion eliminarDonacionByUUID(UUID uuid) {
+    public Donacion eliminarDonacionByUUID(UUID uuid) throws DonacionNotFoundException {
         for (int i = 0; i < donaciones.size(); i++) {
             if (donaciones.get(i).getUUID().equals(uuid)) {
                 Donacion donacion = donaciones.remove(i);
                 return donacion;
             }
         }
-        return null;
+        throw new DonacionNotFoundException();
     }
 
     public ArrayList<DonacionIndependiente> segmentarDonaciones() {
@@ -129,17 +133,13 @@ public class GestorDonaciones {
         return donacionesInd;
     }
 
-    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) {
+    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) throws DonacionIndependienteNotFoundException, NecesidadNotFoundException, NecesidadYaCubiertaException {
         DonacionIndependiente donacionIndependiente = this.getDonacionIndependienteByUUID(donacionUUID);
-        if (donacionIndependiente == null) {
-            throw new RuntimeException();
-        }
 
         CampaniaNecesidad campania = GestorEntidadesBeneficiarias.getInstance().obtenerCampaniaDeNecesidad(campaniaUUID);
         NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().equals(donacionIndependiente.getSubcategoria())).findFirst().orElse(null);
-        if (necesidadAsignada == null || necesidadAsignada.estaCubierta()) {
-            throw new RuntimeException();
-        }
+        if (necesidadAsignada == null) throw new NecesidadNotFoundException();
+        if (necesidadAsignada.estaCubierta()) throw new NecesidadYaCubiertaException();
 
         //Asignacion
         necesidadAsignada.recibir(donacionIndependiente);
@@ -171,9 +171,10 @@ public class GestorDonaciones {
             .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));
     }
 
-    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) {
-        donacionesIndependienteUUID.stream().forEach(donacionIndependienteUUID -> {
-            DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependienteUUID);
+    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) throws DonacionIndependienteNotFoundException {
+        for (UUID uuid : donacionesIndependienteUUID) {
+            DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(uuid);
+
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
             notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue asignada!");
@@ -181,12 +182,12 @@ public class GestorDonaciones {
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
             notif.notificar(contactosEntidad, "Su donación fue asignada!");
-        });
+        };
     }
 
-    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) {
-        donacionesIndependienteUUID.stream().forEach(donacionIndependienteUUID -> {
-            DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependienteUUID);
+    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) throws DonacionIndependienteNotFoundException {
+        for (UUID uuid : donacionesIndependienteUUID) {
+            DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDate.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
@@ -195,11 +196,10 @@ public class GestorDonaciones {
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
             notif.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + enlaceMapa);
-
-        });
+        };
     }
 
-    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) {
+    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) throws DonacionIndependienteNotFoundException {
         DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDate.now()));
@@ -212,7 +212,7 @@ public class GestorDonaciones {
 
     }
 
-    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) {
+    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) throws DonacionIndependienteNotFoundException {
         DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDate.now()));

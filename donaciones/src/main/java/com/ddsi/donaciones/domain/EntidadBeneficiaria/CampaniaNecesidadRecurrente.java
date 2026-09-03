@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
 import com.ddsi.donaciones.dto.NecesidadBaseDTO;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 
 public class CampaniaNecesidadRecurrente {
     private UUID uuid;
@@ -17,7 +18,7 @@ public class CampaniaNecesidadRecurrente {
     private ArrayList<NecesidadBase> necesidadesBase;
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) {
+    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) throws SubcategoriaNotFoundException, RuntimeException {
         ArrayList<NecesidadBase> necesidades = new ArrayList<>();
 
         for (NecesidadBaseDTO nb : dto.getNecesidadesBase()) {

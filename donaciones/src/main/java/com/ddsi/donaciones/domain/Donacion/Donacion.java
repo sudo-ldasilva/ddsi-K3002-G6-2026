@@ -7,6 +7,8 @@ import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.dto.BienDonadoDTO;
 import com.ddsi.donaciones.dto.DonacionDTO;
+import com.ddsi.donaciones.errors.DonanteNotFoundException;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.service.GestorDonantes;
@@ -20,9 +22,8 @@ public class Donacion {
     private boolean fueSegmentada;
     private LocalDate fecha;
 
-    public Donacion(DonacionDTO dto) {
+    public Donacion(DonacionDTO dto) throws DonanteNotFoundException, SubcategoriaNotFoundException {
         Donante donante = GestorDonantes.getInstance().getDonante(dto.getDonante());
-        if (donante == null) throw new RuntimeException("Donante no encontrado");
 
         ArrayList<BienDonado> bienesDonados = new ArrayList<>();
         for (BienDonadoDTO b : dto.getBienes()) {

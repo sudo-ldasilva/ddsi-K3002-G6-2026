@@ -6,6 +6,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.domain.Donacion.Bien;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
@@ -17,13 +18,13 @@ public class NecesidadIndividual {
     public ArrayList<DonacionIndependiente> donaciones;//las donaciones independientes que se van juntando para satisfacer
     public CampaniaNecesidad campania;
 
-    public NecesidadIndividual(NecesidadIndividualDTO dto, CampaniaNecesidad cn) {
+    public NecesidadIndividual(NecesidadIndividualDTO dto, CampaniaNecesidad cn) throws SubcategoriaNotFoundException {
         this(new Bien(dto.getBien()), dto.getCantidadNecesaria(), cn);
     }
 
     public NecesidadIndividual(Bien bien, int cantidadNecesaria, CampaniaNecesidad campania) {
         if(bien==null) throw new RuntimeException();
-        if(campania==null) throw new RuntimeException();
+        // if(campania==null) throw new RuntimeException(); // Comentado para poder instanciarlo (hay interdependencia recursiva)
         if(cantidadNecesaria<=0) throw new RuntimeException();
         this.uuid = UUID.randomUUID();
         this.bien = bien;

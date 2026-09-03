@@ -16,9 +16,12 @@ public class PersonaHumana extends Donante{
     public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) {
         if(nombreYApellido==null) throw new RuntimeException();
         if(edad<=0) throw new RuntimeException();
-        if(medioPredeterminado==null) throw new RuntimeException();
-        if(direccion==null) throw new RuntimeException();
+        // if(direccion==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
         if(genero==null) throw new RuntimeException();
+        // if(medioPredeterminado==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
+        if(medioPredeterminado==null) {
+            this.medioPredeterminado = new Contacto(mail, "mail");
+        }
         super(mail, documento, mediosDeContacto);
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;

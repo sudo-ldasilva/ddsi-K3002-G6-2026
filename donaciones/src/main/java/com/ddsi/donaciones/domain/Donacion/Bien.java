@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 
 import com.ddsi.donaciones.dto.BienDTO;
 import com.ddsi.donaciones.service.GestorCategorias;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 
 public class Bien {
     private String descripcion;
@@ -10,7 +11,7 @@ public class Bien {
     private double peso;
     private double volumen;
 
-    public Bien(BienDTO dto){
+    public Bien(BienDTO dto) throws SubcategoriaNotFoundException {
         Subcategoria subcategoria = GestorCategorias.getInstance()
                                                     .getCategorias()
                                                     .stream()
@@ -19,7 +20,7 @@ public class Bien {
                                                     .findFirst()
                                                     .orElse(null);
 
-        if (subcategoria == null) throw new RuntimeException();
+        if (subcategoria == null) throw new SubcategoriaNotFoundException();
 
         this(
             dto.getDescripcion(),
@@ -30,7 +31,7 @@ public class Bien {
         );
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen){
+    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) {
         if(subcategoria==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
         if(peso<=0) throw new RuntimeException();

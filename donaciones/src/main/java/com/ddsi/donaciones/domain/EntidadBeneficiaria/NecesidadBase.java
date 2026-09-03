@@ -2,12 +2,13 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import com.ddsi.donaciones.dto.NecesidadBaseDTO;
 import com.ddsi.donaciones.domain.Donacion.Bien;
+import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 
 public class NecesidadBase {
     private Bien bien;//que se necesita,ej)sillas,ropa,comida
     public int cantidadNecesaria;//cuanto se necesita
 
-    public NecesidadBase(NecesidadBaseDTO dto) {
+    public NecesidadBase(NecesidadBaseDTO dto) throws SubcategoriaNotFoundException {
         this(
             new Bien(dto.getBien()),
             dto.getCantidadNecesaria()
