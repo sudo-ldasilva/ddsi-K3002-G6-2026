@@ -59,8 +59,6 @@ public class EntidadBeneficiariaController{
     public ResponseEntity<EntidadBeneficiariaDTO> actualizarEntidadBeneficiaria(@PathVariable String telefono, @RequestBody EntidadBeneficiariaDTO entidadCambiada) throws EntidadBeneficiariaNotFoundException{
         EntidadBeneficiaria entidadRegistrada = GestorEntidadesBeneficiarias.getInstance().getEntidad(telefono);
 
-        if (entidadRegistrada == null) return ResponseEntity.status(404).body(null);
-
         entidadRegistrada.setRazonSocial(entidadCambiada.getRazonSocial());
         entidadRegistrada.setTipo(entidadCambiada.getTipo());
         entidadRegistrada.setDireccion(entidadCambiada.getDireccion());
