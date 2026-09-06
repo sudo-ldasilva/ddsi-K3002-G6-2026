@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @RequestMapping("/donaciones/independientes/{uuid}/estado")
 public class DonacionEstadoController {
     @PutMapping
-    public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) throws DonacionIndependienteNotFoundException {
+    public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) {
         DonacionIndependiente donacion = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuid);
         donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
         return ResponseEntity.status(200).body(donacion.toDto());

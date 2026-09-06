@@ -22,7 +22,7 @@ public class Donacion {
     private boolean fueSegmentada;
     private LocalDate fecha;
 
-    public Donacion(DonacionDTO dto) throws DonanteNotFoundException, SubcategoriaNotFoundException {
+    public Donacion(DonacionDTO dto) {
         Donante donante = GestorDonantes.getInstance().getDonante(dto.getDonante());
 
         ArrayList<BienDonado> bienesDonados = new ArrayList<>();

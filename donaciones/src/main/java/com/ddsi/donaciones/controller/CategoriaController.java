@@ -32,7 +32,7 @@ public class CategoriaController {
     public ResponseEntity<CategoriaDTO> postCategoria(@RequestBody CategoriaDTO dto) {
         try {
             Categoria c = new Categoria(dto);
-            ArrayList<Subcategoria> ss = dto.getSubcategorias().stream().map(s -> new Subcategoria(s, c)).collect(Collectors.toCollection(ArrayList::new));
+            ArrayList<Subcategoria> ss = dto.getSubcategorias().stream().map(s -> new Subcategoria(s)).collect(Collectors.toCollection(ArrayList::new));
             c.setSubcategorias(ss);
             GestorCategorias.getInstance().agregarCategoria(c);
 
@@ -43,11 +43,11 @@ public class CategoriaController {
     }
 
     @PutMapping("/{nombre}")
-    public ResponseEntity<CategoriaDTO> reemplazarCategoria(@PathVariable String nombre, @RequestBody CategoriaDTO dto) throws CategoriaNotFoundException {
+    public ResponseEntity<CategoriaDTO> reemplazarCategoria(@PathVariable String nombre, @RequestBody CategoriaDTO dto) {
         Categoria c = GestorCategorias.getInstance().buscarCategoria(nombre);
 
         c.setNombre(dto.getNombre());
-        c.setSubcategorias(dto.getSubcategorias().stream().map(s -> new Subcategoria(s, c)).collect(Collectors.toCollection(ArrayList::new)));
+        c.setSubcategorias(dto.getSubcategorias().stream().map(s -> new Subcategoria(s)).collect(Collectors.toCollection(ArrayList::new)));
         c.setPerecedero(dto.getEsPerecedero());
         c.setUsable(dto.getEsUsable());
 
@@ -55,7 +55,7 @@ public class CategoriaController {
     }
 
     @DeleteMapping("/{nombre}")
-    public ResponseEntity<CategoriaDTO> eliminarCategoria(@PathVariable String nombre) throws CategoriaNotFoundException {
+    public ResponseEntity<CategoriaDTO> eliminarCategoria(@PathVariable String nombre) {
         Categoria c = GestorCategorias.getInstance().eliminarCategoria(nombre);
 
         return ResponseEntity.status(200).body(c.toDto());

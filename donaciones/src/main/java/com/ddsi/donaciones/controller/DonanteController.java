@@ -49,13 +49,13 @@ public class DonanteController {
     }
 
     @GetMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) throws DonanteNotFoundException {
+    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
         return ResponseEntity.status(200).body(donante.getMediosDeContacto());
     }
 
     @PostMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) throws DonanteNotFoundException {
+    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
         donante.agregarContacto(contacto);
         return ResponseEntity.status(200).body(donante.getMediosDeContacto());
@@ -82,7 +82,7 @@ public class DonanteController {
     }
 
     @PutMapping("/humanos/{mail}")
-    public ResponseEntity<PersonaHumana> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumana cambios) throws DonanteNotFoundException, DonanteNoEsPersonaHumanaException {
+    public ResponseEntity<PersonaHumana> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumana cambios) {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
 
         if ( !(donante instanceof PersonaHumana) ) {
@@ -104,7 +104,7 @@ public class DonanteController {
     }
 
     @PutMapping("/juridicos/{mail}")
-    public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) throws DonanteNotFoundException, DonanteNoEsPersonaJuridicaException {
+    public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) {
         Donante donante = GestorDonantes.getInstance().getDonante(mail);
 
         if ( !(donante instanceof PersonaJuridica) ) throw new DonanteNoEsPersonaJuridicaException();
@@ -122,7 +122,7 @@ public class DonanteController {
     }
 
     @DeleteMapping("/{mail}")
-    public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) throws DonanteNotFoundException {
+    public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) {
         Donante eliminado = GestorDonantes.getInstance().eliminarDonante(mail);
         return ResponseEntity.status(200).body(eliminado.toDTO());
     }

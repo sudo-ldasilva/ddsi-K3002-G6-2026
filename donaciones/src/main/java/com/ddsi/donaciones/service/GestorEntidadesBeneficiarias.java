@@ -33,7 +33,7 @@ public class GestorEntidadesBeneficiarias {
         return entidadesBeneficiarias;
     }
 
-    public EntidadBeneficiaria getEntidad(String telefono) throws EntidadBeneficiariaNotFoundException {
+    public EntidadBeneficiaria getEntidad(String telefono) {
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             if (entidadesBeneficiarias.get(i).getTelefono().equals(telefono)){
                 return entidadesBeneficiarias.get(i);
@@ -42,7 +42,7 @@ public class GestorEntidadesBeneficiarias {
         throw new EntidadBeneficiariaNotFoundException();
     }
 
-    public EntidadBeneficiaria eliminarEntidad(String telefono) throws EntidadBeneficiariaNotFoundException {
+    public EntidadBeneficiaria eliminarEntidad(String telefono) {
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             if (entidadesBeneficiarias.get(i).getTelefono().equals(telefono)) {
                 return entidadesBeneficiarias.remove(i);
@@ -51,7 +51,7 @@ public class GestorEntidadesBeneficiarias {
         throw new EntidadBeneficiariaNotFoundException();
     }
 
-    public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) throws EntidadBeneficiariaYaExisteException {
+    public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) {
         // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
         if (entidadesBeneficiarias.stream().anyMatch(eb -> eb.getTelefono().equals(ebDto.getTelefono()))) {
             throw new EntidadBeneficiariaYaExisteException();
@@ -64,7 +64,7 @@ public class GestorEntidadesBeneficiarias {
         this.entidadesBeneficiarias.add(entidadBeneficiaria);
     }
 
-    public CampaniaNecesidad obtenerCampaniaDeNecesidad(UUID id) throws NecesidadNotFoundException{
+    public CampaniaNecesidad obtenerCampaniaDeNecesidad(UUID id) {
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             for (int j = 0; j < entidadesBeneficiarias.get(i).getNecesidades().size(); j++) {
                 if(entidadesBeneficiarias.get(i).getNecesidades().get(j).getUuid().equals(id)){

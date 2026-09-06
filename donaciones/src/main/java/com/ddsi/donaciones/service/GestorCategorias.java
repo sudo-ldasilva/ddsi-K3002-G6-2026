@@ -18,12 +18,12 @@ public class GestorCategorias {
         return gestorCategorias;
     }
 
-    public void agregarCategoria(Categoria categoria) throws CategoriaYaExistenteException {
+    public void agregarCategoria(Categoria categoria) {
         if (categorias.contains(categoria)) throw new CategoriaYaExistenteException();
         categorias.add(categoria);
     }
 
-    public Categoria buscarCategoria(String categoriaNombre) throws CategoriaNotFoundException {
+    public Categoria buscarCategoria(String categoriaNombre) {
         Categoria cat = categorias.stream().filter(c -> c.getNombre().equals(categoriaNombre)).findFirst().orElse(null);
         if (cat == null) throw new CategoriaNotFoundException();
         return cat;
@@ -33,7 +33,7 @@ public class GestorCategorias {
         return this.categorias;
     }
 
-    public Categoria eliminarCategoria(String categoriaNombre) throws CategoriaNotFoundException {
+    public Categoria eliminarCategoria(String categoriaNombre) {
         Categoria c = buscarCategoria(categoriaNombre);
         return categorias.remove(c) ? c : null;
     }

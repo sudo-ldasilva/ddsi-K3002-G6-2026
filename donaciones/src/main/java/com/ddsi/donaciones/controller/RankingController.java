@@ -23,7 +23,7 @@ import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 public class RankingController {
 
     @GetMapping("/{uuidDonacionIndependiente}")
-    public ResponseEntity<ArrayList<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) throws DonacionIndependienteNotFoundException {
+    public ResponseEntity<ArrayList<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {
         ArrayList<AlgoritmoSeleccion> algoritmos = new ArrayList<>();
         algoritmos.add(new AlgoritmoPrioridadSubatendidos());
         DonacionIndependiente dis = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuidDonacionIndependiente);

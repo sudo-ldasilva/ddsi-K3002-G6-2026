@@ -5,16 +5,16 @@ import java.util.UUID;
 
 public class NecesidadIndividualDTO {
     private UUID uuid;
-    private BienDTO bien;//que se necesita,ej)sillas,ropa,comida
+    private SubcategoriaDTO subcategoria;//que se necesita,ej)sillas,ropa,comida
     private int cantidadNecesaria;//cuanto se necesita
     private ArrayList<DonacionIndependienteDTO> donaciones;//las donaciones independientes que se van juntando para satisfacer
     private UUID campaniaUUID;
 
     public NecesidadIndividualDTO() {}
 
-    public NecesidadIndividualDTO(UUID uuid, BienDTO bien, int cantidadNecesaria, UUID campaniaUUID, ArrayList<DonacionIndependienteDTO> donaciones) {
+    public NecesidadIndividualDTO(UUID uuid, SubcategoriaDTO subcategoria, int cantidadNecesaria, UUID campaniaUUID, ArrayList<DonacionIndependienteDTO> donaciones) {
         this.uuid = uuid;
-        this.bien = bien;
+        this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
         this.campaniaUUID = campaniaUUID;
         this.donaciones = donaciones;
@@ -23,8 +23,8 @@ public class NecesidadIndividualDTO {
     public UUID getUuid() {
         return uuid;
     };
-    public BienDTO getBien() {
-        return bien;
+    public SubcategoriaDTO getSubcategoria() {
+        return subcategoria;
     }
     public int getCantidadNecesaria() {
         return cantidadNecesaria;

@@ -55,7 +55,7 @@ public class GestorDonaciones {
         return donaciones.stream().filter(d -> d.getDonante().equals(donante)).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) throws DonacionIndependienteNotFoundException {
+    public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) {
         for (int i = 0; i < posiblesDonaciones.size(); i++) {
             DonacionIndependiente donacion = posiblesDonaciones.get(i);
             if (donacion.getUUID().equals(uuid)) {
@@ -65,7 +65,7 @@ public class GestorDonaciones {
         throw new DonacionIndependienteNotFoundException();
     }
 
-    public Donacion getDonacionByUUID(UUID uuid) throws DonacionNotFoundException {
+    public Donacion getDonacionByUUID(UUID uuid) {
         for (int i = 0; i < donaciones.size(); i++) {
             Donacion donacion = donaciones.get(i);
             if (donacion.getUUID().equals(uuid)) {
@@ -75,7 +75,7 @@ public class GestorDonaciones {
         throw new DonacionNotFoundException();
     }
 
-    public Donacion eliminarDonacionByUUID(UUID uuid) throws DonacionNotFoundException {
+    public Donacion eliminarDonacionByUUID(UUID uuid) {
         for (int i = 0; i < donaciones.size(); i++) {
             if (donaciones.get(i).getUUID().equals(uuid)) {
                 Donacion donacion = donaciones.remove(i);
@@ -133,7 +133,7 @@ public class GestorDonaciones {
         return donacionesInd;
     }
 
-    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) throws DonacionIndependienteNotFoundException, NecesidadNotFoundException, NecesidadYaCubiertaException {
+    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) {
         DonacionIndependiente donacionIndependiente = this.getDonacionIndependienteByUUID(donacionUUID);
 
         CampaniaNecesidad campania = GestorEntidadesBeneficiarias.getInstance().obtenerCampaniaDeNecesidad(campaniaUUID);
@@ -171,7 +171,7 @@ public class GestorDonaciones {
             .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));
     }
 
-    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) throws DonacionIndependienteNotFoundException {
+    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) {
         for (UUID uuid : donacionesIndependienteUUID) {
             DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(uuid);
 
@@ -185,7 +185,7 @@ public class GestorDonaciones {
         };
     }
 
-    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) throws DonacionIndependienteNotFoundException {
+    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) {
         for (UUID uuid : donacionesIndependienteUUID) {
             DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(uuid);
 
@@ -199,7 +199,7 @@ public class GestorDonaciones {
         };
     }
 
-    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) throws DonacionIndependienteNotFoundException {
+    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) {
         DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDate.now()));
@@ -212,7 +212,7 @@ public class GestorDonaciones {
 
     }
 
-    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) throws DonacionIndependienteNotFoundException {
+    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) {
         DonacionIndependiente donacionInd = getDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDate.now()));

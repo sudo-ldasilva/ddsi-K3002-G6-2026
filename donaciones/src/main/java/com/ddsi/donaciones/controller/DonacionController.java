@@ -49,14 +49,14 @@ public class DonacionController {
     }
 
     @PostMapping
-    public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) throws DonanteNotFoundException, SubcategoriaNotFoundException {
+    public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) {
         Donacion donacion = new Donacion(dto);
         GestorDonaciones.getInstance().donar(donacion);
         return ResponseEntity.status(201).body(donacion.toDto());
     }
 
     @PutMapping("/{uuid}")
-    public ResponseEntity<Donacion> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) throws DonanteNotFoundException, DonacionNotFoundException, SubcategoriaNotFoundException {
+    public ResponseEntity<Donacion> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) {
         Donacion donacion = GestorDonaciones.getInstance().getDonacionByUUID(uuid);
 
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();

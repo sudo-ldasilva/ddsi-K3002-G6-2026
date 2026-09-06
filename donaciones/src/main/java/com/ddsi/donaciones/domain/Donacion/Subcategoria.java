@@ -1,14 +1,16 @@
 package com.ddsi.donaciones.domain.Donacion;
 
 import com.ddsi.donaciones.dto.SubcategoriaDTO;
+import com.ddsi.donaciones.service.GestorCategorias;
+import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 
 public class Subcategoria {
     public String nombre;
     public String unidadDeConteo;
     public Categoria categoria;
 
-    public Subcategoria(SubcategoriaDTO dto, Categoria c) {
-        this(dto.getNombre(), dto.getUnidadDeConteo(), c);
+    public Subcategoria(SubcategoriaDTO dto) {
+        this(dto.getNombre(), dto.getUnidadDeConteo(), GestorCategorias.getInstance().buscarCategoria(dto.getCategoria()));
     }
 
     public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) {

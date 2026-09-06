@@ -226,10 +226,10 @@ class DonacionesApplicationTests {
         );
 
     // protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
-        necesidadPepita = new NecesidadIndividual(mesaBien, 10, null);
+        necesidadPepita = new NecesidadIndividual(mesa, 10, null);
         campañaPepita = new CampaniaNecesidadExtraordinaria(pepita, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepita)), "Tengo hambre", LocalDate.of(2026, 8, 20));
         necesidadPepita.setCampania(campañaPepita);
-        necesidadPepito = new NecesidadIndividual(mesaBien, 10, null);
+        necesidadPepito = new NecesidadIndividual(mesa, 10, null);
         campañaPepito = new CampaniaNecesidadExtraordinaria(pepito, "ayuda", new ArrayList<>(Arrays.asList(necesidadPepito)), "Tengo sueño", LocalDate.of(2026, 8, 10));
         necesidadPepito.setCampania(campañaPepito);
     }
@@ -416,7 +416,7 @@ class DonacionesApplicationTests {
             Periodo.ANUAL,
             "Ropa nueva para papa noel",
             true,
-            new ArrayList<NecesidadBase>(Arrays.asList(new NecesidadBase(necesidadPepita.getBien(), necesidadPepita.getCantidadNecesaria()))),
+            new ArrayList<NecesidadBase>(Arrays.asList(new NecesidadBase(necesidadPepita.getSubcategoria(), necesidadPepita.getCantidadNecesaria()))),
             pepita
         );
         pepita.agregarCampañaRecurrente(campaña);

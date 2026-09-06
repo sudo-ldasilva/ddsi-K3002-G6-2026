@@ -7,7 +7,7 @@ public class BienDonado {
     private int cantidad;
     private Bien bien;
 
-    public BienDonado(BienDonadoDTO dto) throws SubcategoriaNotFoundException {
+    public BienDonado(BienDonadoDTO dto) {
         this(dto.getCantidad(), new Bien(dto.getBien()));
     }
 

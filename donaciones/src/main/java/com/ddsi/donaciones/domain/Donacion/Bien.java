@@ -11,7 +11,7 @@ public class Bien {
     private double peso;
     private double volumen;
 
-    public Bien(BienDTO dto) throws SubcategoriaNotFoundException {
+    public Bien(BienDTO dto)  {
         Subcategoria subcategoria = GestorCategorias.getInstance()
                                                     .getCategorias()
                                                     .stream()

@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
 import com.ddsi.donaciones.dto.NecesidadBaseDTO;
 import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
+import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 
 public class CampaniaNecesidadRecurrente {
     private UUID uuid;
@@ -18,7 +19,7 @@ public class CampaniaNecesidadRecurrente {
     private ArrayList<NecesidadBase> necesidadesBase;
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) throws SubcategoriaNotFoundException, RuntimeException {
+    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) {
         ArrayList<NecesidadBase> necesidades = new ArrayList<>();
 
         for (NecesidadBaseDTO nb : dto.getNecesidadesBase()) {
@@ -81,7 +82,7 @@ public class CampaniaNecesidadRecurrente {
     public void crearSiguientePeriodoSiEsNecesario(){
         if (!activo || !this.seCumplioUltimoPeriodo()) return;
 
-        ArrayList<NecesidadIndividual> necesidadesEfectivas = necesidadesBase.stream().map(nec -> new NecesidadIndividual(nec.getBien(), nec.getCantidadNecesaria(), null)).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<NecesidadIndividual> necesidadesEfectivas = necesidadesBase.stream().map(nec -> new NecesidadIndividual(nec.getSubcategoria(), nec.getCantidadNecesaria(), null)).collect(Collectors.toCollection(ArrayList::new));
         CampaniaNecesidadPeriodo nuevaCampania = new CampaniaNecesidadPeriodo(entidadBeneficiaria, descripcion, this.siguienteFechaInicio(), this, necesidadesEfectivas);
         nuevaCampania.getNecesidades().forEach(nec -> nec.setCampania(nuevaCampania));
         this.agregarCampania(nuevaCampania);

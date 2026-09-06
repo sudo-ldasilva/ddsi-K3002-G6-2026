@@ -104,7 +104,7 @@ public class EntidadBeneficiaria {
         necesidades.add(campaniaNecesidad);
     }
 
-    public CampaniaNecesidad obtenerCampaniaNecesidad(UUID uuid) throws NecesidadNotFoundException{
+    public CampaniaNecesidad obtenerCampaniaNecesidad(UUID uuid) {
         for (int i = 0; i < necesidades.size(); i++) {
             if (necesidades.get(i).getUuid().equals(uuid)) {
                 return necesidades.get(i);
@@ -113,7 +113,7 @@ public class EntidadBeneficiaria {
         throw new NecesidadNotFoundException();
     }
 
-    public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid) throws NecesidadNotFoundException{
+    public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid) {
         for (int i = 0; i < necesidades.size(); i++) {
             if (necesidades.get(i).getUuid().equals(uuid)) {
                 return necesidades.remove(i);
@@ -147,7 +147,7 @@ public class EntidadBeneficiaria {
         return campañasRecurrentes;
     }
 
-    public CampaniaNecesidadRecurrente getCampañaRecurrente(UUID uuid) throws NecesidadNotFoundException {
+    public CampaniaNecesidadRecurrente getCampañaRecurrente(UUID uuid) {
         CampaniaNecesidadRecurrente cnr = campañasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
         if (cnr == null) throw new NecesidadNotFoundException();
         return cnr;

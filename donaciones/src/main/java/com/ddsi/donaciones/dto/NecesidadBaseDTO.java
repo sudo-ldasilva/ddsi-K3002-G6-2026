@@ -1,16 +1,16 @@
 package com.ddsi.donaciones.dto;
 
 public class NecesidadBaseDTO {
-    private BienDTO bien;
+    private SubcategoriaDTO subcategoria;
     public int cantidadNecesaria;
 
-    public NecesidadBaseDTO(BienDTO bien, int cantidadNecesaria) {
-        this.bien = bien;
+    public NecesidadBaseDTO(SubcategoriaDTO subcategoria, int cantidadNecesaria) {
+        this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
     }
 
-    public BienDTO getBien() {
-        return bien;
+    public SubcategoriaDTO getSubcategoria() {
+        return subcategoria;
     }
 
     public int getCantidadNecesaria() {

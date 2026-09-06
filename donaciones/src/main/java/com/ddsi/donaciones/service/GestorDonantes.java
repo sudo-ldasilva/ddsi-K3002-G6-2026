@@ -28,7 +28,7 @@ public class GestorDonantes {
 
     public void dropDonantes() { donantesRegistrados = new ArrayList<>(); }
 
-    public Donante getDonante(String mail) throws DonanteNotFoundException {
+    public Donante getDonante(String mail) {
         for (int i = 0; i < donantesRegistrados.size(); i++) {
             if (donantesRegistrados.get(i).getMail().equals(mail)) {
                 return donantesRegistrados.get(i);
@@ -41,7 +41,7 @@ public class GestorDonantes {
         donantesRegistrados = ds;
     }
 
-    public Donante eliminarDonante(String mail) throws DonanteNotFoundException {
+    public Donante eliminarDonante(String mail) {
         for (int i = 0; i < donantesRegistrados.size(); i++) {
             if (donantesRegistrados.get(i).getMail().equals(mail)) {
                 return donantesRegistrados.remove(i);
