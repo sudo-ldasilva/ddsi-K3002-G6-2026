@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class DonanteNoEsPersonaJuridicaException extends Exception {
+public class DonanteNoEsPersonaJuridicaException extends RuntimeException {
     // Default no-argument constructor
     public DonanteNoEsPersonaJuridicaException() {
         super();

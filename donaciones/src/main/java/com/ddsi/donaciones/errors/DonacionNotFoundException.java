@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class DonacionNotFoundException extends Exception {
+public class DonacionNotFoundException extends RuntimeException {
     // Default no-argument constructor
     public DonacionNotFoundException() {
         super();

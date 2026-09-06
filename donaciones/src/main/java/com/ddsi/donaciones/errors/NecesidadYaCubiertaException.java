@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class NecesidadYaCubiertaException extends Exception {
+public class NecesidadYaCubiertaException extends RuntimeException {
     // Default no-argument constructor
     public NecesidadYaCubiertaException() {
         super();

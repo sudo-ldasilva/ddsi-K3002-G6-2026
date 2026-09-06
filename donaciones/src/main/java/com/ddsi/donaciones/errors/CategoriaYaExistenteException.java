@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class CategoriaYaExistenteException extends Exception {
+public class CategoriaYaExistenteException extends RuntimeException {
     // Default no-argument constructor
     public CategoriaYaExistenteException() {
         super();

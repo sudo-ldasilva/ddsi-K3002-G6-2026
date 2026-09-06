@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class EntidadBeneficiariaNotFoundException extends Exception {
+public class EntidadBeneficiariaNotFoundException extends RuntimeException {
     // Default no-argument constructor
     public EntidadBeneficiariaNotFoundException() {
         super();

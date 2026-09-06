@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class SubcategoriaNotFoundException extends Exception {
+public class SubcategoriaNotFoundException extends RuntimeException {
     // Default no-argument constructor
     public SubcategoriaNotFoundException() {
         super();

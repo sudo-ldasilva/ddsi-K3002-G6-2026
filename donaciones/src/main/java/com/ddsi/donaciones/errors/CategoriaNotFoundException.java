@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class CategoriaNotFoundException extends Exception {
+public class CategoriaNotFoundException extends RuntimeException {
     // Default no-argument constructor
     public CategoriaNotFoundException() {
         super();

@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class BienPerecederoNoTieneSubcategoriaPerecederaException extends Exception {
+public class BienPerecederoNoTieneSubcategoriaPerecederaException extends RuntimeException {
     // Default no-argument constructor
     public BienPerecederoNoTieneSubcategoriaPerecederaException() {
         super();

@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.errors;
 
-public class EntidadBeneficiariaYaExisteException extends Exception {
+public class EntidadBeneficiariaYaExisteException extends RuntimeException {
     // Default no-argument constructor
     public EntidadBeneficiariaYaExisteException() {
         super();
