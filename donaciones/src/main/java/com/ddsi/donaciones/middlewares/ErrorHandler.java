@@ -6,7 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.ddsi.donaciones.errors.DonanteNotFoundException;
+import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.dto.ErrorResponse;
 
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -14,10 +14,23 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
-    @ExceptionHandler(DonanteNotFoundException.class)
-    @ApiResponse(responseCode = "404", description = "Donante no encontrado")
-    public ResponseEntity<ErrorResponse> handleAppException(DonanteNotFoundException e) {
+    @ExceptionHandler(BienPerecederoNoTieneSubcategoriaPerecederaException.class)
+    @ApiResponse(responseCode = "400", description = "Bien perecedero no tiene una subcategoria que sea perecedera")
+    public ResponseEntity<ErrorResponse> handleBienPerecederoNoTieneSubcategoriaPerecederaException(BienPerecederoNoTieneSubcategoriaPerecederaException e) {
+        ErrorResponse response = new ErrorResponse(
+            400,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
 
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(CategoriaNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Categoria no encontrada")
+    public ResponseEntity<ErrorResponse> handleCategoriaNotFoundException(CategoriaNotFoundException e) {
         ErrorResponse response = new ErrorResponse(
             404,
             e.getClass().getSimpleName(),
@@ -28,4 +41,159 @@ public class ErrorHandler {
             .status(response.getStatus())
             .body(response);
     }
+
+    @ExceptionHandler(CategoriaYaExistenteException.class)
+    @ApiResponse(responseCode = "409", description = "Categoria ya existe")
+    public ResponseEntity<ErrorResponse> handleCategoriaYaExistenteException(CategoriaYaExistenteException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(DonacionIndependienteNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Donación independiente no existe")
+    public ResponseEntity<ErrorResponse> handleDonacionIndependienteNotFoundException(DonacionIndependienteNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(DonacionNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Donación no existe")
+    public ResponseEntity<ErrorResponse> handleDonacionNotFoundException(DonacionNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(DonanteNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Donante no encontrado")
+    public ResponseEntity<ErrorResponse> handleDonanteNotFoundException(DonanteNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(DonanteNoEsPersonaHumanaException.class)
+    @ApiResponse(responseCode = "400", description = "Donante no es una persona humana")
+    public ResponseEntity<ErrorResponse> handleDonanteNoEsPersonaHumanaException(DonanteNoEsPersonaHumanaException e) {
+        ErrorResponse response = new ErrorResponse(
+            400,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(DonanteNoEsPersonaJuridicaException.class)
+    @ApiResponse(responseCode = "400", description = "Donante no es una persona jurídica")
+    public ResponseEntity<ErrorResponse> handleDonanteNoEsPersonaJuridicaException(DonanteNoEsPersonaJuridicaException e) {
+        ErrorResponse response = new ErrorResponse(
+            400,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(EntidadBeneficiariaNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Entidad Beneficiaria no encontrada")
+    public ResponseEntity<ErrorResponse> handleEntidadBeneficiariaNotFoundException(EntidadBeneficiariaNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(EntidadBeneficiariaYaExisteException.class)
+    @ApiResponse(responseCode = "409", description = "Entidad Beneficiaria ya existe")
+    public ResponseEntity<ErrorResponse> handleEntidadBeneficiariaYaExisteException(EntidadBeneficiariaYaExisteException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(NecesidadNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Necesidad no encontrada")
+    public ResponseEntity<ErrorResponse> handleNecesidadNotFoundException(NecesidadNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(NecesidadYaCubiertaException.class)
+    @ApiResponse(responseCode = "409", description = "Necesidad ya está cubierta")
+    public ResponseEntity<ErrorResponse> handleNecesidadYaCubiertaException(NecesidadYaCubiertaException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(SubcategoriaNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Subcategoria no encontrada")
+    public ResponseEntity<ErrorResponse> handleSubcategoriaNotFoundException(SubcategoriaNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
 }
