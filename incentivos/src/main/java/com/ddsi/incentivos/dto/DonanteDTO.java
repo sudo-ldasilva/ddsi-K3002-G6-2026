@@ -2,7 +2,6 @@ package com.ddsi.incentivos.dto;
 
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
-import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
 import java.util.ArrayList;
@@ -34,8 +33,8 @@ public class DonanteDTO {
         return this.mail;
     }
 
-    public Mision getMisionActual() {
-        return this.categoriaActual.getMision(indiceMisionActual);
+    public int getIndiceMisionActual() {
+        return this.indiceMisionActual;
     }
 
     public Categoria getCategoriaActual() {

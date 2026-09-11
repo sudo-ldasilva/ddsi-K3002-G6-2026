@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
+import com.ddsi.incentivos.errors.MisionNotFoundException;
 
 public class Categoria {
     private String nombre;
@@ -20,8 +21,9 @@ public class Categoria {
         return misionesACompletar.stream().allMatch( m -> m.misionCumplida(donante, donaciones) != null) && categoriaSiguiente != null;
     }
 
-    public Mision getMision(int indice) {
-        return indice < misionesACompletar.size() ? misionesACompletar.get(indice) : null;
+    public Mision getMision(int indice) throws MisionNotFoundException {
+        if (indice < 0 || indice >= misionesACompletar.size()) throw new MisionNotFoundException();
+        return misionesACompletar.get(indice);
     }
 
     public Categoria getSiguiente() {

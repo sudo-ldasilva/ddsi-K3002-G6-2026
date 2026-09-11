@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.dto.DonanteDTO;
+import com.ddsi.incentivos.errors.DonanteNotFoundException;
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.services.GestorIncentivos;
 
-import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,26 +30,20 @@ public class DonanteController {
     }
 
     @GetMapping("/donantes/{mail}/insignias")
-    public ResponseEntity<ArrayList<Insignia>> getInsignias(@PathVariable String mail) {
-        Optional<Donante> donanteQuizas = GestorIncentivos.getInstance().getDonante(mail);
-        if (donanteQuizas.isEmpty()) return ResponseEntity.status(404).body(null);
-
-        Donante donante = donanteQuizas.get();
+    public ResponseEntity<ArrayList<Insignia>> getInsignias(@PathVariable String mail) throws DonanteNotFoundException {
+        Donante donante = GestorIncentivos.getInstance().getDonante(mail);
         return ResponseEntity.status(200).body(donante.getInsignias());
     }
 
     @GetMapping("/donantes/{mail}/mision")
-    public ResponseEntity<Mision> getMisiones(@PathVariable String mail) {
-        Optional<Donante> donanteQuizas = GestorIncentivos.getInstance().getDonante(mail);
-        if (donanteQuizas.isEmpty()) return ResponseEntity.status(404).body(null);
-
-        Donante donante = donanteQuizas.get();
+    public ResponseEntity<Mision> getMisiones(@PathVariable String mail) throws DonanteNotFoundException {
+        Donante donante = GestorIncentivos.getInstance().getDonante(mail);
         return ResponseEntity.status(200).body(donante.getMisionActual());
     }
 
     @GetMapping("/donantes/{mail}/metricas")
-    public ResponseEntity<Integer> getMetricas(@PathVariable String mail) {
-        Donante donante = GestorIncentivos.getInstance().getDonante(mail).orElse(null);
+    public ResponseEntity<Integer> getMetricas(@PathVariable String mail) throws DonanteNotFoundException {
+        Donante donante = GestorIncentivos.getInstance().getDonante(mail);
         if (donante == null) return ResponseEntity.status(404).body(null);
         return ResponseEntity.status(200).body(donante.getMisionActual().getProgresoActual(donante, donante.getDonaciones()));
     }

@@ -5,6 +5,7 @@ import java.util.*;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
 import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
+import com.ddsi.incentivos.errors.DonanteNotFoundException;
 import com.ddsi.incentivos.domain.Donante.Contacto;
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
@@ -143,8 +144,10 @@ public class GestorIncentivos {
         return donantes;
     }
 
-    public Optional<Donante> getDonante(String mail) {
-        return donantes.stream().filter(d -> d.getMail().equals(mail)).findFirst();
+    public Donante getDonante(String mail) throws DonanteNotFoundException {
+        Optional<Donante> donanteQuizas = donantes.stream().filter(d -> d.getMail().equals(mail)).findFirst();
+        if (donanteQuizas.isEmpty()) throw new DonanteNotFoundException();
+        return donanteQuizas.get();
     }
 
     public void agregarDonante(Donante donante) {
