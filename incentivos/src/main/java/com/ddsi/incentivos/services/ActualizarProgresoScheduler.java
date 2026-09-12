@@ -10,4 +10,5 @@ public class ActualizarProgresoScheduler {
     public void actualizarProgreso(){
         GestorIncentivos.getInstance().actualizarProgreso();
     }
+
 }

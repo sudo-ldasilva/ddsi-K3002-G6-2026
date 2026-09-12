@@ -1,9 +1,7 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 
-import java.util.ArrayList;
 import java.time.LocalDate;
 
 public abstract class Mision {
@@ -17,8 +15,8 @@ public abstract class Mision {
         this.unidadDeMedida = unidadDeMedida;
     }
 
-    public Insignia misionCumplida(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones) {
-        if (getProgresoActual(donante, donaciones) == cantidadNecesaria){
+    public Insignia misionCumplida(Donante donante) {
+        if (getProgresoActual(donante) == cantidadNecesaria){
             return new Insignia(LocalDate.now(), this);
         }
         return null;
@@ -32,7 +30,7 @@ public abstract class Mision {
         return unidadDeMedida;
     }
 
-    public abstract int getProgresoActual(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones);
+    public abstract int getProgresoActual(Donante donante);
 
     public String getNombre() {
         return this.nombre;

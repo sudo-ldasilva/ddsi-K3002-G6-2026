@@ -12,11 +12,10 @@ public class MisionCompletitud extends Mision {
     }
 
     @Override
-    public int getProgresoActual(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones) {
-        System.out.println("Donaciones " + donaciones.size());
+    public int getProgresoActual(Donante donante) {
         ArrayList<String> categorias = new ArrayList<>();
-        for(int i = 0; i < donaciones.size();i++){
-            DonacionIndependienteDTO donacion = donaciones.get(i);
+        for(int i = 0; i < donante.getDonaciones().size();i++){
+            DonacionIndependienteDTO donacion = donante.getDonaciones().get(i);
             if(!categorias.contains(donacion.getCategoriaBien())){
                 categorias.add(donacion.getCategoriaBien());
             }

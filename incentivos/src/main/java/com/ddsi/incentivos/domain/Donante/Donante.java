@@ -14,6 +14,7 @@ public class Donante {
     private int indiceMisionActual;
     private ArrayList<Insignia> insignias;
     private boolean mostrarInsignias;
+    private ArrayList<DonacionIndependienteDTO> donaciones;
 
     public Donante(String mail, Categoria categoriaActual, int indiceMisionActual, ArrayList<Insignia> insignias, boolean mostrarInsignias) {
         this.mail = mail;
@@ -21,6 +22,7 @@ public class Donante {
         this.indiceMisionActual = indiceMisionActual;
         this.insignias = insignias;
         this.mostrarInsignias = mostrarInsignias;
+        this.donaciones = new ArrayList<>();
     }
 
     public String getMail() {
@@ -35,11 +37,12 @@ public class Donante {
         return this.indiceMisionActual;
     }
 
+    public void setDonaciones(ArrayList<DonacionIndependienteDTO> donaciones) {
+        this.donaciones = donaciones;
+    }
+
     public ArrayList<DonacionIndependienteDTO> getDonaciones() {
-        DonacionesService donacionesService = new DonacionesService();
-        ArrayList<DonacionIndependienteDTO> ds = donacionesService.getDonaciones(mail);
-        System.out.println("Ds: " + ds.size());
-        return ds;
+        return donaciones;
     }
 
     public void siguienteMision() { this.indiceMisionActual = this.indiceMisionActual + 1; }
@@ -48,8 +51,8 @@ public class Donante {
         return this.categoriaActual;
     }
 
-    public void cambiarCategoria(ArrayList<DonacionIndependienteDTO> donaciones) throws Exception {
-        if (!categoriaActual.puedePasarASiguienteCategoria(this, donaciones)) {
+    public void cambiarCategoria() throws Exception {
+        if (!categoriaActual.puedePasarASiguienteCategoria(this)) {
             throw new Exception(); //No se puede pasar a la siguiente categoria (usar codificacion o booleano, no un string)
         }
 

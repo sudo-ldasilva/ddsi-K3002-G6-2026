@@ -13,11 +13,11 @@ public class MisionRacha extends Mision {
     }
 
     @Override
-    public int getProgresoActual(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones) {
+    public int getProgresoActual(Donante donante) {
         int progreso = 0;
         int mesActual = LocalDate.now().getMonthValue();
         for (int i = 0; i < this.getCantidadNecesaria(); i++){
-            int a = this.esteMes(donaciones, mesActual);
+            int a = this.esteMes(donante.getDonaciones(), mesActual);
             if (a == 0) {
                 return progreso;
             }

@@ -45,6 +45,6 @@ public class DonanteController {
     public ResponseEntity<Integer> getMetricas(@PathVariable String mail) throws DonanteNotFoundException {
         Donante donante = GestorIncentivos.getInstance().getDonante(mail);
         if (donante == null) return ResponseEntity.status(404).body(null);
-        return ResponseEntity.status(200).body(donante.getMisionActual().getProgresoActual(donante, donante.getDonaciones()));
+        return ResponseEntity.status(200).body(donante.getMisionActual().getProgresoActual(donante));
     }
 }

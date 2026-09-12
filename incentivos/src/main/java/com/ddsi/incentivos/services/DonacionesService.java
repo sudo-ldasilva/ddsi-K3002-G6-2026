@@ -1,10 +1,9 @@
 package com.ddsi.incentivos.services;
 
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.domain.Donante.Donante;
+import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 import com.ddsi.incentivos.domain.Donante.Contacto;
 
-import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -30,15 +29,6 @@ public class DonacionesService {
                 .uri(endpoint)
                 .retrieve()
                 .body(new ParameterizedTypeReference<ArrayList<DonacionesPorMailDTO>>() {});
-    }
-
-    public ArrayList<DonacionIndependienteDTO> getDonaciones(String mailDonante) {
-        String endpoint = URL_BASE + "donantes/" + mailDonante + "/independientesPorMail";
-        return restClient
-                .get()
-                .uri(endpoint)
-                .retrieve()
-                .body(new ParameterizedTypeReference<ArrayList<DonacionIndependienteDTO>>() {});
     }
 
     public ArrayList<Contacto> getMediosDeContacto(String mailDonante) {

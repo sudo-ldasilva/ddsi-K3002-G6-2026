@@ -11,7 +11,6 @@ import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 
 public class GestorIncentivos {
@@ -64,9 +63,9 @@ public class GestorIncentivos {
         this.actualizarProgreso(donacionesActuales);
     }
 
-    public void actualizarProgreso(ArrayList<DonacionesPorMailDTO> donacionesActuales) {
-        for (DonacionesPorMailDTO donacionPorMail : donacionesActuales) {
-            String mailDonante = donacionPorMail.getMailDonante();
+    public void actualizarProgreso(ArrayList<DonacionesPorMailDTO> donacionesPorMails) {
+        for (DonacionesPorMailDTO donacionesDeMail : donacionesPorMails) {
+            String mailDonante = donacionesDeMail.getMailDonante();
 
             Donante donante = null;
             Iterator<Donante> it = donantes.iterator();
@@ -83,7 +82,9 @@ public class GestorIncentivos {
                 donante = new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false);
             }
 
-            progresarEnCategoria(donante, donacionPorMail.getDonaciones());
+            donante.setDonaciones(donacionesDeMail.getDonaciones());
+
+            progresarEnCategoria(donante);
             donantes.add(donante);
         }
     }
@@ -92,20 +93,21 @@ public class GestorIncentivos {
         return categorias;
     }
 
-    private void progresarEnCategoria(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones) {
-        progresarEnMision(donante, donaciones);
+    private void progresarEnCategoria(Donante donante) {
+        progresarEnMision(donante);
 
         try {
-            donante.cambiarCategoria(donaciones);
-            progresarEnCategoria(donante, donaciones);
+            donante.cambiarCategoria();
+            progresarEnCategoria(donante);
+            // TODO Creo que envía muchas notificaciones cuando hay muchos cambios de categoria en un instante, por la recursividad. Revisarlo
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
             notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
         } catch (Exception error) {
         }
     }
 
-    private void progresarEnMision(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones) {
-        Insignia insignia = donante.getMisionActual() != null ? donante.getMisionActual().misionCumplida(donante, donaciones) : null;
+    private void progresarEnMision(Donante donante) {
+        Insignia insignia = donante.getMisionActual() != null ? donante.getMisionActual().misionCumplida(donante) : null;
         if (insignia == null) return;
 
         donante.agregarInsignia(insignia);
@@ -118,7 +120,7 @@ public class GestorIncentivos {
             donante.getCategoriaActual().getNombre(),
             "Ha conseguido la insignia " + insignia.getMision().getNombre()
         );
-        progresarEnMision(donante, donaciones);
+        progresarEnMision(donante);
     }
 
     public ArrayList<Donante> rankingMensual() {

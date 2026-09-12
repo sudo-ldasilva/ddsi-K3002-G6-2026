@@ -3,7 +3,6 @@ package com.ddsi.incentivos.domain.Incentivos;
 import java.util.ArrayList;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
 
 public class Categoria {
@@ -17,8 +16,8 @@ public class Categoria {
         this.categoriaSiguiente = categoriaSiguiente;
     }
 
-    public boolean puedePasarASiguienteCategoria(Donante donante, ArrayList<DonacionIndependienteDTO> donaciones) {
-        return misionesACompletar.stream().allMatch( m -> m.misionCumplida(donante, donaciones) != null) && categoriaSiguiente != null;
+    public boolean puedePasarASiguienteCategoria(Donante donante) {
+        return misionesACompletar.stream().allMatch( m -> m.misionCumplida(donante) != null) && categoriaSiguiente != null;
     }
 
     public Mision getMision(int indice) throws MisionNotFoundException {
