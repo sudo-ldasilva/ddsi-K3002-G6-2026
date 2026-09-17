@@ -17,6 +17,7 @@ import com.ddsi.donaciones.errors.DonanteNoEsPersonaJuridicaException;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.GestorDonantes;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,14 +33,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 @RequestMapping("/donantes")
 public class DonanteController {
 
+    @Autowired
+    private GestorDonantes gestorDonantes;
+
     @GetMapping
     public ResponseEntity<ArrayList<DonanteDTO>> getDonantes() {
-        return ResponseEntity.status(200).body(GestorDonantes.getInstance().getDonantes().stream().map(d -> d.toDTO()).collect(Collectors.toCollection(ArrayList::new)));
+        return ResponseEntity.status(200).body(gestorDonantes.getDonantes().stream().map(d -> d.toDTO()).collect(Collectors.toCollection(ArrayList::new)));
     }
 
     @GetMapping("/{mail}/independientesPorMail")
     public ResponseEntity<ArrayList<DonacionIndependienteDTO>> getDonacionIndependientes(@PathVariable String mail) {
-        ArrayList<DonacionIndependienteDTO> donaciones = GestorDonaciones.getInstance()
+        ArrayList<DonacionIndependienteDTO> donaciones = GestorDonaciones.getInstance() //TODO sacar cuando se delegue al service
                 .getDonacionesIndependientes()
                 .stream()
                 .filter(d -> d.getDonacion().getDonante().getMail().equalsIgnoreCase(mail))
@@ -50,21 +54,21 @@ public class DonanteController {
 
     @GetMapping("/{mail}/contactos")
     public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) {
-        Donante donante = GestorDonantes.getInstance().getDonante(mail);
+        Donante donante = gestorDonantes.getDonante(mail);
         return ResponseEntity.status(200).body(donante.getMediosDeContacto());
     }
 
     @PostMapping("/{mail}/contactos")
     public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
-        Donante donante = GestorDonantes.getInstance().getDonante(mail);
+        Donante donante = gestorDonantes.getDonante(mail);
         donante.agregarContacto(contacto);
         return ResponseEntity.status(200).body(donante.getMediosDeContacto());
     }
 
     @PostMapping("/humanos")
     public ResponseEntity<PersonaHumana> crearHumano(@RequestBody PersonaHumana donante) {
-        // TODO GestorDonantes.getInstance().registrarDonante(donante);
-        GestorDonantes.getInstance().registrarDonanteSinNotificar(donante);
+        // TODO gestorDonantes.registrarDonante(donante);
+        gestorDonantes.registrarDonanteSinNotificar(donante);
         return ResponseEntity.status(201).body(donante);
     }
 
@@ -73,8 +77,8 @@ public class DonanteController {
         try{
             PersonaJuridica pj = new PersonaJuridica(donante);
 
-            // TODO GestorDonantes.getInstance().registrarDonante(pj);
-            GestorDonantes.getInstance().registrarDonanteSinNotificar(pj);
+            // TODO gestorDonantes.registrarDonante(pj);
+            gestorDonantes.registrarDonanteSinNotificar(pj);
             return ResponseEntity.status(201).body(pj.toDTO());
         } catch (Exception e){
             return ResponseEntity.status(400).body(null);
@@ -83,7 +87,7 @@ public class DonanteController {
 
     @PutMapping("/humanos/{mail}")
     public ResponseEntity<PersonaHumana> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumana cambios) {
-        Donante donante = GestorDonantes.getInstance().getDonante(mail);
+        Donante donante = gestorDonantes.getDonante(mail);
 
         if ( !(donante instanceof PersonaHumana) ) {
             throw new DonanteNoEsPersonaHumanaException();
@@ -105,7 +109,7 @@ public class DonanteController {
 
     @PutMapping("/juridicos/{mail}")
     public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) {
-        Donante donante = GestorDonantes.getInstance().getDonante(mail);
+        Donante donante = gestorDonantes.getDonante(mail);
 
         if ( !(donante instanceof PersonaJuridica) ) throw new DonanteNoEsPersonaJuridicaException();
 
@@ -123,7 +127,7 @@ public class DonanteController {
 
     @DeleteMapping("/{mail}")
     public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) {
-        Donante eliminado = GestorDonantes.getInstance().eliminarDonante(mail);
+        Donante eliminado = gestorDonantes.eliminarDonante(mail);
         return ResponseEntity.status(200).body(eliminado.toDTO());
     }
 }

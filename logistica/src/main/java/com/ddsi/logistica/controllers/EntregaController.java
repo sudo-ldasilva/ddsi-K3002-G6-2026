@@ -2,6 +2,7 @@ package com.ddsi.logistica.controllers;
 
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,15 +19,18 @@ import com.ddsi.logistica.service.*;
 @RequestMapping("/entregas")
 public class EntregaController {
 
+    @Autowired
+    private GestorRuta gestorRuta;
+
     @GetMapping("/{uuid}")
     public ResponseEntity<Entrega> getEntrega(@PathVariable UUID uuid) {
-        Entrega entrega = GestorRuta.getInstance().buscarEntrega(uuid);
+        Entrega entrega = gestorRuta.buscarEntrega(uuid);
         return ResponseEntity.status( (entrega == null) ? 404 : 200).body(entrega);
     }
 
     @PutMapping("/{uuid}/estado")
     public ResponseEntity<Entrega> cambiarEstado(@PathVariable UUID uuid, @RequestBody Estado estado) {
-        Entrega entrega = GestorRuta.getInstance().buscarEntrega(uuid);
+        Entrega entrega = gestorRuta.buscarEntrega(uuid);
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setEstadoEntrega(estado);
 
@@ -35,7 +39,7 @@ public class EntregaController {
 
     @PutMapping("/{uuid}/foto")
     public ResponseEntity<Entrega> cambiarFoto(@PathVariable UUID uuid, @RequestBody String foto) {
-        Entrega entrega = GestorRuta.getInstance().buscarEntrega(uuid);
+        Entrega entrega = gestorRuta.buscarEntrega(uuid);
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setFotoConfirmacion(foto);
 

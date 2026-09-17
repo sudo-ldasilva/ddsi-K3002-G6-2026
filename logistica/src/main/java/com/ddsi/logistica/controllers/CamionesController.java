@@ -2,6 +2,7 @@ package com.ddsi.logistica.controllers;
 
 import java.util.ArrayList;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,32 +20,36 @@ import com.ddsi.logistica.service.*;
 @RequestMapping("/camiones")
 public class CamionesController {
 
+    //TODO ver si deberia ser gestor ruta o si deberiamos de hacer un gestor camiones
+    @Autowired
+    private GestorRuta gestorRuta;
+
     @GetMapping
     public ResponseEntity<ArrayList<Camion>> getCamiones() {
-        return ResponseEntity.status(200).body(GestorRuta.getInstance().getCamiones());
+        return ResponseEntity.status(200).body(gestorRuta.getCamiones());
     }
 
     @PostMapping
     public ResponseEntity<Camion> postCamiones(@RequestBody Camion camion) {
-        GestorRuta.getInstance().agregarCamion(camion);
+        gestorRuta.agregarCamion(camion);
         return ResponseEntity.status(201).body(camion);
     }
 
     @GetMapping("/{patente}")
     public ResponseEntity<Camion> getCamiones(@PathVariable String patente) {
-        Camion camion = GestorRuta.getInstance().buscarCamion(patente);
+        Camion camion = gestorRuta.buscarCamion(patente);
         return ResponseEntity.status( (camion == null) ? 200 : 404).body(camion);
     }
 
     @DeleteMapping("/{patente}")
     public ResponseEntity<Camion> deleteCamiones(@PathVariable String patente) {
-        Camion camion = GestorRuta.getInstance().eliminarCamion(patente);
+        Camion camion = gestorRuta.eliminarCamion(patente);
         return ResponseEntity.status( (camion == null) ? 200 : 404).body(camion);
     }
 
     @PutMapping("/{patente}")
     public ResponseEntity<Camion> putCamiones(@PathVariable String patente, @RequestBody Camion camionNuevo) {
-        Camion camion = GestorRuta.getInstance().buscarCamion(patente);
+        Camion camion = gestorRuta.buscarCamion(patente);
         if (camion == null) return ResponseEntity.status(404).body(null);
 
         camion.setCapacidadVolumen(camionNuevo.getCapacidadVolumen());

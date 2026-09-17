@@ -3,6 +3,7 @@ package com.ddsi.donaciones.controller;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,9 +24,12 @@ import com.ddsi.donaciones.service.GestorCategorias;
 @RequestMapping("/categorias")
 public class CategoriaController {
 
+    @Autowired
+    private GestorCategorias gestorCategorias;
+
     @GetMapping
     public ResponseEntity<ArrayList<CategoriaDTO>> getCategorias() {
-        return ResponseEntity.status(200).body(GestorCategorias.getInstance().getCategorias().stream().map(c -> c.toDto()).collect(Collectors.toCollection(ArrayList::new)));
+        return ResponseEntity.status(200).body(gestorCategorias.getCategorias().stream().map(c -> c.toDto()).collect(Collectors.toCollection(ArrayList::new)));
     }
 
     @PostMapping
@@ -34,7 +38,7 @@ public class CategoriaController {
             Categoria c = new Categoria(dto);
             ArrayList<Subcategoria> ss = dto.getSubcategorias().stream().map(s -> new Subcategoria(s)).collect(Collectors.toCollection(ArrayList::new));
             c.setSubcategorias(ss);
-            GestorCategorias.getInstance().agregarCategoria(c);
+            gestorCategorias.agregarCategoria(c);
 
             return ResponseEntity.status(201).body(dto);
         } catch (Exception e) {
@@ -44,7 +48,7 @@ public class CategoriaController {
 
     @PutMapping("/{nombre}")
     public ResponseEntity<CategoriaDTO> reemplazarCategoria(@PathVariable String nombre, @RequestBody CategoriaDTO dto) {
-        Categoria c = GestorCategorias.getInstance().buscarCategoria(nombre);
+        Categoria c = gestorCategorias.buscarCategoria(nombre);
 
         c.setNombre(dto.getNombre());
         c.setSubcategorias(dto.getSubcategorias().stream().map(s -> new Subcategoria(s)).collect(Collectors.toCollection(ArrayList::new)));
@@ -56,7 +60,7 @@ public class CategoriaController {
 
     @DeleteMapping("/{nombre}")
     public ResponseEntity<CategoriaDTO> eliminarCategoria(@PathVariable String nombre) {
-        Categoria c = GestorCategorias.getInstance().eliminarCategoria(nombre);
+        Categoria c = gestorCategorias.eliminarCategoria(nombre);
 
         return ResponseEntity.status(200).body(c.toDto());
     }
