@@ -9,7 +9,9 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaYaExisteException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
+import org.springframework.stereotype.Service;
 
+@Service
 public class GestorEntidadesBeneficiarias {
     private static GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias = null;
     private ArrayList<EntidadBeneficiaria> entidadesBeneficiarias;

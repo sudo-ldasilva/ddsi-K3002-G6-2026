@@ -9,7 +9,9 @@ import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.errors.DonanteNotFoundException;
+import org.springframework.stereotype.Service;
 
+@Service
 public class GestorDonantes {
     private static GestorDonantes gestorDonantes = null;
     private ArrayList<Donante> donantesRegistrados = null;

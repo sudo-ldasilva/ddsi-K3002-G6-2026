@@ -29,39 +29,23 @@ public class CategoriaController {
 
     @GetMapping
     public ResponseEntity<ArrayList<CategoriaDTO>> getCategorias() {
-        return ResponseEntity.status(200).body(gestorCategorias.getCategorias().stream().map(c -> c.toDto()).collect(Collectors.toCollection(ArrayList::new)));
+        return ResponseEntity.status(200).body(gestorCategorias.getCategorias());
     }
 
     @PostMapping
     public ResponseEntity<CategoriaDTO> postCategoria(@RequestBody CategoriaDTO dto) {
-        try {
-            Categoria c = new Categoria(dto);
-            ArrayList<Subcategoria> ss = dto.getSubcategorias().stream().map(s -> new Subcategoria(s)).collect(Collectors.toCollection(ArrayList::new));
-            c.setSubcategorias(ss);
-            gestorCategorias.agregarCategoria(c);
-
-            return ResponseEntity.status(201).body(dto);
-        } catch (Exception e) {
-            return ResponseEntity.status(409).body(null);
-        }
+        gestorCategorias.agregarCategoria(dto);
+        return ResponseEntity.status(201).body(dto);
     }
 
     @PutMapping("/{nombre}")
     public ResponseEntity<CategoriaDTO> reemplazarCategoria(@PathVariable String nombre, @RequestBody CategoriaDTO dto) {
-        Categoria c = gestorCategorias.buscarCategoria(nombre);
-
-        c.setNombre(dto.getNombre());
-        c.setSubcategorias(dto.getSubcategorias().stream().map(s -> new Subcategoria(s)).collect(Collectors.toCollection(ArrayList::new)));
-        c.setPerecedero(dto.getEsPerecedero());
-        c.setUsable(dto.getEsUsable());
-
-        return ResponseEntity.status(200).body(c.toDto());
+        return ResponseEntity.status(200).body(gestorCategorias.reemplazarCategoria(nombre, dto));
     }
 
     @DeleteMapping("/{nombre}")
     public ResponseEntity<CategoriaDTO> eliminarCategoria(@PathVariable String nombre) {
-        Categoria c = gestorCategorias.eliminarCategoria(nombre);
-
-        return ResponseEntity.status(200).body(c.toDto());
+        CategoriaDTO c = gestorCategorias.eliminarCategoria(nombre);
+        return ResponseEntity.status(200).body(c);
     }
 }

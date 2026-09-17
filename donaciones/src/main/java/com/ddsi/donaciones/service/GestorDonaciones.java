@@ -21,7 +21,9 @@ import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
+import org.springframework.stereotype.Service;
 
+@Service
 public class GestorDonaciones {
     private static GestorDonaciones gestorDonaciones = null;
     private ArrayList<Donacion> donaciones;

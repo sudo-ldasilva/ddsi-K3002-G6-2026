@@ -15,7 +15,7 @@ public class Bien {
         Subcategoria subcategoria = GestorCategorias.getInstance()
                                                     .getCategorias()
                                                     .stream()
-                                                    .flatMap(c -> c.getSubcategorias().stream())
+                                                    .flatMap(c -> (new Categoria(c)).getSubcategorias().stream())
                                                     .filter(s -> s.getNombre().equals(dto.getSubcategoria().getNombre()))
                                                     .findFirst()
                                                     .orElse(null);
