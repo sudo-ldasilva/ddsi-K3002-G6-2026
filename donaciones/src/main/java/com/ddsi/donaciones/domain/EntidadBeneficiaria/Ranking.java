@@ -18,8 +18,4 @@ public class Ranking {
 
     public String getAlgoritmo() {return algoritmo;}
     public ArrayList<CampaniaNecesidad> getCampañas() {return campañas;}
-
-    public RankingDTO toDto() {
-        return new RankingDTO(algoritmo, campañas.stream().map(n -> n.toDTO()).collect(Collectors.toCollection(ArrayList::new)));
-    }
 }

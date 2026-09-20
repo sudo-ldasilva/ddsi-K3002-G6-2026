@@ -10,15 +10,6 @@ public class Categoria {
     private boolean esPerecedero;
     private boolean esUsable;
 
-    public Categoria(CategoriaDTO dto) {
-        this(
-            dto.getNombre(),
-            null,
-            dto.getEsPerecedero(),
-            dto.getEsUsable()
-        );
-    }
-
     public Categoria(String nombre, ArrayList<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
         if(nombre==null) throw new RuntimeException();
         this.nombre = nombre;
@@ -50,11 +41,6 @@ public class Categoria {
     }
     public void setUsable(boolean esUsable) {
         this.esUsable = esUsable;
-    }
-
-    public CategoriaDTO toDto() {
-    // public CategoriaDTO(String nombre, ArrayList<SubcategoriaDTO> subcategorias, boolean esPerecedero, boolean esUsable) {
-        return new CategoriaDTO(nombre, subcategorias.stream().map(s -> s.toDto()).collect(Collectors.toCollection(ArrayList::new)), esPerecedero, esUsable);
     }
 
     public void setSubcategorias(ArrayList<Subcategoria> subcategorias) {

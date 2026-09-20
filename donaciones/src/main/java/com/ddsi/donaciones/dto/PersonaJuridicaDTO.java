@@ -9,15 +9,15 @@ import com.ddsi.donaciones.domain.Donante.Documento;
 
 public class PersonaJuridicaDTO extends DonanteDTO {
     private String razonSocial;
-    private TipoPersonaJuridica tipo;
+    private TipoPersonaJuridica tipoPersonaJuridica;
     private String rubro;
     private ArrayList<Representante> representantes;
 
     public PersonaJuridicaDTO() {}
     public PersonaJuridicaDTO(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<Contacto> mediosDeContacto, ArrayList<Representante> representantes) {
-        super(mail, mediosDeContacto, documento);
+        super(mail, mediosDeContacto, documento, "Juridica");
         this.razonSocial = razonSocial;
-        this.tipo = tipo;
+        this.tipoPersonaJuridica = tipo;
         this.rubro = rubro;
         this.representantes = representantes;
     }
@@ -26,7 +26,7 @@ public class PersonaJuridicaDTO extends DonanteDTO {
     public ArrayList<Contacto> getMediosDeContacto() { return mediosDeContacto; };
     public Documento getDocumento() { return documento; };
     public String getRazonSocial() { return razonSocial; };
-    public TipoPersonaJuridica getTipo() { return tipo; };
+    public TipoPersonaJuridica getTipoPersonaJuridica() { return tipoPersonaJuridica; };
     public String getRubro() { return rubro; };
     public ArrayList<Representante> getRepresentantes() { return representantes; }
 }

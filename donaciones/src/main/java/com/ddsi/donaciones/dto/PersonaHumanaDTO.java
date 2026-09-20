@@ -18,7 +18,7 @@ public class PersonaHumanaDTO extends DonanteDTO{
     }
 
     public PersonaHumanaDTO(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) {
-        super(mail, mediosDeContacto, documento);
+        super(mail, mediosDeContacto, documento, "Humana");
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
         this.genero = genero;

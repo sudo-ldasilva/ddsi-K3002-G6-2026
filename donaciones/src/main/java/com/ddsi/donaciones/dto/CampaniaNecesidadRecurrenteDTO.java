@@ -11,14 +11,16 @@ public class CampaniaNecesidadRecurrenteDTO {
     private String descripcion;
     private boolean activo;
     private ArrayList<NecesidadBaseDTO> necesidadesBase;
+    private String telefonoEntidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase) {
+    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase, String telefonoEntidadBeneficiaria) {
         this.uuid = uuid;
         this.periodo = periodo;
         this.campanias = campanias;
         this.descripcion = descripcion;
         this.activo = activo;
         this.necesidadesBase = necesidadesBase;
+        this.telefonoEntidadBeneficiaria = telefonoEntidadBeneficiaria;
     }
 
     public ArrayList<NecesidadBaseDTO> getNecesidadesBase() {
@@ -48,4 +50,7 @@ public class CampaniaNecesidadRecurrenteDTO {
         return activo;
     }
 
+    public String getTelefonoEntidadBeneficiaria() {
+        return telefonoEntidadBeneficiaria;
+    }
 }

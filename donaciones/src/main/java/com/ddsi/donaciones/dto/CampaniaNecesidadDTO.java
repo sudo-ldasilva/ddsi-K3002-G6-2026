@@ -11,16 +11,20 @@ public class CampaniaNecesidadDTO {
     private String descripcion;
     private LocalDate fechaInicio;
     private String situacionExcepcional;
+    private String telefonoEntidadBeneficiaria;
+    private UUID campaniaRecurrente;
 
     public CampaniaNecesidadDTO() {}
 
-    public CampaniaNecesidadDTO(UUID uuid, String tipo, ArrayList<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional) {
+    public CampaniaNecesidadDTO(UUID uuid, String tipo, ArrayList<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, String telefonoEntidadBeneficiaria, UUID campaniaRecurrente) {
         this.uuid = uuid;
         this.tipo = tipo;
         this.necesidades = necesidades;
         this.descripcion = descripcion;
         this.fechaInicio = fechaInicio;
         this.situacionExcepcional = situacionExcepcional;
+        this.telefonoEntidadBeneficiaria = telefonoEntidadBeneficiaria;
+        this.campaniaRecurrente = campaniaRecurrente;
     }
 
     public UUID getUuid() {
@@ -40,5 +44,11 @@ public class CampaniaNecesidadDTO {
     }
     public String getSituacionExcepcional() {
         return situacionExcepcional;
+    }
+    public String getTelefonoEntidadBeneficiaria() {
+        return telefonoEntidadBeneficiaria;
+    }
+    public UUID getCampaniaRecurrente() {
+        return campaniaRecurrente;
     }
 }

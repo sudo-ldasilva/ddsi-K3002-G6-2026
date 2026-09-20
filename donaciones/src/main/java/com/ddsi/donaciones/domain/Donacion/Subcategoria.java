@@ -9,10 +9,6 @@ public class Subcategoria {
     public String unidadDeConteo;
     public Categoria categoria;
 
-    public Subcategoria(SubcategoriaDTO dto) {
-        this(dto.getNombre(), dto.getUnidadDeConteo(), GestorCategorias.getInstance().buscarCategoria(dto.getCategoria()));
-    }
-
     public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) {
         if(nombre==null) throw new RuntimeException();
         if(unidadDeConteo==null) throw new RuntimeException();
@@ -30,13 +26,5 @@ public class Subcategoria {
     }
     public String getUnidadDeConteo() {
         return unidadDeConteo;
-    }
-
-    public SubcategoriaDTO toDto() {
-        return new SubcategoriaDTO(
-            nombre,
-            unidadDeConteo,
-            categoria.getNombre()
-        );
     }
 }

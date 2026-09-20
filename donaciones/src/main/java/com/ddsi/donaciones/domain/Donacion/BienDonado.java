@@ -7,10 +7,6 @@ public class BienDonado {
     private int cantidad;
     private Bien bien;
 
-    public BienDonado(BienDonadoDTO dto) {
-        this(dto.getCantidad(), new Bien(dto.getBien()));
-    }
-
     public BienDonado(int cantidad, Bien bien) {
         if(bien==null) throw new RuntimeException();
         if(cantidad<=0) throw new RuntimeException();
@@ -31,12 +27,5 @@ public class BienDonado {
 
     public double volumenTotal() {
         return bien.getVolumen() * cantidad;
-    }
-
-    public BienDonadoDTO toDto() {
-        return new BienDonadoDTO(
-            cantidad,
-            bien.toDto()
-        );
     }
 }

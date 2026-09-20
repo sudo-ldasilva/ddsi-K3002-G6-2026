@@ -78,8 +78,6 @@ public abstract class CampaniaNecesidad {
         return necesidades.stream().anyMatch(n -> !n.estaCubierta() && n.getSubcategoria().equals(subcategoria));
     }
 
-    public CampaniaNecesidadDTO toDTO() { throw new Error("Not implemented"); }
-
     public LocalDate getFechaInicio() {
         return fechaInicio;
     }

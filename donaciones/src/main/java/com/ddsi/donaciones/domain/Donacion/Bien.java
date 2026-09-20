@@ -11,26 +11,6 @@ public class Bien {
     private double peso;
     private double volumen;
 
-    public Bien(BienDTO dto)  {
-        Subcategoria subcategoria = GestorCategorias.getInstance()
-                                                    .getCategorias()
-                                                    .stream()
-                                                    .flatMap(c -> (new Categoria(c)).getSubcategorias().stream())
-                                                    .filter(s -> s.getNombre().equals(dto.getSubcategoria().getNombre()))
-                                                    .findFirst()
-                                                    .orElse(null);
-
-        if (subcategoria == null) throw new SubcategoriaNotFoundException();
-
-        this(
-            dto.getDescripcion(),
-            dto.getFoto(),
-            subcategoria,
-            dto.getPeso(),
-            dto.getVolumen()
-        );
-    }
-
     public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) {
         if(subcategoria==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
@@ -61,13 +41,4 @@ public class Bien {
         return volumen;
     }
 
-    public BienDTO toDto() {
-        return new BienDTO(
-            descripcion,
-            foto,
-            subcategoria.toDto(),
-            peso,
-            volumen
-        );
-    }
 }

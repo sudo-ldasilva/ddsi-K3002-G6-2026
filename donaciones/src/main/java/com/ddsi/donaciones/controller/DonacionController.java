@@ -1,26 +1,15 @@
 package com.ddsi.donaciones.controller;
 
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.Donacion.BienDonado;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
-import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
-import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
-import com.ddsi.donaciones.errors.DonacionNotFoundException;
-import com.ddsi.donaciones.errors.DonanteNotFoundException;
-import com.ddsi.donaciones.errors.NecesidadNotFoundException;
-import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
+import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.GestorDonaciones;
-import com.ddsi.donaciones.service.GestorDonantes;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,96 +20,64 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.ddsi.donaciones.dto.BienDonadoDTO;
 import com.ddsi.donaciones.dto.DonacionDTO;
 
 @RestController
 @RequestMapping("/donaciones")
 public class DonacionController {
 
-    @Autowired
     private GestorDonaciones gestorDonaciones;
+    private Mapper mapper;
+
+    public DonacionController(GestorDonaciones gestorDonaciones, Mapper mapper) {
+        this.gestorDonaciones = gestorDonaciones;
+        this.mapper = mapper;
+    }
 
     @GetMapping
     public ResponseEntity<ArrayList<DonacionDTO>> getDonantes() {
-        return ResponseEntity.status(200).body(
-            gestorDonaciones.getDonaciones()
-                            .stream()
-                            .map( d -> d.toDto() )
-                            .collect(Collectors.toCollection(ArrayList::new))
-        );
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonaciones());
     }
 
     @PostMapping
     public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) {
-        Donacion donacion = new Donacion(dto);
-        gestorDonaciones.donar(donacion);
-        return ResponseEntity.status(201).body(donacion.toDto());
+        gestorDonaciones.donar(dto);
+        return ResponseEntity.status(201).body(dto);
     }
 
     @PutMapping("/{uuid}")
-    public ResponseEntity<Donacion> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) {
-        Donacion donacion = gestorDonaciones.getDonacionByUUID(uuid);
-
-        ArrayList<BienDonado> bienesListitos = new ArrayList<>();
-        for (BienDonadoDTO bien : dto.getBienes()) {
-            bienesListitos.add(new BienDonado(bien));
-        }
-
-        donacion.setBienes(bienesListitos);
-        donacion.setDeposito(dto.getDireccionDeposito());
-        donacion.setDonante(GestorDonantes.getInstance().getDonante(dto.getDonante()));
-        donacion.setDescripcion(dto.getDescripcion());
-        donacion.setFueSegmentada(dto.yaFueSegmentada());
-        return ResponseEntity.status(200).body(donacion);
+    public ResponseEntity<DonacionDTO> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) {
+        return ResponseEntity.status(200).body(gestorDonaciones.actualizarDonacion(uuid, dto));
     }
 
     @DeleteMapping("/{uuid}")
-    public ResponseEntity<Donacion> eliminarDonacion(@PathVariable UUID uuid) throws DonacionNotFoundException {
-        Donacion donacion = gestorDonaciones.eliminarDonacionByUUID(uuid);
+    public ResponseEntity<DonacionDTO> eliminarDonacion(@PathVariable UUID uuid) {
+        DonacionDTO donacion = gestorDonaciones.eliminarDonacionByUUID(uuid);
         return ResponseEntity.status(200).body(donacion);
     }
 
     @GetMapping("/independientes")
     public ResponseEntity<ArrayList<DonacionIndependienteDTO>> getDonacionIndependientes() {
-        ArrayList<DonacionIndependiente> donacion = gestorDonaciones.getDonacionesIndependientes();
-        return ResponseEntity.status(200).body(donacion.stream().map(d -> d.toDto()).collect(Collectors.toCollection(ArrayList::new)));
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes());
     }
 
     @GetMapping("/independientesPorMail")
     public ResponseEntity<ArrayList<DonacionesPorMailDTO>> getDonacionIndependientesPorMail() {
-        ArrayList<DonacionIndependienteDTO> donaciones = gestorDonaciones.getDonacionesIndependientes()
-                .stream()
-                .map(d -> d.toDto())
-                .collect(Collectors.toCollection(ArrayList::new));
-
-        Map<String, ArrayList<DonacionIndependienteDTO>> agrupadas = donaciones.stream()
-                .collect(Collectors.groupingBy(
-                        DonacionIndependienteDTO::getMailDonante,
-                        Collectors.toCollection(ArrayList::new)
-                ));
-
-        ArrayList<DonacionesPorMailDTO> resultado = agrupadas.entrySet().stream()
-                .map(entry -> new DonacionesPorMailDTO(entry.getKey(), entry.getValue()))
-                .collect(Collectors.toCollection(ArrayList::new));
-        return ResponseEntity.status(200).body(resultado);
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientesPorMail());
     }
 
     @GetMapping("/independientes/{uuid}")
-    public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) throws DonacionIndependienteNotFoundException {
-        DonacionIndependiente di = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
-        return ResponseEntity.status(200).body(di.toDto());
+    public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionIndependienteByUUID(uuid));
     }
 
     @PutMapping("/independientes/{uuid}/comprobante")
-    public ResponseEntity<DonacionIndependienteDTO> reemplazarComprobanteDonacion(@PathVariable UUID uuid, @RequestBody ComprobanteRecepcion comprobante) throws DonacionIndependienteNotFoundException {
-        DonacionIndependiente donacion = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
-        donacion.setComprobante(comprobante);
-        return ResponseEntity.status(200).body(donacion.toDto());
+    public ResponseEntity<DonacionIndependienteDTO> reemplazarComprobanteDonacion(@PathVariable UUID uuid, @RequestBody ComprobanteRecepcion comprobante) {
+        return ResponseEntity.status(200).body(gestorDonaciones.reemplazarComprobanteDonacion(uuid, comprobante));
     }
 
     @PostMapping("/independientes/{uuidDonacion}/asignaciones/{uuidNecesidad}")
-    public ResponseEntity<Void> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) throws DonacionIndependienteNotFoundException, NecesidadNotFoundException, NecesidadYaCubiertaException {
+    public ResponseEntity<Void> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) {
         gestorDonaciones.asignarDonacionIndependiente(uuidDonacion, uuidNecesidad);
         return ResponseEntity.noContent().build();
     }

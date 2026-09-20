@@ -89,8 +89,4 @@ public class DonacionIndependiente {
         return bienes.stream().mapToDouble(b -> b.volumenTotal()).sum();
     }
 
-    public DonacionIndependienteDTO toDto() {
-        return new DonacionIndependienteDTO(uuid, subcategoria.getNombre(), donacion.getDonante().getMail(), bienes.size(), historialEstados.getLast().getEstado(), fechaCreacion, comprobante);
-    }
-
 }

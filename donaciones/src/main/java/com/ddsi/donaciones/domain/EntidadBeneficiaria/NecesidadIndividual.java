@@ -21,10 +21,6 @@ public class NecesidadIndividual {
     public ArrayList<DonacionIndependiente> donaciones;//las donaciones independientes que se van juntando para satisfacer
     public CampaniaNecesidad campania;
 
-    public NecesidadIndividual(NecesidadIndividualDTO dto, CampaniaNecesidad cn) {
-        this(new Subcategoria(dto.getSubcategoria()), dto.getCantidadNecesaria(), cn);
-    }
-
     public NecesidadIndividual(Subcategoria subcategoria, int cantidadNecesaria, CampaniaNecesidad campania) {
         if(subcategoria==null) throw new RuntimeException();
         // if(campania==null) throw new RuntimeException(); // Comentado para poder instanciarlo (hay interdependencia recursiva)
@@ -76,8 +72,4 @@ public class NecesidadIndividual {
     }
     public void reiniciar(){this.donaciones.clear();}
 
-    public NecesidadIndividualDTO toDTO() {
-        return new NecesidadIndividualDTO(uuid, subcategoria.toDto(), cantidadNecesaria, campania.getUuid(), donaciones.stream().map(d -> d.toDto()).collect(Collectors.toCollection(ArrayList::new)));
-
-    }
 }

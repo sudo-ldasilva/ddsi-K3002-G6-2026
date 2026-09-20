@@ -79,9 +79,4 @@ public class PersonaHumana extends Donante{
         }
         this.medioPredeterminado = medioPredeterminado;
     }
-
-    @Override
-    public PersonaHumanaDTO toDTO() {
-        return new PersonaHumanaDTO(mail, documento, nombreYApellido, edad, genero, direccion, medioPredeterminado, mediosDeContacto);
-    }
 }

@@ -22,23 +22,6 @@ public class Donacion {
     private boolean fueSegmentada;
     private LocalDate fecha;
 
-    public Donacion(DonacionDTO dto) {
-        Donante donante = GestorDonantes.getInstance().getDonante(dto.getDonante());
-
-        ArrayList<BienDonado> bienesDonados = new ArrayList<>();
-        for (BienDonadoDTO b : dto.getBienes()) {
-            bienesDonados.add(new BienDonado(b));
-        }
-
-        this(
-            dto.getDireccionDeposito(),
-            donante,
-            dto.getDescripcion(),
-            bienesDonados,
-            dto.getFecha()
-        );
-    }
-
     public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) {
         if(donante==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
@@ -105,14 +88,4 @@ public class Donacion {
         this.bienes = bienes;
     }
 
-    public DonacionDTO toDto() {
-    // public DonacionDTO(Direccion direccionDeposito, String donante, String descripcion, ArrayList<BienDonadoDTO> bienesDonados, Date fecha){
-        return new DonacionDTO(
-            direccionDeposito,
-            donante.getMail(),
-            descripcion,
-            bienes.stream().map( b -> b.toDto() ).collect(Collectors.toCollection(ArrayList::new)),
-            fecha
-        );
-    }
 }

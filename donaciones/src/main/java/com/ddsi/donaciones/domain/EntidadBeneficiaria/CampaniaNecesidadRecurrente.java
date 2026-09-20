@@ -19,23 +19,6 @@ public class CampaniaNecesidadRecurrente {
     private ArrayList<NecesidadBase> necesidadesBase;
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrente(CampaniaNecesidadRecurrenteDTO dto, EntidadBeneficiaria eb) {
-        ArrayList<NecesidadBase> necesidades = new ArrayList<>();
-
-        for (NecesidadBaseDTO nb : dto.getNecesidadesBase()) {
-            necesidades.add(new NecesidadBase(nb));
-        }
-
-        this.campanias = null;
-        this(
-            dto.getPeriodo(),
-            dto.getDescripcion(),
-            dto.getActivo(),
-            necesidades,
-            eb
-        );
-    }
-
     public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
         if(periodo==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
@@ -69,6 +52,18 @@ public class CampaniaNecesidadRecurrente {
 
     public Boolean getActivo() {
         return activo;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public ArrayList<NecesidadBase> getNecesidadesBase() {
+        return necesidadesBase;
+    }
+
+    public EntidadBeneficiaria getEntidadBeneficiaria() {
+        return entidadBeneficiaria;
     }
 
     public void agregarCampania(CampaniaNecesidadPeriodo campania) {
@@ -153,15 +148,4 @@ public class CampaniaNecesidadRecurrente {
         asignarFinal(periodo);
     }
      */
-
-    public CampaniaNecesidadRecurrenteDTO toDto() {
-        return new CampaniaNecesidadRecurrenteDTO(
-            uuid,
-            periodo,
-            campanias.stream().map(c -> c.toDTO()).collect(Collectors.toCollection(ArrayList::new)),
-            descripcion,
-            activo,
-            necesidadesBase.stream().map(nb -> nb.toDto()).collect(Collectors.toCollection(ArrayList::new))
-        );
-    }
 }

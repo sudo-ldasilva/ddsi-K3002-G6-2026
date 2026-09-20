@@ -4,10 +4,9 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
-import com.ddsi.donaciones.dto.RepresentanteDTO;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
-import com.ddsi.donaciones.domain.Representante.RepresentanteEntidadBeneficiaria;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
@@ -17,13 +16,13 @@ public class EntidadBeneficiaria {
     private String tipo;
     private String telefono;
     private Direccion direccion;
-    private ArrayList<RepresentanteEntidadBeneficiaria> representantes;
+    private ArrayList<Representante> representantes;
     private ArrayList<CampaniaNecesidad> necesidades;
     private int cantidadDeDonacionesDelCuatrimestre;
     private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
 
     //Constructor
-    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<RepresentanteEntidadBeneficiaria> representantes) {
+    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<Representante> representantes) {
         if(razonSocial==null) throw new RuntimeException();
         if(tipo==null) throw new RuntimeException();
         if(telefono==null) throw new RuntimeException();
@@ -39,19 +38,12 @@ public class EntidadBeneficiaria {
         this.cantidadDeDonacionesDelCuatrimestre = 0;
     }
 
-    //Constructor
-    public EntidadBeneficiaria(EntidadBeneficiariaDTO dto) {
-        this(dto.getRazonSocial(), dto.getTipo(), dto.getTelefono(), dto.getDireccion(), null);
-        ArrayList<RepresentanteEntidadBeneficiaria> representantes = dto.getRepresentantes().stream().map(r -> new RepresentanteEntidadBeneficiaria(r.getContacto(), this)).collect(Collectors.toCollection(ArrayList::new));
-        this.setRepresentantes(representantes);
-    }
-
     //Getters
     public ArrayList<CampaniaNecesidad> getNecesidades() {
         return necesidades;
     }
 
-    public ArrayList<RepresentanteEntidadBeneficiaria> getRepresentantes() {
+    public ArrayList<Representante> getRepresentantes() {
         return representantes;
     }
 
@@ -89,7 +81,7 @@ public class EntidadBeneficiaria {
         this.direccion = direccion;
     }
 
-    public void setRepresentantes(ArrayList<RepresentanteEntidadBeneficiaria> representantes) {
+    public void setRepresentantes(ArrayList<Representante> representantes) {
         this.representantes = representantes;
     }
 
@@ -123,11 +115,11 @@ public class EntidadBeneficiaria {
     }
 
     //Otros
-    public void agregarRepresentante(RepresentanteEntidadBeneficiaria representante) {
+    public void agregarRepresentante(Representante representante) {
         representantes.add(representante);
     }
 
-    public void quitarRepresentante(RepresentanteEntidadBeneficiaria representante) {
+    public void quitarRepresentante(Representante representante) {
         representantes.remove(representante);
     }
 
@@ -151,11 +143,6 @@ public class EntidadBeneficiaria {
         CampaniaNecesidadRecurrente cnr = campañasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
         if (cnr == null) throw new NecesidadNotFoundException();
         return cnr;
-    }
-
-    public EntidadBeneficiariaDTO toDto() {
-        ArrayList<RepresentanteDTO> contactosRepresentantes = representantes.stream().map(r -> new RepresentanteDTO(r.getContacto())).collect(Collectors.toCollection(ArrayList::new));
-        return new EntidadBeneficiariaDTO(razonSocial, tipo, telefono, direccion, contactosRepresentantes);
     }
 
 }

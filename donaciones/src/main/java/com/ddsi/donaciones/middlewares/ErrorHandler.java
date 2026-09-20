@@ -126,6 +126,19 @@ public class ErrorHandler {
             .body(response);
     }
 
+    @ExceptionHandler(DonanteYaExistenteException.class)
+    @ApiResponse(responseCode = "409", description = "El donante que se quiere crear ya existe")
+    public ResponseEntity<ErrorResponse> handleDonanteYaExistenteException(DonanteYaExistenteException e){
+        ErrorResponse response = new ErrorResponse(
+                409,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(EntidadBeneficiariaNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Entidad Beneficiaria no encontrada")
     public ResponseEntity<ErrorResponse> handleEntidadBeneficiariaNotFoundException(EntidadBeneficiariaNotFoundException e) {

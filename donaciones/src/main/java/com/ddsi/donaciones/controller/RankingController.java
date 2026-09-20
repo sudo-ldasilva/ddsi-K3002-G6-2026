@@ -1,5 +1,7 @@
 package com.ddsi.donaciones.controller;
 
+import com.ddsi.donaciones.mapper.Mapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,12 +24,17 @@ import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 @RequestMapping("/rankingNecesidades")
 public class RankingController {
 
+    @Autowired
+    private GestorDonaciones gestorDonaciones;
+    @Autowired
+    private Mapper mapper;
+
     @GetMapping("/{uuidDonacionIndependiente}")
     public ResponseEntity<ArrayList<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {
         ArrayList<AlgoritmoSeleccion> algoritmos = new ArrayList<>();
         algoritmos.add(new AlgoritmoPrioridadSubatendidos());
-        DonacionIndependiente dis = GestorDonaciones.getInstance().getDonacionIndependienteByUUID(uuidDonacionIndependiente);
-        return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(dis).stream().map(r -> r.toDto()).collect(Collectors.toCollection(ArrayList::new)));
+        DonacionIndependiente dis = mapper.toEntity(gestorDonaciones.getDonacionIndependienteByUUID(uuidDonacionIndependiente));
+        return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(dis).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
     }
 
 }
