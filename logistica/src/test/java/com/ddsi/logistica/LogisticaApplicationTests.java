@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.ddsi.logistica.domain.Rutas.Ruta;
@@ -15,6 +17,10 @@ import com.ddsi.logistica.service.GestorRuta;
 
 @SpringBootTest
 class LogisticaApplicationTests {
+
+    @Autowired
+    private GestorRuta gestorRuta;
+
     Direccion deposito = new Direccion(
         "Mercedes 1951",
         "CABA",
@@ -67,14 +73,14 @@ class LogisticaApplicationTests {
 
 	@Test
 	void creacionDeRuta() throws Exception {
-        GestorRuta.getInstance().agregarCamion(camion1);
+        gestorRuta.agregarCamion(camion1);
 
         ArrayList<DonacionIndependiente> donaciones = new ArrayList<>();
         donaciones.add(donacion1);
         donaciones.add(donacion3);
         donaciones.add(donacion2);
 
-        ArrayList<Ruta> rutas = GestorRuta.getInstance().crearRutas(donaciones);
+        ArrayList<Ruta> rutas = gestorRuta.crearRutas(donaciones);
 
         // for (Parada parada : rutas.getFirst().getParadas()) {
         //     System.out.println(parada.getDireccion().getDireccion());

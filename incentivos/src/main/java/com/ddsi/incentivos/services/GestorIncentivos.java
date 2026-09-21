@@ -3,6 +3,8 @@ package com.ddsi.incentivos.services;
 import java.time.LocalDate;
 import java.util.*;
 
+import org.springframework.stereotype.Service;
+
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
 import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
 import com.ddsi.incentivos.errors.DonanteNotFoundException;
@@ -13,14 +15,14 @@ import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 
+@Service
 public class GestorIncentivos {
-    private static GestorIncentivos gestorIncentivos = null;
     private ArrayList<Donante> donantes;
     private ArrayList<Categoria> categorias;
     private Ranking ranking;
     private ArrayList<Mision> misiones;
 
-    private GestorIncentivos() {
+    public GestorIncentivos() {
         this.donantes = new ArrayList<>();
         this.categorias = new ArrayList<>();
 
@@ -40,13 +42,6 @@ public class GestorIncentivos {
         misiones.add(new MisionCompletitud("DEMASIADAS DONACIONES AAAAAAAAAAAAAAAAAAAAAAHHH", 22, "unidades"));
         misiones.add(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
         donantes.add(new Donante("email2@email.com", new Categoria("Catt", misiones, null), 5, new ArrayList<Insignia>(), true));
-    }
-
-    public static GestorIncentivos getInstance() {
-        if (gestorIncentivos == null) {
-            gestorIncentivos = new GestorIncentivos();
-        }
-        return gestorIncentivos;
     }
 
     public void agregarMision(Mision mision) {

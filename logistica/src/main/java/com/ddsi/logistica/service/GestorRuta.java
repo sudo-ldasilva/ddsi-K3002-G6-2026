@@ -10,21 +10,18 @@ import com.ddsi.logistica.domain.Entregas.Estado;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class GestorRuta {
     private ArrayList<Ruta> rutas;
     private ArrayList<Camion> camiones;
     private ArrayList<Entrega> entregas;
-    private static GestorRuta instance = null;
 
-    private GestorRuta() {
+    public GestorRuta() {
         this.rutas = new ArrayList<>();
         this.camiones = new ArrayList<>();
         this.entregas= new ArrayList<>();
-    }
-
-    public static GestorRuta getInstance() {
-        if (instance == null) instance = new GestorRuta();
-        return instance;
     }
 
     public Entrega buscarEntrega(UUID uuid) {
