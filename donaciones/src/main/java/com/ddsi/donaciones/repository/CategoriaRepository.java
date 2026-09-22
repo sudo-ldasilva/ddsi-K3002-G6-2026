@@ -22,13 +22,7 @@ public class CategoriaRepository {
     }
 
     public void guardarCategoria(Categoria cat) {
-        Categoria guardada =  this.buscarCategoria(cat.getNombre());
-        if(guardada == null){
-            categorias.add(cat);
-        } else {
-            int indice = categorias.indexOf(guardada);
-            categorias.set(indice, cat);
-        }
+        categorias.add(cat);
     }
 
     public Categoria eliminarCategoria(String nombre) {

@@ -41,8 +41,7 @@ public class DonacionController {
 
     @PostMapping
     public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) {
-        gestorDonaciones.donar(dto);
-        return ResponseEntity.status(201).body(dto);
+        return ResponseEntity.status(201).body(gestorDonaciones.donar(dto));
     }
 
     @PutMapping("/{uuid}")

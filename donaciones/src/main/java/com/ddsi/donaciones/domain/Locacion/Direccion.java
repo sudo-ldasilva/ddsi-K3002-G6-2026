@@ -86,7 +86,7 @@ public class Direccion {
     }
 
     public String direccionCompleta(){
-        return this.direccion() + ", " + this.ciudad.getUbicacionCompleta();
+        return this.direccion() + ", " + this.ciudad.ubicacionCompleta();
     }
 
 }

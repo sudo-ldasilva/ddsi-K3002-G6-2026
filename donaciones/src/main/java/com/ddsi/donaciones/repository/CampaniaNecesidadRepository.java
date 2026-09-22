@@ -20,11 +20,13 @@ public class CampaniaNecesidadRepository {
 
     public void guardarCampaniaNecesidad(CampaniaNecesidad cn) {
         CampaniaNecesidad guardada = this.getCampaniaNecesidad(cn.getUuid());
-        if(guardada != null) {
+        if(guardada == null) {
             this.campaniasNecesidad.add(cn);
-        } else  {
-            int indice = this.campaniasNecesidad.indexOf(cn);
-            campaniasNecesidad.set(indice, cn);
         }
+    }
+
+    public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid) {
+        CampaniaNecesidad eliminada = this.getCampaniaNecesidad(uuid);
+        return campaniasNecesidad.remove(eliminada)? eliminada : null;
     }
 }

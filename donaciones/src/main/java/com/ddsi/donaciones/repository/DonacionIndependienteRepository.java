@@ -24,13 +24,7 @@ public class DonacionIndependienteRepository {
     }
 
     public void guardarDonacionIndependiente(DonacionIndependiente donacion) {
-        DonacionIndependiente guardada = this.getDonacionIndependienteByUUID(donacion.getUUID());
-        if (guardada == null) {
-            donaciones.add(donacion);
-        } else {
-            int indice = donaciones.indexOf(donacion);
-            donaciones.set(indice, donacion);
-        }
+        donaciones.add(donacion);
     }
 
     public DonacionIndependiente eliminarDonacionIndependiente(UUID uuid) {

@@ -19,7 +19,7 @@ public class Ciudad{
         return provincia;
     }
 
-    public String getUbicacionCompleta(){
-        return this.nombre + ", " + this.provincia.getUbicacionCompleta();
+    public String ubicacionCompleta(){
+        return this.nombre + ", " + this.provincia.ubicacionCompleta();
     }
 }

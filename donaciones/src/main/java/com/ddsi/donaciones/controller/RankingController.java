@@ -33,8 +33,7 @@ public class RankingController {
     public ResponseEntity<ArrayList<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {
         ArrayList<AlgoritmoSeleccion> algoritmos = new ArrayList<>();
         algoritmos.add(new AlgoritmoPrioridadSubatendidos());
-        DonacionIndependiente dis = mapper.toEntity(gestorDonaciones.getDonacionIndependienteByUUID(uuidDonacionIndependiente));
-        return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(dis).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
+        return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(uuidDonacionIndependiente).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
     }
 
 }

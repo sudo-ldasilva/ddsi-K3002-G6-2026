@@ -19,7 +19,7 @@ public class Provincia{
         return this.pais;
     }
 
-    public String getUbicacionCompleta(){
+    public String ubicacionCompleta(){
         return this.nombre + ", " + this.pais.getNombre();
     }
 }

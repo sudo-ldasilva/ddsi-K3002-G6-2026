@@ -53,11 +53,12 @@ public class GestorDonaciones {
     }
 
     //POST
-    public void donar(DonacionDTO dto) {
-        Donacion donacion = new Donacion(dto.getDireccionDeposito(), mapper.toEntity(gestorDonantes.getDonante(dto.getDonante())),
+    public DonacionDTO donar(DonacionDTO dto) {
+        Donacion donacion = new Donacion(dto.getDireccionDeposito(), gestorDonantes.obtenerDonante(dto.getDonante()),
                 dto.getDescripcion(), dto.getBienes().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)),
                 dto.getFecha());
         donacionRepository.guardarDonacion(donacion);
+        return mapper.toDTO(donacion);
     }
 
     //GET
@@ -67,7 +68,7 @@ public class GestorDonaciones {
 
     //PUT
     public DonacionDTO actualizarDonacion(UUID uuid ,DonacionDTO dto) {
-        Donacion donacion = mapper.toEntity(this.getDonacionByUUID(uuid));
+        Donacion donacion = this.obtenerDonacionByUUID(uuid);
 
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();
         for (BienDonadoDTO bien : dto.getBienes()) {
@@ -76,10 +77,9 @@ public class GestorDonaciones {
 
         donacion.setBienes(bienesListitos);
         donacion.setDeposito(dto.getDireccionDeposito());
-        donacion.setDonante(mapper.toEntity(gestorDonantes.getDonante(dto.getDonante())));
+        donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
         donacion.setFueSegmentada(dto.yaFueSegmentada());
-        donacionRepository.guardarDonacion(donacion);
         return dto;
     }
 
@@ -108,26 +108,29 @@ public class GestorDonaciones {
         return resultado;
     }
 
-    public ArrayList<DonacionDTO> getDonacionesByDonante(Donante donante) {
-        return donacionRepository.getDonacionesByDonante(donante.getMail()).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    public ArrayList<Donacion> getDonacionesByDonante(Donante donante) {
+        return donacionRepository.getDonacionesByDonante(donante.getMail());
     }
 
     public DonacionIndependienteDTO getDonacionIndependienteByUUID(UUID uuid) {
-        DonacionIndependiente di = donacionIndependienteRepository.getDonacionIndependienteByUUID(uuid);
-        if (di == null) throw new DonacionIndependienteNotFoundException();
-        return mapper.toDTO(di);
+        return mapper.toDTO(this.obtenerDonacionIndependienteByUUID(uuid));
     }
 
-    public DonacionDTO getDonacionByUUID(UUID uuid) {
+    public DonacionIndependiente obtenerDonacionIndependienteByUUID(UUID uuid) {
+        DonacionIndependiente di = donacionIndependienteRepository.getDonacionIndependienteByUUID(uuid);
+        if (di == null) throw new DonacionIndependienteNotFoundException();
+        return di;
+    }
+
+    public Donacion obtenerDonacionByUUID(UUID uuid) {
         Donacion donacion = donacionRepository.getDonacionByUUID(uuid);
         if (donacion == null) throw new DonacionNotFoundException();
-        return mapper.toDTO(donacion);
+        return donacion;
     }
 
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid ,ComprobanteRecepcion comprobanteRecepcion) {
-        DonacionIndependiente donacion = mapper.toEntity(this.getDonacionIndependienteByUUID(uuid));
+        DonacionIndependiente donacion = this.obtenerDonacionIndependienteByUUID(uuid);
         donacion.setComprobante(comprobanteRecepcion);
-        donacionIndependienteRepository.guardarDonacionIndependiente(donacion);
         return mapper.toDTO(donacion);
     }
 
@@ -179,16 +182,18 @@ public class GestorDonaciones {
         return donacionesInd;
     }
 
-    //TODO revisar metodo cuando tengamos implementado un repository para las campañas
     public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) {
-        DonacionIndependiente donacionIndependiente = mapper.toEntity(this.getDonacionIndependienteByUUID(donacionUUID));
+        DonacionIndependiente donacionIndependiente = this.obtenerDonacionIndependienteByUUID(donacionUUID);
 
-        EntidadBeneficiaria entidadBeneficiaria = mapper.toEntity(gestorEntidadesBeneficiarias.getEntidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID).getTelefonoEntidadBeneficiaria()));
+        EntidadBeneficiaria entidadBeneficiaria = gestorEntidadesBeneficiarias.obtenerEntidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID).getTelefonoEntidadBeneficiaria());
         CampaniaNecesidad campania = entidadBeneficiaria.obtenerCampaniaNecesidad(campaniaUUID);
 
         //CampaniaNecesidad campania = mapper.toCampaniaNecesidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID));
-        NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().equals(donacionIndependiente.getSubcategoria())).findFirst().orElse(null);
-        if (necesidadAsignada == null) throw new NecesidadNotFoundException();
+        NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getNombre().equals(donacionIndependiente.getSubcategoria().getNombre())).findFirst().orElse(null);
+        if (necesidadAsignada == null){
+            System.out.println("No se encontro la necesidad individual");
+            throw new NecesidadNotFoundException();
+        }
         if (necesidadAsignada.estaCubierta()) throw new NecesidadYaCubiertaException();
 
         //Asignacion
@@ -199,9 +204,6 @@ public class GestorDonaciones {
         //Cambio de Estado
         donacionIndependiente.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
 
-        //Guardo la entidad (incluye la campaña) y la donacion independiente
-        gestorEntidadesBeneficiarias.reemplazarEntidadBeneficiaria(mapper.toDTO(entidadBeneficiaria));
-        donacionIndependienteRepository.guardarDonacionIndependiente(donacionIndependiente);
 
         //Envio de notificaciones
         // NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
@@ -222,16 +224,19 @@ public class GestorDonaciones {
                 && d.getSubcategoria().getCategoria().esPerecedero()
                 && ((BienPerecedero) d.getBienes().get(0).getBien()).estaVencido()
             )
-            .forEach(d -> {
-                d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now()));
-                donacionIndependienteRepository.guardarDonacionIndependiente(d);
-            });
+            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));
+    }
+
+    public DonacionIndependienteDTO cambiarEstado(UUID uuid, EstadoDeDonacion estado) {
+        DonacionIndependiente donacion = this.obtenerDonacionIndependienteByUUID(uuid);
+        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
+        return mapper.toDTO(donacion);
     }
 
     //TODO Ver como se deberia integrar con logistica
     public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) {
         for (UUID uuid : donacionesIndependienteUUID) {
-            DonacionIndependiente donacionInd = mapper.toEntity(getDonacionIndependienteByUUID(uuid));
+            DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
@@ -245,7 +250,7 @@ public class GestorDonaciones {
 
     public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) {
         for (UUID uuid : donacionesIndependienteUUID) {
-            DonacionIndependiente donacionInd = mapper.toEntity(getDonacionIndependienteByUUID(uuid));
+            DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDate.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
@@ -258,7 +263,7 @@ public class GestorDonaciones {
     }
 
     public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) {
-        DonacionIndependiente donacionInd = mapper.toEntity(getDonacionIndependienteByUUID(donacionIndependiente));
+        DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDate.now()));
         NotificacionDispatcherService notif = new NotificacionDispatcherService();
@@ -271,7 +276,7 @@ public class GestorDonaciones {
     }
 
     public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) {
-        DonacionIndependiente donacionInd = mapper.toEntity(getDonacionIndependienteByUUID(donacionIndependiente));
+        DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(donacionIndependiente);
 
         donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDate.now()));
         NotificacionDispatcherService notif = new NotificacionDispatcherService();

@@ -33,8 +33,6 @@ public class DonacionEstadoController {
 
     @PutMapping
     public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) {
-        DonacionIndependiente donacion = mapper.toEntity(gestorDonaciones.getDonacionIndependienteByUUID(uuid));
-        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
-        return ResponseEntity.status(200).body(mapper.toDTO(donacion));
+        return ResponseEntity.status(200).body(gestorDonaciones.cambiarEstado(uuid, estado));
     }
 }

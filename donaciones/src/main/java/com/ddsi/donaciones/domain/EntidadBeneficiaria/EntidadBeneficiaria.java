@@ -102,6 +102,7 @@ public class EntidadBeneficiaria {
                 return necesidades.get(i);
             }
         }
+        System.out.println("La entidad no encontro la campaña");
         throw new NecesidadNotFoundException();
     }
 

@@ -17,8 +17,8 @@ public class DonacionDTO {
 
     public DonacionDTO() { }
 
-    public DonacionDTO(Direccion direccionDeposito, String donante, String descripcion, ArrayList<BienDonadoDTO> bienesDonados, LocalDate fecha){
-        this.uuid = UUID.randomUUID();
+    public DonacionDTO(UUID uuid ,Direccion direccionDeposito, String donante, String descripcion, ArrayList<BienDonadoDTO> bienesDonados, LocalDate fecha){
+        this.uuid = uuid;
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;
         this.descripcion = descripcion;

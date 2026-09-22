@@ -10,56 +10,19 @@ http:
     type: json
     data: |
       {
-        "uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "tipo": "Extraordinaria",
         "necesidades": [ 
           {
-            "bien": {
-              "descripcion": "string1",
-              "foto": "string2",
-              "subcategoria": {
-                "nombre": "subcat1",
-                "unidadDeConteo": "string5",
-                "categoria": "cat1"
-              }
+            "subcategoria": {
+              "nombre": "subcat1",
+              "unidadDeConteo": "string5",
+              "categoria": "cat1"
             },
-            "cantidadNecesaria": 10,
-            "donaciones": [
-              {
-                "subcategoria": "subcat1",
-                "mailDonante": "string7",
-                "cantidadBienes": 0,
-                "estadoActual": "EN_DEPOSITO",
-                "fecha": "2026-08-08T22:21:45.456Z",
-                "comprobante": {
-                  "fechaHora": "2026-08-08T22:21:45.456Z",
-                  "camion": "string8",
-                  "fotos": [
-                    "string9"
-                  ]
-                }
-              }
-            ],
-            "campania": "string10"
-          }
+            "cantidadNecesaria": 10
+          }     
         ],
         "descripcion": "string",
-        "situacionExcepcional": "string",
-        "subcategorias": [
-          {
-            "nombre": "string",
-            "unidadDeConteo": "string",
-            "categoria": {
-              "nombre": "string",
-              "subcategorias": [
-                "string"
-              ],
-              "esPerecedero": true,
-              "esUsable": true,
-              "perecedero": true,
-              "usable": true
-            }
-          }
-        ]
+        "situacionExcepcional": "string"
       }
   auth: inherit
 
@@ -68,3 +31,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

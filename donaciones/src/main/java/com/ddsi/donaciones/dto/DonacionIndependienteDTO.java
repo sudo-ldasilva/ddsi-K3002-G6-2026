@@ -15,10 +15,10 @@ public class DonacionIndependienteDTO {
     private EstadoDeDonacion estadoActual;
     private LocalDate fecha;
     private ComprobanteRecepcion comprobante;
-    private NecesidadIndividualDTO necesidad;
+    private UUID necesidad;
     private DonacionDTO donacion;
 
-    public DonacionIndependienteDTO(UUID uuid, SubcategoriaDTO categoriaBien, String mailDonante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, NecesidadIndividualDTO necesidad, DonacionDTO donacion) {
+    public DonacionIndependienteDTO(UUID uuid, SubcategoriaDTO categoriaBien, String mailDonante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, DonacionDTO donacion) {
         this.uuid = uuid;
         this.subcategoria = categoriaBien;
         this.mailDonante = mailDonante;
@@ -58,7 +58,7 @@ public class DonacionIndependienteDTO {
         return comprobante;
     }
 
-    public NecesidadIndividualDTO getNecesidad() {
+    public UUID getNecesidad() {
         return necesidad;
     }
 

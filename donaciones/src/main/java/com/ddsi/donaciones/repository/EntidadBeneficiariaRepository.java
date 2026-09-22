@@ -23,13 +23,7 @@ public class EntidadBeneficiariaRepository {
     }
 
     public void guardarEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria) {
-        EntidadBeneficiaria guardada = this.getEntidadBeneficiariaByTelefono(entidadBeneficiaria.getTelefono());
-        if (guardada == null) {
-            entidadesBeneficiarias.add(entidadBeneficiaria);
-        } else {
-            int indice = entidadesBeneficiarias.indexOf(entidadBeneficiaria);
-            entidadesBeneficiarias.set(indice, entidadBeneficiaria);
-        }
+        entidadesBeneficiarias.add(entidadBeneficiaria);
     }
 
     public EntidadBeneficiaria eliminarEntidadBeneficiaria(String telefono) {

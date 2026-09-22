@@ -24,16 +24,17 @@ public class GestorCategorias {
         this.categoriaRepository = categoriaRepository;
     }
 
-    public void agregarCategoria(CategoriaDTO categoriaDTO) {
+    public CategoriaDTO agregarCategoria(CategoriaDTO categoriaDTO) {
         if (categoriaRepository.buscarCategoria(categoriaDTO.getNombre()) != null) throw new CategoriaYaExistenteException();
         Categoria categoria = mapper.toEntity(categoriaDTO);
         categoriaRepository.guardarCategoria(categoria);
+        return mapper.toDTO(categoria);
     }
 
-    public CategoriaDTO buscarCategoria(String categoriaNombre) {
+    public Categoria buscarCategoria(String categoriaNombre) {
         Categoria cat = categoriaRepository.buscarCategoria(categoriaNombre);
         if (cat == null) throw new CategoriaNotFoundException();
-        return mapper.toDTO(cat);
+        return cat;
     }
 
     public ArrayList<CategoriaDTO> getCategorias() {
@@ -45,14 +46,11 @@ public class GestorCategorias {
     }
 
     public CategoriaDTO reemplazarCategoria(String categoriaNombre, CategoriaDTO dto) {
-        CategoriaDTO res = this.buscarCategoria(categoriaNombre);
-        Categoria cat =  mapper.toEntity(res);
+        Categoria cat = this.buscarCategoria(categoriaNombre);
 
         cat.setSubcategorias(dto.getSubcategorias().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)));
         cat.setPerecedero(dto.getEsPerecedero());
         cat.setUsable(dto.getEsUsable());
-
-        categoriaRepository.guardarCategoria(cat);
 
         return dto;
     }

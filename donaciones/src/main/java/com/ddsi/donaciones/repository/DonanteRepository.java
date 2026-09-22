@@ -26,13 +26,7 @@ public class DonanteRepository {
     }
 
     public void guardarDonante(Donante donante){
-        Donante guardado = this.getDonanteByMail(donante.getMail());
-        if(guardado == null){
-            donantes.add(donante);
-        } else {
-            int indice = donantes.indexOf(guardado);
-            donantes.set(indice, donante);
-        }
+        donantes.add(donante);
     }
 
     public Donante eliminarDonante(String mail){

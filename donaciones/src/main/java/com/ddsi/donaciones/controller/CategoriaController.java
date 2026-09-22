@@ -31,8 +31,7 @@ public class CategoriaController {
 
     @PostMapping
     public ResponseEntity<CategoriaDTO> postCategoria(@RequestBody CategoriaDTO dto) {
-        gestorCategorias.agregarCategoria(dto);
-        return ResponseEntity.status(201).body(dto);
+        return ResponseEntity.status(201).body(gestorCategorias.agregarCategoria(dto));
     }
 
     @PutMapping("/{nombre}")

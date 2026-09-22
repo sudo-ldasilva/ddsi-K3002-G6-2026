@@ -24,10 +24,8 @@ http:
               "nombre": "string",
               "pais": {
                 "nombre": "string"
-              },
-              "ubicacionCompleta": "string"
-            },
-            "ubicacionCompleta": "string"
+              }
+            }
           }
         },
         "representantes": [
@@ -52,3 +50,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

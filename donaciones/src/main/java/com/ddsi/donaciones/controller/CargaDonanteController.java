@@ -42,7 +42,7 @@ public class CargaDonanteController {
         try {
             archivo.transferTo(temporal);
 
-            ArrayList<Donante> donantesActuales = gestorDonantes.getDonantes().stream().map(d -> mapper.toEntity(d)).collect(Collectors.toCollection(ArrayList::new));
+            ArrayList<Donante> donantesActuales = gestorDonantes.obtenerDonantes();
 
             CargaDeDatosDesdeCSV carga = new CargaDeDatosDesdeCSV();
 

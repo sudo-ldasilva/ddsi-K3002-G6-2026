@@ -19,9 +19,9 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoSeleccion {
 
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {
-        ArrayList<CampaniaNecesidad> campaniasElegidas = gestorEntidadesBeneficiarias.getEntidadesBeneficiarias()
+        ArrayList<CampaniaNecesidad> campaniasElegidas = gestorEntidadesBeneficiarias.obtenerEntidadesBeneficiarias()
                                                                                      .stream()
-                                                                                     .flatMap(e -> mapper.toEntity(e).getNecesidades().stream())
+                                                                                     .flatMap(e -> e.getNecesidades().stream())
                                                                                      .filter(n -> n.necesitaEstaSubcategoria(donacion.getSubcategoria()))
                                                                                      .sorted(Comparator.comparing(CampaniaNecesidad::getFechaInicio).reversed())
                                                                                      .limit(10)

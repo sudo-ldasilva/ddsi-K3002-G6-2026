@@ -1,23 +1,28 @@
 package com.ddsi.donaciones.service;
 
 import java.util.ArrayList;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class Rankeador {
     private ArrayList<AlgoritmoSeleccion> algoritmos;
+
+    @Autowired
+    private GestorDonaciones gestorDonaciones;
 
     public Rankeador(ArrayList<AlgoritmoSeleccion> algoritmos) {
         this.algoritmos = algoritmos;
     }
 
-    public ArrayList<Ranking> generarRankings(DonacionIndependiente donacionIndependiente) {
+    public ArrayList<Ranking> generarRankings(UUID uuidDonacionIndependiente) {
         //comparo los rankings
         ArrayList<Ranking> rankings = algoritmos.stream()
-                                                .map(a -> a.generarRanking(donacionIndependiente))
+                                                .map(a -> a.generarRanking(gestorDonaciones.obtenerDonacionIndependienteByUUID(uuidDonacionIndependiente)))
                                                 .collect(Collectors.toCollection(ArrayList::new));
         // System.out.println("----");
         // for (Ranking r : rankings) {

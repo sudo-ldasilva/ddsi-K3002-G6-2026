@@ -13,8 +13,8 @@ http:
         "mail": "mail@mail.com",
         "mediosDeContacto": [
           {
-            "direccion": "string",
-            "tipoContacto": "string"
+            "direccion": "mail@mail.com",
+            "tipoContacto": "mail@mail.com"
           }
         ],
         "documento": {
@@ -22,7 +22,7 @@ http:
           "documento": "string"
         },
         "nombreYApellido": "string",
-        "edad": 0,
+        "edad": 20,
         "genero": "FEMENINO",
         "direccion": {
           "callePrincipal": "string",
@@ -36,22 +36,14 @@ http:
               "nombre": "string",
               "pais": {
                 "nombre": "string"
-              },
-              "ubicacionCompleta": "string"
-            },
-            "ubicacionCompleta": "string"
+              }
+            }
           }
         },
         "medioPredeterminado": {
           "direccion": "mail@mail.com",
           "tipoContacto": "mail"
-        },
-        "contactos": [
-          {
-            "direccion": "mail@mail.com",
-            "tipoContacto": "mail"
-          }
-        ]
+        }
       }
   auth: inherit
 
@@ -60,3 +52,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

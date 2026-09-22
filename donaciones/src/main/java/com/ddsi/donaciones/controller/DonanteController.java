@@ -47,31 +47,8 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorDonantes.getDonantes());
     }
 
-    @GetMapping("/{mail}/independientesPorMail")
-    public ResponseEntity<ArrayList<DonacionIndependienteDTO>> getDonacionIndependientes(@PathVariable String mail) {
-        ArrayList<DonacionIndependienteDTO> donaciones = gestorDonaciones //TODO sacar cuando se delegue al service
-                .getDonacionesIndependientes()
-                .stream()
-                .filter(d -> d.getMailDonante().equalsIgnoreCase(mail))
-                .collect(Collectors.toCollection(ArrayList::new));
-        return ResponseEntity.status(200).body(donaciones);
-    }
-
-    @GetMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) {
-        DonanteDTO donante = gestorDonantes.getDonante(mail);
-        return ResponseEntity.status(200).body(donante.getMediosDeContacto());
-    }
-
-    @PostMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
-        Donante donante = mapper.toEntity(gestorDonantes.getDonante(mail));
-        donante.agregarContacto(contacto);
-        return ResponseEntity.status(200).body(donante.getMediosDeContacto());
-    }
-
     @PostMapping("/humanos")
-    public ResponseEntity<PersonaHumana> crearHumano(@RequestBody PersonaHumana donante) {
+    public ResponseEntity<PersonaHumanaDTO> crearHumano(@RequestBody PersonaHumanaDTO donante) {
         // TODO gestorDonantes.registrarDonante(donante);
         gestorDonantes.registrarDonanteSinNotificar(donante);
         return ResponseEntity.status(201).body(donante);
@@ -79,60 +56,38 @@ public class DonanteController {
 
     @PostMapping("/juridicos")
     public ResponseEntity<PersonaJuridicaDTO> crearJuridico(@RequestBody PersonaJuridicaDTO donante) {
-        try{
-            PersonaJuridica pj = mapper.toEntity(donante);
-
-            // TODO gestorDonantes.registrarDonante(pj);
-            gestorDonantes.registrarDonanteSinNotificar(pj);
-            return ResponseEntity.status(201).body(mapper.toDTO(pj));
-        } catch (Exception e){
-            return ResponseEntity.status(400).body(null);
-        }
+        // TODO gestorDonantes.registrarDonante(pj);
+        gestorDonantes.registrarDonanteSinNotificar(donante);
+        return ResponseEntity.status(201).body(donante);
     }
 
     @PutMapping("/humanos/{mail}")
-    public ResponseEntity<PersonaHumanaDTO> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumana cambios) {
-        Donante donante = mapper.toEntity(gestorDonantes.getDonante(mail));
-
-        if ( !(donante instanceof PersonaHumana) ) {
-            throw new DonanteNoEsPersonaHumanaException();
-        }
-
-        PersonaHumana humana = (PersonaHumana) donante;
-        humana.setNombreYApellido(cambios.getNombreYApellido());
-        humana.setEdad(cambios.getEdad());
-        humana.setGenero(cambios.getGenero());
-        humana.setDireccion(cambios.getDireccion());
-        try {
-            humana.setMedioPredeterminado(cambios.getMedioPredeterminado());
-        } catch (Exception e) {
-            throw new Error("Medio predeterminado no está incluido dentro de los medios de contacto");
-        }
-
-        return ResponseEntity.status(201).body(mapper.toDTO(humana));
+    public ResponseEntity<PersonaHumanaDTO> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumanaDTO cambios) {
+        return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaHumana(mail, cambios));
     }
 
     @PutMapping("/juridicos/{mail}")
     public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) {
-        Donante donante = mapper.toEntity(gestorDonantes.getDonante(mail));
-
-        if ( !(donante instanceof PersonaJuridica) ) throw new DonanteNoEsPersonaJuridicaException();
-
-        PersonaJuridica juridica = (PersonaJuridica) donante;
-
-        juridica.setMediosDeContacto(cambios.getMediosDeContacto());
-        juridica.setDocumento(cambios.getDocumento());
-        juridica.setRazonSocial(cambios.getRazonSocial());
-        juridica.setTipo(cambios.getTipoPersonaJuridica());
-        juridica.setRubro(cambios.getRubro());
-        juridica.setRepresentantes(cambios.getRepresentantes());
-
-        return ResponseEntity.status(201).body(mapper.toDTO(juridica));
+        return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaJuridica(mail, cambios));
     }
 
     @DeleteMapping("/{mail}")
     public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) {
-        DonanteDTO eliminado = gestorDonantes.eliminarDonante(mail);
-        return ResponseEntity.status(200).body(eliminado);
+        return ResponseEntity.status(200).body(gestorDonantes.eliminarDonante(mail));
+    }
+
+    @GetMapping("/{mail}/independientesPorMail")
+    public ResponseEntity<ArrayList<DonacionIndependienteDTO>> getDonacionIndependientes(@PathVariable String mail) {
+        return ResponseEntity.status(200).body(gestorDonantes.getDonacionesIndependientesPorMail(mail));
+    }
+
+    @GetMapping("/{mail}/contactos")
+    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) {
+        return ResponseEntity.status(200).body(gestorDonantes.getContactosPorDonante(mail));
+    }
+
+    @PostMapping("/{mail}/contactos")
+    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
+        return ResponseEntity.status(200).body(gestorDonantes.agregarContactoADonante(mail, contacto));
     }
 }

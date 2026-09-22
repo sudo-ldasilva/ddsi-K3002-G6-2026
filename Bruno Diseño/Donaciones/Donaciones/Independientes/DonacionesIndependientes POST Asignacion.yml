@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/donaciones/independientes/8a59c66f-3186-4074-9551-726541c44d26/asignaciones/6ebea301-f447-4621-9857-d0808c384510
+  url: http://localhost:8080/donaciones/independientes/9260923c-9646-4c8f-88bc-6d883296edef/asignaciones/abaa9727-7fa0-4c1b-8b75-e47f1c4d485f
   auth: inherit
 
 settings:
@@ -13,3 +13,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -7,12 +7,12 @@ public class NecesidadIndividualDTO {
     private UUID uuid;
     private SubcategoriaDTO subcategoria;//que se necesita,ej)sillas,ropa,comida
     private int cantidadNecesaria;//cuanto se necesita
-    private ArrayList<DonacionIndependienteDTO> donaciones;//las donaciones independientes que se van juntando para satisfacer
+    private ArrayList<UUID> donaciones;//las donaciones independientes que se van juntando para satisfacer
     private UUID campaniaUUID;
 
     public NecesidadIndividualDTO() {}
 
-    public NecesidadIndividualDTO(UUID uuid, SubcategoriaDTO subcategoria, int cantidadNecesaria, UUID campaniaUUID, ArrayList<DonacionIndependienteDTO> donaciones) {
+    public NecesidadIndividualDTO(UUID uuid, SubcategoriaDTO subcategoria, int cantidadNecesaria, UUID campaniaUUID, ArrayList<UUID> donaciones) {
         this.uuid = uuid;
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
@@ -29,7 +29,7 @@ public class NecesidadIndividualDTO {
     public int getCantidadNecesaria() {
         return cantidadNecesaria;
     }
-    public ArrayList<DonacionIndependienteDTO> getDonaciones() {
+    public ArrayList<UUID> getDonaciones() {
         return donaciones;
     }
     public UUID getCampaniaUUID() {

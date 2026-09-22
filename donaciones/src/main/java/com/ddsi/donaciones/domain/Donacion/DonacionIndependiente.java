@@ -61,6 +61,10 @@ public class DonacionIndependiente {
         bienes.add(bien);
     }
 
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
     public void setNecesidad(NecesidadIndividual necesidad) {
         this.necesidad = necesidad;
     }

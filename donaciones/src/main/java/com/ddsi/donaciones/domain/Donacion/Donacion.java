@@ -68,6 +68,10 @@ public class Donacion {
         fueSegmentada = true;
     }
 
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
     public void setFueSegmentada(boolean segmentada) {
         this.fueSegmentada = segmentada;
     }

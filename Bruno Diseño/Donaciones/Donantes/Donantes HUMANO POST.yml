@@ -22,7 +22,7 @@ http:
           "documento": "string"
         },
         "nombreYApellido": "string",
-        "edad": 0,
+        "edad": 18,
         "genero": "FEMENINO",
         "direccion": {
           "callePrincipal": "string",
@@ -36,10 +36,8 @@ http:
               "nombre": "string",
               "pais": {
                 "nombre": "string"
-              },
-              "ubicacionCompleta": "string"
-            },
-            "ubicacionCompleta": "string"
+              }
+            }
           }
         },
         "medioPredeterminado": {
@@ -54,3 +52,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

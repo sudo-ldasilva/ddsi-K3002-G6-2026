@@ -22,10 +22,8 @@ http:
               "nombre": "string",
               "pais": {
                 "nombre": "string"
-              },
-              "ubicacionCompleta": "string"
-            },
-            "ubicacionCompleta": "string"
+              }
+            }
           }
         },
         "donante": "mail@empresa.com",
@@ -40,7 +38,9 @@ http:
                 "nombre": "subcat1",
                 "unidadDeConteo": "string",
                 "categoria": "cat1"
-              }
+              },
+              "peso": 10,
+              "volumen": 2
             }
           }
         ],
@@ -53,3 +53,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

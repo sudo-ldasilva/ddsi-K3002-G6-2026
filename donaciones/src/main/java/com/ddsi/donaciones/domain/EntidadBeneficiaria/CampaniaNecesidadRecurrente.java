@@ -22,7 +22,6 @@ public class CampaniaNecesidadRecurrente {
     public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
         if(periodo==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
-        if(necesidadesBase.size()==0) throw new RuntimeException();
         if(entidadBeneficiaria==null) throw new RuntimeException();
         this.uuid = UUID.randomUUID();
         this.periodo = periodo;

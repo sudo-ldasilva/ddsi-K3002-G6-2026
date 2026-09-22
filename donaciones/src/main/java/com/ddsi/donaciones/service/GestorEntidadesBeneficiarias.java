@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.ddsi.donaciones.domain.EntidadBeneficiaria.*;
 import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
+import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
 import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaYaExisteException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
@@ -33,13 +33,21 @@ public class GestorEntidadesBeneficiarias {
 
     //CRUD
     public ArrayList<EntidadBeneficiariaDTO> getEntidadesBeneficiarias() {
-        return entidadBeneficiariaRepository.getEntidadesBeneficiarias().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+        return this.obtenerEntidadesBeneficiarias().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<EntidadBeneficiaria> obtenerEntidadesBeneficiarias() {
+        return entidadBeneficiariaRepository.getEntidadesBeneficiarias();
     }
 
     public EntidadBeneficiariaDTO getEntidad(String telefono) {
+        return mapper.toDTO(this.obtenerEntidad(telefono));
+    }
+
+    public EntidadBeneficiaria obtenerEntidad(String telefono) {
         EntidadBeneficiaria eb = entidadBeneficiariaRepository.getEntidadBeneficiariaByTelefono(telefono);
         if(eb == null) throw new EntidadBeneficiariaNotFoundException();
-        return mapper.toDTO(eb);
+        return eb;
     }
 
     public EntidadBeneficiariaDTO eliminarEntidad(String telefono) {
@@ -56,10 +64,14 @@ public class GestorEntidadesBeneficiarias {
         entidadBeneficiariaRepository.guardarEntidadBeneficiaria(eb);
     }
 
-    public void reemplazarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) {
-        EntidadBeneficiaria eb = mapper.toEntity(ebDto);
-        eb.getNecesidades().forEach(campaniaNecesidadRepository::guardarCampaniaNecesidad);
-        entidadBeneficiariaRepository.guardarEntidadBeneficiaria(eb);
+    public EntidadBeneficiariaDTO actualizarEntidadBeneficiaria(String telefono, EntidadBeneficiariaDTO ebDto) {
+        EntidadBeneficiaria entidadRegistrada = this.obtenerEntidad(telefono);
+        entidadRegistrada.setRazonSocial(ebDto.getRazonSocial());
+        entidadRegistrada.setTipo(ebDto.getTipo());
+        entidadRegistrada.setDireccion(ebDto.getDireccion());
+        entidadRegistrada.setRepresentantes(ebDto.getRepresentantes());
+        entidadRegistrada.getNecesidades().forEach(campaniaNecesidadRepository::guardarCampaniaNecesidad);
+        return mapper.toDTO(entidadRegistrada);
     }
 
     public CampaniaNecesidadDTO obtenerCampaniaDeNecesidad(UUID id) {
@@ -71,15 +83,50 @@ public class GestorEntidadesBeneficiarias {
                 }
             }
         }
+        System.out.println("El gestor no encontro la campaña");
         throw new NecesidadNotFoundException();
     }
 
     public void reiniciarContadoresDeDonaciones(){
         ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.getEntidadesBeneficiarias();
-        entidadesBeneficiarias.forEach(e->{
-            e.setCantidadDeDonacionesDelCuatrimestre(0);
-            entidadBeneficiariaRepository.guardarEntidadBeneficiaria(e);
-        });
+        entidadesBeneficiarias.forEach(e-> e.setCantidadDeDonacionesDelCuatrimestre(0));
+    }
+
+    public ArrayList<CampaniaNecesidadDTO> getNecesidadesEntidad(String telefono) {
+        return this.obtenerEntidad(telefono).getNecesidades().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public void agregarNecesidadRecurrente(String telefono, CampaniaNecesidadRecurrenteDTO cnrdto) {
+        EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
+        CampaniaNecesidadRecurrente cnr = new CampaniaNecesidadRecurrente(cnrdto.getPeriodo(), cnrdto.getDescripcion(), cnrdto.getActivo(),
+                cnrdto.getNecesidadesBase().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)), eb);
+        eb.agregarCampañaRecurrente(cnr);
+    }
+
+    public ArrayList<CampaniaNecesidadRecurrenteDTO>  getNecesidadesRecurrentesEntidad(String telefono) {
+        return this.obtenerEntidad(telefono).getCampañasRecurrentes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public CampaniaNecesidadRecurrenteDTO obtenerCampaniaRecurrente(String telefono, UUID uuid) {
+        return mapper.toDTO(this.obtenerEntidad(telefono).getCampañaRecurrente(uuid));
+    }
+
+    public CampaniaNecesidadDTO crearCampaniaNecesidadExtraordinaria(String telefono, CampaniaNecesidadDTO cndto) {
+        EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
+        CampaniaNecesidadExtraordinaria cn = new CampaniaNecesidadExtraordinaria(eb, cndto.getDescripcion(), null ,
+                cndto.getSituacionExcepcional(), cndto.getFechaInicio());
+        cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(mapper.toEntity(n.getSubcategoria()),
+                n.getCantidadNecesaria(), cn)).collect(Collectors.toCollection(ArrayList::new)));
+        campaniaNecesidadRepository.guardarCampaniaNecesidad(cn);
+        eb.crearCampaniaNecesidad(cn);
+        return mapper.toDTO(cn);
+    }
+
+    public CampaniaNecesidadDTO eliminarCampania(String telefono, UUID uuid) {
+        EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
+        CampaniaNecesidad cn = eb.eliminarCampaniaNecesidad(uuid);
+        campaniaNecesidadRepository.eliminarCampaniaNecesidad(uuid);
+        return mapper.toDTO(cn);
     }
 
     public void dropEntidadesBeneficiarias() {

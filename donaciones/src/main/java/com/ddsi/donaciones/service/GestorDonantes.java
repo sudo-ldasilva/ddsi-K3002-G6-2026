@@ -11,6 +11,7 @@ import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonanteDTO;
 import com.ddsi.donaciones.dto.PersonaHumanaDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
@@ -37,34 +38,34 @@ public class GestorDonantes {
         this.donanteRepository = donanteRepository;
     }
 
+    //GET
     public ArrayList<DonanteDTO> getDonantes() {
-        return this.donanteRepository.getDonantes().stream().map(d -> mapper.toDTO(d)).collect(Collectors.toCollection(ArrayList::new));
+        return this.obtenerDonantes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public void agregarDonante(Donante d) {
-        if(donanteRepository.getDonanteByMail(d.getMail()) != null) {
-            throw new DonanteYaExistenteException();
-        } else {
-            donanteRepository.guardarDonante(d);
-        }
+    public ArrayList<Donante> obtenerDonantes() {
+        return donanteRepository.getDonantes();
     }
 
-    public void dropDonantes() {
-        donanteRepository.drop();
-    }
-
+    //GET
     public DonanteDTO getDonante(String mail) {
+        return mapper.toDTO(this.obtenerDonante(mail));
+    }
+
+    public Donante obtenerDonante(String mail) {
         Donante donante =  donanteRepository.getDonanteByMail(mail);
         if(donante == null) throw new DonanteNotFoundException();
-        return mapper.toDTO(donante);
+        return donante;
     }
 
+    //DELETE
     public DonanteDTO eliminarDonante(String mail) {
         return mapper.toDTO(donanteRepository.eliminarDonante(mail));
     }
 
+    //POST
     public void registrarDonante(DonanteDTO donante) {
-        this.registrarDonanteSinNotificar(mapper.toEntity(donante));
+        this.registrarDonanteSinNotificar(donante);
         NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
         ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto());
         contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
@@ -72,25 +73,12 @@ public class GestorDonantes {
 
     }
 
-    public void registrarDonanteSinNotificar(Donante donante) {
-        donanteRepository.guardarDonante(donante);
+    public void registrarDonanteSinNotificar(DonanteDTO dto) {
+        if(donanteRepository.getDonanteByMail(dto.getMail()) != null) throw new  DonanteYaExistenteException();
+        donanteRepository.guardarDonante(mapper.toEntity(dto));
     }
 
-    public void notificarDonantesInactivos() {
-        donanteRepository.getDonantes().stream().filter(d -> {
-            return gestorDonaciones.getDonacionesByDonante(d)
-                .stream().map(mapper::toEntity)
-                .max(Comparator.comparing(Donacion::getFecha))
-                .map(donacion -> {
-                    return ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20;})
-                .orElse(false); // si no tiene donaciones
-        })
-        .forEach( d -> {
-            NotificacionDispatcherService notif = new NotificacionDispatcherService();
-            notif.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
-        });
-    }
-
+    //PUT
     public DonanteDTO actualizarDonante(String mail, DonanteDTO dto) {
         if(dto.getTipo().equals("Humana")){
             return this.actualizarPersonaHumana(mail, (PersonaHumanaDTO) dto);
@@ -108,7 +96,6 @@ public class GestorDonantes {
         humana.setGenero(dto.getGenero());
         humana.setDireccion(dto.getDireccion());
         humana.setMedioPredeterminado(dto.getMedioPredeterminado());
-        donanteRepository.guardarDonante(humana);
         return mapper.toDTO(humana);
     }
 
@@ -123,7 +110,39 @@ public class GestorDonantes {
         juridica.setTipo(dto.getTipoPersonaJuridica());
         juridica.setRubro(dto.getRubro());
         juridica.setRepresentantes(dto.getRepresentantes());
-        donanteRepository.guardarDonante(juridica);
         return mapper.toDTO(juridica);
+    }
+
+    public void notificarDonantesInactivos() {
+        donanteRepository.getDonantes().stream().filter(d -> {
+                    return gestorDonaciones.getDonacionesByDonante(d)
+                            .stream()
+                            .max(Comparator.comparing(Donacion::getFecha))
+                            .map(donacion -> {
+                                return ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20;})
+                            .orElse(false); // si no tiene donaciones
+                })
+                .forEach( d -> {
+                    NotificacionDispatcherService notif = new NotificacionDispatcherService();
+                    notif.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
+                });
+    }
+
+    public ArrayList<DonacionIndependienteDTO> getDonacionesIndependientesPorMail(String mail) {
+        return gestorDonaciones.getDonacionesIndependientes().stream().filter(d -> d.getMailDonante().equalsIgnoreCase(mail)).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<Contacto> getContactosPorDonante(String mail) {
+        return this.obtenerDonante(mail).getMediosDeContacto();
+    }
+
+    public ArrayList<Contacto> agregarContactoADonante(String mail, Contacto contacto) {
+        Donante donante = this.obtenerDonante(mail);
+        donante.agregarContacto(contacto);
+        return donante.getMediosDeContacto();
+    }
+
+    public void dropDonantes() {
+        donanteRepository.drop();
     }
 }

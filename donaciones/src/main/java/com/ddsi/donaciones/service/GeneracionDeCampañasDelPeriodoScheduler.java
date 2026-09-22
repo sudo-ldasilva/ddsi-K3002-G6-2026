@@ -19,8 +19,8 @@ public class GeneracionDeCampañasDelPeriodoScheduler {
 
     @Scheduled(cron = "0 0 0 * * *")
     public void crearTodasLasCampañasDelPeriodo(){
-        gestorEntidadesBeneficiarias.getEntidadesBeneficiarias()
-                                    .forEach(e -> crearCampañasDelPeriodoDeEntidadBeneficiaria(mapper.toEntity(e)));
+        gestorEntidadesBeneficiarias.obtenerEntidadesBeneficiarias()
+                                    .forEach(e -> this.crearCampañasDelPeriodoDeEntidadBeneficiaria(e));
     }
 
 }

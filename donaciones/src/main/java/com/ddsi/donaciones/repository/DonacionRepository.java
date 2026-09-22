@@ -25,13 +25,7 @@ public class DonacionRepository {
     }
 
     public void guardarDonacion(Donacion donacion) {
-        Donacion guardada = this.getDonacionByUUID(donacion.getUUID());
-        if (guardada == null) {
-            donaciones.add(donacion);
-        } else {
-            int indice = this.donaciones.indexOf(guardada);
-            donaciones.set(indice, donacion);
-        }
+        donaciones.add(donacion);
     }
 
     public Donacion eliminarDonacion(UUID uuid) {
