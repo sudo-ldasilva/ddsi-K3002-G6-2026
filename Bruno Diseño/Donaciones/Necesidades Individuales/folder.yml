@@ -1,0 +1,7 @@
+info:
+  name: Necesidades Individuales
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit

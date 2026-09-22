@@ -1,0 +1,33 @@
+info:
+  name: Necesidad Individual GET
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8080/necesidadesIndividuales/28b601a3-d047-4b37-bba9-4483930c060c
+  body:
+    type: json
+    data: |
+      {
+        "tipo": "Extraordinaria",
+        "necesidades": [ 
+          {
+            "subcategoria": {
+              "nombre": "subcat1",
+              "unidadDeConteo": "string5",
+              "categoria": "cat1"
+            },
+            "cantidadNecesaria": 10
+          }     
+        ],
+        "descripcion": "string",
+        "situacionExcepcional": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

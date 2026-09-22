@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.service;
 
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -8,6 +9,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.*;
 import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
 import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
+import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaYaExisteException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
@@ -48,6 +50,30 @@ public class GestorEntidadesBeneficiarias {
         EntidadBeneficiaria eb = entidadBeneficiariaRepository.getEntidadBeneficiariaByTelefono(telefono);
         if(eb == null) throw new EntidadBeneficiariaNotFoundException();
         return eb;
+    }
+
+    public NecesidadIndividual obtenerNecesidadIndividual(UUID uuid) throws NecesidadNotFoundException {
+        Optional<NecesidadIndividual> necesidad = this.obtenerEntidadesBeneficiarias()
+                                                      .stream()
+                                                      .flatMap(
+                                                           eb -> eb.getNecesidades()
+                                                                   .stream()
+                                                                   .flatMap(
+                                                                       n -> n.getNecesidades().stream()
+                                                                   )
+                                                      )
+                                                      .filter( ni -> ni.getUuid().equals(uuid) )
+                                                      .findFirst();
+
+        if (necesidad.isEmpty()) {
+            throw new NecesidadNotFoundException();
+        }
+
+        return necesidad.get();
+    }
+
+    public NecesidadIndividualDTO obtenerNecesidadIndividualDTO(UUID uuid) throws NecesidadNotFoundException {
+        return mapper.toDTO(this.obtenerNecesidadIndividual(uuid));
     }
 
     public EntidadBeneficiariaDTO eliminarEntidad(String telefono) {
