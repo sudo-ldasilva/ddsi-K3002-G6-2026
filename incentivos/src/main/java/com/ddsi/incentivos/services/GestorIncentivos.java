@@ -2,7 +2,12 @@ package com.ddsi.incentivos.services;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
+import com.ddsi.incentivos.dto.DonanteDTO;
+import com.ddsi.incentivos.repository.CategoriaRepository;
+import com.ddsi.incentivos.repository.DonanteRepository;
+import com.ddsi.incentivos.repository.MisionRepository;
 import org.springframework.stereotype.Service;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
@@ -17,39 +22,39 @@ import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 
 @Service
 public class GestorIncentivos {
-    private ArrayList<Donante> donantes;
-    private ArrayList<Categoria> categorias;
+    private DonanteRepository donanteRepository;
+    private CategoriaRepository categoriaRepository;
     private Ranking ranking;
-    private ArrayList<Mision> misiones;
+    private MisionRepository misionRepository;
 
-    public GestorIncentivos() {
-        this.donantes = new ArrayList<>();
-        this.categorias = new ArrayList<>();
+    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository) {
+        this.donanteRepository = donanteRepository;
+        this.categoriaRepository = categoriaRepository;
 
         // PARA TESTS
-        donantes.add(new Donante(
+        this.donanteRepository.guardarDonante(new Donante(
             "mail@empresa.com",
             new Categoria("Cat", new ArrayList<Mision>(Arrays.asList(new MisionCompletitud("Tacaño", 5, "cat1"))), null),
             0,
             new ArrayList<Insignia>(Arrays.asList(new Insignia(LocalDate.now(), null))),
             true
         ));
-        ArrayList<Mision> misiones = new ArrayList<>();
-        misiones.add(new MisionCompletitud("Tremendo", 1, "unidades"));
-        misiones.add(new MisionCompletitud("Buenisimo", 2, "unidades"));
-        misiones.add(new MisionCompletitud("WOW", 5, "unidades"));
-        misiones.add(new MisionCompletitud("QUE EU FAÇO AGORA?", 10, "unidades"));
-        misiones.add(new MisionCompletitud("DEMASIADAS DONACIONES AAAAAAAAAAAAAAAAAAAAAAHHH", 22, "unidades"));
-        misiones.add(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
-        donantes.add(new Donante("email2@email.com", new Categoria("Catt", misiones, null), 5, new ArrayList<Insignia>(), true));
+        this.misionRepository = misionRepository;
+        this.misionRepository.guardarMision(new MisionCompletitud("Tremendo", 1, "unidades"));
+        this.misionRepository.guardarMision(new MisionCompletitud("Buenisimo", 2, "unidades"));
+        this.misionRepository.guardarMision(new MisionCompletitud("WOW", 5, "unidades"));
+        this.misionRepository.guardarMision(new MisionCompletitud("QUE EU FAÇO AGORA?", 10, "unidades"));
+        this.misionRepository.guardarMision(new MisionCompletitud("DEMASIADAS DONACIONES AAAAAAAAAAAAAAAAAAAAAAHHH", 22, "unidades"));
+        this.misionRepository.guardarMision(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
+        donanteRepository.guardarDonante(new Donante("email2@email.com", new Categoria("Catt", this.misionRepository.getMisiones(), null), 5, new ArrayList<Insignia>(), true));
     }
 
     public void agregarMision(Mision mision) {
-        misiones.add(mision);
+        misionRepository.guardarMision(mision);
     }
 
     public ArrayList<Mision> getMisiones() {
-        return this.misiones;
+        return misionRepository.getMisiones();
     }
 
     public void actualizarProgreso() {
@@ -63,7 +68,7 @@ public class GestorIncentivos {
             String mailDonante = donacionesDeMail.getMailDonante();
 
             Donante donante = null;
-            Iterator<Donante> it = donantes.iterator();
+            Iterator<Donante> it = donanteRepository.getDonantes().iterator();
             while (it.hasNext()) {
                 Donante actual = it.next();
                 if (actual.getMail().equalsIgnoreCase(mailDonante)) {
@@ -80,12 +85,12 @@ public class GestorIncentivos {
             donante.setDonaciones(donacionesDeMail.getDonaciones());
 
             progresarEnCategoria(donante);
-            donantes.add(donante);
+            donanteRepository.guardarDonante(donante);
         }
     }
 
     public ArrayList<Categoria> getCategorias() {
-        return categorias;
+        return categoriaRepository.getCategorias();
     }
 
     private void progresarEnCategoria(Donante donante) {
@@ -118,7 +123,7 @@ public class GestorIncentivos {
         progresarEnMision(donante);
     }
 
-    public ArrayList<Donante> rankingMensual() {
+    public ArrayList<DonanteDTO> rankingMensual() {
         LocalDate hoy = LocalDate.now();
         int mesActual = hoy.getMonthValue();
         int añoActual = hoy.getYear();
@@ -127,7 +132,9 @@ public class GestorIncentivos {
             ranking = new Ranking(añoActual, mesActual);
         }
 
-        return ranking.getDonantes();
+        return ranking.getDonantes().stream()
+                .map(d -> new DonanteDTO(d))
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public long contarInsigniasDelMes(Donante donante, int mes, int anio) {
@@ -138,16 +145,29 @@ public class GestorIncentivos {
     }
 
     public ArrayList<Donante> getDonantes() {
-        return donantes;
+        return donanteRepository.getDonantes();
     }
 
-    public Donante getDonante(String mail) throws DonanteNotFoundException {
-        Optional<Donante> donanteQuizas = donantes.stream().filter(d -> d.getMail().equals(mail)).findFirst();
-        if (donanteQuizas.isEmpty()) throw new DonanteNotFoundException();
-        return donanteQuizas.get();
+    public Donante getDonante(String mail) {
+        Donante donante = donanteRepository.getDonante(mail);
+        if (donante == null) throw new DonanteNotFoundException();
+        return donante;
     }
 
     public void agregarDonante(Donante donante) {
-        donantes.add(donante);
+        donanteRepository.guardarDonante(donante);
+    }
+
+    public ArrayList<Insignia> getInsigniasDonante(String mail) {
+        return this.getDonante(mail).getInsignias();
+    }
+
+    public Mision getMision(String mail) {
+        return this.getDonante(mail).getMisionActual();
+    }
+
+    public Integer getMetrica(String mail) {
+        Donante donante = getDonante(mail);
+        return donante.getMisionActual().getProgresoActual(donante);
     }
 }

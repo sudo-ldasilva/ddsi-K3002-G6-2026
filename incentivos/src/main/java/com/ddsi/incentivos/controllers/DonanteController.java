@@ -24,30 +24,21 @@ public class DonanteController {
 
     @GetMapping("/rankingDonantes")
     public ResponseEntity<ArrayList<DonanteDTO>> getRanking() {
-        ArrayList<DonanteDTO> rankingDTO = gestorIncentivos.rankingMensual()
-                                                           .stream()
-                                                           .map(d -> new DonanteDTO(d))
-                                                           .collect(Collectors.toCollection(ArrayList::new));
-
-        return ResponseEntity.status(200).body(rankingDTO);
+        return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());
     }
 
     @GetMapping("/donantes/{mail}/insignias")
-    public ResponseEntity<ArrayList<Insignia>> getInsignias(@PathVariable String mail) throws DonanteNotFoundException {
-        Donante donante = gestorIncentivos.getDonante(mail);
-        return ResponseEntity.status(200).body(donante.getInsignias());
+    public ResponseEntity<ArrayList<Insignia>> getInsignias(@PathVariable String mail) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getInsigniasDonante(mail));
     }
 
     @GetMapping("/donantes/{mail}/mision")
-    public ResponseEntity<Mision> getMisiones(@PathVariable String mail) throws DonanteNotFoundException {
-        Donante donante = gestorIncentivos.getDonante(mail);
-        return ResponseEntity.status(200).body(donante.getMisionActual());
+    public ResponseEntity<Mision> getMision(@PathVariable String mail) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getMision(mail));
     }
 
     @GetMapping("/donantes/{mail}/metricas")
-    public ResponseEntity<Integer> getMetricas(@PathVariable String mail) throws DonanteNotFoundException {
-        Donante donante = gestorIncentivos.getDonante(mail);
-        if (donante == null) return ResponseEntity.status(404).body(null);
-        return ResponseEntity.status(200).body(donante.getMisionActual().getProgresoActual(donante));
+    public ResponseEntity<Integer> getMetricas(@PathVariable String mail) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getMetrica(mail));
     }
 }

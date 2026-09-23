@@ -10,6 +10,7 @@ import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
 import com.ddsi.incentivos.domain.Incentivos.MisionRacha;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
+import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.services.GestorIncentivos;
 
 import org.junit.jupiter.api.Test;
@@ -72,7 +73,7 @@ class IncentivosApplicationTests {
 
 		gestorIncentivos.actualizarProgreso(donaciones);
 
-		ArrayList<Donante> ranking = gestorIncentivos.rankingMensual();
+		ArrayList<DonanteDTO> ranking = gestorIncentivos.rankingMensual();
 		assertEquals("fulana@gmail.com", ranking.get(0).getMail());
 		assertEquals("pepito@gmail.com",  ranking.get(1).getMail());
 	}
