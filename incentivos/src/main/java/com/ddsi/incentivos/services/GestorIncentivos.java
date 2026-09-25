@@ -98,10 +98,9 @@ public class GestorIncentivos {
 
         try {
             donante.cambiarCategoria();
-            progresarEnCategoria(donante);
-            // TODO Creo que envía muchas notificaciones cuando hay muchos cambios de categoria en un instante, por la recursividad. Revisarlo
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
             notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+            progresarEnCategoria(donante);
         } catch (Exception error) {
         }
     }
