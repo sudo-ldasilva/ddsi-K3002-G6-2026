@@ -10,4 +10,3 @@
 - **Tavella Sassali, Valentina** (<vtavellasassali@frba.utn.edu.ar>)
 - **Tieti Rey, Milagros** (<mtietirey@frba.utn.edu.ar>)
 - **Vitasse, Ayelen Nahir** (<avitasse@frba.utn.edu.ar>)
-- **Egan, Marcos** (<megan@frba.utn.edu.ar>)
