@@ -1,31 +1,59 @@
 package com.ddsi.notificaciones.domain;
 
+import java.util.ArrayList;
+import com.ddsi.notificaciones.errors.NoMasContactosException;
+import com.ddsi.notificaciones.errors.NoHayContactoEnviadoException;
+
 public class Notificacion {
     private String mensaje;
-    private String direcion;
-    private TipoContacto tipoContacto;
-    private Boolean estaCompletada;
+    private ArrayList<ContactoDeNotificacion> contactos;
+    private boolean enProceso; // Lo "agarra" un cron
 
-    public Notificacion(String direcion, String mensaje, TipoContacto tipoContacto, Boolean estaCompletada) {
-        this.direcion = direcion;
+    public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos) {
         this.mensaje = mensaje;
-        this.tipoContacto = tipoContacto;
-        this.estaCompletada = estaCompletada;
+        this.contactos = contactos;
+        this.enProceso = false;
     }
 
-    public String getDirecion() {
-        return direcion;
-    }
     public String getMensaje() {
         return mensaje;
     }
-    public TipoContacto getTipoContacto() {
-        return tipoContacto;
+
+    public boolean getEnProceso() {
+        return this.enProceso;
     }
-    public boolean getEstaCompletada() {
-        return estaCompletada;
+
+    public void setEnProceso(boolean enProceso) {
+        this.enProceso = enProceso;
     }
-    public void setEstaCompletada(boolean valor) {
-        estaCompletada = valor;
+
+    public EstadoNotificacion getEstado() {
+        if (contactos.stream().allMatch(c -> c.getEstado().equals(EstadoNotificacion.FALLIDA))) {
+            return EstadoNotificacion.FALLIDA;
+        }
+
+        if (contactos.stream().anyMatch(c -> c.getEstado().equals(EstadoNotificacion.RECIBIDA))) {
+            return EstadoNotificacion.RECIBIDA;
+        }
+
+        if (contactos.stream().anyMatch(c -> c.getEstado().equals(EstadoNotificacion.ENVIADA))) {
+            return EstadoNotificacion.ENVIADA;
+        }
+
+        return EstadoNotificacion.PENDIENTE;
+    }
+
+    public ContactoDeNotificacion getSiguienteContactoAIntentar() {
+        for (ContactoDeNotificacion cn : contactos) {
+            if (cn.getEstado().equals(EstadoNotificacion.PENDIENTE)) return cn;
+        }
+        throw new NoMasContactosException();
+    }
+
+    public ContactoDeNotificacion getContactoEnviado() {
+        for (ContactoDeNotificacion cn : contactos) {
+            if (cn.getEstado().equals(EstadoNotificacion.ENVIADA)) return cn;
+        }
+        throw new NoHayContactoEnviadoException();
     }
 }

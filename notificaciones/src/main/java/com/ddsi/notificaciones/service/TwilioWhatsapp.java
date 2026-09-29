@@ -7,6 +7,9 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.ddsi.notificaciones.domain.EstadoNotificacion;
+import com.ddsi.notificaciones.domain.ContactoDeNotificacion;
+
 @Service
 public class TwilioWhatsapp implements EnvioWhatsAppAdapter {
 
@@ -25,11 +28,44 @@ public class TwilioWhatsapp implements EnvioWhatsAppAdapter {
     }
 
     @Override
-    public void enviarWsp(String direccion, String mensaje) {
-        Message.creator(
+    public String enviarWsp(String direccion, String mensaje) {
+
+        Message response = Message.creator(
                 new PhoneNumber("whatsapp:" + direccion),
                 new PhoneNumber(from),
                 mensaje
         ).create();
+
+        String messageSid = response.getSid();
+
+        System.out.println("WhatsApp Message SID: " + messageSid); // TODO Borrar
+
+        return messageSid;
+    }
+
+    @Override
+    public EstadoNotificacion confirmarRecepcion(ContactoDeNotificacion contacto) {
+
+        Message message = Message
+                .fetcher(contacto.getIdExternal())
+                .fetch();
+
+        Message.Status status = message.getStatus();
+
+        System.out.println("WhatsApp status: " + status); // TODO Borrar
+
+        return switch (status) {
+            case QUEUED, ACCEPTED, SCHEDULED, SENDING ->
+                    EstadoNotificacion.PENDIENTE;
+
+            case SENT, DELIVERED, READ ->
+                    EstadoNotificacion.ENVIADA;
+
+            case FAILED, UNDELIVERED ->
+                    EstadoNotificacion.FALLIDA;
+
+            default ->
+                    EstadoNotificacion.PENDIENTE;
+        };
     }
 }

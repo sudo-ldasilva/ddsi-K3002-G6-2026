@@ -5,9 +5,11 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import com.ddsi.notificaciones.domain.ContactoDeNotificacion;
+import com.ddsi.notificaciones.domain.EstadoNotificacion;
+
 @Service
-public class
-JavaMail implements EnvioEmailAdapter {
+public class JavaMail implements EnvioEmailAdapter {
 
     private final JavaMailSender mailSender;
 
@@ -19,12 +21,19 @@ JavaMail implements EnvioEmailAdapter {
     }
 
     @Override
-    public void enviarMail(String direccion, String mensaje) {
+    public String enviarMail(String direccion, String mensaje) {
         SimpleMailMessage mail = new SimpleMailMessage();
         mail.setFrom(mailUser);
         mail.setTo(direccion);
         mail.setSubject("no-reply-donatrack");
         mail.setText(mensaje);
         mailSender.send(mail);
+        return "";
     }
+
+    @Override
+    public EstadoNotificacion confirmarRecepcion(ContactoDeNotificacion contacto) {
+        return EstadoNotificacion.RECIBIDA; // JavaMail no permite la confirmación de envíos de mail
+    }
+
 }

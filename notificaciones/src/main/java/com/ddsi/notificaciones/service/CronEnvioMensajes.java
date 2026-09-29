@@ -1,0 +1,17 @@
+package com.ddsi.notificaciones.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+@Component
+public class CronEnvioMensajes {
+
+    @Autowired
+    private GestorNotificaciones gestorNotificaciones;
+
+    @Scheduled(cron = "0 */1 * * * *")
+    public void cron() {
+        gestorNotificaciones.procesarNotificaciones();
+    }
+}

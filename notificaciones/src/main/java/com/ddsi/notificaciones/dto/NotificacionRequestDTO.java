@@ -1,18 +1,19 @@
 package com.ddsi.notificaciones.dto;
 import java.util.ArrayList;
-//import java.util.List;
+
+import com.ddsi.notificaciones.domain.Contacto;
 
 public class NotificacionRequestDTO {
-    private ArrayList<ContactoDTO> contactos;
+    private ArrayList<Contacto> contactos;
     private String mensaje;
 
     public NotificacionRequestDTO() {}
 
-    public NotificacionRequestDTO(ArrayList<ContactoDTO> contactos, String mensaje) {
+    public NotificacionRequestDTO(ArrayList<Contacto> contactos, String mensaje) {
         this.contactos = contactos;
         this.mensaje = mensaje;
     }
 
-    public ArrayList<ContactoDTO> getContactos() { return contactos; }
+    public ArrayList<Contacto> getContactos() { return contactos; }
     public String getMensaje() { return mensaje; }
 }

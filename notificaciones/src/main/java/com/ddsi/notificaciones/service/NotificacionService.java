@@ -1,31 +1,32 @@
 package com.ddsi.notificaciones.service;
 
-import com.ddsi.notificaciones.dto.ContactoDTO;
+import com.ddsi.notificaciones.domain.Contacto;
 import com.ddsi.notificaciones.dto.NotificacionRequestDTO;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class NotificacionService {
+
+    @Autowired
     private final GestorNotificaciones gestor;
 
     public NotificacionService(GestorNotificaciones gestor) {
         this.gestor = gestor;
     }
 
-    public boolean enviar(NotificacionRequestDTO request) {
-        for (ContactoDTO contacto : request.getContactos()) {
-            boolean enviado = gestor.enviarMensaje(contacto, request.getMensaje());
-            if (enviado) return true;
-        }
-        return false;
+    public void enviar(NotificacionRequestDTO request) {
+        gestor.crearNotificacion(request.getContactos(), request.getMensaje());
+
     }
 
     public boolean validar(NotificacionRequestDTO request) {
         if (request.getContactos() == null) {
             return false;
         }
-        for (ContactoDTO contacto : request.getContactos()) {
-            if (contacto.getTipoContacto() == null || contacto.getTipoContacto().isBlank()) {
+        for (Contacto contacto : request.getContactos()) {
+            if (contacto.getTipoContacto() == null) {
                 return false;
             }
             if (contacto.getDireccion() == null || contacto.getDireccion().isBlank()) {

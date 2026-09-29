@@ -14,12 +14,8 @@ public class NotificacionController {
     private NotificacionService notificacionService;
 
     @PostMapping
-    public ResponseEntity<Integer> enviar(@RequestBody NotificacionRequestDTO request) {
-        boolean resultado = notificacionService.enviar(request);
-        if (resultado) {
-            return ResponseEntity.ok(0);
-        } else {
-            return ResponseEntity.status(207).body(1);
-        }
+    public ResponseEntity<Void> enviar(@RequestBody NotificacionRequestDTO request) {
+        notificacionService.enviar(request);
+        return ResponseEntity.status(200).build();
     }
 }

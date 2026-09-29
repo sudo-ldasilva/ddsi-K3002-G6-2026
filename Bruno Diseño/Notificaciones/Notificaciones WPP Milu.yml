@@ -1,0 +1,27 @@
+info:
+  name: Notificaciones WPP Milu
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:8081/notificaciones
+  body:
+    type: json
+    data: |-
+      {
+        "contactos": [
+          {
+            "tipoContacto": "WHATSAPP",
+            "direccion": "+5491125558160"
+          }
+        ],
+        "mensaje": "Buenaaaaaas :)\n Este es un mensaje de Bruno por wasaaaa"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
