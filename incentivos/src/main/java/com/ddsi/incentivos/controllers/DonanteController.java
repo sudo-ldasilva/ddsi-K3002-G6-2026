@@ -1,11 +1,8 @@
 package com.ddsi.incentivos.controllers;
 
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.dto.DonanteDTO;
-import com.ddsi.incentivos.errors.DonanteNotFoundException;
-import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.services.GestorIncentivos;

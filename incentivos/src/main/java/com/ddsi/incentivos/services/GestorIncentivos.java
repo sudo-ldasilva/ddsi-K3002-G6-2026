@@ -8,6 +8,9 @@ import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.repository.CategoriaRepository;
 import com.ddsi.incentivos.repository.DonanteRepository;
 import com.ddsi.incentivos.repository.MisionRepository;
+import com.ddsi.incentivos.repository.RankingRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
@@ -22,9 +25,16 @@ import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 
 @Service
 public class GestorIncentivos {
+    @Autowired
     private DonanteRepository donanteRepository;
+
+    @Autowired
+    private RankingRepository rankingRepository;
+
+    @Autowired
     private CategoriaRepository categoriaRepository;
-    private Ranking ranking;
+
+    @Autowired
     private MisionRepository misionRepository;
 
     public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository) {
@@ -96,13 +106,10 @@ public class GestorIncentivos {
     private void progresarEnCategoria(Donante donante) {
         progresarEnMision(donante);
 
-        try {
-            donante.cambiarCategoria();
-            NotificacionDispatcherService notif = new NotificacionDispatcherService();
-            notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
-            progresarEnCategoria(donante);
-        } catch (Exception error) {
-        }
+        if (!donante.cambiarCategoria()) return;
+        NotificacionDispatcherService notif = new NotificacionDispatcherService();
+        notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+        progresarEnCategoria(donante);
     }
 
     private void progresarEnMision(Donante donante) {
@@ -127,8 +134,20 @@ public class GestorIncentivos {
         int mesActual = hoy.getMonthValue();
         int añoActual = hoy.getYear();
 
-        if (ranking == null || (mesActual != ranking.getMes() && añoActual != ranking.getAño())) {
-            ranking = new Ranking(añoActual, mesActual);
+        Ranking ranking = rankingRepository.getRanking(mesActual, añoActual);
+        if (ranking == null) {
+            ArrayList<Donante> donantesRanking =
+                donanteRepository
+                .getDonantes()
+                .stream()
+                .map(d -> new AbstractMap.SimpleEntry<>(d, this.contarInsigniasDelMes(d, mesActual, añoActual)))
+                .filter(entry -> entry.getValue() > 0)
+                .sorted(Comparator.comparingLong((Map.Entry<Donante, Long> e) -> e.getValue()).reversed())
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toCollection(ArrayList::new));
+
+            ranking = new Ranking(añoActual, mesActual, donantesRanking);
+            rankingRepository.guardarRanking(ranking);
         }
 
         return ranking.getDonantes().stream()

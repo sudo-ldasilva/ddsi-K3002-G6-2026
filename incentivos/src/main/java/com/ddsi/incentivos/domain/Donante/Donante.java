@@ -51,15 +51,16 @@ public class Donante {
         return this.categoriaActual;
     }
 
-    public void cambiarCategoria() throws Exception {
+    public boolean cambiarCategoria() {
         if (!categoriaActual.puedePasarASiguienteCategoria(this)) {
-            throw new Exception(); //No se puede pasar a la siguiente categoria (usar codificacion o booleano, no un string)
+            return false; //No se puede pasar a la siguiente categoria (usar codificacion o booleano, no un string)
         }
 
         if(categoriaActual.getSiguiente() != null) {
             categoriaActual = categoriaActual.getSiguiente();
             indiceMisionActual = 0;
         }
+        return true;
     }
 
     public ArrayList<Insignia> getInsignias() {
