@@ -59,11 +59,19 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
                                   entregasDelCamion.stream()
                                                     .filter(e -> e.getDireccionEntidad().equals(d))
                                                     .collect(Collectors.toCollection(ArrayList::new)),
-                                  d
+                                  d,
+                                  null
                               )
                     )
                     .collect(Collectors.toCollection(ArrayList::new));
-                rutas.add(new Ruta(paradas, camion));
+
+                Ruta ruta = new Ruta(paradas, camion);
+
+                for (Parada parada : paradas) {
+                    parada.setRuta(ruta);
+                }
+
+                rutas.add(ruta);
             }
 
         }

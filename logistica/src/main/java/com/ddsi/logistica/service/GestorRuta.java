@@ -1,15 +1,21 @@
 package com.ddsi.logistica.service;
 
+import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.repository.NotificacionesRepository;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Entregas.Estado;
+import com.ddsi.logistica.domain.Notificacion.Notificacion;
+import com.ddsi.logistica.domain.Notificacion.TipoNotificacion;
 
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,10 +24,14 @@ public class GestorRuta {
     private ArrayList<Camion> camiones;
     private ArrayList<Entrega> entregas;
 
-    public GestorRuta() {
+    @Autowired
+    private NotificacionesRepository notificacionesRepository;
+
+    public GestorRuta(NotificacionesRepository notificacionesRepository) {
         this.rutas = new ArrayList<>();
         this.camiones = new ArrayList<>();
         this.entregas= new ArrayList<>();
+        this.notificacionesRepository = notificacionesRepository;
     }
 
     public Entrega buscarEntrega(UUID uuid) {
@@ -179,5 +189,72 @@ public class GestorRuta {
         }
 
         return false;
+    }
+
+    public void registrarInicioDeRuta(Ruta ruta) {
+        Notificacion notificacion = new Notificacion(
+            TipoNotificacion.INICIO_RUTA,
+
+            ruta.getParadas()
+                .stream()
+                .flatMap(p -> p.getEntregas().stream())
+                .flatMap(e -> e.getDonaciones().stream())
+                .map(di -> di.getUUID())
+                .collect(Collectors.toCollection(ArrayList::new)),
+
+            ruta.getParadas()
+                .stream()
+                .map(p -> p.getEntregas().get(0).getRazonSocial())
+                .collect(Collectors.toCollection(ArrayList::new)),
+
+            ruta.crearMapa(new ArmadoDeMapaGoogleMaps()),
+
+            ruta.getCamion().getPatente(),
+
+            LocalDate.now()
+        );
+
+        notificacionesRepository.guardarNotificacion(notificacion);
+    }
+
+    public void registrarEntregaExitosa(Entrega entrega) {
+        Notificacion notificacion = new Notificacion(
+            TipoNotificacion.ENTREGA_EXITOSA,
+
+            entrega.getDonaciones().stream().map(d -> d.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
+
+            new ArrayList<String>(List.of(entrega.getRazonSocial())),
+
+            entrega.getParada().getRuta().crearMapa(new ArmadoDeMapaGoogleMaps()),
+
+            entrega.getParada().getRuta().getCamion().getPatente(),
+
+            LocalDate.now()
+        );
+
+        notificacionesRepository.guardarNotificacion(notificacion);
+    }
+
+    public void registrarEntregaFallida(Entrega entrega) {
+        Notificacion notificacion = new Notificacion(
+            TipoNotificacion.ENTREGA_FALLIDA,
+
+            entrega.getDonaciones().stream().map(d -> d.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
+
+            new ArrayList<String>(List.of(entrega.getRazonSocial())),
+
+            entrega.getParada().getRuta().crearMapa(new ArmadoDeMapaGoogleMaps()),
+
+            entrega.getParada().getRuta().getCamion().getPatente(),
+
+            LocalDate.now()
+        );
+
+        notificacionesRepository.guardarNotificacion(notificacion);
+    }
+
+    public ArrayList<Notificacion> leerNotificaciones() {
+        ArrayList<Notificacion> notificaciones = notificacionesRepository.getNotificacionesYEliminarlas();
+        return notificaciones;
     }
 }

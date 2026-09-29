@@ -5,7 +5,7 @@ import com.ddsi.incentivos.domain.Donante.Contacto;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 
 import java.util.ArrayList;
@@ -16,8 +16,8 @@ public class DonacionesService {
     private final RestClient restClient;
     private static final String URL_BASE = "http://localhost:8080/";
 
-    @Autowired
-    private GestorIncentivos gestorIncentivos;
+    // @Autowired
+    // private GestorIncentivos gestorIncentivos;
 
     public DonacionesService() {
         this.restClient = RestClient.builder().build();
