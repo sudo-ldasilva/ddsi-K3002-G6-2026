@@ -12,6 +12,7 @@ public class CronEnvioMensajes {
 
     @Scheduled(cron = "0 */1 * * * *")
     public void cron() {
+        System.out.println("CRON EJECUTA");
         gestorNotificaciones.procesarNotificaciones();
     }
 }
