@@ -18,7 +18,6 @@ public class NotificacionService {
 
     public void enviar(NotificacionRequestDTO request) {
         gestor.crearNotificacion(request.getContactos(), request.getMensaje());
-
     }
 
     public boolean validar(NotificacionRequestDTO request) {

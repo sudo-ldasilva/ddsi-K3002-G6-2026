@@ -22,10 +22,14 @@ public class NotificacionesRepository {
     }
 
     public ArrayList<Notificacion> getNotificacionesAProcesar() {
-        return notificaciones.stream()
-                             .filter(n ->
-                                !n.getEnProceso() && !(n.getEstado().equals(EstadoNotificacion.RECIBIDA) || n.getEstado().equals(EstadoNotificacion.FALLIDA))
-                             )
-                             .collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<Notificacion> notifs = notificaciones.stream()
+                                                       .filter(n ->
+                                                           !n.getEnProceso() && !(n.getEstado().equals(EstadoNotificacion.RECIBIDA) || n.getEstado().equals(EstadoNotificacion.FALLIDA))
+                                                       )
+                                                       .collect(Collectors.toCollection(ArrayList::new));
+        for (Notificacion n : notifs) {
+            System.out.println("Llega " + n.getMensaje() + " de tipo " + n.getSiguienteContactoAIntentar());
+        }
+        return notifs;
     }
 }
