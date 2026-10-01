@@ -28,15 +28,6 @@ public class EntregaController {
         return ResponseEntity.status( (entrega == null) ? 404 : 200).body(entrega);
     }
 
-    @PutMapping("/{uuid}/estado")
-    public ResponseEntity<Entrega> cambiarEstado(@PathVariable UUID uuid, @RequestBody Estado estado) {
-        Entrega entrega = gestorRuta.buscarEntrega(uuid);
-        if (entrega == null) return ResponseEntity.status(404).body(null);
-        entrega.setEstadoEntrega(estado);
-
-        return ResponseEntity.status(200).body(entrega);
-    }
-
     @PutMapping("/{uuid}/foto")
     public ResponseEntity<Entrega> cambiarFoto(@PathVariable UUID uuid, @RequestBody String foto) {
         Entrega entrega = gestorRuta.buscarEntrega(uuid);

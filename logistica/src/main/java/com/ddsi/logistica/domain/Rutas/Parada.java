@@ -1,11 +1,13 @@
 package com.ddsi.logistica.domain.Rutas;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 
 public class Parada {
+    private UUID uuid;
     private int nroOrden;
     private ArrayList<Entrega> entregas;
     private Direccion direccion;
@@ -13,11 +15,16 @@ public class Parada {
     private Ruta ruta;
 
     public Parada(int nroOrden, ArrayList<Entrega> entregas, Direccion direccion, Ruta ruta) {
+        this.uuid = UUID.randomUUID();
         this.nroOrden = nroOrden;
         this.entregas = entregas;
         this.visitada = false;
         this.direccion = direccion;
         this.ruta = ruta;
+    }
+
+    public UUID getUUID() {
+        return this.uuid;
     }
 
     public void setRuta(Ruta ruta) {
