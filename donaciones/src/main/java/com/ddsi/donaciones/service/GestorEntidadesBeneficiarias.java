@@ -45,7 +45,7 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public ArrayList<EntidadBeneficiaria> obtenerEntidadesBeneficiarias() {
-        return entidadBeneficiariaRepository.getEntidadesBeneficiarias();
+        return new ArrayList<EntidadBeneficiaria>(entidadBeneficiariaRepository.findAll());
     }
 
     public EntidadBeneficiariaDTO getEntidad(String telefono) {
@@ -53,9 +53,7 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public EntidadBeneficiaria obtenerEntidad(String telefono) {
-        EntidadBeneficiaria eb = entidadBeneficiariaRepository.getEntidadBeneficiariaByTelefono(telefono);
-        if(eb == null) throw new EntidadBeneficiariaNotFoundException();
-        return eb;
+        return entidadBeneficiariaRepository.findById(telefono).orElseThrow(() -> new EntidadBeneficiariaNotFoundException());
     }
 
     public NecesidadIndividual obtenerNecesidadIndividual(UUID uuid) throws NecesidadNotFoundException {
@@ -83,17 +81,19 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public EntidadBeneficiariaDTO eliminarEntidad(String telefono) {
-        return mapper.toDTO(entidadBeneficiariaRepository.eliminarEntidadBeneficiaria(telefono));
+        EntidadBeneficiariaDTO eb = mapper.toDTO(entidadBeneficiariaRepository.findById(telefono).orElse(null));
+        entidadBeneficiariaRepository.deleteById(telefono);
+        return eb;
     }
 
     public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) {
         // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
-        if (entidadBeneficiariaRepository.getEntidadBeneficiariaByTelefono(ebDto.getTelefono()) != null) {
+        if (entidadBeneficiariaRepository.findById(ebDto.getTelefono()) != null) {
             throw new EntidadBeneficiariaYaExisteException();
         }
         EntidadBeneficiaria eb = mapper.toEntity(ebDto);
         eb.getNecesidades().forEach(campaniaNecesidadRepository::save);
-        entidadBeneficiariaRepository.guardarEntidadBeneficiaria(eb);
+        entidadBeneficiariaRepository.save(eb);
     }
 
     public EntidadBeneficiariaDTO actualizarEntidadBeneficiaria(String telefono, EntidadBeneficiariaDTO ebDto) {
@@ -107,7 +107,8 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public CampaniaNecesidadDTO obtenerCampaniaDeNecesidad(UUID id) {
-        ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.getEntidadesBeneficiarias();
+        // TODO SQL Needed here
+        ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<EntidadBeneficiaria>(entidadBeneficiariaRepository.findAll());
         for (int i = 0; i < entidadesBeneficiarias.size(); i++) {
             for (int j = 0; j < entidadesBeneficiarias.get(i).getNecesidades().size(); j++) {
                 if(entidadesBeneficiarias.get(i).getNecesidades().get(j).getUuid().equals(id)){
@@ -120,7 +121,7 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public void reiniciarContadoresDeDonaciones(){
-        ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.getEntidadesBeneficiarias();
+        ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<EntidadBeneficiaria>(entidadBeneficiariaRepository.findAll());
         entidadesBeneficiarias.forEach(e-> e.setCantidadDeDonacionesDelCuatrimestre(0));
     }
 
@@ -162,6 +163,6 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public void dropEntidadesBeneficiarias() {
-        entidadBeneficiariaRepository.drop();
+        entidadBeneficiariaRepository.deleteAll();
     }
 }

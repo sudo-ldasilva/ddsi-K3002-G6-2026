@@ -1,16 +1,25 @@
 package com.ddsi.donaciones.domain.Donante;
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Transient;
+
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 
-
+@Entity
 public class PersonaJuridica extends Donante {
+    @Column
     private String razonSocial;
+
+    @Transient
     private TipoPersonaJuridica tipo;
+
+    @Column
     private String rubro;
+
+    @Transient
     private ArrayList<Representante> representantes;
 
     public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<Representante> representantes, ArrayList<Contacto> mediosDeContacto) {

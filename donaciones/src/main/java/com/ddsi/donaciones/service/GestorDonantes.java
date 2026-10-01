@@ -44,7 +44,7 @@ public class GestorDonantes {
     }
 
     public ArrayList<Donante> obtenerDonantes() {
-        return donanteRepository.getDonantes();
+        return new ArrayList<Donante>(donanteRepository.findAll());
     }
 
     //GET
@@ -53,14 +53,14 @@ public class GestorDonantes {
     }
 
     public Donante obtenerDonante(String mail) {
-        Donante donante =  donanteRepository.getDonanteByMail(mail);
-        if(donante == null) throw new DonanteNotFoundException();
-        return donante;
+        return donanteRepository.findById(mail).orElseThrow( () -> new DonanteNotFoundException());
     }
 
     //DELETE
     public DonanteDTO eliminarDonante(String mail) {
-        return mapper.toDTO(donanteRepository.eliminarDonante(mail));
+        DonanteDTO d = mapper.toDTO(donanteRepository.findById(mail).orElse(null));
+        donanteRepository.deleteById(mail);
+        return d;
     }
 
     //POST
@@ -74,8 +74,8 @@ public class GestorDonantes {
     }
 
     public void registrarDonanteSinNotificar(DonanteDTO dto) {
-        if(donanteRepository.getDonanteByMail(dto.getMail()) != null) throw new  DonanteYaExistenteException();
-        donanteRepository.guardarDonante(mapper.toEntity(dto));
+        if(donanteRepository.existsById(dto.getMail())) throw new  DonanteYaExistenteException();
+        donanteRepository.save(mapper.toEntity(dto));
     }
 
     //PUT
@@ -87,8 +87,7 @@ public class GestorDonantes {
     }
 
     public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
-        Donante donante = donanteRepository.getDonanteByMail(mail);
-        if(donante == null) throw new DonanteNotFoundException();
+        Donante donante = donanteRepository.findById(mail).orElseThrow(() -> new DonanteNotFoundException());
         if(!(donante instanceof PersonaHumana)) throw new DonanteNoEsPersonaHumanaException();
         PersonaHumana humana = (PersonaHumana) donante;
         humana.setNombreYApellido(dto.getNombreYApellido());
@@ -100,8 +99,7 @@ public class GestorDonantes {
     }
 
     public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {
-        Donante donante = donanteRepository.getDonanteByMail(mail);
-        if(donante == null) throw new DonanteNotFoundException();
+        Donante donante = donanteRepository.findById(mail).orElseThrow(() -> new DonanteNotFoundException());
         if(!(donante instanceof PersonaJuridica))  throw new DonanteNoEsPersonaJuridicaException();
         PersonaJuridica juridica = (PersonaJuridica) donante;
         juridica.setMediosDeContacto(dto.getMediosDeContacto());
@@ -114,7 +112,8 @@ public class GestorDonantes {
     }
 
     public void notificarDonantesInactivos() {
-        donanteRepository.getDonantes().stream().filter(d -> {
+        // TODO SQL hacé tu magia acá
+        donanteRepository.findAll().stream().filter(d -> {
                     return gestorDonaciones.getDonacionesByDonante(d)
                             .stream()
                             .max(Comparator.comparing(Donacion::getFecha))
@@ -143,6 +142,6 @@ public class GestorDonantes {
     }
 
     public void dropDonantes() {
-        donanteRepository.drop();
+        donanteRepository.deleteAll();
     }
 }

@@ -21,6 +21,8 @@ public abstract class Donante {
     @Transient
     protected Documento documento;
 
+    public Donante() { }
+
     public Donante(String mail, Documento documento, ArrayList<Contacto> mediosDeContacto) {
         if(mail==null) throw new RuntimeException();
         if(documento==null) throw new RuntimeException();
