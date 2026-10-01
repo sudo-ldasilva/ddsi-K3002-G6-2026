@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donacion.Categoria;
-import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.dto.CategoriaDTO;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.CategoriaYaExistenteException;

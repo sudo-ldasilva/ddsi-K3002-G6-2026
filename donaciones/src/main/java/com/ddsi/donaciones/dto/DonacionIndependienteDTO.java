@@ -2,7 +2,6 @@ package com.ddsi.donaciones.dto;
 
 import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
-import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 
 import java.time.LocalDate;
 import java.util.UUID;

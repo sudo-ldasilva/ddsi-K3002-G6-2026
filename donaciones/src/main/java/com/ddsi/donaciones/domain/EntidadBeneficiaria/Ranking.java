@@ -1,9 +1,6 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import java.util.ArrayList;
-import java.util.stream.Collectors;
-
-import com.ddsi.donaciones.dto.RankingDTO;
 
 public class Ranking {
 

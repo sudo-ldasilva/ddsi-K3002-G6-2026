@@ -1,6 +1,5 @@
 package com.ddsi.donaciones.dto;
 
-import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Donante.Documento;
 

@@ -5,11 +5,6 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
-import com.ddsi.donaciones.dto.NecesidadBaseDTO;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
-import com.ddsi.donaciones.errors.CategoriaNotFoundException;
-
 public class CampaniaNecesidadRecurrente {
     private UUID uuid;
     private Periodo periodo;

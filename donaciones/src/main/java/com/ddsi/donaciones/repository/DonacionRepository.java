@@ -1,7 +1,6 @@
 package com.ddsi.donaciones.repository;
 
 import com.ddsi.donaciones.domain.Donacion.Donacion;
-import com.ddsi.donaciones.domain.Donante.Donante;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;

@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class CampaniaNecesidadPeriodo extends  CampaniaNecesidad {
-    private LocalDate fechaInicio;
     private CampaniaNecesidadRecurrente campaniaRecurrente;
 
     public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, ArrayList<NecesidadIndividual> necesidades) {

@@ -2,7 +2,6 @@ package com.ddsi.donaciones.domain.Donante;
 
 import java.util.ArrayList;
 
-import com.ddsi.donaciones.dto.PersonaHumanaDTO;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 

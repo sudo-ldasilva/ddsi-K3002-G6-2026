@@ -1,8 +1,5 @@
 package com.ddsi.donaciones.domain.Donacion;
 import java.util.ArrayList;
-import java.util.stream.Collectors;
-
-import com.ddsi.donaciones.dto.CategoriaDTO;
 
 public class Categoria {
     private String nombre;

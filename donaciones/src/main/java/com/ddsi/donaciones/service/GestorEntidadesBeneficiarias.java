@@ -33,6 +33,12 @@ public class GestorEntidadesBeneficiarias {
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
     }
 
+    public CampaniaNecesidadDTO getCampañaNecesidad(String telefono, UUID uuid) {
+        EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
+        CampaniaNecesidad cn = eb.obtenerCampaniaNecesidad(uuid);
+        return mapper.toDTO(cn);
+    }
+
     //CRUD
     public ArrayList<EntidadBeneficiariaDTO> getEntidadesBeneficiarias() {
         return this.obtenerEntidadesBeneficiarias().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
@@ -86,7 +92,7 @@ public class GestorEntidadesBeneficiarias {
             throw new EntidadBeneficiariaYaExisteException();
         }
         EntidadBeneficiaria eb = mapper.toEntity(ebDto);
-        eb.getNecesidades().forEach(campaniaNecesidadRepository::guardarCampaniaNecesidad);
+        eb.getNecesidades().forEach(campaniaNecesidadRepository::save);
         entidadBeneficiariaRepository.guardarEntidadBeneficiaria(eb);
     }
 
@@ -96,7 +102,7 @@ public class GestorEntidadesBeneficiarias {
         entidadRegistrada.setTipo(ebDto.getTipo());
         entidadRegistrada.setDireccion(ebDto.getDireccion());
         entidadRegistrada.setRepresentantes(ebDto.getRepresentantes());
-        entidadRegistrada.getNecesidades().forEach(campaniaNecesidadRepository::guardarCampaniaNecesidad);
+        entidadRegistrada.getNecesidades().forEach(campaniaNecesidadRepository::save);
         return mapper.toDTO(entidadRegistrada);
     }
 
@@ -143,7 +149,7 @@ public class GestorEntidadesBeneficiarias {
                 cndto.getSituacionExcepcional(), cndto.getFechaInicio());
         cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(mapper.toEntity(n.getSubcategoria()),
                 n.getCantidadNecesaria(), cn)).collect(Collectors.toCollection(ArrayList::new)));
-        campaniaNecesidadRepository.guardarCampaniaNecesidad(cn);
+        campaniaNecesidadRepository.save(cn);
         eb.crearCampaniaNecesidad(cn);
         return mapper.toDTO(cn);
     }
@@ -151,7 +157,7 @@ public class GestorEntidadesBeneficiarias {
     public CampaniaNecesidadDTO eliminarCampania(String telefono, UUID uuid) {
         EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
         CampaniaNecesidad cn = eb.eliminarCampaniaNecesidad(uuid);
-        campaniaNecesidadRepository.eliminarCampaniaNecesidad(uuid);
+        campaniaNecesidadRepository.deleteById(uuid);
         return mapper.toDTO(cn);
     }
 

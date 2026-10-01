@@ -1,9 +1,7 @@
 package com.ddsi.donaciones.controller;
 
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.service.GestorDonaciones;
 

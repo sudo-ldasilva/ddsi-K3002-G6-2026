@@ -1,13 +1,9 @@
 package com.ddsi.donaciones.repository;
 
-import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Comparator;
 
 @Repository
 public class DonanteRepository {

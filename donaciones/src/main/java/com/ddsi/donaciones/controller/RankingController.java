@@ -12,11 +12,8 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.RankingDTO;
-import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.service.AlgoritmoPrioridadSubatendidos;
-import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.Rankeador;
 import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 
@@ -24,8 +21,6 @@ import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 @RequestMapping("/rankingNecesidades")
 public class RankingController {
 
-    @Autowired
-    private GestorDonaciones gestorDonaciones;
     @Autowired
     private Mapper mapper;
 

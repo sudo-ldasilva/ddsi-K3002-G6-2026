@@ -1,7 +1,6 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
-import com.ddsi.donaciones.dto.NecesidadBaseDTO;
 
 public class NecesidadBase {
     private Subcategoria subcategoria;//que se necesita,ej)sillas,ropa,comida

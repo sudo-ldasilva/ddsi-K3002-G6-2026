@@ -1,20 +1,12 @@
 package com.ddsi.donaciones.controller;
 
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.Donante.Donante;
-import com.ddsi.donaciones.domain.Donante.PersonaHumana;
-import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonanteDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
 import com.ddsi.donaciones.dto.PersonaHumanaDTO;
-import com.ddsi.donaciones.errors.DonanteNoEsPersonaHumanaException;
-import com.ddsi.donaciones.errors.DonanteNoEsPersonaJuridicaException;
-import com.ddsi.donaciones.mapper.Mapper;
-import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.GestorDonantes;
 
 import org.springframework.http.ResponseEntity;
@@ -33,13 +25,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class DonanteController {
 
     private final GestorDonantes gestorDonantes;
-    private final GestorDonaciones gestorDonaciones;
-    private final Mapper mapper;
 
-    public DonanteController(GestorDonantes gestorDonantes, GestorDonaciones gestorDonaciones, Mapper mapper) {
+    public DonanteController(GestorDonantes gestorDonantes) {
         this.gestorDonantes = gestorDonantes;
-        this.gestorDonaciones = gestorDonaciones;
-        this.mapper = mapper;
     }
 
     @GetMapping

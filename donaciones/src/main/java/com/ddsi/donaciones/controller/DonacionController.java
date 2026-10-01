@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
-import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.GestorDonaciones;
 
 import org.springframework.http.ResponseEntity;
@@ -27,11 +25,9 @@ import com.ddsi.donaciones.dto.DonacionDTO;
 public class DonacionController {
 
     private GestorDonaciones gestorDonaciones;
-    private Mapper mapper;
 
-    public DonacionController(GestorDonaciones gestorDonaciones, Mapper mapper) {
+    public DonacionController(GestorDonaciones gestorDonaciones) {
         this.gestorDonaciones = gestorDonaciones;
-        this.mapper = mapper;
     }
 
     @GetMapping

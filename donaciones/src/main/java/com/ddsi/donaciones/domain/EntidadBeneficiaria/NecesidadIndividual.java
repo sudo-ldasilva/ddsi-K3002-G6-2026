@@ -3,16 +3,9 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
-import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.Donacion.Categoria;
-import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
-import com.ddsi.donaciones.errors.CategoriaNotFoundException;
-import com.ddsi.donaciones.domain.Donacion.Bien;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
-import com.ddsi.donaciones.service.GestorCategorias;
 
 public class NecesidadIndividual {
     private UUID uuid;

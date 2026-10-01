@@ -2,20 +2,16 @@ package com.ddsi.donaciones.service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
-import com.ddsi.donaciones.mapper.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
 
-    @Autowired
-    private Mapper mapper ;
     @Autowired
     private GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
 

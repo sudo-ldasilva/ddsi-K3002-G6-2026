@@ -3,7 +3,6 @@ package com.ddsi.donaciones.service;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.client.RestClient;
 

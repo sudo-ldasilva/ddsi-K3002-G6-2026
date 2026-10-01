@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/entidadesBeneficiarias")
-public class EntidadBeneficiariaController{
+public class EntidadBeneficiariaController {
 
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
     // private final Mapper mapper;
@@ -83,16 +83,10 @@ public class EntidadBeneficiariaController{
         return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.crearCampaniaNecesidadExtraordinaria(telefono, campania));
     }
 
-/* TODO Revisar
-
     @GetMapping("/{telefono}/necesidades/{uuid}")
-    public ResponseEntity<CampaniaNecesidadDTO> modificarCampaniaNecesidad(@PathVariable String telefono, @PathVariable UUID uuid) {
-        EntidadBeneficiaria eb = mapper.toEntity(gestorEntidadesBeneficiarias.getEntidad(telefono));
-        CampaniaNecesidad cn = eb.obtenerCampaniaNecesidad(uuid);
-        return ResponseEntity.status(200).body(mapper.toDTO(cn));
+    public ResponseEntity<CampaniaNecesidadDTO> getCampaniaNecesidadEnParticular(@PathVariable String telefono, @PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getCampañaNecesidad(telefono, uuid));
     }
-
- */
 
     @DeleteMapping("/{telefono}/necesidades/{uuid}")
     public ResponseEntity<CampaniaNecesidadDTO> eliminarCampania(@PathVariable String telefono, @PathVariable UUID uuid) {

@@ -1,6 +1,10 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
-import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.Id;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -8,12 +12,25 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 
+@Entity
+@Table
 public abstract class CampaniaNecesidad {
+    @Id
     private UUID uuid;
+
+    @Transient
     ArrayList<NecesidadIndividual> necesidades;
+
+    @Transient
     EntidadBeneficiaria entidadBeneficiaria;
+
+    @Column
     LocalDate fechaInicio;
+
+    @Column
     String descripcion;
+
+    public CampaniaNecesidad() { }
 
     protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
         if(descripcion==null) throw new RuntimeException();

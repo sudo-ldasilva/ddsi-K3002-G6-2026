@@ -3,7 +3,6 @@ package com.ddsi.donaciones.controller;
 import java.util.UUID;
 
 import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
-import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
 
 import org.springframework.http.ResponseEntity;
@@ -18,11 +17,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class NecesidadController {
 
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
-    private final Mapper mapper;
 
-    public NecesidadController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias, Mapper mapper) {
+    public NecesidadController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias) {
         this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
-        this.mapper = mapper;
     }
 
     @GetMapping("/{uuid}")
