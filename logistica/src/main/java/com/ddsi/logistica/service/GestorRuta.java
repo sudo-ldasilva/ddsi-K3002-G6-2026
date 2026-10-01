@@ -192,6 +192,7 @@ public class GestorRuta {
     }
 
     public void registrarInicioDeRuta(Ruta ruta) {
+        ruta.getParadas().stream().flatMap(p -> p.getEntregas().stream()).forEach(e -> e.setEstadoEntrega(Estado.EN_TRASLADO));
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.INICIO_RUTA,
 
@@ -218,6 +219,7 @@ public class GestorRuta {
     }
 
     public void registrarEntregaExitosa(Entrega entrega) {
+        entrega.setEstadoEntrega(Estado.ENTREGADA);
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_EXITOSA,
 
@@ -236,6 +238,7 @@ public class GestorRuta {
     }
 
     public void registrarEntregaFallida(Entrega entrega) {
+        entrega.setEstadoEntrega(Estado.NO_RECIBIDA);
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_FALLIDA,
 

@@ -30,6 +30,7 @@ class LogisticaApplicationTests {
         UUID.randomUUID(),
         125,
         50,
+        UUID.randomUUID(),
         "Hospital Garrahan",
         new Direccion(
             "Av. Medrano 951", // Capital
@@ -42,6 +43,7 @@ class LogisticaApplicationTests {
         UUID.randomUUID(),
         125,
         5,
+        UUID.randomUUID(),
         "Club Social y Deportivo Saavedra",
         new Direccion(
             "Dr. Guillermo Rawson 783",
@@ -54,6 +56,7 @@ class LogisticaApplicationTests {
         UUID.randomUUID(),
         125,
         50,
+        UUID.randomUUID(),
         "Rick and Morty SRL.",
         new Direccion(
             "Av. Jacinto Peralta Ramos 1434", // Mar del plata

@@ -2,6 +2,7 @@ package com.ddsi.donaciones.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -19,10 +20,7 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
-import com.ddsi.donaciones.dto.BienDonadoDTO;
-import com.ddsi.donaciones.dto.DonacionDTO;
-import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
-import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
+import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
@@ -42,6 +40,7 @@ public class GestorDonaciones {
     private final Mapper mapper;
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
     private final GestorDonantes gestorDonantes;
+    private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
 
     @Autowired
     public GestorDonaciones(Mapper mapper, GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository) {
@@ -50,6 +49,11 @@ public class GestorDonaciones {
         this.mapper = mapper;
         this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
         this.gestorDonantes = gestorDonantes;
+        this.strategies = new HashMap<>();
+
+        this.strategies.put(TipoNotificacion.INICIO_RUTA, new StrategyInicioRuta());
+        this.strategies.put(TipoNotificacion.ENTREGA_EXITOSA, new StrategyEntregaExitosa());
+        this.strategies.put(TipoNotificacion.ENTREGA_FALLIDA, new StrategyEntregaFallida());
     }
 
     //POST
@@ -233,63 +237,12 @@ public class GestorDonaciones {
         return mapper.toDTO(donacion);
     }
 
-    //TODO Ver como se deberia integrar con logistica
-    public void recibirAsignacionDeRuta(ArrayList<UUID> donacionesIndependienteUUID) {
-        for (UUID uuid : donacionesIndependienteUUID) {
-            DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(uuid);
-
-            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
-            NotificacionDispatcherService notif = new NotificacionDispatcherService();
-            notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue asignada!");
-            ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-            notif.notificar(contactosEntidad, "Su donación fue asignada!");
-        };
+    public boolean puedeReasignarse(String justificacion) {
+        return !justificacion.contentEquals("vencida");
     }
 
-    public void recibirInicioDeRuta(ArrayList<UUID> donacionesIndependienteUUID, String enlaceMapa) {
-        for (UUID uuid : donacionesIndependienteUUID) {
-            DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(uuid);
-
-            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDate.now()));
-            NotificacionDispatcherService notif = new NotificacionDispatcherService();
-            notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación está en camino! Mapa: " + enlaceMapa);
-            ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-            notif.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + enlaceMapa);
-        };
-    }
-
-    public void recibirEntregaExitosa(UUID donacionIndependiente, ComprobanteRecepcion comprobante) {
-        DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(donacionIndependiente);
-
-        donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDate.now()));
-        NotificacionDispatcherService notif = new NotificacionDispatcherService();
-        notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue entregada! Comprobante: " + comprobante.toString());
-        ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-        contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-        contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-        notif.notificar(contactosEntidad, "Su donación fue entregada! Comprobante: " + comprobante.toString());
-
-    }
-
-    public void recibirEntregaFallida(UUID donacionIndependiente, String justificacion, boolean puedeReasignarse) {
-        DonacionIndependiente donacionInd = this.obtenerDonacionIndependienteByUUID(donacionIndependiente);
-
-        donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDate.now()));
-        NotificacionDispatcherService notif = new NotificacionDispatcherService();
-        notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + justificacion);
-        ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-        contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-        contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-        notif.notificar(contactosEntidad, "Su donación no se pudo entregar :( Justificación: " + justificacion);
-        // TODO Notificar al usuario Administrador también
-
-        if (puedeReasignarse) {
-            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDate.now()));
-        }
+    public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
+        strategies.get(notificacion.getTipoNotificacion()).procesarNotificacionLogistica(notificacion);
     }
 
     public void dropDonaciones() {

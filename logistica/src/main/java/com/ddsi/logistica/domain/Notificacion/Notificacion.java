@@ -11,14 +11,16 @@ public class Notificacion {
     private String mapa;
     private String camion;
     private LocalDate fechaHora;
+    private String justificacion;
 
-    public Notificacion(TipoNotificacion tipoNotificacion, ArrayList<UUID> donacionesIndependientes, ArrayList<String> entidadBeneficiaria, String mapa, String camion, LocalDate fechaHora) {
+    public Notificacion(TipoNotificacion tipoNotificacion, ArrayList<UUID> donacionesIndependientes, ArrayList<String> entidadBeneficiaria, String mapa, String camion, LocalDate fechaHora,  String justificacion) {
         this.tipoNotificacion = tipoNotificacion;
         this.donacionesIndependientes = donacionesIndependientes;
         this.entidadBeneficiaria = entidadBeneficiaria;
         this.mapa = mapa;
         this.camion = camion;
         this.fechaHora = fechaHora;
+        this.justificacion = justificacion;
     }
 
     public TipoNotificacion getTipoNotificacion() {
@@ -67,5 +69,9 @@ public class Notificacion {
 
     public void setFechaHora(LocalDate fechaHora) {
         this.fechaHora = fechaHora;
+    }
+
+    public String getJustificacion() {
+        return justificacion;
     }
 }
