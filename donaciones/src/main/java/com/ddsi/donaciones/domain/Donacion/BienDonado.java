@@ -3,6 +3,9 @@ package com.ddsi.donaciones.domain.Donacion;
 import com.ddsi.donaciones.dto.BienDonadoDTO;
 import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
 public class BienDonado {
     private int cantidad;
     private Bien bien;

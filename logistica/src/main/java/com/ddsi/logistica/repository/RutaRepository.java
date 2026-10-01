@@ -1,25 +1,10 @@
 package com.ddsi.logistica.repository;
 
-import java.util.ArrayList;
 import java.util.UUID;
 
 import com.ddsi.logistica.domain.Rutas.Ruta;
 
-public class RutaRepository {
-    private ArrayList<Ruta> bd;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-    public RutaRepository() {
-        bd = new ArrayList<>();
-    }
-
-    public void agregarRuta(Ruta e) {
-        bd.add(e);
-    }
-
-    public Ruta getRuta(UUID uuid) {
-        return bd.stream()
-                 .filter(e -> e.getUUID() == uuid)
-                 .findFirst()
-                 .orElse(null);
-    }
+public interface RutaRepository extends JpaRepository<Ruta, UUID>  {
 }

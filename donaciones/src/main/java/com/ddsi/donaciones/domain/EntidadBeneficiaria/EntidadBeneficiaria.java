@@ -5,20 +5,41 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
-import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
-public class EntidadBeneficiaria {
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
+@Entity
+@Table
+public class EntidadBeneficiaria {
+    @Id
     private String razonSocial;
+
+    @Column(length=50)
     private String tipo;
+
+    @Column(length=15)
     private String telefono;
+
+    @Transient
     private Direccion direccion;
+
+    @Transient
     private ArrayList<Representante> representantes;
+
+    @Transient
     private ArrayList<CampaniaNecesidad> necesidades;
+
+    @Column
     private int cantidadDeDonacionesDelCuatrimestre;
+
+    @Transient
     private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
 
     //Constructor

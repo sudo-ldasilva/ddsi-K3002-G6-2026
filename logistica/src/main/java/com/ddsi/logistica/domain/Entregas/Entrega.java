@@ -5,16 +5,43 @@ import java.util.UUID;
 
 import com.ddsi.logistica.domain.Rutas.Parada;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+@Entity
+@Table
 public class Entrega {
+    @Id
     private UUID uuid;
+
+    @Transient
     private ArrayList<DonacionIndependiente> donaciones;
+
+    @Column
     private String razonSocial;
+
+    @Transient
     private Direccion direccionEntidad;
+
+    @Transient
     private Direccion direccionDeposito;
+
+    @Column
     private float peso;
+
+    @Column
     private float volumen;
+
+    @Column
     private String fotoConfirmacion;
+
+    @Transient
     private Estado estado;
+
+    @Transient
     private Parada parada;
 
     public Entrega(ArrayList<DonacionIndependiente> donaciones, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen) {

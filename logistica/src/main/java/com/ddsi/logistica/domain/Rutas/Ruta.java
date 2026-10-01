@@ -7,9 +7,21 @@ import java.util.stream.Collectors;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+@Entity
+@Table
 public class Ruta {
+    @Id
     private UUID uuid;
+
+    @Transient
     private ArrayList<Parada> paradas;
+
+    @Transient
     private Camion camion;
 
     public Ruta(ArrayList<Parada> paradas, Camion camion) {

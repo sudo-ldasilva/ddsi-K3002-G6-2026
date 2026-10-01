@@ -24,24 +24,26 @@ public class GestorCategorias {
     }
 
     public CategoriaDTO agregarCategoria(CategoriaDTO categoriaDTO) {
-        if (categoriaRepository.buscarCategoria(categoriaDTO.getNombre()) != null) throw new CategoriaYaExistenteException();
+        if (categoriaRepository.findById(categoriaDTO.getNombre()) != null) throw new CategoriaYaExistenteException();
         Categoria categoria = mapper.toEntity(categoriaDTO);
-        categoriaRepository.guardarCategoria(categoria);
+        categoriaRepository.save(categoria);
         return mapper.toDTO(categoria);
     }
 
     public Categoria buscarCategoria(String categoriaNombre) {
-        Categoria cat = categoriaRepository.buscarCategoria(categoriaNombre);
+        Categoria cat = categoriaRepository.findById(categoriaNombre).orElse(null);
         if (cat == null) throw new CategoriaNotFoundException();
         return cat;
     }
 
     public ArrayList<CategoriaDTO> getCategorias() {
-        return this.categoriaRepository.getCategorias().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+        return this.categoriaRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public CategoriaDTO eliminarCategoria(String categoriaNombre) {
-        return mapper.toDTO(categoriaRepository.eliminarCategoria(categoriaNombre));
+        CategoriaDTO c = mapper.toDTO(this.buscarCategoria(categoriaNombre));
+        categoriaRepository.deleteById(categoriaNombre);
+        return c;
     }
 
     public CategoriaDTO reemplazarCategoria(String categoriaNombre, CategoriaDTO dto) {

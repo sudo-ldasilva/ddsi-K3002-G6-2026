@@ -1,10 +1,25 @@
 package com.ddsi.donaciones.domain.Donacion;
 import java.util.ArrayList;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+@Entity
+@Table
 public class Categoria {
+    @Id
     private String nombre;
+
+    @Transient
     private ArrayList<Subcategoria> subcategorias;
+
+    @Column
     private boolean esPerecedero;
+
+    @Column
     private boolean esUsable;
 
     public Categoria(String nombre, ArrayList<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {

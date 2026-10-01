@@ -5,9 +5,21 @@ import java.util.ArrayList;
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+@Entity
+@Table
 public class Categoria {
+    @Id
     private String nombre;
+
+    @Transient
     private ArrayList<Mision> misionesACompletar;
+
+    @Transient
     private Categoria categoriaSiguiente;
 
     public Categoria(String nombre, ArrayList<Mision> misionesACompletar, Categoria categoriaSiguiente) {

@@ -217,7 +217,7 @@ public class GestorRuta {
             null
         );
 
-        notificacionesRepository.guardarNotificacion(notificacion);
+        notificacionesRepository.save(notificacion);
     }
 
     public void registrarEntregaExitosa(Entrega entrega) {
@@ -238,7 +238,7 @@ public class GestorRuta {
             null
         );
 
-        notificacionesRepository.guardarNotificacion(notificacion);
+        notificacionesRepository.save(notificacion);
     }
 
     public void registrarEntregaFallida(Entrega entrega, String justificacion) {
@@ -259,11 +259,12 @@ public class GestorRuta {
             justificacion
         );
 
-        notificacionesRepository.guardarNotificacion(notificacion);
+        notificacionesRepository.save(notificacion);
     }
 
     public ArrayList<Notificacion> leerNotificaciones() {
-        ArrayList<Notificacion> notificaciones = notificacionesRepository.getNotificacionesYEliminarlas();
+        ArrayList<Notificacion> notificaciones = new ArrayList<Notificacion>(notificacionesRepository.findAll());
+        notificacionesRepository.deleteAll();
         return notificaciones;
     }
 }

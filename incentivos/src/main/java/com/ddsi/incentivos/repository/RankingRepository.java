@@ -2,33 +2,10 @@ package com.ddsi.incentivos.repository;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
 
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.ArrayList;
+public interface RankingRepository extends JpaRepository<Ranking, String> {
 
-@Repository
-public class RankingRepository {
+    public Ranking findByAnioAndMes(int anio, int mes);
 
-    private ArrayList<Ranking> rankings;
-
-    public RankingRepository() {
-        this.rankings = new ArrayList<>();
-    }
-
-    public ArrayList<Ranking> getRankings() {
-        return rankings;
-    }
-
-    public Ranking getRanking(int mes, int año) {
-        return rankings.stream().filter(r -> r.getMes() == mes && r.getAño() == año).findFirst().orElse(null);
-    }
-
-    public void guardarRanking(Ranking r) {
-        this.rankings.add(r);
-    }
-
-    public Ranking eliminarMision(int mes, int año) {
-        Ranking eliminada = this.getRanking(mes, año);
-        return rankings.remove(eliminada) ? eliminada : null;
-    }
 }

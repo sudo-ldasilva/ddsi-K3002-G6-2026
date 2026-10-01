@@ -2,12 +2,26 @@ package com.ddsi.incentivos.domain.Incentivos;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDate;
 
+@Entity
+@Table
 public abstract class Mision {
+    @Id
     private String nombre;
+
+    @Column
     private int cantidadNecesaria;
+
+    @Column
     private String unidadDeMedida;
+
+    protected Mision() { }
 
     protected Mision(String nombre, int cantidadNecesaria, String unidadDeMedida) {
         this.nombre = nombre;

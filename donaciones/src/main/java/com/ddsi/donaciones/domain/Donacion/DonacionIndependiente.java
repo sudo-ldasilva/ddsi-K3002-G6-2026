@@ -4,17 +4,39 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 
+@Entity
+@Table
 public class DonacionIndependiente {
+    @Id
     private UUID uuid;
+
+    @Transient
     private Subcategoria subcategoria;
+
+    @Transient
     private NecesidadIndividual necesidad;
+
+    @Transient
     private Donacion donacion;
+
+    @Transient
     private ArrayList<BienDonado> bienes;
+
+    @Transient
     private ArrayList<EstadoDonacion> historialEstados;
+
+    @Column
     private LocalDate fechaCreacion;
+
+    @Transient
     private ComprobanteRecepcion comprobante;
 
     public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) {

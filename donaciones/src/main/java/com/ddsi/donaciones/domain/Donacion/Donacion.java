@@ -3,23 +3,39 @@ package com.ddsi.donaciones.domain.Donacion;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.dto.BienDonadoDTO;
-import com.ddsi.donaciones.dto.DonacionDTO;
-import com.ddsi.donaciones.errors.DonanteNotFoundException;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
-import com.ddsi.donaciones.domain.Donante.Donante;
-import com.ddsi.donaciones.service.GestorDonantes;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+import com.ddsi.donaciones.domain.Donante.Donante;
+
+@Entity
+@Table
 public class Donacion {
+    @Id
     private UUID uuid;
+
+    @Transient
     private Direccion direccionDeposito;
+
+    @Transient
     private Donante donante;
+
+    @Column
     private String descripcion;
+
+    @Transient
     private ArrayList<BienDonado> bienes;
+
+    @Column
     private boolean fueSegmentada;
+
+    @Column
     private LocalDate fecha;
 
     public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) {

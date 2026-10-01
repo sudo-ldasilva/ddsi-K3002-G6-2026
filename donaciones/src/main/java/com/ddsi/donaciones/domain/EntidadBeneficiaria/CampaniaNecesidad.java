@@ -27,7 +27,7 @@ public abstract class CampaniaNecesidad {
     @Column
     LocalDate fechaInicio;
 
-    @Column
+    @Column(length=100)
     String descripcion;
 
     public CampaniaNecesidad() { }

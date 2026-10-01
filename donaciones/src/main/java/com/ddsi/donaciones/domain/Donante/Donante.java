@@ -2,11 +2,23 @@ package com.ddsi.donaciones.domain.Donante;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 
+@Entity
+@Table
 public abstract class Donante {
+    @Id
     protected String mail;
+
+    @Transient
     protected ArrayList<Contacto> mediosDeContacto;
+
+    @Transient
     protected Documento documento;
 
     public Donante(String mail, Documento documento, ArrayList<Contacto> mediosDeContacto) {

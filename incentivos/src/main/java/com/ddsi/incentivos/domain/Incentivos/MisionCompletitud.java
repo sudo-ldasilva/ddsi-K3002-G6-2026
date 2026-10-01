@@ -5,7 +5,12 @@ import java.util.ArrayList;
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 
+import jakarta.persistence.Entity;
+
+@Entity
 public class MisionCompletitud extends Mision {
+
+    public MisionCompletitud() { super(); }
 
     public MisionCompletitud(String nombre, int cantidadNecesaria, String unidadDeMedida) {
         super(nombre, cantidadNecesaria, unidadDeMedida);

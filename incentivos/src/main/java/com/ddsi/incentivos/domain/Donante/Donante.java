@@ -6,15 +6,36 @@ import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.services.DonacionesService;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 
+@Entity
+@Table
 public class Donante {
+    @Id
     private String mail;
+
+    @Transient
     private Categoria categoriaActual;
+
+    @Column
     private int indiceMisionActual;
+
+    @Transient
     private ArrayList<Insignia> insignias;
+
+    @Column
     private boolean mostrarInsignias;
+
+    @Transient
     private ArrayList<DonacionIndependienteDTO> donaciones;
+
+    public Donante() { }
 
     public Donante(String mail, Categoria categoriaActual, int indiceMisionActual, ArrayList<Insignia> insignias, boolean mostrarInsignias) {
         this.mail = mail;

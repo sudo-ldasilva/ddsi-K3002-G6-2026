@@ -5,12 +5,7 @@ import com.ddsi.donaciones.domain.Donante.*;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.*;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
-import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
 import com.ddsi.donaciones.repository.CategoriaRepository;
-import com.ddsi.donaciones.repository.DonanteRepository;
-import com.ddsi.donaciones.repository.EntidadBeneficiariaRepository;
-import com.ddsi.donaciones.service.GestorDonantes;
-import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,15 +16,9 @@ import java.util.stream.Collectors;
 public class Mapper {
 
     private final CategoriaRepository categoriaRepository;
-    private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
-    private final DonanteRepository donanteRepository;
-    private final CampaniaNecesidadRepository  campaniaNecesidadRepository;
 
-    public Mapper(CategoriaRepository categoriaRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonanteRepository donanteRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository) {
+    public Mapper(CategoriaRepository categoriaRepository) {
         this.categoriaRepository = categoriaRepository;
-        this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
-        this.donanteRepository = donanteRepository;
-        this.campaniaNecesidadRepository = campaniaNecesidadRepository;
     }
 
     //BienDonado
@@ -223,7 +212,7 @@ public class Mapper {
 
     public Subcategoria toEntity(SubcategoriaDTO dto) {
         if(dto == null) return null;
-        Categoria cat = categoriaRepository.buscarCategoria(dto.getCategoria());
+        Categoria cat = categoriaRepository.findById(dto.getCategoria()).orElse(null);
         if (cat == null) {
             throw new CategoriaNotFoundException();
         }

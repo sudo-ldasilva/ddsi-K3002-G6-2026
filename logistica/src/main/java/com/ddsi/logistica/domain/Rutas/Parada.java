@@ -6,12 +6,31 @@ import java.util.UUID;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+@Entity
+@Table
 public class Parada {
+    @Id
     private UUID uuid;
+
+    @Column
     private int nroOrden;
+
+    @Transient
     private ArrayList<Entrega> entregas;
+
+    @Transient
     private Direccion direccion;
+
+    @Column
     private boolean visitada;
+
+    @Transient
     private Ruta ruta;
 
     public Parada(int nroOrden, ArrayList<Entrega> entregas, Direccion direccion, Ruta ruta) {
