@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 public class RecibirNotificacionesScheduler {
     @Autowired
-    private final GestorDonaciones gestorDonaciones;
+    private GestorDonaciones gestorDonaciones;
 
     private final RestClient restClient;
     private static final String URL_NOTIFICACIONES = "http://localhost:8083/notificaciones";
