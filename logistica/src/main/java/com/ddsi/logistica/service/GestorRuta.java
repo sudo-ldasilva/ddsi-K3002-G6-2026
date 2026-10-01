@@ -212,7 +212,9 @@ public class GestorRuta {
 
             ruta.getCamion().getPatente(),
 
-            LocalDate.now()
+            LocalDate.now(),
+
+            null
         );
 
         notificacionesRepository.guardarNotificacion(notificacion);
@@ -231,13 +233,15 @@ public class GestorRuta {
 
             entrega.getParada().getRuta().getCamion().getPatente(),
 
-            LocalDate.now()
+            LocalDate.now(),
+
+            null
         );
 
         notificacionesRepository.guardarNotificacion(notificacion);
     }
 
-    public void registrarEntregaFallida(Entrega entrega) {
+    public void registrarEntregaFallida(Entrega entrega, String justificacion) {
         entrega.setEstadoEntrega(Estado.NO_RECIBIDA);
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_FALLIDA,
@@ -250,7 +254,9 @@ public class GestorRuta {
 
             entrega.getParada().getRuta().getCamion().getPatente(),
 
-            LocalDate.now()
+            LocalDate.now(),
+
+            justificacion
         );
 
         notificacionesRepository.guardarNotificacion(notificacion);
