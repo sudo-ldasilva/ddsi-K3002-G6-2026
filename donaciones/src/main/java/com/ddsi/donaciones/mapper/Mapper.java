@@ -204,10 +204,10 @@ public class Mapper {
                 .collect(Collectors.toCollection(ArrayList::new)));
     }
 
-    //Subcategoria
+    // Subcategoria
     public SubcategoriaDTO toDTO(Subcategoria subcategoria) {
         if(subcategoria == null) return null;
-        return new SubcategoriaDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getNombre());
+        return new SubcategoriaDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getId());
     }
 
     public Subcategoria toEntity(SubcategoriaDTO dto) {

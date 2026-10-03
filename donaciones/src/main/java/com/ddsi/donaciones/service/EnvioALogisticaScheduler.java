@@ -28,7 +28,9 @@ public class EnvioALogisticaScheduler {
 
     @Scheduled(cron = "0 0 3 * * *")
     public void enviarDonacionesAsignadas(){
-        ArrayList<DonacionIndependiente> donacionesAsignadas = donacionIndependienteRepository.getDonacionesAsignadas();
+        // TODO SQL Magic right here please
+        ArrayList<DonacionIndependiente> donacionesAsignadas = donacionIndependienteRepository.findAll().stream().filter(d -> d.getEstadoActual().getEstado().equals(EstadoDeDonacion.ASIGNACION_REALIZADA)).collect(Collectors.toCollection(ArrayList::new));
+
         ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> new DonacionIndependienteLogisticaDTO(
                 d.getUUID(), d.pesoTotal(), d.volumenTotal(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion(),
