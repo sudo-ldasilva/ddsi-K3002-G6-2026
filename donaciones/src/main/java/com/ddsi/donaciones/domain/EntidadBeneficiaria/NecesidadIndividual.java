@@ -6,13 +6,32 @@ import java.util.function.ToIntFunction;
 
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
+import jakarta.persistence.*;
 
+@Entity
+@Table
 public class NecesidadIndividual {
+
+    @Id
     private UUID uuid;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Subcategoria")
     private Subcategoria subcategoria;//que se necesita,ej)sillas,ropa,comida
-    public int cantidadNecesaria;//cuanto se necesita
-    public ArrayList<DonacionIndependiente> donaciones;//las donaciones independientes que se van juntando para satisfacer
-    public CampaniaNecesidad campania;
+
+    @Column
+    private int cantidadNecesaria;//cuanto se necesita
+
+    @OneToMany(mappedBy = "necesidad")
+    private ArrayList<DonacionIndependiente> donaciones;//las donaciones independientes que se van juntando para satisfacer
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Campania_Necesidad")
+    private CampaniaNecesidad campania;
+
+
+    public NecesidadIndividual() {
+    }
 
     public NecesidadIndividual(Subcategoria subcategoria, int cantidadNecesaria, CampaniaNecesidad campania) {
         if(subcategoria==null) throw new RuntimeException();
@@ -25,29 +44,48 @@ public class NecesidadIndividual {
         this.donaciones = new ArrayList<>();
     }
 
+
     public UUID getUuid() {
         return uuid;
-    }
-
-    public int getCantidadNecesaria() {
-        return cantidadNecesaria;
-    }
-
-    public CampaniaNecesidad getCampania() {
-        return campania;
     }
 
     public Subcategoria getSubcategoria() {
         return subcategoria;
     }
 
+    public int getCantidadNecesaria() {
+        return cantidadNecesaria;
+    }
+
     public ArrayList<DonacionIndependiente> getDonaciones() {
         return donaciones;
+    }
+
+    public CampaniaNecesidad getCampania() {
+        return campania;
+    }
+
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    public void setSubcategoria(Subcategoria subcategoria) {
+        this.subcategoria = subcategoria;
+    }
+
+    public void setCantidadNecesaria(int cantidadNecesaria) {
+        this.cantidadNecesaria = cantidadNecesaria;
+    }
+
+    public void setDonaciones(ArrayList<DonacionIndependiente> donaciones) {
+        this.donaciones = donaciones;
     }
 
     public void setCampania(CampaniaNecesidad campania) {
         this.campania = campania;
     }
+
 
     public Boolean estaCubierta() {
         return this.getCantidadRecibida() >= cantidadNecesaria;
@@ -63,6 +101,5 @@ public class NecesidadIndividual {
     public void recibir(DonacionIndependiente donacion) {
         donaciones.add(donacion);
     }
-    public void reiniciar(){this.donaciones.clear();}
 
 }

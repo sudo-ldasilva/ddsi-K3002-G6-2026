@@ -4,5 +4,12 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface EntidadBeneficiariaRepository extends JpaRepository<EntidadBeneficiaria, String> {
+import java.util.Optional;
+import java.util.UUID;
+
+public interface EntidadBeneficiariaRepository extends JpaRepository<EntidadBeneficiaria, UUID> {
+
+    Optional<EntidadBeneficiaria> findByTelefono(String telefono);
+
+    void deleteByTelefono(String telefono);
 }

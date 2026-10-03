@@ -1,9 +1,28 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table
 public class Subcategoria {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true)
     public String nombre;
+
+    @Column
     public String unidadDeConteo;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Categoria")
     public Categoria categoria;
+
+
+    public Subcategoria() {
+    }
 
     public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) {
         if(nombre==null) throw new RuntimeException();
@@ -14,13 +33,30 @@ public class Subcategoria {
         this.categoria = categoria;
     }
 
+
     public Categoria getCategoria() {
         return categoria;
     }
+
     public String getNombre() {
         return nombre;
     }
+
     public String getUnidadDeConteo() {
         return unidadDeConteo;
     }
+
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setUnidadDeConteo(String unidadDeConteo) {
+        this.unidadDeConteo = unidadDeConteo;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+
 }

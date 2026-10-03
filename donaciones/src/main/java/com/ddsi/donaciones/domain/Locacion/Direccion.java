@@ -1,12 +1,36 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table
 public class Direccion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column
     private String callePrincipal;
+
+    @Column
     private String calleEntre1;
+
+    @Column
     private String calleEntre2;
+
+    @Column
     private String altura;
+
+    @Column
     private String nroDepartamento;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Ciudad")
     private Ciudad ciudad;
+
+    public Direccion() {
+    }
 
     public Direccion(String callePrincipal, String calleEntre1, String calleEntre2, String altura, String nroDepartamento, Ciudad ciudad) {
         if(callePrincipal==null) throw new RuntimeException();

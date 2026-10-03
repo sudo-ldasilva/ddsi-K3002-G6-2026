@@ -4,5 +4,14 @@ import com.ddsi.donaciones.domain.Donante.Donante;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface DonanteRepository extends JpaRepository<Donante, String> {
+import java.util.Optional;
+import java.util.UUID;
+
+public interface DonanteRepository extends JpaRepository<Donante, UUID> {
+
+    Optional<Donante> findByMail(String mail);
+
+    void deleteByMail(String mail);
+
+    boolean existsByMail(String mail);
 }

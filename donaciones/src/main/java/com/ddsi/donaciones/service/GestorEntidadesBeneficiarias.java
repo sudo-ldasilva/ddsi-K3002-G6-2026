@@ -53,7 +53,7 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public EntidadBeneficiaria obtenerEntidad(String telefono) {
-        return entidadBeneficiariaRepository.findById(telefono).orElseThrow(() -> new EntidadBeneficiariaNotFoundException());
+        return entidadBeneficiariaRepository.findByTelefono(telefono).orElseThrow(() -> new EntidadBeneficiariaNotFoundException());
     }
 
     public NecesidadIndividual obtenerNecesidadIndividual(UUID uuid) throws NecesidadNotFoundException {
@@ -81,14 +81,14 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public EntidadBeneficiariaDTO eliminarEntidad(String telefono) {
-        EntidadBeneficiariaDTO eb = mapper.toDTO(entidadBeneficiariaRepository.findById(telefono).orElse(null));
-        entidadBeneficiariaRepository.deleteById(telefono);
+        EntidadBeneficiariaDTO eb = mapper.toDTO(entidadBeneficiariaRepository.findByTelefono(telefono).orElse(null));
+        entidadBeneficiariaRepository.deleteByTelefono(telefono);
         return eb;
     }
 
     public void agregarEntidadBeneficiaria(EntidadBeneficiariaDTO ebDto) {
         // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
-        if (entidadBeneficiariaRepository.findById(ebDto.getTelefono()) != null) {
+        if (entidadBeneficiariaRepository.findByTelefono(ebDto.getTelefono()) != null) {
             throw new EntidadBeneficiariaYaExisteException();
         }
         EntidadBeneficiaria eb = mapper.toEntity(ebDto);

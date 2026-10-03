@@ -1,10 +1,6 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -13,15 +9,19 @@ import java.util.UUID;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipoCampania",  discriminatorType = DiscriminatorType.STRING)
 @Table
 public abstract class CampaniaNecesidad {
+
     @Id
     private UUID uuid;
 
-    @Transient
+    @OneToMany(mappedBy = "campania")
     ArrayList<NecesidadIndividual> necesidades;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Entidad_Beneficiaria")
     EntidadBeneficiaria entidadBeneficiaria;
 
     @Column
@@ -29,6 +29,7 @@ public abstract class CampaniaNecesidad {
 
     @Column(length=100)
     String descripcion;
+
 
     public CampaniaNecesidad() { }
 
@@ -54,6 +55,10 @@ public abstract class CampaniaNecesidad {
         return entidadBeneficiaria;
     }
 
+    public LocalDate getFechaInicio() {
+        return fechaInicio;
+    }
+
     public String getDescripcion() {
         return descripcion;
     }
@@ -70,6 +75,10 @@ public abstract class CampaniaNecesidad {
 
     public void setEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria) {
         this.entidadBeneficiaria = entidadBeneficiaria;
+    }
+
+    public void setFechaInicio(LocalDate fechaInicio) {
+        this.fechaInicio = fechaInicio;
     }
 
     public void setDescripcion(String descripcion) {
@@ -98,11 +107,4 @@ public abstract class CampaniaNecesidad {
         return necesidades.stream().anyMatch(n -> !n.estaCubierta() && n.getSubcategoria().equals(subcategoria));
     }
 
-    public LocalDate getFechaInicio() {
-        return fechaInicio;
-    }
-
-    public void setFechaInicio(LocalDate fechaInicio) {
-        this.fechaInicio = fechaInicio;
-    }
 }

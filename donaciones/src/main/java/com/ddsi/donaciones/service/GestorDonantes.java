@@ -53,13 +53,13 @@ public class GestorDonantes {
     }
 
     public Donante obtenerDonante(String mail) {
-        return donanteRepository.findById(mail).orElseThrow( () -> new DonanteNotFoundException());
+        return donanteRepository.findByMail(mail).orElseThrow( () -> new DonanteNotFoundException());
     }
 
     //DELETE
     public DonanteDTO eliminarDonante(String mail) {
-        DonanteDTO d = mapper.toDTO(donanteRepository.findById(mail).orElse(null));
-        donanteRepository.deleteById(mail);
+        DonanteDTO d = mapper.toDTO(donanteRepository.findByMail(mail).orElse(null));
+        donanteRepository.deleteByMail(mail);
         return d;
     }
 
@@ -74,7 +74,7 @@ public class GestorDonantes {
     }
 
     public void registrarDonanteSinNotificar(DonanteDTO dto) {
-        if(donanteRepository.existsById(dto.getMail())) throw new  DonanteYaExistenteException();
+        if(donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
         donanteRepository.save(mapper.toEntity(dto));
     }
 
@@ -87,7 +87,7 @@ public class GestorDonantes {
     }
 
     public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
-        Donante donante = donanteRepository.findById(mail).orElseThrow(() -> new DonanteNotFoundException());
+        Donante donante = donanteRepository.findByMail(mail).orElseThrow(() -> new DonanteNotFoundException());
         if(!(donante instanceof PersonaHumana)) throw new DonanteNoEsPersonaHumanaException();
         PersonaHumana humana = (PersonaHumana) donante;
         humana.setNombreYApellido(dto.getNombreYApellido());
@@ -99,7 +99,7 @@ public class GestorDonantes {
     }
 
     public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {
-        Donante donante = donanteRepository.findById(mail).orElseThrow(() -> new DonanteNotFoundException());
+        Donante donante = donanteRepository.findByMail(mail).orElseThrow(() -> new DonanteNotFoundException());
         if(!(donante instanceof PersonaJuridica))  throw new DonanteNoEsPersonaJuridicaException();
         PersonaJuridica juridica = (PersonaJuridica) donante;
         juridica.setMediosDeContacto(dto.getMediosDeContacto());

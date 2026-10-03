@@ -6,30 +6,30 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
 
 @Entity
 @Table
 public class Donacion {
+
     @Id
     private UUID uuid;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Direccion_Deposito")
     private Direccion direccionDeposito;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Donante")
     private Donante donante;
 
     @Column
     private String descripcion;
 
-    @Transient
+    @OneToMany
+    @JoinColumn(name = "ID_Donacion")
     private ArrayList<BienDonado> bienes;
 
     @Column
@@ -37,6 +37,10 @@ public class Donacion {
 
     @Column
     private LocalDate fecha;
+
+
+    public Donacion() {
+    }
 
     public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) {
         if(donante==null) throw new RuntimeException();
@@ -52,9 +56,6 @@ public class Donacion {
         this.fecha = fecha;
     }
 
-    public LocalDate getFecha() {
-        return this.fecha;
-    }
 
     public UUID getUUID() {
         return uuid;
@@ -76,23 +77,20 @@ public class Donacion {
         return bienes;
     }
 
-    public boolean yaFueSegmentada() {
+    public boolean getFueSegmentada() {
         return fueSegmentada;
     }
 
-    public void marcarSegmentada() {
-        fueSegmentada = true;
+    public LocalDate getFecha() {
+        return this.fecha;
     }
+
 
     public void setUuid(UUID uuid) {
         this.uuid = uuid;
     }
 
-    public void setFueSegmentada(boolean segmentada) {
-        this.fueSegmentada = segmentada;
-    }
-
-    public void setDeposito(Direccion direccionDeposito){
+    public void setDireccionDeposito(Direccion direccionDeposito) {
         this.direccionDeposito = direccionDeposito;
     }
 
@@ -106,6 +104,19 @@ public class Donacion {
 
     public void setBienes(ArrayList<BienDonado> bienes){
         this.bienes = bienes;
+    }
+
+    public void setFueSegmentada(boolean segmentada) {
+        this.fueSegmentada = segmentada;
+    }
+
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
+
+
+    public void marcarSegmentada() {
+        fueSegmentada = true;
     }
 
 }

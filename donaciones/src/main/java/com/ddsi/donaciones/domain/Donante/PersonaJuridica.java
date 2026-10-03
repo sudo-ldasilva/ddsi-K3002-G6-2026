@@ -1,26 +1,31 @@
 package com.ddsi.donaciones.domain.Donante;
 import java.util.ArrayList;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 
 @Entity
+@DiscriminatorValue("Juridica")
 public class PersonaJuridica extends Donante {
+
     @Column
     private String razonSocial;
 
-    @Transient
+    @Enumerated(EnumType.STRING)
     private TipoPersonaJuridica tipo;
 
     @Column
     private String rubro;
 
-    @Transient
+    @OneToMany
+    @JoinColumn(name = "ID_Persona_Juridica")
     private ArrayList<Representante> representantes;
+
+
+    public PersonaJuridica() {
+    }
 
     public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<Representante> representantes, ArrayList<Contacto> mediosDeContacto) {
         if(razonSocial==null) throw new RuntimeException();
@@ -33,21 +38,6 @@ public class PersonaJuridica extends Donante {
         this.representantes = representantes;
     }
 
-    public void setRepresentantes(ArrayList<Representante> representantes) {
-        this.representantes = representantes;
-    }
-
-    public void setRubro(String rubro) {
-        this.rubro = rubro;
-    }
-
-    public void setTipo(TipoPersonaJuridica tipo) {
-        this.tipo = tipo;
-    }
-
-    public void setRazonSocial(String razonSocial) {
-        this.razonSocial = razonSocial;
-    }
 
     public String getRazonSocial() {
         return razonSocial;
@@ -64,6 +54,24 @@ public class PersonaJuridica extends Donante {
     public ArrayList<Representante> getRepresentantes() {
         return representantes;
     }
+
+
+    public void setRazonSocial(String razonSocial) {
+        this.razonSocial = razonSocial;
+    }
+
+    public void setTipo(TipoPersonaJuridica tipo) {
+        this.tipo = tipo;
+    }
+
+    public void setRubro(String rubro) {
+        this.rubro = rubro;
+    }
+
+    public void setRepresentantes(ArrayList<Representante> representantes) {
+        this.representantes = representantes;
+    }
+
 
     public void agregarRepresentante(Representante representante){
         this.representantes.add(representante);

@@ -83,7 +83,7 @@ public class Mapper {
         if(categoria == null) return null;
         return new CategoriaDTO(categoria.getNombre(), categoria.getSubcategorias().stream().
                 map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
-                categoria.esPerecedero(), categoria.esUsable());
+                categoria.getEsPerecedero(), categoria.getEsUsable());
     }
 
     public Categoria toEntity(CategoriaDTO dto) {
@@ -115,7 +115,7 @@ public class Mapper {
         return new DonacionIndependienteDTO(donacionIndependiente.getUUID(),
                 this.toDTO(donacionIndependiente.getSubcategoria()), donacionIndependiente.getDonacion().getDonante().getMail(),
                 donacionIndependiente.getBienes().size(), donacionIndependiente.getEstadoActual().getEstado(),
-                donacionIndependiente.getFecha(), donacionIndependiente.getComprobante(), ni, this.toDTO(donacionIndependiente.getDonacion()));
+                donacionIndependiente.getFechaCreacion(), donacionIndependiente.getComprobante(), ni, this.toDTO(donacionIndependiente.getDonacion()));
     }
 
     //Donante

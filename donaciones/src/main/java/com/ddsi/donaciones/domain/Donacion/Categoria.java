@@ -1,19 +1,20 @@
 package com.ddsi.donaciones.domain.Donacion;
 import java.util.ArrayList;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 @Entity
 @Table
 public class Categoria {
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true)
     private String nombre;
 
-    @Transient
+    @OneToMany(mappedBy = "categoria")
     private ArrayList<Subcategoria> subcategorias;
 
     @Column
@@ -21,6 +22,10 @@ public class Categoria {
 
     @Column
     private boolean esUsable;
+
+
+    public Categoria() {
+    }
 
     public Categoria(String nombre, ArrayList<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
         if(nombre==null) throw new RuntimeException();
@@ -30,32 +35,46 @@ public class Categoria {
         this.esUsable = esUsable;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
+
+    public Long getId() {
+        return id;
     }
 
     public String getNombre() {
         return nombre;
     }
+
     public ArrayList<Subcategoria> getSubcategorias() {
         return subcategorias;
     }
 
-    public boolean esPerecedero() {
+    public boolean getEsPerecedero() {
         return this.esPerecedero;
     }
-    public void setPerecedero(boolean esPerecedero) {
+
+    public boolean getEsUsable() {
+        return this.esUsable;
+    }
+
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setEsPerecedero(boolean esPerecedero) {
         this.esPerecedero = esPerecedero;
     }
 
-    public boolean esUsable() {
-        return this.esUsable;
-    }
-    public void setUsable(boolean esUsable) {
+    public void setEsUsable(boolean esUsable) {
         this.esUsable = esUsable;
     }
 
     public void setSubcategorias(ArrayList<Subcategoria> subcategorias) {
         this.subcategorias = subcategorias;
     }
+
 }

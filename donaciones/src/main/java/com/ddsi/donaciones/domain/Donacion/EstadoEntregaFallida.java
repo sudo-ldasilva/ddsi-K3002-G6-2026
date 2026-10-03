@@ -1,9 +1,21 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
 import java.time.LocalDate;
 
+@Entity
+@DiscriminatorValue("1")
 public class EstadoEntregaFallida extends EstadoDonacion {
+
+    @Column
     private String justificacion;
+
+
+    public EstadoEntregaFallida() {
+    }
 
     public EstadoEntregaFallida(LocalDate fechaInicio, String justificacion) {
         if(justificacion==null) throw new RuntimeException();
@@ -11,7 +23,14 @@ public class EstadoEntregaFallida extends EstadoDonacion {
         this.justificacion = justificacion;
     }
 
+
     public String getJustificacion() {
         return justificacion;
     }
+
+
+    public void setJustificacion(String justificacion) {
+        this.justificacion = justificacion;
+    }
+
 }

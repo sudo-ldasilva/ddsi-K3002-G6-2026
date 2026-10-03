@@ -2,34 +2,47 @@ package com.ddsi.donaciones.domain.Donante;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipoPersona", discriminatorType = DiscriminatorType.STRING)
 @Table
 public abstract class Donante {
+
     @Id
+    protected UUID uuid;
+
+    @Column(unique = true)
     protected String mail;
 
-    @Transient
+    @OneToMany
+    @JoinColumn(name = "ID_Donante")
     protected ArrayList<Contacto> mediosDeContacto;
 
-    @Transient
+    @OneToOne
+    @JoinColumn(name = "ID_Documento")
     protected Documento documento;
+
 
     public Donante() { }
 
     public Donante(String mail, Documento documento, ArrayList<Contacto> mediosDeContacto) {
         if(mail==null) throw new RuntimeException();
         if(documento==null) throw new RuntimeException();
+        this.uuid = UUID.randomUUID();
         this.mail = mail;
         this.documento = documento;
 
         setMediosDeContacto(mediosDeContacto);
+    }
+
+
+    public UUID getId() {
+        return uuid;
     }
 
     public String getMail() {
@@ -40,14 +53,17 @@ public abstract class Donante {
         return mediosDeContacto;
     }
 
-    public void agregarContacto(Contacto contacto) {
-        if (!this.mediosDeContacto.contains(contacto)) {
-            this.mediosDeContacto.add(contacto);
-        }
+    public Documento getDocumento() {
+        return this.documento;
     }
 
-    public void eliminarContacto(Contacto contacto) {
-        this.mediosDeContacto.remove(contacto);
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    public void setMail(String mail) {
+        this.mail = mail;
     }
 
     public void setMediosDeContacto(ArrayList<Contacto> mediosDeContacto) {
@@ -63,8 +79,15 @@ public abstract class Donante {
         this.documento = documento;
     }
 
-    public Documento getDocumento() {
-        return this.documento;
+
+    public void agregarContacto(Contacto contacto) {
+        if (!this.mediosDeContacto.contains(contacto)) {
+            this.mediosDeContacto.add(contacto);
+        }
+    }
+
+    public void eliminarContacto(Contacto contacto) {
+        this.mediosDeContacto.remove(contacto);
     }
 
     public boolean tieneContacto(Contacto contacto) {
@@ -72,4 +95,5 @@ public abstract class Donante {
                 .filter(c -> contacto.getTipoContacto().equalsIgnoreCase(c.getTipoContacto()))
                 .anyMatch(c -> c.getDireccion().equalsIgnoreCase(contacto.getDireccion()));
     }
+
 }

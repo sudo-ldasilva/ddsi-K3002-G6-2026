@@ -24,14 +24,14 @@ public class GestorCategorias {
     }
 
     public CategoriaDTO agregarCategoria(CategoriaDTO categoriaDTO) {
-        if (categoriaRepository.findById(categoriaDTO.getNombre()) != null) throw new CategoriaYaExistenteException();
+        if (categoriaRepository.findByNombre(categoriaDTO.getNombre()) != null) throw new CategoriaYaExistenteException();
         Categoria categoria = mapper.toEntity(categoriaDTO);
         categoriaRepository.save(categoria);
         return mapper.toDTO(categoria);
     }
 
     public Categoria buscarCategoria(String categoriaNombre) {
-        Categoria cat = categoriaRepository.findById(categoriaNombre).orElse(null);
+        Categoria cat = categoriaRepository.findByNombre(categoriaNombre).orElse(null);
         if (cat == null) throw new CategoriaNotFoundException();
         return cat;
     }
@@ -42,7 +42,7 @@ public class GestorCategorias {
 
     public CategoriaDTO eliminarCategoria(String categoriaNombre) {
         CategoriaDTO c = mapper.toDTO(this.buscarCategoria(categoriaNombre));
-        categoriaRepository.deleteById(categoriaNombre);
+        categoriaRepository.deleteByNombre(categoriaNombre);
         return c;
     }
 
@@ -50,8 +50,8 @@ public class GestorCategorias {
         Categoria cat = this.buscarCategoria(categoriaNombre);
 
         cat.setSubcategorias(dto.getSubcategorias().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)));
-        cat.setPerecedero(dto.getEsPerecedero());
-        cat.setUsable(dto.getEsUsable());
+        cat.setEsPerecedero(dto.getEsPerecedero());
+        cat.setEsUsable(dto.getEsUsable());
 
         return dto;
     }

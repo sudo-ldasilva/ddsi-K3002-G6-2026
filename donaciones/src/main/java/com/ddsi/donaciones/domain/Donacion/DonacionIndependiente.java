@@ -4,40 +4,47 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 
 @Entity
 @Table
 public class DonacionIndependiente {
+
     @Id
     private UUID uuid;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Subcategoria")
     private Subcategoria subcategoria;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Necesidad_Individual")
     private NecesidadIndividual necesidad;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Donacion")
     private Donacion donacion;
 
-    @Transient
+    @OneToMany
+    @JoinColumn(name = "ID_Donacion_Independiente")
     private ArrayList<BienDonado> bienes;
 
-    @Transient
+    @OneToMany
+    @JoinColumn(name = "ID_Donacion_Independiente")
     private ArrayList<EstadoDonacion> historialEstados;
 
     @Column
     private LocalDate fechaCreacion;
 
-    @Transient
+    @OneToOne
+    @JoinColumn(name = "ID_Comprobante_Recepcion")
     private ComprobanteRecepcion comprobante;
+
+
+    public DonacionIndependiente() {
+    }
 
     public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) {
         if(subcategoria==null) throw new RuntimeException();
@@ -53,12 +60,9 @@ public class DonacionIndependiente {
         this.historialEstados.add(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDate.now()));
     }
 
+
     public UUID getUUID() {
         return this.uuid;
-    }
-
-    public EstadoDonacion getEstadoActual() {
-        return this.historialEstados.getLast();
     }
 
     public Subcategoria getSubcategoria() {
@@ -77,30 +81,56 @@ public class DonacionIndependiente {
         return bienes;
     }
 
-    public LocalDate getFecha() {return fechaCreacion;}
-
-    public void agregarBien(BienDonado bien){
-        bienes.add(bien);
+    public ArrayList<EstadoDonacion> getHistorialEstados() {
+        return historialEstados;
     }
+
+    public LocalDate getFechaCreacion() {return fechaCreacion;}
+
+    public ComprobanteRecepcion getComprobante() {
+        return this.comprobante;
+    }
+
 
     public void setUuid(UUID uuid) {
         this.uuid = uuid;
+    }
+
+    public void setSubcategoria(Subcategoria subcategoria) {
+        this.subcategoria = subcategoria;
     }
 
     public void setNecesidad(NecesidadIndividual necesidad) {
         this.necesidad = necesidad;
     }
 
-    public void cambiarEstado(EstadoDonacion estado) {
-        historialEstados.add(estado);
+    public void setDonacion(Donacion donacion) {
+        this.donacion = donacion;
     }
 
-    public ComprobanteRecepcion getComprobante() {
-        return this.comprobante;
+    public void setBienes(ArrayList<BienDonado> bienes) {
+        this.bienes = bienes;
+    }
+
+    public void setHistorialEstados(ArrayList<EstadoDonacion> historialEstados) {
+        this.historialEstados = historialEstados;
+    }
+
+    public void setFechaCreacion(LocalDate fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
     }
 
     public void setComprobante(ComprobanteRecepcion comprobante) {
         this.comprobante = comprobante;
+    }
+
+
+    public void agregarBien(BienDonado bien){
+        bienes.add(bien);
+    }
+
+    public void cambiarEstado(EstadoDonacion estado) {
+        historialEstados.add(estado);
     }
 
     public void agregarFotoRecepcion(String foto) {
@@ -113,6 +143,10 @@ public class DonacionIndependiente {
 
     public double volumenTotal() {
         return bienes.stream().mapToDouble(b -> b.volumenTotal()).sum();
+    }
+
+    public EstadoDonacion getEstadoActual() {
+        return this.historialEstados.getLast();
     }
 
 }

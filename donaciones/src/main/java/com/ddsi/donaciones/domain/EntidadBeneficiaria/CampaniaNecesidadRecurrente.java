@@ -1,18 +1,42 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Entity
+@Table
 public class CampaniaNecesidadRecurrente {
+
+    @Id
     private UUID uuid;
+
+    @Enumerated(EnumType.STRING)
     private Periodo periodo;
+
+    @OneToMany(mappedBy = "campaniaRecurrente")
     private ArrayList<CampaniaNecesidadPeriodo> campanias;
+
+    @Column
     private String descripcion;
+
+    @Column
     private boolean activo;
+
+    @OneToMany
+    @JoinColumn(name = "ID_Campania_Necesidad_Recurrente")
     private ArrayList<NecesidadBase> necesidadesBase;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Entidad_Beneficiaria")
     private EntidadBeneficiaria entidadBeneficiaria;
+
+
+    public CampaniaNecesidadRecurrente() {
+    }
 
     public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
         if(periodo==null) throw new RuntimeException();
@@ -29,6 +53,7 @@ public class CampaniaNecesidadRecurrente {
         crearSiguientePeriodoSiEsNecesario();
     }
 
+
     public UUID getUUID() {
         return this.uuid;
     }
@@ -36,20 +61,17 @@ public class CampaniaNecesidadRecurrente {
     public Periodo getPeriodo() {
         return periodo;
     }
-    public void setPeriodo(Periodo periodo) {
-        this.periodo = periodo;
-    }
 
     public ArrayList<CampaniaNecesidadPeriodo> getCampanias() {
         return campanias;
     }
 
-    public Boolean getActivo() {
-        return activo;
-    }
-
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public Boolean getActivo() {
+        return activo;
     }
 
     public ArrayList<NecesidadBase> getNecesidadesBase() {
@@ -60,12 +82,38 @@ public class CampaniaNecesidadRecurrente {
         return entidadBeneficiaria;
     }
 
-    public void agregarCampania(CampaniaNecesidadPeriodo campania) {
-        this.campanias.add(campania);
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
     }
 
-    public void setActivo(Boolean activo) {
+    public void setPeriodo(Periodo periodo) {
+        this.periodo = periodo;
+    }
+
+    public void setCampanias(ArrayList<CampaniaNecesidadPeriodo> campanias) {
+        this.campanias = campanias;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public void setActivo(boolean activo) {
         this.activo = activo;
+    }
+
+    public void setNecesidadesBase(ArrayList<NecesidadBase> necesidadesBase) {
+        this.necesidadesBase = necesidadesBase;
+    }
+
+    public void setEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria) {
+        this.entidadBeneficiaria = entidadBeneficiaria;
+    }
+
+
+    public void agregarCampania(CampaniaNecesidadPeriodo campania) {
+        this.campanias.add(campania);
     }
 
     public void crearSiguientePeriodoSiEsNecesario(){
@@ -100,46 +148,4 @@ public class CampaniaNecesidadRecurrente {
         LocalDate now = LocalDate.now();
         return siguienteFecha.isBefore(now) || siguienteFecha.isEqual(now);
     }
-
-    /*
-    private void asignarFinal(Periodo periodo){
-        switch(periodo){
-            case ANUAL:
-                this.fechaFinal = inicio.plusYears(1);
-                break;
-            case CUATRIMESTRAL:
-                this.fechaFinal = inicio.plusMonths(4);
-                break;
-            case MENSUAL:
-                this.fechaFinal= inicio.plusMonths(1);
-                break;
-            case SEMANAL:
-                this.fechaFinal = inicio.plusWeeks(1);
-                break;
-        }
-    }
-    public void alargarCampaña() {
-        switch (periodo) {
-            case ANUAL:
-                this.fechaFinal = fechaFinal.plusYears(1);
-                break;
-            case CUATRIMESTRAL:
-                this.fechaFinal = fechaFinal.plusMonths(4);
-                break;
-            case MENSUAL:
-                this.fechaFinal = fechaFinal.plusMonths(1);
-                break;
-            case SEMANAL:
-                this.fechaFinal = fechaFinal.plusWeeks(1);
-                break;
-        }
-    }
-    public void resetearCampaña(){
-        for (NecesidadIndividual necesidad : necesidades) {
-            necesidad.reiniciar();
-        }
-        this.inicio = LocalDate.now();
-        asignarFinal(periodo);
-    }
-     */
 }

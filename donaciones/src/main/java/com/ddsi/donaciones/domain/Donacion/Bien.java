@@ -1,15 +1,37 @@
 package com.ddsi.donaciones.domain.Donacion;
 
-import com.ddsi.donaciones.dto.BienDTO;
-import com.ddsi.donaciones.service.GestorCategorias;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
+import jakarta.persistence.*;
 
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipoBien", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorValue("Normal")
+@Table
 public class Bien {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column
     private String descripcion;
+
+    @Column
     private String foto;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Subcategoria")
     private Subcategoria subcategoria;
+
+    @Column
     private double peso;
+
+    @Column
     private double volumen;
+
+
+    public Bien() {
+    }
 
     public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) {
         if(subcategoria==null) throw new RuntimeException();
@@ -23,12 +45,19 @@ public class Bien {
         this.volumen = volumen;
     }
 
+
+    public Long getId() {
+        return id;
+    }
+
     public String getDescripcion() {
         return descripcion;
     }
+
     public String getFoto() {
         return foto;
     }
+
     public Subcategoria getSubcategoria() {
         return subcategoria;
     }
@@ -39,6 +68,31 @@ public class Bien {
 
     public double getVolumen() {
         return volumen;
+    }
+
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public void setFoto(String foto) {
+        this.foto = foto;
+    }
+
+    public void setSubcategoria(Subcategoria subcategoria) {
+        this.subcategoria = subcategoria;
+    }
+
+    public void setPeso(double peso) {
+        this.peso = peso;
+    }
+
+    public void setVolumen(double volumen) {
+        this.volumen = volumen;
     }
 
 }

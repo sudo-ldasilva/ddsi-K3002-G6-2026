@@ -1,10 +1,27 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import jakarta.persistence.*;
+
 import java.util.Objects;
 
+//No puedo ponerle un embedded id directamente, entonces le pongo un id secuencial y la constraint unique
+@Entity
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"direccion", "tipoContacto"})})
 public class Contacto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column
     private String direccion;
+
+    @Column
     private String tipoContacto;
+
+
+    public Contacto() {
+    }
 
     public Contacto(String direccion, String tipoContacto) {
         if(direccion==null) throw new RuntimeException();
@@ -13,12 +30,32 @@ public class Contacto {
         this.tipoContacto = tipoContacto;
     }
 
+
+    public int getId() {
+        return id;
+    }
+
     public String getDireccion() {
         return direccion;
     }
+
     public String getTipoContacto() {
         return tipoContacto;
     }
+
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
+    public void setTipoContacto(String tipoContacto) {
+        this.tipoContacto = tipoContacto;
+    }
+
 
     @Override
     public boolean equals(Object o) {

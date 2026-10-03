@@ -1,14 +1,25 @@
 package com.ddsi.donaciones.domain.Donacion;
 
-import com.ddsi.donaciones.dto.BienDonadoDTO;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
+import jakarta.persistence.*;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-
+@Entity
+@Table
 public class BienDonado {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column
     private int cantidad;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Bien")
     private Bien bien;
+
+
+    public BienDonado() {
+    }
 
     public BienDonado(int cantidad, Bien bien) {
         if(bien==null) throw new RuntimeException();
@@ -17,12 +28,32 @@ public class BienDonado {
         this.bien = bien;
     }
 
+
+    public Long getId() {
+        return id;
+    }
+
     public int getCantidad() {
         return cantidad;
     }
+
     public Bien getBien() {
         return bien;
     }
+
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setCantidad(int cantidad) {
+        this.cantidad = cantidad;
+    }
+
+    public void setBien(Bien bien) {
+        this.bien = bien;
+    }
+
 
     public double pesoTotal() {
         return bien.getPeso() * cantidad;

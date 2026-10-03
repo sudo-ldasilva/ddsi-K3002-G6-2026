@@ -1,18 +1,41 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+@Entity
+@Table
 public class ComprobanteRecepcion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column
     private LocalDate fechaHora;
+
+    @Column
     private String camion;
+
+    @Transient
     private ArrayList<String> fotos;
+
+
+    public ComprobanteRecepcion() {
+    }
 
     public ComprobanteRecepcion(LocalDate fechaHora, String camion) {
         if(fechaHora==null) throw new RuntimeException();
         if(camion==null) throw new RuntimeException();
         this.fechaHora = fechaHora;
         this.camion = camion;
+    }
+
+
+    public Long getId() {
+        return id;
     }
 
     public LocalDate getFechaHora() {
@@ -22,6 +45,28 @@ public class ComprobanteRecepcion {
     public String getCamion() {
         return camion;
     }
+
+    public ArrayList<String> getFotos() {
+        return this.fotos;
+    }
+
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setFechaHora(LocalDate fechaHora) {
+        this.fechaHora = fechaHora;
+    }
+
+    public void setCamion(String camion) {
+        this.camion = camion;
+    }
+
+    public void setFotos(ArrayList<String> fotos) {
+        this.fotos = fotos;
+    }
+
 
     public String toString() {
         return "En el momento " + fechaHora.toString() + " se ha entregado la donación mediante el camión " + camion;
@@ -35,7 +80,4 @@ public class ComprobanteRecepcion {
         fotos.remove(image);
     }
 
-    public ArrayList<String> getFotos() {
-        return this.fotos;
-    }
 }

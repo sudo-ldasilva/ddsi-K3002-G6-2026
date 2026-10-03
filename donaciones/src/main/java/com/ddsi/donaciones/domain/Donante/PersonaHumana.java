@@ -4,38 +4,38 @@ import java.util.ArrayList;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 
 @Entity
+@DiscriminatorValue("Humana")
 public class PersonaHumana extends Donante{
+
     @Column
     private String nombreYApellido;
 
     @Column
     private int edad;
 
-    @Transient
+    @Enumerated(EnumType.STRING)
     private Genero genero;
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "ID_Direccion_Persona_Humana")
     private Direccion direccion;
 
-    @Transient
+    @OneToOne
+    @JoinColumn(name = "ID_Contacto_Predeterminado")
     private Contacto medioPredeterminado;
+
 
     public PersonaHumana() { super(); }
 
     public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) {
         if(nombreYApellido==null) throw new RuntimeException();
         if(edad<=0) throw new RuntimeException();
-        // if(direccion==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
         if(genero==null) throw new RuntimeException();
-        // if(medioPredeterminado==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
         if(medioPredeterminado==null) {
             this.medioPredeterminado = new Contacto(mail, "mail");
         }
@@ -47,24 +47,9 @@ public class PersonaHumana extends Donante{
         this.medioPredeterminado = medioPredeterminado;
     }
 
+
     public String getNombreYApellido() {
         return nombreYApellido;
-    }
-
-    public void setNombreYApellido(String nombreYApellido) {
-        this.nombreYApellido = nombreYApellido;
-    }
-
-    public void setEdad(int edad) {
-        this.edad = edad;
-    }
-
-    public void setGenero(Genero genero) {
-        this.genero = genero;
-    }
-
-    public void setDireccion(Direccion direccion) {
-        this.direccion = direccion;
     }
 
     public int getEdad() {
@@ -83,6 +68,23 @@ public class PersonaHumana extends Donante{
         return medioPredeterminado;
     }
 
+
+    public void setNombreYApellido(String nombreYApellido) {
+        this.nombreYApellido = nombreYApellido;
+    }
+
+    public void setEdad(int edad) {
+        this.edad = edad;
+    }
+
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
+    public void setDireccion(Direccion direccion) {
+        this.direccion = direccion;
+    }
+
     public void setMedioPredeterminado(Contacto medioPredeterminado) {
         if (!this.getMediosDeContacto().contains(medioPredeterminado)){
             throw new RuntimeException(); //El medio de contacto no esta definido (usar codificacion o booleano, no devolver mensaje de error)
@@ -96,4 +98,5 @@ public class PersonaHumana extends Donante{
         }
         this.medioPredeterminado = medioPredeterminado;
     }
+
 }

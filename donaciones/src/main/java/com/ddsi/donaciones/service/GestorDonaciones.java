@@ -79,7 +79,7 @@ public class GestorDonaciones {
         }
 
         donacion.setBienes(bienesListitos);
-        donacion.setDeposito(dto.getDireccionDeposito());
+        donacion.setDireccionDeposito(dto.getDireccionDeposito());
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
         donacion.setFueSegmentada(dto.yaFueSegmentada());
@@ -140,7 +140,7 @@ public class GestorDonaciones {
     public ArrayList<DonacionIndependienteDTO> segmentarDonaciones() {
         ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
         // TODO SQL Magic needed here please
-        donacionRepository.findAll().stream().filter(d->!d.yaFueSegmentada()).forEach(d -> {
+        donacionRepository.findAll().stream().filter(d->!d.getFueSegmentada()).forEach(d -> {
                 ArrayList<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
                 donacionesCreadas.addAll(dis);
         });
@@ -165,8 +165,8 @@ public class GestorDonaciones {
                 .filter(
                         d -> d.getSubcategoria().equals(sc)
                         && (
-                            !sc.getCategoria().esPerecedero()
-                            || !d.getSubcategoria().getCategoria().esPerecedero()
+                            !sc.getCategoria().getEsPerecedero()
+                            || !d.getSubcategoria().getCategoria().getEsPerecedero()
                             || ((BienPerecedero) d.getBienes().get(0).getBien()).getFechaVencimiento().equals(((BienPerecedero) bien.getBien()).getFechaVencimiento())
                         )
                 )
@@ -226,7 +226,7 @@ public class GestorDonaciones {
             .stream()
             .filter(d ->
                 d.getEstadoActual().getEstado() == EstadoDeDonacion.EN_DEPOSITO
-                && d.getSubcategoria().getCategoria().esPerecedero()
+                && d.getSubcategoria().getCategoria().getEsPerecedero()
                 && ((BienPerecedero) d.getBienes().get(0).getBien()).estaVencido()
             )
             .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));

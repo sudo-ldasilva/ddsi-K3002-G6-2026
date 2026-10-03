@@ -1,14 +1,36 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"nombre", "ID_Pais"})})
 public class Provincia{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column
     private String nombre;
+
+    @ManyToOne
+    @JoinColumn(name = "ID_Pais")
     private Pais pais;
+
+
+    public Provincia() {
+    }
 
     public Provincia(String nombre, Pais pais) {
         if(nombre==null) throw new RuntimeException();
         if(pais==null) throw new RuntimeException();
         this.nombre = nombre;
         this.pais = pais;
+    }
+
+
+    public Long getId() {
+        return id;
     }
 
     public String getNombre(){
@@ -18,6 +40,20 @@ public class Provincia{
     public Pais getPais(){
         return this.pais;
     }
+
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setPais(Pais pais) {
+        this.pais = pais;
+    }
+
 
     public String ubicacionCompleta(){
         return this.nombre + ", " + this.pais.getNombre();
