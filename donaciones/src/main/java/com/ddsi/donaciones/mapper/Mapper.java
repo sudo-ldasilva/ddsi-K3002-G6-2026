@@ -207,12 +207,12 @@ public class Mapper {
     // Subcategoria
     public SubcategoriaDTO toDTO(Subcategoria subcategoria) {
         if(subcategoria == null) return null;
-        return new SubcategoriaDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getId());
+        return new SubcategoriaDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getNombre());
     }
 
     public Subcategoria toEntity(SubcategoriaDTO dto) {
         if(dto == null) return null;
-        Categoria cat = categoriaRepository.findById(dto.getCategoria()).orElse(null);
+        Categoria cat = categoriaRepository.findByNombre(dto.getCategoria()).orElse(null);
         if (cat == null) {
             throw new CategoriaNotFoundException();
         }

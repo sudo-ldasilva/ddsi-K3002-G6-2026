@@ -3,9 +3,9 @@ package com.ddsi.donaciones.dto;
 public class SubcategoriaDTO {
     public String nombre;
     public String unidadDeConteo;
-    public Long categoria;
+    public String categoria;
 
-    public SubcategoriaDTO(String nombre, String unidadDeConteo, Long categoria) {
+    public SubcategoriaDTO(String nombre, String unidadDeConteo, String categoria) {
         this.nombre = nombre;
         this.unidadDeConteo = unidadDeConteo;
         this.categoria = categoria;
@@ -18,7 +18,7 @@ public class SubcategoriaDTO {
         return unidadDeConteo;
     }
 
-    public Long getCategoria() {
+    public String getCategoria() {
         return categoria;
     }
 }
