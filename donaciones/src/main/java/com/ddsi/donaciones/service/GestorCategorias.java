@@ -24,7 +24,7 @@ public class GestorCategorias {
     }
 
     public CategoriaDTO agregarCategoria(CategoriaDTO categoriaDTO) {
-        if (categoriaRepository.findByNombre(categoriaDTO.getNombre()) != null) throw new CategoriaYaExistenteException();
+        if (categoriaRepository.findByNombre(categoriaDTO.getNombre()).isPresent()) throw new CategoriaYaExistenteException();
         Categoria categoria = mapper.toEntity(categoriaDTO);
         categoriaRepository.save(categoria);
         return mapper.toDTO(categoria);
