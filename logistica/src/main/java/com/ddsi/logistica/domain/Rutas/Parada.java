@@ -33,6 +33,8 @@ public class Parada {
     @Transient
     private Ruta ruta;
 
+    public Parada() { }
+
     public Parada(int nroOrden, ArrayList<Entrega> entregas, Direccion direccion, Ruta ruta) {
         this.uuid = UUID.randomUUID();
         this.nroOrden = nroOrden;

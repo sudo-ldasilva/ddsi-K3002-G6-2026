@@ -10,17 +10,23 @@ import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
+import com.ddsi.logistica.mapper.Mapper;
 
 @Service
 public class OptimizadorRutaService {
 
+    private final Mapper mapper;
     private final RestClient restClient;
 
     public OptimizadorRutaService() {
         this.restClient = RestClient.builder().baseUrl("https://valhalla1.openstreetmap.de/").build();
+        this.mapper = new Mapper();
     }
 
     public ArrayList<Direccion> ordenOptimo(Direccion base, ArrayList<Direccion> destinos){
+        if (base == null) throw new RuntimeException();
+        if (destinos.contains(null)) throw new RuntimeException();
+
         ArrayList<Direccion> direcciones = new ArrayList<>();
         direcciones.add(base);
         direcciones.addAll(destinos);
@@ -46,7 +52,7 @@ public class OptimizadorRutaService {
         if (direcciones.size() <= 2) return direcciones;
 
         ValhallaRequest request = new ValhallaRequest(direcciones.stream()
-                                                                 .map(d->d.toDTO())
+                                                                 .map(d -> this.mapper.toDTO(d))
                                                                  .collect(Collectors.toCollection(ArrayList::new)),
                                                       "auto");
 

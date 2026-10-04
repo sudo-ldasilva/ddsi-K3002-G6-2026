@@ -5,15 +5,20 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+
 import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.Transient;
 
 @Document(collection = "notificaciones")
 public class Notificacion {
     @Id
     private UUID uuid;
 
-    @Transient
+    @Enumerated(EnumType.STRING)
+    @Column
     private TipoNotificacion tipoNotificacion;
 
     private ArrayList<UUID> donacionesIndependientes;

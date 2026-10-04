@@ -3,6 +3,8 @@ package com.ddsi.logistica.mapper;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
+import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.dto.*;
 
 import org.springframework.stereotype.Service;
@@ -68,4 +70,41 @@ public class Mapper {
     //     if(dto == null) return null;
     //     return new Entrega();
     // }
+
+    // DonacionIndependiente
+    public DonacionIndependienteDTO toDTO(DonacionIndependiente e) {
+        return new DonacionIndependienteDTO(
+            e.getUUID(),
+            e.getPeso(),
+            e.getVolumen(),
+            e.getUuidEntidad(),
+            e.getRazonSocial(),
+            e.getDireccionEntidad(),
+            e.getDireccionDeposito()
+        );
+    }
+
+    public DonacionIndependiente toEntity(DonacionIndependienteDTO dto) {
+        if(dto == null) return null;
+        return new DonacionIndependiente(
+            dto.getPeso(),
+            dto.getVolumen(),
+            dto.getUuidEntidad(),
+            dto.getRazonSocial(),
+            dto.getDireccionEntidad(),
+            dto.getDireccionDeposito()
+        );
+    }
+
+    // Direccion
+    public DireccionDTO toDTO(Direccion e) {
+        return new DireccionDTO(e.getLatitud(), e.getLongitud());
+    }
+
+    // public Direccion toEntity(DireccionDTO dto) {
+    //     if(dto == null) return null;
+    //     return new Direccion(
+    //     );
+    // }
+
 }

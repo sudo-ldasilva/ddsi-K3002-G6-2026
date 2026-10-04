@@ -24,6 +24,8 @@ public class Ruta {
     @Transient
     private Camion camion;
 
+    public Ruta() { }
+
     public Ruta(ArrayList<Parada> paradas, Camion camion) {
         this.uuid = UUID.randomUUID();
         this.paradas = paradas;
@@ -46,9 +48,6 @@ public class Ruta {
         return paradas.getFirst().getEntregas().getFirst().getDireccionDeposito();
     }
     public String crearMapa(ArmadoDeMapaStrategy algoritmo) {
-        for (Parada p : paradas) {
-            System.out.println("Parada: " + p.getDireccion().getDireccion());
-        }
         ArrayList<String> direcciones = paradas.stream()
                 .map(Parada::getDireccion)
                 .map(Direccion::getDireccion)

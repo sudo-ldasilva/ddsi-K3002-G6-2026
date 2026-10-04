@@ -1,0 +1,73 @@
+package com.ddsi.logistica.middlewares;
+
+import java.time.LocalDateTime;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.ddsi.logistica.errors.*;
+import com.ddsi.logistica.dto.ErrorResponse;
+
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
+@RestControllerAdvice
+public class ErrorHandler {
+
+    @ExceptionHandler(CamionNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Camion no encontrado")
+    public ResponseEntity<ErrorResponse> handleCamionNotFoundException(CamionNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(EntregaNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Entrega no encontrado")
+    public ResponseEntity<ErrorResponse> handleEntregaNotFoundException(EntregaNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(RutaNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Ruta no encontrado")
+    public ResponseEntity<ErrorResponse> handleRutaNotFoundException(RutaNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(NoHayCamionesQuePuedanLlevarLasDonaciones.class)
+    @ApiResponse(responseCode = "424", description = "No hay camiones que puedan llevar las donaciones")
+    public ResponseEntity<ErrorResponse> handleNoHayCamionesQuePuedanLlevarLasDonaciones(NoHayCamionesQuePuedanLlevarLasDonaciones e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+}

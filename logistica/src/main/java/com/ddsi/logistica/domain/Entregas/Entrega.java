@@ -7,6 +7,8 @@ import com.ddsi.logistica.domain.Rutas.Parada;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -17,15 +19,18 @@ public class Entrega {
     @Id
     private UUID uuid;
 
+    // TODO No se persiste, tira null
     @Transient
     private ArrayList<DonacionIndependiente> donaciones;
 
     @Column
     private String razonSocial;
 
+    // TODO No se persiste, tira null
     @Transient
     private Direccion direccionEntidad;
 
+    // TODO No se persiste, tira null
     @Transient
     private Direccion direccionDeposito;
 
@@ -38,11 +43,14 @@ public class Entrega {
     @Column
     private String fotoConfirmacion;
 
-    @Transient
+    @Enumerated(EnumType.STRING)
+    @Column
     private Estado estado;
 
     @Transient
     private Parada parada;
+
+    public Entrega() { }
 
     public Entrega(ArrayList<DonacionIndependiente> donaciones, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen) {
         this.uuid = UUID.randomUUID();

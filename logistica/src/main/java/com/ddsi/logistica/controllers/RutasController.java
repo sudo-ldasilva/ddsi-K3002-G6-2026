@@ -17,9 +17,9 @@ import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.RutaDTO;
+import com.ddsi.logistica.dto.DonacionIndependienteDTO;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.service.GestorRuta;
-
 
 @RestController
 @RequestMapping("/rutas")
@@ -28,24 +28,19 @@ public class RutasController {
     @Autowired
     private GestorRuta gestorRuta;
 
-    // TODO Moverlo al gestor
+    // TODO Moverlo al gestor, no corresponde al controller
     @Autowired
     private Mapper mapper;
 
     @PostMapping
-    public ResponseEntity<ArrayList<RutaDTO>> generarRutas(@RequestBody ArrayList<DonacionIndependiente> donaciones) {
-        try {
-            ArrayList<Ruta> rutas = gestorRuta.crearRutas(donaciones);
+    public ResponseEntity<ArrayList<RutaDTO>> generarRutas(@RequestBody ArrayList<DonacionIndependienteDTO> donacionesDTO) {
+        ArrayList<DonacionIndependiente> donaciones = donacionesDTO.stream().map(d -> mapper.toEntity(d)).collect(Collectors.toCollection(ArrayList::new));
 
-            // TODO Necesitamos un mapper para esto
-            ArrayList<RutaDTO> rutasDTO = rutas.stream()
-                                               .map(r -> mapper.toDTO(r))
-                                               .collect(Collectors.toCollection(ArrayList::new));
-            return ResponseEntity.status(201).body(rutasDTO);
-        } catch (Exception e) {
-            // e.printStackTrace();
-            return ResponseEntity.status(424).body(null); // No hay camiones que puedan llevar las donaciones
-        }
+        ArrayList<Ruta> rutas = gestorRuta.crearRutas(donaciones);
+        ArrayList<RutaDTO> rutasDTO = rutas.stream()
+                                           .map(r -> mapper.toDTO(r))
+                                           .collect(Collectors.toCollection(ArrayList::new));
+        return ResponseEntity.status(201).body(rutasDTO);
     }
 
     @GetMapping("/{uuid}/mapa")

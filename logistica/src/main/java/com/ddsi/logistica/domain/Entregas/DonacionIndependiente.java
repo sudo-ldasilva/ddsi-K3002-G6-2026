@@ -13,12 +13,12 @@ public class DonacionIndependiente {
 
     public DonacionIndependiente() { }
 
-    public DonacionIndependiente(UUID uuid, float peso, float volumen, UUID uuidEntidad, String entidad, Direccion direccionEntidad, Direccion direccionDeposito) {
-        this.uuid = uuid;
+    public DonacionIndependiente(float peso, float volumen, UUID uuidEntidad, String razonSocialEntidad, Direccion direccionEntidad, Direccion direccionDeposito) {
+        this.uuid = UUID.randomUUID();
         this.peso = peso;
         this.volumen = volumen;
         this.uuidEntidad = uuidEntidad;
-        this.razonSocial = entidad;
+        this.razonSocial = razonSocialEntidad;
         this.direccionEntidad = direccionEntidad;
         this.direccionDeposito = direccionDeposito;
     }

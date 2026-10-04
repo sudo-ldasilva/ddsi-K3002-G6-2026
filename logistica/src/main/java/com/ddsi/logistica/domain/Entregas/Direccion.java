@@ -1,7 +1,5 @@
 package com.ddsi.logistica.domain.Entregas;
 
-import com.ddsi.logistica.dto.DireccionDTO;
-
 public class Direccion {
     private String direccion;
     private String ciudad;
@@ -65,9 +63,5 @@ public class Direccion {
 
     public String getDireccionCompleta() {
         return (direccion + ", " + ciudad + ", " + pais);
-    }
-
-    public DireccionDTO toDTO(){
-        return new DireccionDTO(this.latitud, this.longitud);
     }
 }

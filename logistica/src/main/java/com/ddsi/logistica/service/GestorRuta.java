@@ -2,7 +2,11 @@ package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.repository.CamionRepository;
+import com.ddsi.logistica.repository.EntregaRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
+import com.ddsi.logistica.repository.ParadaRepository;
+import com.ddsi.logistica.repository.RutaRepository;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
@@ -10,62 +14,57 @@ import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.domain.Notificacion.TipoNotificacion;
+import com.ddsi.logistica.errors.*;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GestorRuta {
-    private ArrayList<Ruta> rutas; // TODO Cambiar por Repository
-    private ArrayList<Camion> camiones; // TODO Cambiar por Repository
-    private ArrayList<Entrega> entregas; // TODO Cambiar por Repository
 
-    @Autowired
+    private CamionRepository camionRepository;
+    private EntregaRepository entregaRepository;
+    private ParadaRepository paradaRepository;
     private NotificacionesRepository notificacionesRepository;
+    private RutaRepository rutaRepository;
 
-    public GestorRuta(NotificacionesRepository notificacionesRepository) {
-        this.rutas = new ArrayList<>();
-        this.camiones = new ArrayList<>();
-        this.entregas= new ArrayList<>();
+    public GestorRuta(CamionRepository camionRepository, EntregaRepository entregaRepository, ParadaRepository paradaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
+        this.camionRepository = camionRepository;
+        this.entregaRepository = entregaRepository;
+        this.paradaRepository = paradaRepository;
         this.notificacionesRepository = notificacionesRepository;
+        this.rutaRepository = rutaRepository;
     }
 
-    public Entrega buscarEntrega(UUID uuid) {
-        return entregas.stream()
-                       .filter(c -> c.getUUID().equals(uuid))
-                       .findAny()
-                       .orElse(null);
+    public Entrega buscarEntrega(UUID uuid) throws EntregaNotFoundException {
+        return entregaRepository.findById(uuid).orElseThrow(() -> new EntregaNotFoundException());
     }
 
     public ArrayList<Camion> getCamiones() {
-        return camiones;
+        return new ArrayList<>(camionRepository.findAll());
     }
 
     public void agregarCamion(Camion camion) {
-        camiones.add(camion);
+        camionRepository.save(camion);
     }
 
-    public Camion buscarCamion(String patente) {
-        return camiones.stream()
-                       .filter(c -> c.getPatente().equals(patente))
-                       .findAny()
-                       .orElse(null);
+    public Camion buscarCamion(String patente) throws CamionNotFoundException {
+        return camionRepository.findById(patente).orElseThrow(() -> new CamionNotFoundException());
     }
 
-    public Camion eliminarCamion(String patente) {
+    public Camion eliminarCamion(String patente) throws CamionNotFoundException {
         Camion camion = this.buscarCamion(patente);
-        if (camion != null) camiones.remove(camion);
+        camionRepository.deleteById(patente);
         return camion;
     }
 
-    public ArrayList<Ruta> crearRutas(ArrayList<DonacionIndependiente> donaciones) throws Exception {
-        ArrayList<Camion> camionesDisponibles = camiones.stream()
-                                                        .filter(c -> c.getDisponible())
-                                                        .collect(Collectors.toCollection(ArrayList::new));
+    public ArrayList<Ruta> crearRutas(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
+        ArrayList<Camion> camionesDisponibles = camionRepository.findAll().stream()
+                                                                          .filter(c -> c.getDisponible())
+                                                                          .collect(Collectors.toCollection(ArrayList::new));
 
 
         GeolocalizadorService geolocalizador = new GeolocalizadorService();
@@ -81,29 +80,27 @@ public class GestorRuta {
         );
 
         ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
-        this.entregas.addAll(entregas);
+        entregaRepository.saveAll(entregas);
 
         CalculoDeRutaAleatoria algoritmo = new CalculoDeRutaAleatoria();
         ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(obtenerEntregasPendientes(), camionesDisponibles);
 
-        rutas.addAll(rutasNuevas);
+        // Persiste paradas
+        rutasNuevas.stream().forEach(r -> paradaRepository.saveAll(r.getParadas()));
+
+        rutaRepository.saveAll(rutasNuevas);
         return rutasNuevas;
     }
 
     public ArrayList<Entrega> obtenerEntregasPendientes() {
-        return entregas.stream()
-                       .filter(e -> e.getEstado().equals(Estado.PENDIENTE))
-                       .collect(Collectors.toCollection(ArrayList::new));
+        return entregaRepository.findAllByEstado(Estado.PENDIENTE);
     }
 
-    public Ruta buscarRuta(UUID uuid) {
-        return rutas.stream()
-                    .filter(r -> r.getUUID().equals(uuid))
-                    .findAny()
-                    .orElse(null);
+    public Ruta buscarRuta(UUID uuid) throws RutaNotFoundException {
+        return rutaRepository.findById(uuid).orElseThrow(() -> new RutaNotFoundException());
     }
 
-    private ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) throws Exception {
+    private ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
         HashMap<Direccion, ArrayList<DonacionIndependiente>> grupos = new HashMap<>();
         ArrayList<Entrega> entregas = new ArrayList<>();
 
@@ -146,13 +143,13 @@ public class GestorRuta {
         return entregas;
     }
 
-    private ArrayList<ArrayList<DonacionIndependiente>> separarEntrega(ArrayList<DonacionIndependiente> donaciones) throws Exception{
+    private ArrayList<ArrayList<DonacionIndependiente>> separarEntrega(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
         ArrayList<ArrayList<DonacionIndependiente>> listasDonaciones = new ArrayList<>(); //Lista con las listas de donaciones que forman parte de cada entrega
         listasDonaciones.add(donaciones);
 
         while (listasDonaciones.stream().anyMatch(ld -> !this.entraEnAlgunCamion(ld))) { //Mientras haya listas de donaciones que no entren en un camion, las divide en dos (solo las que no pueden entrar en un camion)
             if (listasDonaciones.size() == donaciones.size()) { // En caso que ninguna donación entre en ningún camión
-                throw new Exception(); // "No hay camiones que puedan llevar las donaciones"
+                throw new NoHayCamionesQuePuedanLlevarLasDonaciones(); // "No hay camiones que puedan llevar las donaciones"
             }
 
             ArrayList<ArrayList<DonacionIndependiente>> entran = listasDonaciones.stream()
@@ -182,7 +179,7 @@ public class GestorRuta {
         double pesoTotal = donaciones.stream().mapToDouble(DonacionIndependiente::getPeso).sum();
         double volumenTotal = donaciones.stream().mapToDouble(DonacionIndependiente::getVolumen).sum();
 
-        for (Camion camion : camiones) {
+        for (Camion camion : camionRepository.findAll()) {
             if (camion.soportaEntrega(pesoTotal, volumenTotal)) {
                 return true;
             }

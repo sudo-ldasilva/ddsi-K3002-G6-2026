@@ -1,10 +1,26 @@
 package com.ddsi.logistica.domain.Camion;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table
 public class Camion {
+    @Id
     private String patente;
+
+    @Column
     private float capacidadVolumen;
+
+    @Column
     private float capacidadCarga;
+
+    @Column
     private float altura;
+
+    @Column
     private boolean disponible;
 
     public Camion() { }

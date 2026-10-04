@@ -24,7 +24,7 @@ import com.ddsi.logistica.service.GestorRuta;
 
 public class NotificacionController {
 
-    // TODO Moverlo al gestor
+    // TODO Moverlo al gestor, no corresponde al controller
     @Autowired
     private Mapper mapper;
 

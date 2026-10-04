@@ -27,7 +27,6 @@ class LogisticaApplicationTests {
         "Argentina"
     );
     DonacionIndependiente donacion1 = new DonacionIndependiente(
-        UUID.randomUUID(),
         125,
         50,
         UUID.randomUUID(),
@@ -40,7 +39,6 @@ class LogisticaApplicationTests {
         deposito
     );
     DonacionIndependiente donacion2 = new DonacionIndependiente(
-        UUID.randomUUID(),
         125,
         5,
         UUID.randomUUID(),
@@ -53,7 +51,6 @@ class LogisticaApplicationTests {
         deposito
     );
     DonacionIndependiente donacion3 = new DonacionIndependiente(
-        UUID.randomUUID(),
         125,
         50,
         UUID.randomUUID(),
