@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ public class BienPerecedero extends Bien {
     }
 
     public BienPerecedero(String descripcion, String foto, Subcategoria subcategoria, LocalDate fechaVencimiento, double peso, double volumen) {
-        if(!subcategoria.getCategoria().getEsPerecedero()) throw new RuntimeException();
+        if(!subcategoria.getCategoria().getEsPerecedero()) throw new UnprocessableEntityException();
         super(descripcion, foto, subcategoria, peso, volumen);
         this.fechaVencimiento = fechaVencimiento;
     }

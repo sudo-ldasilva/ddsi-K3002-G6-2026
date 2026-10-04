@@ -1,8 +1,10 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +17,7 @@ public class ComprobanteRecepcion {
     private Long id;
 
     @Column
-    private LocalDate fechaHora;
+    private LocalDateTime fechaHora;
 
     @Column
     private String camion;
@@ -27,9 +29,9 @@ public class ComprobanteRecepcion {
     public ComprobanteRecepcion() {
     }
 
-    public ComprobanteRecepcion(LocalDate fechaHora, String camion) {
-        if(fechaHora==null) throw new RuntimeException();
-        if(camion==null) throw new RuntimeException();
+    public ComprobanteRecepcion(LocalDateTime fechaHora, String camion) {
+        if(fechaHora==null) throw new UnprocessableEntityException();
+        if(camion==null) throw new UnprocessableEntityException();
         this.fechaHora = fechaHora;
         this.camion = camion;
     }
@@ -39,7 +41,7 @@ public class ComprobanteRecepcion {
         return id;
     }
 
-    public LocalDate getFechaHora() {
+    public LocalDateTime getFechaHora() {
         return fechaHora;
     }
 
@@ -56,7 +58,7 @@ public class ComprobanteRecepcion {
         this.id = id;
     }
 
-    public void setFechaHora(LocalDate fechaHora) {
+    public void setFechaHora(LocalDateTime fechaHora) {
         this.fechaHora = fechaHora;
     }
 

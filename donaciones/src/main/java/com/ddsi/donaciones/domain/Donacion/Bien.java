@@ -1,10 +1,11 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipoBien", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "tipoBien", discriminatorType = DiscriminatorType.STRING, length = 15)
 @DiscriminatorValue("Normal")
 @Table
 public class Bien {
@@ -13,7 +14,7 @@ public class Bien {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(length = 50)
     private String descripcion;
 
     @Column
@@ -34,10 +35,10 @@ public class Bien {
     }
 
     public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) {
-        if(subcategoria==null) throw new RuntimeException();
-        if(descripcion==null) throw new RuntimeException();
-        if(peso<=0) throw new RuntimeException();
-        if(volumen<=0) throw new RuntimeException();
+        if(subcategoria==null) throw new UnprocessableEntityException();
+        if(descripcion==null) throw new UnprocessableEntityException();
+        if(peso<=0) throw new UnprocessableEntityException();
+        if(volumen<=0) throw new UnprocessableEntityException();
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;

@@ -1,8 +1,9 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -19,15 +20,15 @@ public class EstadoDonacion {
     protected EstadoDeDonacion estado;
 
     @Column
-    protected LocalDate fechaInicio ;
+    protected LocalDateTime fechaInicio ;
 
 
     public EstadoDonacion() {
     }
 
-    public EstadoDonacion(EstadoDeDonacion estado, LocalDate fechaInicio) {
-        if(estado==null) throw new RuntimeException();
-        if(fechaInicio==null) throw new RuntimeException();
+    public EstadoDonacion(EstadoDeDonacion estado, LocalDateTime fechaInicio) {
+        if(estado==null) throw new UnprocessableEntityException();
+        if(fechaInicio==null) throw new UnprocessableEntityException();
         this.estado = estado;
         this.fechaInicio = fechaInicio;
     }
@@ -41,7 +42,7 @@ public class EstadoDonacion {
         return estado;
     }
 
-    public LocalDate getFechaInicio() {
+    public LocalDateTime getFechaInicio() {
         return fechaInicio;
     }
 
@@ -54,7 +55,7 @@ public class EstadoDonacion {
         this.estado = estado;
     }
 
-    public void setFechaInicio(LocalDate fechaInicio) {
+    public void setFechaInicio(LocalDateTime fechaInicio) {
         this.fechaInicio = fechaInicio;
     }
 

@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -23,8 +24,8 @@ public class NecesidadBase {
     }
 
     public NecesidadBase(Subcategoria subcategoria, int cantidadNecesaria) {
-        if(subcategoria==null) throw new RuntimeException();
-        if(cantidadNecesaria<=0) throw new RuntimeException();
+        if(subcategoria==null) throw new UnprocessableEntityException();
+        if(cantidadNecesaria<=0) throw new UnprocessableEntityException();
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
     }

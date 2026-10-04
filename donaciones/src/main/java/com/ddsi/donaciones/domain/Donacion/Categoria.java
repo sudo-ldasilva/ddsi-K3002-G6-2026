@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -12,10 +13,10 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+    @Column(unique = true, length = 20)
     private String nombre;
 
-    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Subcategoria> subcategorias = new ArrayList<>();
 
     @Column
@@ -29,7 +30,7 @@ public class Categoria {
     }
 
     public Categoria(String nombre, List<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
-        if(nombre==null) throw new RuntimeException();
+        if(nombre==null) throw new UnprocessableEntityException();
         this.nombre = nombre;
         this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;

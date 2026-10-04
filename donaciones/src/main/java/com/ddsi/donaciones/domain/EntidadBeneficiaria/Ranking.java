@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ public class Ranking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(length=30)
     private String algoritmo;
 
     @ManyToMany
@@ -24,7 +25,7 @@ public class Ranking {
     }
 
     public Ranking(String algoritmo, List<CampaniaNecesidad> campanias) {
-        if (algoritmo==null || campanias==null) throw new RuntimeException();
+        if (algoritmo==null || campanias==null) throw new UnprocessableEntityException();
         this.algoritmo = algoritmo;
         this.campanias = campanias;
     }

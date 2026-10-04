@@ -1,10 +1,12 @@
 package com.ddsi.donaciones.domain.Donacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
@@ -49,8 +51,8 @@ public class DonacionIndependiente {
     }
 
     public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) {
-        if(subcategoria==null) throw new RuntimeException();
-        if(donacion==null) throw new RuntimeException();
+        if(subcategoria==null) throw new UnprocessableEntityException();
+        if(donacion==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.necesidad = necesidad;
@@ -59,7 +61,7 @@ public class DonacionIndependiente {
         this.fechaCreacion = LocalDate.now();
 
         this.historialEstados = new ArrayList<>();
-        this.historialEstados.add(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDate.now()));
+        this.historialEstados.add(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDateTime.now()));
     }
 
 

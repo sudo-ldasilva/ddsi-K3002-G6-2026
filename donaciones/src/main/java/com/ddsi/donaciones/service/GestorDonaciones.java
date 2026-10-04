@@ -1,10 +1,7 @@
 package com.ddsi.donaciones.service;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donacion.Donacion;
@@ -65,7 +62,7 @@ public class GestorDonaciones {
     }
 
     //GET
-    public ArrayList<DonacionDTO> getDonaciones() {
+    public List<DonacionDTO> getDonaciones() {
         return donacionRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -93,12 +90,12 @@ public class GestorDonaciones {
         return d;
     }
 
-    public ArrayList<DonacionIndependienteDTO> getDonacionesIndependientes() {
+    public List<DonacionIndependienteDTO> getDonacionesIndependientes() {
         return donacionIndependienteRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public ArrayList<DonacionesPorMailDTO> getDonacionesIndependientesPorMail() {
-        ArrayList<DonacionIndependienteDTO> donaciones = this.getDonacionesIndependientes();
+    public List<DonacionesPorMailDTO> getDonacionesIndependientesPorMail() {
+        List<DonacionIndependienteDTO> donaciones = this.getDonacionesIndependientes();
 
         Map<String, ArrayList<DonacionIndependienteDTO>> agrupadas = donaciones.stream()
                 .collect(Collectors.groupingBy(
@@ -106,14 +103,12 @@ public class GestorDonaciones {
                         Collectors.toCollection(ArrayList::new)
                 ));
 
-        ArrayList<DonacionesPorMailDTO> resultado = agrupadas.entrySet().stream()
+        return agrupadas.entrySet().stream()
                 .map(entry -> new DonacionesPorMailDTO(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toCollection(ArrayList::new));
-
-        return resultado;
     }
 
-    public ArrayList<Donacion> getDonacionesByDonante(Donante donante) {
+    public List<Donacion> getDonacionesByDonante(Donante donante) {
         // TODO Fix
         // return donacionRepository.findAllByDonante(donante.getMail());
         return null;
@@ -124,11 +119,11 @@ public class GestorDonaciones {
     }
 
     public DonacionIndependiente obtenerDonacionIndependienteByUUID(UUID uuid) {
-        return donacionIndependienteRepository.findById(uuid).orElseThrow(() -> new DonacionIndependienteNotFoundException());
+        return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
     }
 
     public Donacion obtenerDonacionByUUID(UUID uuid) {
-        return donacionRepository.findById(uuid).orElseThrow(() -> new DonacionNotFoundException());
+        return donacionRepository.findById(uuid).orElseThrow(DonacionNotFoundException::new);
     }
 
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid ,ComprobanteRecepcion comprobanteRecepcion) {
@@ -137,26 +132,25 @@ public class GestorDonaciones {
         return mapper.toDTO(donacion);
     }
 
-    public ArrayList<DonacionIndependienteDTO> segmentarDonaciones() {
+    public List<DonacionIndependienteDTO> segmentarDonaciones() {
         ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
         // TODO SQL Magic needed here please
         donacionRepository.findAll().stream().filter(d->!d.getFueSegmentada()).forEach(d -> {
-                ArrayList<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
+                List<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
                 donacionesCreadas.addAll(dis);
         });
         donacionesCreadas.forEach(donacionIndependienteRepository::save);
         return donacionesCreadas.stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public ArrayList<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) {
+    public List<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) {
         ArrayList<DonacionIndependiente> donacionesInd = new ArrayList<>();
 
         for (BienDonado bien : donacion.getBienes()) {//para vencidos
-            if (bien.getBien() instanceof BienPerecedero bienPerecedero) {
-                if (bienPerecedero.estaVencido()) {
+            if (bien.getBien() instanceof BienPerecedero bienPerecedero && bienPerecedero.estaVencido()) {
                     continue;
-                }
             }
+
             Subcategoria sc = bien.getBien().getSubcategoria();
 
             DonacionIndependiente donacionInd =
@@ -167,7 +161,7 @@ public class GestorDonaciones {
                         && (
                             !sc.getCategoria().getEsPerecedero()
                             || !d.getSubcategoria().getCategoria().getEsPerecedero()
-                            || ((BienPerecedero) d.getBienes().get(0).getBien()).getFechaVencimiento().equals(((BienPerecedero) bien.getBien()).getFechaVencimiento())
+                            || ((BienPerecedero) d.getBienes().getFirst().getBien()).getFechaVencimiento().equals(((BienPerecedero) bien.getBien()).getFechaVencimiento())
                         )
                 )
                 .findFirst()
@@ -192,7 +186,6 @@ public class GestorDonaciones {
         EntidadBeneficiaria entidadBeneficiaria = gestorEntidadesBeneficiarias.obtenerEntidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID).getTelefonoEntidadBeneficiaria());
         CampaniaNecesidad campania = entidadBeneficiaria.obtenerCampaniaNecesidad(campaniaUUID);
 
-        //CampaniaNecesidad campania = mapper.toCampaniaNecesidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID));
         NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getNombre().equals(donacionIndependiente.getSubcategoria().getNombre())).findFirst().orElse(null);
         if (necesidadAsignada == null){
             throw new NecesidadNotFoundException();
@@ -205,7 +198,7 @@ public class GestorDonaciones {
         entidadBeneficiaria.sumarDonacionCuatrimestral();
 
         //Cambio de Estado
-        donacionIndependiente.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
+        donacionIndependiente.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDateTime.now()));
 
 
         //Envio de notificaciones
@@ -226,14 +219,14 @@ public class GestorDonaciones {
             .filter(d ->
                 d.getEstadoActual().getEstado() == EstadoDeDonacion.EN_DEPOSITO
                 && d.getSubcategoria().getCategoria().getEsPerecedero()
-                && ((BienPerecedero) d.getBienes().get(0).getBien()).estaVencido()
+                && ((BienPerecedero) d.getBienes().getFirst().getBien()).estaVencido()
             )
-            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));
+            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
     }
 
     public DonacionIndependienteDTO cambiarEstado(UUID uuid, EstadoDeDonacion estado) {
         DonacionIndependiente donacion = this.obtenerDonacionIndependienteByUUID(uuid);
-        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
+        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDateTime.now()));
         return mapper.toDTO(donacion);
     }
 

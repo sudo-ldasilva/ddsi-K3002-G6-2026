@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donante;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,18 +14,18 @@ public class Documento {
     @Enumerated(EnumType.STRING)
     private TipoDocumento tipoDocumento;
 
-    @Column
-    private String documento;
+    @Column(length = 20)
+    private String numeroDocumento;
 
 
     public Documento() {
     }
 
-    public Documento(TipoDocumento tipoDocumento, String documento) {
-        if(tipoDocumento==null) throw new RuntimeException();
-        if(documento==null) throw new RuntimeException();
+    public Documento(TipoDocumento tipoDocumento, String numeroDocumento) {
+        if(tipoDocumento==null) throw new UnprocessableEntityException();
+        if(numeroDocumento==null) throw new UnprocessableEntityException();
         this.tipoDocumento = tipoDocumento;
-        this.documento = documento;
+        this.numeroDocumento = numeroDocumento;
     }
 
 
@@ -32,8 +33,8 @@ public class Documento {
         return id;
     }
 
-    public String getDocumento() {
-        return documento;
+    public String getNumeroDocumento() {
+        return numeroDocumento;
     }
 
     public TipoDocumento getTipoDocumento() { return tipoDocumento; }
@@ -47,8 +48,8 @@ public class Documento {
         this.tipoDocumento = tipoDocumento;
     }
 
-    public void setDocumento(String documento) {
-        this.documento = documento;
+    public void setNumeroDocumento(String numeroDocumento) {
+        this.numeroDocumento = numeroDocumento;
     }
 
 }

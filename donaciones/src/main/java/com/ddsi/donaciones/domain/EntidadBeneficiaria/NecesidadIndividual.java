@@ -8,6 +8,7 @@ import java.util.function.ToIntFunction;
 import com.ddsi.donaciones.domain.Donacion.BienDonado;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -36,9 +37,8 @@ public class NecesidadIndividual {
     }
 
     public NecesidadIndividual(Subcategoria subcategoria, int cantidadNecesaria, CampaniaNecesidad campania) {
-        if(subcategoria==null) throw new RuntimeException();
-        // if(campania==null) throw new RuntimeException(); // Comentado para poder instanciarlo (hay interdependencia recursiva)
-        if(cantidadNecesaria<=0) throw new RuntimeException();
+        if(subcategoria==null) throw new UnprocessableEntityException();
+        if(cantidadNecesaria<=0) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;

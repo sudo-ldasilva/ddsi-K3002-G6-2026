@@ -89,8 +89,7 @@ public class GestorDonantes {
 
     public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
         Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
-        if(!(donante instanceof PersonaHumana)) throw new DonanteNoEsPersonaHumanaException();
-        PersonaHumana humana = (PersonaHumana) donante;
+        if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
         humana.setNombreYApellido(dto.getNombreYApellido());
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
@@ -101,8 +100,7 @@ public class GestorDonantes {
 
     public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {
         Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
-        if(!(donante instanceof PersonaJuridica))  throw new DonanteNoEsPersonaJuridicaException();
-        PersonaJuridica juridica = (PersonaJuridica) donante;
+        if(!(donante instanceof PersonaJuridica juridica))  throw new DonanteNoEsPersonaJuridicaException();
         juridica.setMediosDeContacto(dto.getMediosDeContacto());
         juridica.setDocumento(dto.getDocumento());
         juridica.setRazonSocial(dto.getRazonSocial());

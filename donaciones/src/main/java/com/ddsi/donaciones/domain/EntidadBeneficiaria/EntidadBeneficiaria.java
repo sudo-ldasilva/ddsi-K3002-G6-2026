@@ -9,6 +9,7 @@ import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -18,10 +19,10 @@ public class EntidadBeneficiaria {
     @Id
     private UUID uuid;
 
-    @Column
+    @Column(length = 30)
     private String razonSocial;
 
-    @Column(length=50)
+    @Column(length=30)
     private String tipo;
 
     @Column(length=15, unique=true)
@@ -49,11 +50,11 @@ public class EntidadBeneficiaria {
     }
 
     public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, List<Representante> representantes) {
-        if(razonSocial==null) throw new RuntimeException();
-        if(tipo==null) throw new RuntimeException();
-        if(telefono==null) throw new RuntimeException();
-        if(direccion==null) throw new RuntimeException();
-        if(representantes.isEmpty()) throw new RuntimeException();
+        if(razonSocial==null) throw new UnprocessableEntityException();
+        if(tipo==null) throw new UnprocessableEntityException();
+        if(telefono==null) throw new UnprocessableEntityException();
+        if(direccion==null) throw new UnprocessableEntityException();
+        if(representantes.isEmpty()) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.razonSocial = razonSocial;
         this.tipo = tipo;

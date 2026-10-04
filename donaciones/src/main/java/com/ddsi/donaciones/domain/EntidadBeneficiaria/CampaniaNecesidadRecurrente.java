@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -21,7 +22,7 @@ public class CampaniaNecesidadRecurrente {
     @OneToMany(mappedBy = "campaniaRecurrente")
     private List<CampaniaNecesidadPeriodo> campanias = new ArrayList<>();
 
-    @Column
+    @Column(length = 100)
     private String descripcion;
 
     @Column
@@ -40,9 +41,9 @@ public class CampaniaNecesidadRecurrente {
     }
 
     public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, List<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
-        if(periodo==null) throw new RuntimeException();
-        if(descripcion==null) throw new RuntimeException();
-        if(entidadBeneficiaria==null) throw new RuntimeException();
+        if(periodo==null) throw new UnprocessableEntityException();
+        if(descripcion==null) throw new UnprocessableEntityException();
+        if(entidadBeneficiaria==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.periodo = periodo;
         this.campanias = new ArrayList<>();

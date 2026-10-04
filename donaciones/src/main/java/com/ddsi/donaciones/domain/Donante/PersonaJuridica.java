@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donante;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
@@ -11,13 +12,13 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 @DiscriminatorValue("Juridica")
 public class PersonaJuridica extends Donante {
 
-    @Column
+    @Column(length = 20)
     private String razonSocial;
 
     @Enumerated(EnumType.STRING)
     private TipoPersonaJuridica tipo;
 
-    @Column
+    @Column(length = 20)
     private String rubro;
 
     @OneToMany
@@ -29,7 +30,7 @@ public class PersonaJuridica extends Donante {
     }
 
     public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<Representante> representantes, List<Contacto> mediosDeContacto) {
-        if(razonSocial==null) throw new RuntimeException();
+        if(razonSocial==null) throw new UnprocessableEntityException();
         super(mail, documento, mediosDeContacto);
         this.razonSocial = razonSocial;
         this.tipo = tipo;

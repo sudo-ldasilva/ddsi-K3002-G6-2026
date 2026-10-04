@@ -21,8 +21,12 @@ import java.util.List;
 @RequestMapping("/categorias")
 public class CategoriaController {
 
+    private final GestorCategorias gestorCategorias;
+
     @Autowired
-    private GestorCategorias gestorCategorias;
+    public CategoriaController(GestorCategorias gestorCategorias) {
+        this.gestorCategorias = gestorCategorias;
+    }
 
     @GetMapping
     public ResponseEntity<List<CategoriaDTO>> getCategorias() {

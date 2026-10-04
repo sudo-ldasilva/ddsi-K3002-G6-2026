@@ -7,7 +7,7 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -19,7 +19,7 @@ public class StrategyEntregaExitosa implements StrategyNotificacionLogistica {
         for(UUID uuid : notificacionLogistica.getDonacionesIndependientes()){
             DonacionIndependiente donacionInd = gestorDonaciones.obtenerDonacionIndependienteByUUID(uuid);
 
-            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDate.now()));
+            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDateTime.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
             notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue entregada! Comprobante: " + notificacionLogistica.getCamion() + " " + notificacionLogistica.getFechaHora());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();

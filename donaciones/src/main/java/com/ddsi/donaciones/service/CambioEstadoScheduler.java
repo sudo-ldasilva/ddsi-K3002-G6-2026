@@ -7,8 +7,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class CambioEstadoScheduler {
 
-    @Autowired
     private GestorDonaciones gestorDonaciones;
+
+    @Autowired
+    public CambioEstadoScheduler(GestorDonaciones gestorDonaciones) {
+        this.gestorDonaciones = gestorDonaciones;
+    }
 
     @Scheduled(cron = "0 0 0 * * *")
     public void cambioEstado(){

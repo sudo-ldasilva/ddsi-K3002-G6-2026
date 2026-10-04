@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -10,7 +11,7 @@ public class Ciudad{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column
+    @Column(length=25)
     private String nombre;
 
     @ManyToOne
@@ -22,8 +23,8 @@ public class Ciudad{
     }
 
     public Ciudad(String nombre, Provincia provincia) {
-        if(nombre==null) throw new RuntimeException();
-        if(provincia==null) throw new RuntimeException();
+        if(nombre==null) throw new UnprocessableEntityException();
+        if(provincia==null) throw new UnprocessableEntityException();
         this.nombre = nombre;
         this.provincia = provincia;
     }

@@ -7,8 +7,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class InactividadScheduler {
 
+    private final GestorDonantes gestorDonantes;
+
     @Autowired
-    private GestorDonantes gestorDonantes;
+    public InactividadScheduler(GestorDonantes gestorDonantes) {
+        this.gestorDonantes = gestorDonantes;
+    }
 
     @Scheduled(cron = "0 0 8 * * *")
     public void inactividad(){
