@@ -11,10 +11,10 @@ public class Subcategoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+    @Column(unique = true, length = 20)
     public String nombre;
 
-    @Column
+    @Column(length = 10)
     public String unidadDeConteo;
 
     @ManyToOne

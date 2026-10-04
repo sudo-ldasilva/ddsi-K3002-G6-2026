@@ -7,7 +7,7 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -21,7 +21,7 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
         for(UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()){
             DonacionIndependiente donacionInd = gestorDonaciones.obtenerDonacionIndependienteByUUID(uuid);
 
-            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDate.now()));
+            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDateTime.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();
             notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();
@@ -31,7 +31,7 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
             // TODO Notificar al usuario Administrador también
 
             if (gestorDonaciones.puedeReasignarse(notificacionLogisticaDTO.getJustificacion())) {
-                donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDate.now()));
+                donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDateTime.now()));
             }
         }
     }

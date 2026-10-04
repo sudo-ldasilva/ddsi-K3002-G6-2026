@@ -14,7 +14,7 @@ public class Ranking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(length=30)
     private String algoritmo;
 
     @ManyToMany

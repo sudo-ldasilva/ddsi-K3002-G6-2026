@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain.Donacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -60,7 +61,7 @@ public class DonacionIndependiente {
         this.fechaCreacion = LocalDate.now();
 
         this.historialEstados = new ArrayList<>();
-        this.historialEstados.add(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDate.now()));
+        this.historialEstados.add(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDateTime.now()));
     }
 
 

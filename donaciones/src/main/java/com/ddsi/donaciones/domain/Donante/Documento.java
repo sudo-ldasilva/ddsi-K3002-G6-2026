@@ -14,7 +14,7 @@ public class Documento {
     @Enumerated(EnumType.STRING)
     private TipoDocumento tipoDocumento;
 
-    @Column
+    @Column(length = 20)
     private String numeroDocumento;
 
 

@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -198,7 +198,7 @@ public class GestorDonaciones {
         entidadBeneficiaria.sumarDonacionCuatrimestral();
 
         //Cambio de Estado
-        donacionIndependiente.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDate.now()));
+        donacionIndependiente.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDateTime.now()));
 
 
         //Envio de notificaciones
@@ -221,12 +221,12 @@ public class GestorDonaciones {
                 && d.getSubcategoria().getCategoria().getEsPerecedero()
                 && ((BienPerecedero) d.getBienes().getFirst().getBien()).estaVencido()
             )
-            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDate.now())));
+            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
     }
 
     public DonacionIndependienteDTO cambiarEstado(UUID uuid, EstadoDeDonacion estado) {
         DonacionIndependiente donacion = this.obtenerDonacionIndependienteByUUID(uuid);
-        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDate.now()));
+        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDateTime.now()));
         return mapper.toDTO(donacion);
     }
 

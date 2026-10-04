@@ -27,7 +27,7 @@ public class Donacion {
     @JoinColumn(name = "ID_Donante")
     private Donante donante;
 
-    @Column
+    @Column(length = 50)
     private String descripcion;
 
     @OneToMany

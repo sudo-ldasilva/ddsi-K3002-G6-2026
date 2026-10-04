@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipoBien", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "tipoBien", discriminatorType = DiscriminatorType.STRING, length = 15)
 @DiscriminatorValue("Normal")
 @Table
 public class Bien {
@@ -14,7 +14,7 @@ public class Bien {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(length = 50)
     private String descripcion;
 
     @Column

@@ -9,7 +9,7 @@ import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 
-@Service
+//TODO ponerle el @Service
 public class RecibirNotificacionesScheduler {
 
     private final GestorDonaciones gestorDonaciones;

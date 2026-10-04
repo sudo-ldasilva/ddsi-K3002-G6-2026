@@ -13,7 +13,7 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 @DiscriminatorValue("Humana")
 public class PersonaHumana extends Donante{
 
-    @Column
+    @Column(length = 40)
     private String nombreYApellido;
 
     @Column

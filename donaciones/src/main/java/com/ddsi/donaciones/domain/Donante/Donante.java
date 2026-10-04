@@ -11,14 +11,14 @@ import java.util.UUID;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipoPersona", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "tipoPersona", discriminatorType = DiscriminatorType.STRING, length = 10)
 @Table
 public abstract class Donante {
 
     @Id
     protected UUID uuid;
 
-    @Column(unique = true)
+    @Column(unique = true, length = 30)
     protected String mail;
 
     @OneToMany

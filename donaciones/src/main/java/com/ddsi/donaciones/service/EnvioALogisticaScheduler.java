@@ -8,12 +8,14 @@ import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+@Service
 public class EnvioALogisticaScheduler {
 
     DonacionIndependienteRepository donacionIndependienteRepository;
@@ -46,6 +48,6 @@ public class EnvioALogisticaScheduler {
                 .retrieve()
                 .toBodilessEntity();
 
-        donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDate.now())));
+        donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now())));
     }
 }

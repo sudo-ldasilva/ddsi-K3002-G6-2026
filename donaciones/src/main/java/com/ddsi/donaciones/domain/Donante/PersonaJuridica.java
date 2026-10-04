@@ -12,13 +12,13 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 @DiscriminatorValue("Juridica")
 public class PersonaJuridica extends Donante {
 
-    @Column
+    @Column(length = 20)
     private String razonSocial;
 
     @Enumerated(EnumType.STRING)
     private TipoPersonaJuridica tipo;
 
-    @Column
+    @Column(length = 20)
     private String rubro;
 
     @OneToMany

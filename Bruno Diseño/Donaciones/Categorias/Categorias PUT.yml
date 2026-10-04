@@ -13,8 +13,14 @@ http:
         "nombre": "cat1",
         "subcategorias": [
           {
+            "id": 1,
             "nombre": "subcat1",
-            "unidadDeConteo": "string3",
+            "unidadDeConteo": "string4",
+            "categoria": "cat1"
+          },
+          {
+            "nombre": "subcat2",
+            "unidadDeConteo": "string4",
             "categoria": "cat1"
           }
         ],

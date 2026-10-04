@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,10 +10,10 @@ public class NotificacionLogisticaDTO {
     private final List<String> entidadBeneficiaria;
     private final String mapa;
     private final String camion;
-    private final LocalDate fechaHora;
+    private final LocalDateTime fechaHora;
     private final String justificacion;
 
-    public NotificacionLogisticaDTO(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDate fechaHora, String justificacion) {
+    public NotificacionLogisticaDTO(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora, String justificacion) {
         this.tipoNotificacion = tipoNotificacion;
         this.donacionesIndependientes = donacionesIndependientes;
         this.entidadBeneficiaria = entidadBeneficiaria;
@@ -43,7 +43,7 @@ public class NotificacionLogisticaDTO {
         return camion;
     }
 
-    public LocalDate getFechaHora() {
+    public LocalDateTime getFechaHora() {
         return fechaHora;
     }
 

@@ -19,10 +19,10 @@ public class EntidadBeneficiaria {
     @Id
     private UUID uuid;
 
-    @Column
+    @Column(length = 30)
     private String razonSocial;
 
-    @Column(length=50)
+    @Column(length=30)
     private String tipo;
 
     @Column(length=15, unique=true)

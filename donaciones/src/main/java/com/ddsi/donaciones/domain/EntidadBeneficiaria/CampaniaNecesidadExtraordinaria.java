@@ -12,7 +12,7 @@ import java.util.List;
 @DiscriminatorValue("Extraordinaria")
 public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
 
-    @Column
+    @Column(length = 50)
     private String situacionExcepcional;
 
 

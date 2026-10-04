@@ -11,19 +11,19 @@ public class Direccion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column
+    @Column(length=25)
     private String callePrincipal;
 
-    @Column
+    @Column(length=25)
     private String calleEntre1;
 
-    @Column
+    @Column(length=25)
     private String calleEntre2;
 
-    @Column
+    @Column(length=10)
     private String altura;
 
-    @Column
+    @Column(length=10)
     private String nroDepartamento;
 
     @ManyToOne

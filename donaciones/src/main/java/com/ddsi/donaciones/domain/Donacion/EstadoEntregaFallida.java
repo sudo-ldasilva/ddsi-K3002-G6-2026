@@ -5,20 +5,20 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @DiscriminatorValue("1")
 public class EstadoEntregaFallida extends EstadoDonacion {
 
-    @Column
+    @Column(length = 50)
     private String justificacion;
 
 
     public EstadoEntregaFallida() {
     }
 
-    public EstadoEntregaFallida(LocalDate fechaInicio, String justificacion) {
+    public EstadoEntregaFallida(LocalDateTime fechaInicio, String justificacion) {
         if(justificacion==null) throw new UnprocessableEntityException();
         super(EstadoDeDonacion.ENTREGA_FALLIDA, fechaInicio);
         this.justificacion = justificacion;

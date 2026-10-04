@@ -12,7 +12,7 @@ import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipoCampania",  discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "tipoCampania",  discriminatorType = DiscriminatorType.STRING, length = 20)
 @Table
 public abstract class CampaniaNecesidad {
 

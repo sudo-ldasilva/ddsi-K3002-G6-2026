@@ -22,7 +22,7 @@ public class CampaniaNecesidadRecurrente {
     @OneToMany(mappedBy = "campaniaRecurrente")
     private List<CampaniaNecesidadPeriodo> campanias = new ArrayList<>();
 
-    @Column
+    @Column(length = 100)
     private String descripcion;
 
     @Column

@@ -11,7 +11,7 @@ public class Ciudad{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column
+    @Column(length=25)
     private String nombre;
 
     @ManyToOne
