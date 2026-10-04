@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -28,8 +29,8 @@ public class ComprobanteRecepcion {
     }
 
     public ComprobanteRecepcion(LocalDate fechaHora, String camion) {
-        if(fechaHora==null) throw new RuntimeException();
-        if(camion==null) throw new RuntimeException();
+        if(fechaHora==null) throw new UnprocessableEntityException();
+        if(camion==null) throw new UnprocessableEntityException();
         this.fechaHora = fechaHora;
         this.camion = camion;
     }

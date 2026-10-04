@@ -15,14 +15,18 @@ import java.util.List;
 @RequestMapping("/")
 public class DebuggingController {
 
-    @Autowired
     private GestorDonaciones gestorDonaciones;
+
+    @Autowired
+    public DebuggingController(GestorDonaciones gestorDonaciones) {
+        this.gestorDonaciones = gestorDonaciones;
+    }
 
     @PostMapping("/donaciones/segmentar")
     public ResponseEntity<List<DonacionIndependienteDTO>> segmentate() {
         try {
             return ResponseEntity.status(200).body(gestorDonaciones.segmentarDonaciones());
-        } catch (Exception e) {
+        } catch (Exception _) {
             return ResponseEntity.badRequest().build();
         }
 

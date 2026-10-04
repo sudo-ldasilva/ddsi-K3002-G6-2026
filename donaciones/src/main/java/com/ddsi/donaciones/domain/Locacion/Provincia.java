@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -22,8 +23,8 @@ public class Provincia{
     }
 
     public Provincia(String nombre, Pais pais) {
-        if(nombre==null) throw new RuntimeException();
-        if(pais==null) throw new RuntimeException();
+        if(nombre==null) throw new UnprocessableEntityException();
+        if(pais==null) throw new UnprocessableEntityException();
         this.nombre = nombre;
         this.pais = pais;
     }

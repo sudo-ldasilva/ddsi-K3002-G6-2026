@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
@@ -44,10 +45,10 @@ public class Donacion {
     }
 
     public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, List<BienDonado> bienesDonados, LocalDate fecha) {
-        if(donante==null) throw new RuntimeException();
-        if(descripcion==null) throw new RuntimeException();
-        if(bienesDonados.size()==0) throw new RuntimeException();
-        if(fecha==null) throw new RuntimeException();
+        if(donante==null) throw new UnprocessableEntityException();
+        if(descripcion==null) throw new UnprocessableEntityException();
+        if(bienesDonados.isEmpty()) throw new UnprocessableEntityException();
+        if(fecha==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;

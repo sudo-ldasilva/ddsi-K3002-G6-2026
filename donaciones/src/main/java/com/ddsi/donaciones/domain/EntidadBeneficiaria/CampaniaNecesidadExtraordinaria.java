@@ -1,11 +1,12 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @DiscriminatorValue("Extraordinaria")
@@ -18,8 +19,8 @@ public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
     public CampaniaNecesidadExtraordinaria() {
     }
 
-    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) {
-        if(situacionExcepcional==null) throw new RuntimeException();
+    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) {
+        if(situacionExcepcional==null) throw new UnprocessableEntityException();
         super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
         this.situacionExcepcional = situacionExcepcional;
     }

@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -35,7 +36,7 @@ public abstract class CampaniaNecesidad {
     protected CampaniaNecesidad() { }
 
     protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
-        if(descripcion==null) throw new RuntimeException();
+        if(descripcion==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.necesidades = necesidades;
         this.entidadBeneficiaria = entidadBeneficiaria;

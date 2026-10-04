@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 
@@ -15,7 +16,7 @@ public class BienUsable extends Bien {
     }
 
     public BienUsable (String descripcion, String foto, Subcategoria subcategoria, boolean esUsado, double peso, double volumen){
-        if(!subcategoria.getCategoria().getEsUsable()) throw new RuntimeException();
+        if(!subcategoria.getCategoria().getEsUsable()) throw new UnprocessableEntityException();
         super(descripcion, foto, subcategoria, peso, volumen);
         this.esUsado = esUsado;
     }

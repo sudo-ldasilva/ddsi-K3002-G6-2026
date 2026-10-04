@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -25,9 +26,9 @@ public class Subcategoria {
     }
 
     public Subcategoria(Long id ,String nombre, String unidadDeConteo, Categoria categoria) {
-        if(nombre==null) throw new RuntimeException();
-        if(unidadDeConteo==null) throw new RuntimeException();
-        if(categoria==null) throw new RuntimeException();
+        if(nombre==null) throw new UnprocessableEntityException();
+        if(unidadDeConteo==null) throw new UnprocessableEntityException();
+        if(categoria==null) throw new UnprocessableEntityException();
         this.id = id;
         this.nombre = nombre;
         this.unidadDeConteo = unidadDeConteo;

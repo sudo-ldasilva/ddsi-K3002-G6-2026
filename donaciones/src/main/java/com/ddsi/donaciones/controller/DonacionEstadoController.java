@@ -1,17 +1,11 @@
 package com.ddsi.donaciones.controller;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
-import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
-import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
-import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,11 +18,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class DonacionEstadoController {
 
     private final GestorDonaciones gestorDonaciones;
-    private final Mapper mapper;
 
-    public DonacionEstadoController(GestorDonaciones gestorDonaciones, Mapper mapper) {
+    public DonacionEstadoController(GestorDonaciones gestorDonaciones) {
         this.gestorDonaciones = gestorDonaciones;
-        this.mapper = mapper;
     }
 
     @PutMapping

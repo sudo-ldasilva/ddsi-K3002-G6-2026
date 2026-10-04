@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -26,8 +27,8 @@ public class EstadoDonacion {
     }
 
     public EstadoDonacion(EstadoDeDonacion estado, LocalDate fechaInicio) {
-        if(estado==null) throw new RuntimeException();
-        if(fechaInicio==null) throw new RuntimeException();
+        if(estado==null) throw new UnprocessableEntityException();
+        if(fechaInicio==null) throw new UnprocessableEntityException();
         this.estado = estado;
         this.fechaInicio = fechaInicio;
     }

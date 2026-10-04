@@ -16,13 +16,14 @@ import java.util.stream.Collectors;
 
 public class EnvioALogisticaScheduler {
 
-    @Autowired
     DonacionIndependienteRepository donacionIndependienteRepository;
 
     private final RestClient restClient;
     private static final String URL_DONACIONES = "http://localhost:8083/rutas";
 
-    public EnvioALogisticaScheduler() {
+    @Autowired
+    public EnvioALogisticaScheduler(DonacionIndependienteRepository donacionIndependienteRepository) {
+        this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.restClient = RestClient.builder().build();
     }
 

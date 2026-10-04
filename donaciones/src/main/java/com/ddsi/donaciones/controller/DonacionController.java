@@ -24,7 +24,7 @@ import com.ddsi.donaciones.dto.DonacionDTO;
 @RequestMapping("/donaciones")
 public class DonacionController {
 
-    private GestorDonaciones gestorDonaciones;
+    private final GestorDonaciones gestorDonaciones;
 
     public DonacionController(GestorDonaciones gestorDonaciones) {
         this.gestorDonaciones = gestorDonaciones;

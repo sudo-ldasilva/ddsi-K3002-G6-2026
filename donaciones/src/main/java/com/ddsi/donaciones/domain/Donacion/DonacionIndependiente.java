@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
@@ -49,8 +50,8 @@ public class DonacionIndependiente {
     }
 
     public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) {
-        if(subcategoria==null) throw new RuntimeException();
-        if(donacion==null) throw new RuntimeException();
+        if(subcategoria==null) throw new UnprocessableEntityException();
+        if(donacion==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.necesidad = necesidad;

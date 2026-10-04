@@ -7,15 +7,16 @@ import java.util.stream.Collectors;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
-import com.ddsi.donaciones.mapper.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class AlgoritmoCompatibilidadSemantica implements AlgoritmoSeleccion {
 
+    private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
+
     @Autowired
-    private Mapper mapper;
-    @Autowired
-    private GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
+    public AlgoritmoCompatibilidadSemantica(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias) {
+        this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
+    }
 
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {

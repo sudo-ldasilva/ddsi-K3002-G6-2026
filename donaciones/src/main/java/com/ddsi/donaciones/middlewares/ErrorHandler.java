@@ -210,10 +210,24 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(SubcategoriaYaExistenteException.class)
-    @ApiResponse(responseCode = "409", description = "Categoria ya existe")
+    @ApiResponse(responseCode = "409", description = "Subcategoria ya existe")
     public ResponseEntity<ErrorResponse> handleSubcategoriaYaExistenteException(SubcategoriaYaExistenteException e) {
         ErrorResponse response = new ErrorResponse(
                 409,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
+    @ExceptionHandler(UnprocessableEntityException.class)
+    @ApiResponse(responseCode = "422", description = "La peticion no paso alguna validacion")
+    public ResponseEntity<ErrorResponse> handleUnprocessableEntityException(UnprocessableEntityException e) {
+        ErrorResponse response = new ErrorResponse(
+                422,
                 e.getClass().getSimpleName(),
                 LocalDateTime.now()
         );

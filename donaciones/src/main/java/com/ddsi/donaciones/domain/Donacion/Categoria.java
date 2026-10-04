@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -29,7 +30,7 @@ public class Categoria {
     }
 
     public Categoria(String nombre, List<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
-        if(nombre==null) throw new RuntimeException();
+        if(nombre==null) throw new UnprocessableEntityException();
         this.nombre = nombre;
         this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;

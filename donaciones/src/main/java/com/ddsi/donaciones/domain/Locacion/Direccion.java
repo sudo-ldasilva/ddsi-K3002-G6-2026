@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -33,9 +34,9 @@ public class Direccion {
     }
 
     public Direccion(String callePrincipal, String calleEntre1, String calleEntre2, String altura, String nroDepartamento, Ciudad ciudad) {
-        if(callePrincipal==null) throw new RuntimeException();
-        if(altura==null) throw new RuntimeException();
-        if(ciudad==null) throw new RuntimeException();
+        if(callePrincipal==null) throw new UnprocessableEntityException();
+        if(altura==null) throw new UnprocessableEntityException();
+        if(ciudad==null) throw new UnprocessableEntityException();
         this.callePrincipal = callePrincipal;
         this.calleEntre1 = calleEntre1;
         this.calleEntre2 = calleEntre2;
@@ -45,6 +46,10 @@ public class Direccion {
     }
 
     //GETTERS
+    public int getId() {
+        return id;
+    }
+
     public String getCallePrincipal() {
         return callePrincipal;
     }
@@ -70,6 +75,10 @@ public class Direccion {
     }
 
     //SETTERS
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public void setCallePrincipal(String callePrincipal) {
         this.callePrincipal = callePrincipal;
     }

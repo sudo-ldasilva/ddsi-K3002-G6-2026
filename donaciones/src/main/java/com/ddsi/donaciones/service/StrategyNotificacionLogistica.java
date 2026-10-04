@@ -4,5 +4,5 @@ import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 
 public interface StrategyNotificacionLogistica {
 
-    public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO);
+    void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO);
 }

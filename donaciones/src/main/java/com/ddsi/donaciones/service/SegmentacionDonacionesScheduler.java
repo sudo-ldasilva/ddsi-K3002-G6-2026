@@ -7,8 +7,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class SegmentacionDonacionesScheduler {
 
+    private final GestorDonaciones gestorDonaciones;
+
     @Autowired
-    private GestorDonaciones gestorDonaciones;
+    public SegmentacionDonacionesScheduler(GestorDonaciones gestorDonaciones) {
+        this.gestorDonaciones = gestorDonaciones;
+    }
 
     @Scheduled(cron="0 0 0 * * *")
     public void segmentarDonaciones(){

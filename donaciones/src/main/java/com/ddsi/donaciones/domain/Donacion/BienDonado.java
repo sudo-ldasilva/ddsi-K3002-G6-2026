@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -22,8 +23,8 @@ public class BienDonado {
     }
 
     public BienDonado(int cantidad, Bien bien) {
-        if(bien==null) throw new RuntimeException();
-        if(cantidad<=0) throw new RuntimeException();
+        if(bien==null) throw new UnprocessableEntityException();
+        if(cantidad<=0) throw new UnprocessableEntityException();
         this.cantidad = cantidad;
         this.bien = bien;
     }

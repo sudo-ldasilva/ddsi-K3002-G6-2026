@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -24,8 +25,8 @@ public class Contacto {
     }
 
     public Contacto(String direccion, String tipoContacto) {
-        if(direccion==null) throw new RuntimeException();
-        if(tipoContacto==null) throw new RuntimeException();
+        if(direccion==null) throw new UnprocessableEntityException();
+        if(tipoContacto==null) throw new UnprocessableEntityException();
         this.direccion = direccion;
         this.tipoContacto = tipoContacto;
     }

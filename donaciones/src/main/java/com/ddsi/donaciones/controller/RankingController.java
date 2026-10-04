@@ -22,8 +22,12 @@ import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 @RequestMapping("/rankingNecesidades")
 public class RankingController {
 
+    private final Mapper mapper;
+
     @Autowired
-    private Mapper mapper;
+    public RankingController(Mapper mapper) {
+        this.mapper = mapper;
+    }
 
     @GetMapping("/{uuidDonacionIndependiente}")
     public ResponseEntity<List<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {

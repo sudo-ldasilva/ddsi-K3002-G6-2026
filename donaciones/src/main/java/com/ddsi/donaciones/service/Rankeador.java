@@ -10,7 +10,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class Rankeador {
-    private List<AlgoritmoSeleccion> algoritmos;
+    private final List<AlgoritmoSeleccion> algoritmos;
 
     @Autowired
     private GestorDonaciones gestorDonaciones;

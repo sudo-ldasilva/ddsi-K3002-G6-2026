@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donante;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -32,8 +33,8 @@ public abstract class Donante {
     protected Donante() { }
 
     protected Donante(String mail, Documento documento, List<Contacto> mediosDeContacto) {
-        if(mail==null) throw new RuntimeException();
-        if(documento==null) throw new RuntimeException();
+        if(mail==null) throw new UnprocessableEntityException();
+        if(documento==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.mail = mail;
         this.documento = documento;

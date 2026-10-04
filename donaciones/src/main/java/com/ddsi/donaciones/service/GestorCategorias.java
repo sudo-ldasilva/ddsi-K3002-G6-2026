@@ -1,8 +1,6 @@
 package com.ddsi.donaciones.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donacion.Categoria;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;

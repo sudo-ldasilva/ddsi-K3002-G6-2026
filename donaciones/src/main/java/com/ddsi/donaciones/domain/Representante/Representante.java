@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain.Representante;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
@@ -20,7 +21,7 @@ public class Representante {
     }
 
     public Representante(Contacto contacto) {
-        if(contacto==null) throw new RuntimeException();
+        if(contacto==null) throw new UnprocessableEntityException();
         this.contacto = contacto;
     }
 

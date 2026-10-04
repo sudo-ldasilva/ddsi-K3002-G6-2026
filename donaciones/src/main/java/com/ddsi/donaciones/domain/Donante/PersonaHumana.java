@@ -1,10 +1,10 @@
 package com.ddsi.donaciones.domain.Donante;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
@@ -34,7 +34,7 @@ public class PersonaHumana extends Donante{
     public PersonaHumana() { super(); }
 
     public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
-        if(nombreYApellido==null || edad<=0 || genero==null) throw new RuntimeException();
+        if(nombreYApellido==null || edad<=0 || genero==null) throw new UnprocessableEntityException();
         if(medioPredeterminado==null) {
             this.medioPredeterminado = new Contacto(mail, "mail");
         }
@@ -95,7 +95,7 @@ public class PersonaHumana extends Donante{
 
     public void setMedioPredeterminado(Contacto medioPredeterminado) {
         if (!this.getMediosDeContacto().contains(medioPredeterminado)){
-            throw new RuntimeException(); //El medio de contacto no esta definido (usar codificacion o booleano, no devolver mensaje de error)
+            throw new UnprocessableEntityException(); //El medio de contacto no esta definido (usar codificacion o booleano, no devolver mensaje de error)
         }
         for(int i=0; i<this.getMediosDeContacto().size(); i++){
             if(mediosDeContacto.get(i).equals(medioPredeterminado)){

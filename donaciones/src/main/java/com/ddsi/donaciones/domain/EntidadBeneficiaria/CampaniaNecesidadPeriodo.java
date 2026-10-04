@@ -1,12 +1,13 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @DiscriminatorValue("Periodo")
@@ -20,8 +21,8 @@ public class CampaniaNecesidadPeriodo extends  CampaniaNecesidad {
     public CampaniaNecesidadPeriodo() {
     }
 
-    public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, ArrayList<NecesidadIndividual> necesidades) {
-        if(campaniaRecurrente==null) throw new RuntimeException();
+    public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, List<NecesidadIndividual> necesidades) {
+        if(campaniaRecurrente==null) throw new UnprocessableEntityException();
         super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
         this.campaniaRecurrente = campaniaRecurrente;
     }
