@@ -4,7 +4,7 @@ import com.ddsi.logistica.domain.Notificacion.Notificacion;
 
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface NotificacionesRepository extends JpaRepository<Notificacion, UUID>  {
+public interface NotificacionesRepository extends MongoRepository<Notificacion, UUID>  {
 }

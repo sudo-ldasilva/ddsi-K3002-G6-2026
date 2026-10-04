@@ -1,18 +1,36 @@
 package com.ddsi.notificaciones.domain;
 
 import java.util.ArrayList;
+import java.util.UUID;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import com.ddsi.notificaciones.errors.NoMasContactosException;
 import com.ddsi.notificaciones.errors.NoHayContactoEnviadoException;
 
+@Document(collection = "notificaciones")
 public class Notificacion {
+    @Id
+    UUID uuid;
+
     private String mensaje;
+
+    @Transient
     private ArrayList<ContactoDeNotificacion> contactos;
+
     private boolean enProceso; // Lo "agarra" un cron
 
     public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos) {
+        this.uuid = UUID.randomUUID();
         this.mensaje = mensaje;
         this.contactos = contactos;
         this.enProceso = false;
+    }
+
+    public UUID getUUID() {
+        return this.uuid;
     }
 
     public String getMensaje() {
