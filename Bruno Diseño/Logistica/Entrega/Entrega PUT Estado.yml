@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8083/entregas/7511f7fe-dc2c-4051-b59c-d2fa54c194fa/estado
+  url: http://localhost:8083/entregas/327b7c7f-5b05-4297-8454-c504bda95926/estado
   body:
     type: json
     data: '"ENTREGADA"'

@@ -1,0 +1,18 @@
+info:
+  name: Notificaciones POST EN_TRASLADO
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8083/notificaciones/entrega_ENTREGADA
+  body:
+    type: json
+    data: '"80cb1a19-c0aa-420c-97cc-10d1c3f30de7"'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -15,8 +15,8 @@ http:
           "volumen": 20,
           "razonSocial": "Howards",
           "direccionEntidad": {
-            "direccion": "Av. España 740",
-            "ciudad": "San Pedro",
+            "direccion": "Medrano 951",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
             "pais": "Argentina"
           },
           "direccionDeposito": {

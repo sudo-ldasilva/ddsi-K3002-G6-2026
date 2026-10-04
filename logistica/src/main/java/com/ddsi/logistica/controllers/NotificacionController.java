@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
+import com.ddsi.logistica.dto.EntregaDTO;
+import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.service.GestorRuta;
 
 
@@ -21,6 +23,11 @@ import com.ddsi.logistica.service.GestorRuta;
 @RequestMapping("/notificaciones")
 
 public class NotificacionController {
+
+    // TODO Moverlo al gestor
+    @Autowired
+    private Mapper mapper;
+
     @Autowired
     private GestorRuta gestorRuta;
 
@@ -30,30 +37,33 @@ public class NotificacionController {
     }
 
     @PostMapping("/entrega_EN_TRASLADO")
-    public ResponseEntity<Entrega> cambiarEstadoEnTraslado(@RequestBody UUID uuidEntrega) {
+    public ResponseEntity<EntregaDTO> cambiarEstadoEnTraslado(@RequestBody UUID uuidEntrega) {
         Entrega entrega = gestorRuta.buscarEntrega(uuidEntrega);
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
+        gestorRuta.registrarInicioDeRuta(entrega.getParada().getRuta()); // TODO Esto puede generar que se creen muchas notificaciones de inicio de ruta
 
-        return ResponseEntity.status(200).body(entrega);
+        return ResponseEntity.status(200).body(mapper.toDTO(entrega));
     }
 
     @PostMapping("/entrega_ENTREGADA")
-    public ResponseEntity<Entrega> cambiarEstadoEntregada(@RequestBody UUID uuidEntrega) {
+    public ResponseEntity<EntregaDTO> cambiarEstadoEntregada(@RequestBody UUID uuidEntrega) {
         Entrega entrega = gestorRuta.buscarEntrega(uuidEntrega);
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setEstadoEntrega(Estado.ENTREGADA);
+        gestorRuta.registrarEntregaExitosa(entrega);
 
-        return ResponseEntity.status(200).body(entrega);
+        return ResponseEntity.status(200).body(mapper.toDTO(entrega));
     }
 
     @PostMapping("/entrega_NO_RECIBIDA")
-    public ResponseEntity<Entrega> cambiarEstadoNoRecibida(@RequestBody UUID uuidEntrega) {
+    public ResponseEntity<EntregaDTO> cambiarEstadoNoRecibida(@RequestBody UUID uuidEntrega, @RequestBody String justificacion) {
         Entrega entrega = gestorRuta.buscarEntrega(uuidEntrega);
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setEstadoEntrega(Estado.NO_RECIBIDA);
+        gestorRuta.registrarEntregaFallida(entrega, justificacion);
 
-        return ResponseEntity.status(200).body(entrega);
+        return ResponseEntity.status(200).body(mapper.toDTO(entrega));
     }
 
     @PostMapping("/entrega_PENDIENTE")

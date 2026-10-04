@@ -103,4 +103,8 @@ public class Entrega {
     public Direccion getDireccionDeposito() {
         return direccionDeposito;
     }
+
+    public void setParada(Parada parada) {
+        this.parada = parada;
+    }
 }

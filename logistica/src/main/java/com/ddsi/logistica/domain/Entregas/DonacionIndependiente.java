@@ -27,6 +27,10 @@ public class DonacionIndependiente {
         return uuid;
     }
 
+    public void setUUID(UUID uuid) {
+        this.uuid = uuid;
+    }
+
     public float getPeso() {
         return peso;
     }

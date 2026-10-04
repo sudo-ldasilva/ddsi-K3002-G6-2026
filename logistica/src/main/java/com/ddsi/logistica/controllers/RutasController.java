@@ -2,6 +2,7 @@ package com.ddsi.logistica.controllers;
 
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.dto.RutaDTO;
+import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.service.GestorRuta;
 
 
@@ -25,12 +28,22 @@ public class RutasController {
     @Autowired
     private GestorRuta gestorRuta;
 
+    // TODO Moverlo al gestor
+    @Autowired
+    private Mapper mapper;
+
     @PostMapping
-    public ResponseEntity<ArrayList<Ruta>> generarRutas(@RequestBody ArrayList<DonacionIndependiente> donaciones) {
+    public ResponseEntity<ArrayList<RutaDTO>> generarRutas(@RequestBody ArrayList<DonacionIndependiente> donaciones) {
         try {
             ArrayList<Ruta> rutas = gestorRuta.crearRutas(donaciones);
-            return ResponseEntity.status(201).body(rutas);
+
+            // TODO Necesitamos un mapper para esto
+            ArrayList<RutaDTO> rutasDTO = rutas.stream()
+                                               .map(r -> mapper.toDTO(r))
+                                               .collect(Collectors.toCollection(ArrayList::new));
+            return ResponseEntity.status(201).body(rutasDTO);
         } catch (Exception e) {
+            // e.printStackTrace();
             return ResponseEntity.status(424).body(null); // No hay camiones que puedan llevar las donaciones
         }
     }

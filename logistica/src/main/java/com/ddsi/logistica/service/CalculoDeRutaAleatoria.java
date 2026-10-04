@@ -54,15 +54,25 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
 
                 AtomicInteger index = new AtomicInteger(0);
                 ArrayList<Parada> paradas = direccionesOptimas.stream()
-                    .map(d -> new Parada(
-                                  index.getAndIncrement(),
-                                  entregasDelCamion.stream()
-                                                    .filter(e -> e.getDireccionEntidad().equals(d))
-                                                    .collect(Collectors.toCollection(ArrayList::new)),
-                                  d,
-                                  null
-                              )
-                    )
+                    .skip(1) // Elimina la primera dirección que sería el depósito
+                    .limit(direccionesOptimas.size()-2) // Elimina la ultima dirección que sería el depósito
+                    .map(d -> {
+                        ArrayList<Entrega> entregasDeLaParada = entregasDelCamion.stream()
+                                                                                 .filter(e -> e.getDireccionEntidad().equals(d))
+                                                                                 .collect(Collectors.toCollection(ArrayList::new));
+                        Parada parada = new Parada(
+                            index.getAndIncrement(),
+                            entregasDeLaParada,
+                            d,
+                            null
+                        );
+
+                        for (Entrega e : entregasDeLaParada) {
+                            e.setParada(parada);
+                        }
+
+                        return parada;
+                    })
                     .collect(Collectors.toCollection(ArrayList::new));
 
                 Ruta ruta = new Ruta(paradas, camion);

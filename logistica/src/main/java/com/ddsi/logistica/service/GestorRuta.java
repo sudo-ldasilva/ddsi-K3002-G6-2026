@@ -20,9 +20,9 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class GestorRuta {
-    private ArrayList<Ruta> rutas;
-    private ArrayList<Camion> camiones;
-    private ArrayList<Entrega> entregas;
+    private ArrayList<Ruta> rutas; // TODO Cambiar por Repository
+    private ArrayList<Camion> camiones; // TODO Cambiar por Repository
+    private ArrayList<Entrega> entregas; // TODO Cambiar por Repository
 
     @Autowired
     private NotificacionesRepository notificacionesRepository;
