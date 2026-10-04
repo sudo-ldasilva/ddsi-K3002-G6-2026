@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.controller;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
@@ -31,7 +31,7 @@ public class DonacionController {
     }
 
     @GetMapping
-    public ResponseEntity<ArrayList<DonacionDTO>> getDonantes() {
+    public ResponseEntity<List<DonacionDTO>> getDonantes() {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonaciones());
     }
 
@@ -52,12 +52,12 @@ public class DonacionController {
     }
 
     @GetMapping("/independientes")
-    public ResponseEntity<ArrayList<DonacionIndependienteDTO>> getDonacionIndependientes() {
+    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes() {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes());
     }
 
     @GetMapping("/independientesPorMail")
-    public ResponseEntity<ArrayList<DonacionesPorMailDTO>> getDonacionIndependientesPorMail() {
+    public ResponseEntity<List<DonacionesPorMailDTO>> getDonacionIndependientesPorMail() {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientesPorMail());
     }
 

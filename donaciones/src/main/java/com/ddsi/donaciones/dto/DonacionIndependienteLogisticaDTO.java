@@ -5,13 +5,13 @@ import com.ddsi.donaciones.domain.Locacion.Direccion;
 import java.util.UUID;
 
 public class DonacionIndependienteLogisticaDTO {
-    private UUID uuid;
-    private double peso;
-    private double volumen;
-    private String uuidEntidad;
-    private String razonSocial;
-    private Direccion direccionEntidad;
-    private Direccion direccionDeposito;
+    private final UUID uuid;
+    private final double peso;
+    private final double volumen;
+    private final String uuidEntidad;
+    private final String razonSocial;
+    private final Direccion direccionEntidad;
+    private final Direccion direccionDeposito;
 
     public DonacionIndependienteLogisticaDTO(UUID uuid, double peso, double volumen, String uuidEntidad, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito) {
         this.uuid = uuid;

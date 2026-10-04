@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table
@@ -20,7 +21,7 @@ public class ComprobanteRecepcion {
     private String camion;
 
     @Transient
-    private ArrayList<String> fotos;
+    private List<String> fotos = new ArrayList<>();
 
 
     public ComprobanteRecepcion() {
@@ -46,7 +47,7 @@ public class ComprobanteRecepcion {
         return camion;
     }
 
-    public ArrayList<String> getFotos() {
+    public List<String> getFotos() {
         return this.fotos;
     }
 
@@ -63,7 +64,7 @@ public class ComprobanteRecepcion {
         this.camion = camion;
     }
 
-    public void setFotos(ArrayList<String> fotos) {
+    public void setFotos(List<String> fotos) {
         this.fotos = fotos;
     }
 

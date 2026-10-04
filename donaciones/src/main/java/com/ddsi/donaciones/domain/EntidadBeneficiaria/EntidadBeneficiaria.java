@@ -1,8 +1,8 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
@@ -33,22 +33,22 @@ public class EntidadBeneficiaria {
 
     @OneToMany
     @JoinColumn(name = "ID_Entidad_Beneficiaria")
-    private ArrayList<Representante> representantes;
+    private List<Representante> representantes = new ArrayList<>();
 
     @OneToMany(mappedBy = "entidadBeneficiaria")
-    private ArrayList<CampaniaNecesidad> necesidades;
+    private List<CampaniaNecesidad> necesidades = new ArrayList<>();
 
     @Column
     private int cantidadDeDonacionesDelCuatrimestre;
 
     @OneToMany(mappedBy = "entidadBeneficiaria")
-    private ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes;
+    private List<CampaniaNecesidadRecurrente> campaniasRecurrentes = new ArrayList<>();
 
     //Constructor
     public EntidadBeneficiaria() {
     }
 
-    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, ArrayList<Representante> representantes) {
+    public EntidadBeneficiaria(String razonSocial, String tipo, String telefono, Direccion direccion, List<Representante> representantes) {
         if(razonSocial==null) throw new RuntimeException();
         if(tipo==null) throw new RuntimeException();
         if(telefono==null) throw new RuntimeException();
@@ -61,7 +61,7 @@ public class EntidadBeneficiaria {
         this.direccion = direccion;
         this.representantes = representantes;
         this.necesidades = new ArrayList<>();
-        this.campañasRecurrentes = new ArrayList<>();
+        this.campaniasRecurrentes = new ArrayList<>();
         this.cantidadDeDonacionesDelCuatrimestre = 0;
     }
 
@@ -86,18 +86,18 @@ public class EntidadBeneficiaria {
         return direccion;
     }
 
-    public ArrayList<Representante> getRepresentantes() {
+    public List<Representante> getRepresentantes() {
         return representantes;
     }
 
-    public ArrayList<CampaniaNecesidad> getNecesidades() {
+    public List<CampaniaNecesidad> getNecesidades() {
         return necesidades;
     }
 
     public int getCantidadDeDonacionesDelCuatrimestre() {return cantidadDeDonacionesDelCuatrimestre;}
 
-    public ArrayList<CampaniaNecesidadRecurrente> getCampañasRecurrentes() {
-        return campañasRecurrentes;
+    public List<CampaniaNecesidadRecurrente> getCampaniasRecurrentes() {
+        return campaniasRecurrentes;
     }
 
     //Setters
@@ -121,18 +121,18 @@ public class EntidadBeneficiaria {
         this.direccion = direccion;
     }
 
-    public void setRepresentantes(ArrayList<Representante> representantes) {
+    public void setRepresentantes(List<Representante> representantes) {
         this.representantes = representantes;
     }
 
-    public void setNecesidades(ArrayList<CampaniaNecesidad> necesidades) {
+    public void setNecesidades(List<CampaniaNecesidad> necesidades) {
         this.necesidades = necesidades;
     }
 
     public void setCantidadDeDonacionesDelCuatrimestre(int nuevaCantidad) {this.cantidadDeDonacionesDelCuatrimestre = nuevaCantidad;}
 
-    public void setCampañasRecurrentes(ArrayList<CampaniaNecesidadRecurrente> campañasRecurrentes) {
-        this.campañasRecurrentes = campañasRecurrentes;
+    public void setCampaniasRecurrentes(List<CampaniaNecesidadRecurrente> campaniasRecurrentes) {
+        this.campaniasRecurrentes = campaniasRecurrentes;
     }
 
     //CRUD de Necesidades
@@ -141,12 +141,11 @@ public class EntidadBeneficiaria {
     }
 
     public CampaniaNecesidad obtenerCampaniaNecesidad(UUID uuid) {
-        for (int i = 0; i < necesidades.size(); i++) {
-            if (necesidades.get(i).getUuid().equals(uuid)) {
-                return necesidades.get(i);
+        for (CampaniaNecesidad necesidad : necesidades) {
+            if (necesidad.getUuid().equals(uuid)) {
+                return necesidad;
             }
         }
-        System.out.println("La entidad no encontro la campaña");
         throw new NecesidadNotFoundException();
     }
 
@@ -176,17 +175,17 @@ public class EntidadBeneficiaria {
         return necesidades.stream().anyMatch(n -> n.necesitaEstaSubcategoria(subcategoria));
     }
 
-    public void agregarCampañaRecurrente(CampaniaNecesidadRecurrente cnr) {
-        campañasRecurrentes.add(cnr);
+    public void agregarCampaniaRecurrente(CampaniaNecesidadRecurrente cnr) {
+        campaniasRecurrentes.add(cnr);
     }
 
-    public CampaniaNecesidadRecurrente getCampañaRecurrente(UUID uuid) {
-        CampaniaNecesidadRecurrente cnr = campañasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
+    public CampaniaNecesidadRecurrente getCampaniaRecurrente(UUID uuid) {
+        CampaniaNecesidadRecurrente cnr = campaniasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
         if (cnr == null) throw new NecesidadNotFoundException();
         return cnr;
     }
 
-    public ArrayList<CampaniaNecesidad> getNecesidadesPorSubcategoria(Subcategoria subcategoria) { return necesidades.stream()
-            .filter(n -> n.necesitaEstaSubcategoria(subcategoria)).collect(Collectors.toCollection(ArrayList::new));}
+    public List<CampaniaNecesidad> getNecesidadesPorSubcategoria(Subcategoria subcategoria) { return necesidades.stream()
+            .filter(n -> n.necesitaEstaSubcategoria(subcategoria)).toList();}
 
 }

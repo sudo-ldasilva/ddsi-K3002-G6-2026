@@ -1,18 +1,16 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class DonacionesPorMailDTO {
-    private String mailDonante;
-    private ArrayList<DonacionIndependienteDTO> donaciones;
+    private final String mailDonante;
+    private final List<DonacionIndependienteDTO> donaciones;
 
-    public DonacionesPorMailDTO(String mailDonante, ArrayList<DonacionIndependienteDTO> donaciones) {
+    public DonacionesPorMailDTO(String mailDonante, List<DonacionIndependienteDTO> donaciones) {
         this.mailDonante = mailDonante;
         this.donaciones = donaciones;
     }
 
     public String getMailDonante() { return mailDonante; }
-    public void setMailDonante(String mailDonante) { this.mailDonante = mailDonante; }
-    public ArrayList<DonacionIndependienteDTO> getDonaciones() { return donaciones; }
-    public void setDonaciones(ArrayList<DonacionIndependienteDTO> donaciones) { this.donaciones = donaciones; }
+    public List<DonacionIndependienteDTO> getDonaciones() { return donaciones; }
 }

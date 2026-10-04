@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.controller;
 
-import java.util.ArrayList;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ddsi.donaciones.dto.CategoriaDTO;
 import com.ddsi.donaciones.service.GestorCategorias;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/categorias")
 public class CategoriaController {
@@ -25,7 +25,7 @@ public class CategoriaController {
     private GestorCategorias gestorCategorias;
 
     @GetMapping
-    public ResponseEntity<ArrayList<CategoriaDTO>> getCategorias() {
+    public ResponseEntity<List<CategoriaDTO>> getCategorias() {
         return ResponseEntity.status(200).body(gestorCategorias.getCategorias());
     }
 

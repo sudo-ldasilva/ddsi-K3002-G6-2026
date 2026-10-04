@@ -5,6 +5,7 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -21,23 +22,22 @@ public abstract class Donante {
 
     @OneToMany
     @JoinColumn(name = "ID_Donante")
-    protected ArrayList<Contacto> mediosDeContacto;
+    protected List<Contacto> mediosDeContacto = new ArrayList<>();
 
     @OneToOne
     @JoinColumn(name = "ID_Documento")
     protected Documento documento;
 
 
-    public Donante() { }
+    protected Donante() { }
 
-    public Donante(String mail, Documento documento, ArrayList<Contacto> mediosDeContacto) {
+    protected Donante(String mail, Documento documento, List<Contacto> mediosDeContacto) {
         if(mail==null) throw new RuntimeException();
         if(documento==null) throw new RuntimeException();
         this.uuid = UUID.randomUUID();
         this.mail = mail;
         this.documento = documento;
-
-        setMediosDeContacto(mediosDeContacto);
+        this.mediosDeContacto = mediosDeContacto;
     }
 
 
@@ -49,7 +49,7 @@ public abstract class Donante {
         return this.mail;
     }
 
-    public ArrayList<Contacto> getMediosDeContacto() {
+    public List<Contacto> getMediosDeContacto() {
         return mediosDeContacto;
     }
 
@@ -66,7 +66,7 @@ public abstract class Donante {
         this.mail = mail;
     }
 
-    public void setMediosDeContacto(ArrayList<Contacto> mediosDeContacto) {
+    public void setMediosDeContacto(List<Contacto> mediosDeContacto) {
         this.mediosDeContacto = mediosDeContacto;
 
         Contacto mailContacto = new Contacto(mail, "mail");

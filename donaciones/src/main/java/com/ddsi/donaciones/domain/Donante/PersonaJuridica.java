@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donante;
 import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.*;
 
@@ -21,16 +22,14 @@ public class PersonaJuridica extends Donante {
 
     @OneToMany
     @JoinColumn(name = "ID_Persona_Juridica")
-    private ArrayList<Representante> representantes;
+    private List<Representante> representantes = new ArrayList<>();
 
 
     public PersonaJuridica() {
     }
 
-    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<Representante> representantes, ArrayList<Contacto> mediosDeContacto) {
+    public PersonaJuridica(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<Representante> representantes, List<Contacto> mediosDeContacto) {
         if(razonSocial==null) throw new RuntimeException();
-        // if(tipo==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
-        // if(rubro==null) throw new RuntimeException(); // Comentado por requerimiento del CSV
         super(mail, documento, mediosDeContacto);
         this.razonSocial = razonSocial;
         this.tipo = tipo;
@@ -51,7 +50,7 @@ public class PersonaJuridica extends Donante {
         return rubro;
     }
 
-    public ArrayList<Representante> getRepresentantes() {
+    public List<Representante> getRepresentantes() {
         return representantes;
     }
 
@@ -68,7 +67,7 @@ public class PersonaJuridica extends Donante {
         this.rubro = rubro;
     }
 
-    public void setRepresentantes(ArrayList<Representante> representantes) {
+    public void setRepresentantes(List<Representante> representantes) {
         this.representantes = representantes;
     }
 

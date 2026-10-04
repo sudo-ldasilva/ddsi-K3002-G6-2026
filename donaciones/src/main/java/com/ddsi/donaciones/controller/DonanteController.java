@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.controller;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
@@ -31,7 +31,7 @@ public class DonanteController {
     }
 
     @GetMapping
-    public ResponseEntity<ArrayList<DonanteDTO>> getDonantes() {
+    public ResponseEntity<List<DonanteDTO>> getDonantes() {
         return ResponseEntity.status(200).body(gestorDonantes.getDonantes());
     }
 
@@ -65,17 +65,17 @@ public class DonanteController {
     }
 
     @GetMapping("/{mail}/independientesPorMail")
-    public ResponseEntity<ArrayList<DonacionIndependienteDTO>> getDonacionIndependientes(@PathVariable String mail) {
+    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes(@PathVariable String mail) {
         return ResponseEntity.status(200).body(gestorDonantes.getDonacionesIndependientesPorMail(mail));
     }
 
     @GetMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> getContactos(@PathVariable String mail) {
+    public ResponseEntity<List<Contacto>> getContactos(@PathVariable String mail) {
         return ResponseEntity.status(200).body(gestorDonantes.getContactosPorDonante(mail));
     }
 
     @PostMapping("/{mail}/contactos")
-    public ResponseEntity<ArrayList<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
+    public ResponseEntity<List<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
         return ResponseEntity.status(200).body(gestorDonantes.agregarContactoADonante(mail, contacto));
     }
 }

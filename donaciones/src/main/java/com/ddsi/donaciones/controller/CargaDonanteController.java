@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
@@ -42,11 +43,11 @@ public class CargaDonanteController {
         try {
             archivo.transferTo(temporal);
 
-            ArrayList<Donante> donantesActuales = gestorDonantes.obtenerDonantes();
+            List<Donante> donantesActuales = gestorDonantes.obtenerDonantes();
 
             CargaDeDatosDesdeCSV carga = new CargaDeDatosDesdeCSV();
 
-            ArrayList<Donante> ds = carga.cargarDonantes(donantesActuales, temporal.getAbsolutePath());
+            List<Donante> ds = carga.cargarDonantes(donantesActuales, temporal.getAbsolutePath());
             //gestorDonantes.setDonantes(ds); TODO ver como actualizar y cargar los donantes del csv (no puedo diferenciar entre nuevos y cargados)
 
             return ResponseEntity.ok(

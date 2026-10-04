@@ -1,8 +1,8 @@
 package com.ddsi.donaciones.dto;
 
 public class BienDonadoDTO {
-    private int cantidad;
-    private BienDTO bien;
+    private final int cantidad;
+    private final BienDTO bien;
 
     public BienDonadoDTO(int cantidad, BienDTO bien) {
         this.cantidad = cantidad;

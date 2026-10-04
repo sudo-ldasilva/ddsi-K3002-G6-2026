@@ -33,6 +33,9 @@ public class Subcategoria {
         this.categoria = categoria;
     }
 
+    public Long getId() {
+        return id;
+    }
 
     public Categoria getCategoria() {
         return categoria;
@@ -46,6 +49,9 @@ public class Subcategoria {
         return unidadDeConteo;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public void setNombre(String nombre) {
         this.nombre = nombre;

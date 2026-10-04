@@ -1,9 +1,9 @@
 package com.ddsi.donaciones.dto;
 
 public class DestinatarioNotificacionDTO {
-    private String nombreIdentificatorio;
-    private String tipoContacto;
-    private String direccionContacto;
+    private final String nombreIdentificatorio;
+    private final String tipoContacto;
+    private final String direccionContacto;
 
     public DestinatarioNotificacionDTO(String nombreIdentificatorio, String tipoContacto, String direccionContacto) {
         this.nombreIdentificatorio = nombreIdentificatorio;

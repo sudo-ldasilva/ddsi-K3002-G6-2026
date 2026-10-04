@@ -195,7 +195,6 @@ public class GestorDonaciones {
         //CampaniaNecesidad campania = mapper.toCampaniaNecesidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID));
         NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getNombre().equals(donacionIndependiente.getSubcategoria().getNombre())).findFirst().orElse(null);
         if (necesidadAsignada == null){
-            System.out.println("No se encontro la necesidad individual");
             throw new NecesidadNotFoundException();
         }
         if (necesidadAsignada.estaCubierta()) throw new NecesidadYaCubiertaException();

@@ -7,15 +7,15 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public class DonacionIndependienteDTO {
-    private UUID uuid;
-    private SubcategoriaDTO subcategoria;
-    private String mailDonante;
-    private int cantidadBienes;
-    private EstadoDeDonacion estadoActual;
-    private LocalDate fecha;
-    private ComprobanteRecepcion comprobante;
-    private UUID necesidad;
-    private DonacionDTO donacion;
+    private final UUID uuid;
+    private final SubcategoriaDTO subcategoria;
+    private final String mailDonante;
+    private final int cantidadBienes;
+    private final EstadoDeDonacion estadoActual;
+    private final LocalDate fecha;
+    private final ComprobanteRecepcion comprobante;
+    private final UUID necesidad;
+    private final DonacionDTO donacion;
 
     public DonacionIndependienteDTO(UUID uuid, SubcategoriaDTO categoriaBien, String mailDonante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, DonacionDTO donacion) {
         this.uuid = uuid;

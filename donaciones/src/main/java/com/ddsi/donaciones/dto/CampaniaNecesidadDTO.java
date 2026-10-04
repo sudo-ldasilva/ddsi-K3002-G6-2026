@@ -1,22 +1,20 @@
 package com.ddsi.donaciones.dto;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CampaniaNecesidadDTO {
-    private UUID uuid;
-    private String tipo;
-    private ArrayList<NecesidadIndividualDTO> necesidades;
-    private String descripcion;
-    private LocalDate fechaInicio;
-    private String situacionExcepcional;
-    private String telefonoEntidadBeneficiaria;
-    private UUID campaniaRecurrente;
+    private final UUID uuid;
+    private final String tipo;
+    private final List<NecesidadIndividualDTO> necesidades;
+    private final String descripcion;
+    private final LocalDate fechaInicio;
+    private final String situacionExcepcional;
+    private final String telefonoEntidadBeneficiaria;
+    private final UUID campaniaRecurrente;
 
-    public CampaniaNecesidadDTO() {}
-
-    public CampaniaNecesidadDTO(UUID uuid, String tipo, ArrayList<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, String telefonoEntidadBeneficiaria, UUID campaniaRecurrente) {
+    public CampaniaNecesidadDTO(UUID uuid, String tipo, List<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, String telefonoEntidadBeneficiaria, UUID campaniaRecurrente) {
         this.uuid = uuid;
         this.tipo = tipo;
         this.necesidades = necesidades;
@@ -33,7 +31,7 @@ public class CampaniaNecesidadDTO {
     public String getTipo() {
         return tipo;
     }
-    public ArrayList<NecesidadIndividualDTO> getNecesidades() {
+    public List<NecesidadIndividualDTO> getNecesidades() {
         return necesidades;
     }
     public String getDescripcion() {

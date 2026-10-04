@@ -46,7 +46,7 @@ import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.AlgoritmoPrioridadSubatendidos;
 import com.ddsi.donaciones.service.CargaDeDatosDesdeCSV;
-import com.ddsi.donaciones.service.GeneracionDeCampañasDelPeriodoScheduler;
+import com.ddsi.donaciones.service.GeneracionDeCampaniasDelPeriodoScheduler;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.GestorDonantes;
 import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;

@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
@@ -30,7 +31,7 @@ public class Donacion {
 
     @OneToMany
     @JoinColumn(name = "ID_Donacion")
-    private ArrayList<BienDonado> bienes;
+    private List<BienDonado> bienes = new ArrayList<>();
 
     @Column
     private boolean fueSegmentada;
@@ -42,7 +43,7 @@ public class Donacion {
     public Donacion() {
     }
 
-    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, ArrayList<BienDonado> bienesDonados, LocalDate fecha) {
+    public Donacion(Direccion direccionDeposito, Donante donante, String descripcion, List<BienDonado> bienesDonados, LocalDate fecha) {
         if(donante==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
         if(bienesDonados.size()==0) throw new RuntimeException();
@@ -73,7 +74,7 @@ public class Donacion {
         return descripcion;
     }
 
-    public ArrayList<BienDonado> getBienes(){
+    public List<BienDonado> getBienes(){
         return bienes;
     }
 
@@ -102,7 +103,7 @@ public class Donacion {
         this.descripcion = descripcion;
     }
 
-    public void setBienes(ArrayList<BienDonado> bienes){
+    public void setBienes(List<BienDonado> bienes){
         this.bienes = bienes;
     }
 

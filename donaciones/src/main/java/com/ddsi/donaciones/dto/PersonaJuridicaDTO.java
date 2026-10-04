@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.donaciones.domain.Donante.TipoPersonaJuridica;
 import com.ddsi.donaciones.domain.Representante.Representante;
@@ -8,13 +8,12 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Donante.Documento;
 
 public class PersonaJuridicaDTO extends DonanteDTO {
-    private String razonSocial;
-    private TipoPersonaJuridica tipoPersonaJuridica;
-    private String rubro;
-    private ArrayList<Representante> representantes;
+    private final String razonSocial;
+    private final TipoPersonaJuridica tipoPersonaJuridica;
+    private final String rubro;
+    private final List<Representante> representantes;
 
-    public PersonaJuridicaDTO() {}
-    public PersonaJuridicaDTO(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, ArrayList<Contacto> mediosDeContacto, ArrayList<Representante> representantes) {
+    public PersonaJuridicaDTO(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<Contacto> mediosDeContacto, List<Representante> representantes) {
         super(mail, mediosDeContacto, documento, "Juridica");
         this.razonSocial = razonSocial;
         this.tipoPersonaJuridica = tipo;
@@ -22,11 +21,8 @@ public class PersonaJuridicaDTO extends DonanteDTO {
         this.representantes = representantes;
     }
 
-    public String getMail() { return mail; };
-    public ArrayList<Contacto> getMediosDeContacto() { return mediosDeContacto; };
-    public Documento getDocumento() { return documento; };
-    public String getRazonSocial() { return razonSocial; };
-    public TipoPersonaJuridica getTipoPersonaJuridica() { return tipoPersonaJuridica; };
-    public String getRubro() { return rubro; };
-    public ArrayList<Representante> getRepresentantes() { return representantes; }
+    public String getRazonSocial() { return razonSocial; }
+    public TipoPersonaJuridica getTipoPersonaJuridica() { return tipoPersonaJuridica; }
+    public String getRubro() { return rubro; }
+    public List<Representante> getRepresentantes() { return representantes; }
 }

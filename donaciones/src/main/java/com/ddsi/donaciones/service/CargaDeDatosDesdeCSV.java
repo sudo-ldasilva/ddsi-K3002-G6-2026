@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.ddsi.donaciones.domain.Donante.Documento;
@@ -27,7 +28,7 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
     }
 
     @Override
-    public ArrayList<Donante> cargarDonantes(ArrayList<Donante> donantesActuales, String origen) throws Exception {
+    public List<Donante> cargarDonantes(List<Donante> donantesActuales, String origen) throws Exception {
         ArrayList<Map<String, String>> filas = leerCSV(origen);
         ArrayList<Donante> resultado = new ArrayList<>(donantesActuales);
         for (Map<String, String> fila : filas) {
@@ -37,7 +38,7 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
     }
 
     @Override
-    public ArrayList<Donante> validarDatos(ArrayList<Donante> donantesActuales, String origen) throws Exception {
+    public List<Donante> validarDatos(List<Donante> donantesActuales, String origen) throws Exception {
         ArrayList<Map<String, String>> filas = leerCSV(origen);
         ArrayList<Donante> candidatos = new ArrayList<>();
 

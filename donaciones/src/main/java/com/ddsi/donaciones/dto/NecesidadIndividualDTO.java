@@ -1,18 +1,16 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class NecesidadIndividualDTO {
-    private UUID uuid;
-    private SubcategoriaDTO subcategoria;//que se necesita,ej)sillas,ropa,comida
-    private int cantidadNecesaria;//cuanto se necesita
-    private ArrayList<UUID> donaciones;//las donaciones independientes que se van juntando para satisfacer
-    private UUID campaniaUUID;
+    private final UUID uuid;
+    private final SubcategoriaDTO subcategoria;//que se necesita,ej)sillas,ropa,comida
+    private final int cantidadNecesaria;//cuanto se necesita
+    private final List<UUID> donaciones;//las donaciones independientes que se van juntando para satisfacer
+    private final UUID campaniaUUID;
 
-    public NecesidadIndividualDTO() {}
-
-    public NecesidadIndividualDTO(UUID uuid, SubcategoriaDTO subcategoria, int cantidadNecesaria, UUID campaniaUUID, ArrayList<UUID> donaciones) {
+    public NecesidadIndividualDTO(UUID uuid, SubcategoriaDTO subcategoria, int cantidadNecesaria, UUID campaniaUUID, List<UUID> donaciones) {
         this.uuid = uuid;
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
@@ -22,14 +20,14 @@ public class NecesidadIndividualDTO {
 
     public UUID getUuid() {
         return uuid;
-    };
+    }
     public SubcategoriaDTO getSubcategoria() {
         return subcategoria;
     }
     public int getCantidadNecesaria() {
         return cantidadNecesaria;
     }
-    public ArrayList<UUID> getDonaciones() {
+    public List<UUID> getDonaciones() {
         return donaciones;
     }
     public UUID getCampaniaUUID() {

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
@@ -39,12 +40,12 @@ public class GestorDonantes {
     }
 
     //GET
-    public ArrayList<DonanteDTO> getDonantes() {
+    public List<DonanteDTO> getDonantes() {
         return this.obtenerDonantes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public ArrayList<Donante> obtenerDonantes() {
-        return new ArrayList<Donante>(donanteRepository.findAll());
+    public List<Donante> obtenerDonantes() {
+        return new ArrayList<>(donanteRepository.findAll());
     }
 
     //GET
@@ -53,7 +54,7 @@ public class GestorDonantes {
     }
 
     public Donante obtenerDonante(String mail) {
-        return donanteRepository.findByMail(mail).orElseThrow( () -> new DonanteNotFoundException());
+        return donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
     }
 
     //DELETE
@@ -87,7 +88,7 @@ public class GestorDonantes {
     }
 
     public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
-        Donante donante = donanteRepository.findByMail(mail).orElseThrow(() -> new DonanteNotFoundException());
+        Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaHumana)) throw new DonanteNoEsPersonaHumanaException();
         PersonaHumana humana = (PersonaHumana) donante;
         humana.setNombreYApellido(dto.getNombreYApellido());
@@ -99,7 +100,7 @@ public class GestorDonantes {
     }
 
     public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {
-        Donante donante = donanteRepository.findByMail(mail).orElseThrow(() -> new DonanteNotFoundException());
+        Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaJuridica))  throw new DonanteNoEsPersonaJuridicaException();
         PersonaJuridica juridica = (PersonaJuridica) donante;
         juridica.setMediosDeContacto(dto.getMediosDeContacto());
@@ -113,29 +114,27 @@ public class GestorDonantes {
 
     public void notificarDonantesInactivos() {
         // TODO SQL hacé tu magia acá
-        donanteRepository.findAll().stream().filter(d -> {
-                    return gestorDonaciones.getDonacionesByDonante(d)
+        donanteRepository.findAll().stream().filter(d -> gestorDonaciones.getDonacionesByDonante(d)
                             .stream()
                             .max(Comparator.comparing(Donacion::getFecha))
-                            .map(donacion -> {
-                                return ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20;})
-                            .orElse(false); // si no tiene donaciones
-                })
+                            .map(donacion -> ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20)
+                            .orElse(false) // si no tiene donaciones
+                )
                 .forEach( d -> {
                     NotificacionDispatcherService notif = new NotificacionDispatcherService();
                     notif.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
                 });
     }
 
-    public ArrayList<DonacionIndependienteDTO> getDonacionesIndependientesPorMail(String mail) {
+    public List<DonacionIndependienteDTO> getDonacionesIndependientesPorMail(String mail) {
         return gestorDonaciones.getDonacionesIndependientes().stream().filter(d -> d.getMailDonante().equalsIgnoreCase(mail)).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public ArrayList<Contacto> getContactosPorDonante(String mail) {
+    public List<Contacto> getContactosPorDonante(String mail) {
         return this.obtenerDonante(mail).getMediosDeContacto();
     }
 
-    public ArrayList<Contacto> agregarContactoADonante(String mail, Contacto contacto) {
+    public List<Contacto> agregarContactoADonante(String mail, Contacto contacto) {
         Donante donante = this.obtenerDonante(mail);
         donante.agregarContacto(contacto);
         return donante.getMediosDeContacto();

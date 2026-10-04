@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.controller;
 
-import java.util.ArrayList;
-
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.service.GestorDonaciones;
 
@@ -11,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/")
 public class DebuggingController {
@@ -19,7 +19,7 @@ public class DebuggingController {
     private GestorDonaciones gestorDonaciones;
 
     @PostMapping("/donaciones/segmentar")
-    public ResponseEntity<ArrayList<DonacionIndependienteDTO>> segmentate() {
+    public ResponseEntity<List<DonacionIndependienteDTO>> segmentate() {
         try {
             return ResponseEntity.status(200).body(gestorDonaciones.segmentarDonaciones());
         } catch (Exception e) {

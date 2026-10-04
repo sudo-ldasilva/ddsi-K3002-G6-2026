@@ -1,11 +1,11 @@
 package com.ddsi.donaciones.dto;
 
 public class BienDTO {
-    private String descripcion;
-    private String foto;
-    private SubcategoriaDTO subcategoria;
-    private double peso;
-    private double volumen;
+    private final String descripcion;
+    private final String foto;
+    private final SubcategoriaDTO subcategoria;
+    private final double peso;
+    private final double volumen;
 
     public BienDTO(String descripcion, String foto, SubcategoriaDTO subcategoria, double peso, double volumen) {
         this.descripcion = descripcion;

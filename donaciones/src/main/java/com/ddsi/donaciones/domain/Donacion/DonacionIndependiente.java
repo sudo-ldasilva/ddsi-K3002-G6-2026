@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -29,11 +30,12 @@ public class DonacionIndependiente {
 
     @OneToMany
     @JoinColumn(name = "ID_Donacion_Independiente")
-    private ArrayList<BienDonado> bienes;
+    private List<BienDonado> bienes = new ArrayList<>();
 
     @OneToMany
     @JoinColumn(name = "ID_Donacion_Independiente")
-    private ArrayList<EstadoDonacion> historialEstados;
+    @OrderBy("fechaInicio ASC")
+    private List<EstadoDonacion> historialEstados = new ArrayList<>();
 
     @Column
     private LocalDate fechaCreacion;
@@ -77,11 +79,11 @@ public class DonacionIndependiente {
         return donacion;
     }
 
-    public ArrayList<BienDonado> getBienes() {
+    public List<BienDonado> getBienes() {
         return bienes;
     }
 
-    public ArrayList<EstadoDonacion> getHistorialEstados() {
+    public List<EstadoDonacion> getHistorialEstados() {
         return historialEstados;
     }
 
@@ -108,11 +110,11 @@ public class DonacionIndependiente {
         this.donacion = donacion;
     }
 
-    public void setBienes(ArrayList<BienDonado> bienes) {
+    public void setBienes(List<BienDonado> bienes) {
         this.bienes = bienes;
     }
 
-    public void setHistorialEstados(ArrayList<EstadoDonacion> historialEstados) {
+    public void setHistorialEstados(List<EstadoDonacion> historialEstados) {
         this.historialEstados = historialEstados;
     }
 
@@ -138,11 +140,11 @@ public class DonacionIndependiente {
     }
 
     public double pesoTotal() {
-        return bienes.stream().mapToDouble(b -> b.pesoTotal()).sum();
+        return bienes.stream().mapToDouble(BienDonado::pesoTotal).sum();
     }
 
     public double volumenTotal() {
-        return bienes.stream().mapToDouble(b -> b.volumenTotal()).sum();
+        return bienes.stream().mapToDouble(BienDonado::volumenTotal).sum();
     }
 
     public EstadoDonacion getEstadoActual() {

@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.*;
 
@@ -14,8 +15,8 @@ public class Categoria {
     @Column(unique = true)
     private String nombre;
 
-    @OneToMany(mappedBy = "categoria")
-    private ArrayList<Subcategoria> subcategorias;
+    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL)
+    private List<Subcategoria> subcategorias = new ArrayList<>();
 
     @Column
     private boolean esPerecedero;
@@ -27,7 +28,7 @@ public class Categoria {
     public Categoria() {
     }
 
-    public Categoria(String nombre, ArrayList<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
+    public Categoria(String nombre, List<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
         if(nombre==null) throw new RuntimeException();
         this.nombre = nombre;
         this.subcategorias = subcategorias;
@@ -44,7 +45,7 @@ public class Categoria {
         return nombre;
     }
 
-    public ArrayList<Subcategoria> getSubcategorias() {
+    public List<Subcategoria> getSubcategorias() {
         return subcategorias;
     }
 
@@ -73,7 +74,7 @@ public class Categoria {
         this.esUsable = esUsable;
     }
 
-    public void setSubcategorias(ArrayList<Subcategoria> subcategorias) {
+    public void setSubcategorias(List<Subcategoria> subcategorias) {
         this.subcategorias = subcategorias;
     }
 

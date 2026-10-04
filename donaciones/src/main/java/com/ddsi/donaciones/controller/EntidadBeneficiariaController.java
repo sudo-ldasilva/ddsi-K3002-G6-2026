@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.controller;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
@@ -24,15 +24,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class EntidadBeneficiariaController {
 
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
-    // private final Mapper mapper;
 
     public EntidadBeneficiariaController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias /*, Mapper mapper*/) {
         this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
-        // this.mapper = mapper;
     }
 
     @GetMapping
-    public ResponseEntity<ArrayList<EntidadBeneficiariaDTO>> getEntidades(){
+    public ResponseEntity<List<EntidadBeneficiariaDTO>> getEntidades(){
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidadesBeneficiarias());
     }
 
@@ -58,7 +56,7 @@ public class EntidadBeneficiariaController {
     }
 
     @GetMapping("/{telefono}/necesidades")
-    public ResponseEntity<ArrayList<CampaniaNecesidadDTO>> getNecesidades(@PathVariable String telefono) {
+    public ResponseEntity<List<CampaniaNecesidadDTO>> getNecesidades(@PathVariable String telefono) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadesEntidad(telefono));
     }
 
@@ -69,7 +67,7 @@ public class EntidadBeneficiariaController {
     }
 
     @GetMapping("/{telefono}/necesidadesRecurrentes")
-    public ResponseEntity<ArrayList<CampaniaNecesidadRecurrenteDTO>> getCampaniaNecesidad(@PathVariable String telefono) {
+    public ResponseEntity<List<CampaniaNecesidadRecurrenteDTO>> getCampaniaNecesidad(@PathVariable String telefono) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadesRecurrentesEntidad(telefono));
     }
 
@@ -85,7 +83,7 @@ public class EntidadBeneficiariaController {
 
     @GetMapping("/{telefono}/necesidades/{uuid}")
     public ResponseEntity<CampaniaNecesidadDTO> getCampaniaNecesidadEnParticular(@PathVariable String telefono, @PathVariable UUID uuid) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getCampañaNecesidad(telefono, uuid));
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getCampaniaNecesidad(telefono, uuid));
     }
 
     @DeleteMapping("/{telefono}/necesidades/{uuid}")

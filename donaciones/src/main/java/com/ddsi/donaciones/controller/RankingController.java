@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -25,8 +26,8 @@ public class RankingController {
     private Mapper mapper;
 
     @GetMapping("/{uuidDonacionIndependiente}")
-    public ResponseEntity<ArrayList<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {
-        ArrayList<AlgoritmoSeleccion> algoritmos = new ArrayList<>();
+    public ResponseEntity<List<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {
+        List<AlgoritmoSeleccion> algoritmos = new ArrayList<>();
         algoritmos.add(new AlgoritmoPrioridadSubatendidos());
         return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(uuidDonacionIndependiente).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
     }

@@ -5,19 +5,16 @@ import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Donante.Documento;
 import com.ddsi.donaciones.domain.Donante.Genero;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class PersonaHumanaDTO extends DonanteDTO{
-    private String nombreYApellido;
-    private int edad;
-    private Genero genero;
-    private Direccion direccion;
-    private Contacto medioPredeterminado;
+    private final String nombreYApellido;
+    private final int edad;
+    private final Genero genero;
+    private final Direccion direccion;
+    private final Contacto medioPredeterminado;
 
-    public PersonaHumanaDTO() {
-    }
-
-    public PersonaHumanaDTO(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) {
+    public PersonaHumanaDTO(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
         super(mail, mediosDeContacto, documento, "Humana");
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;

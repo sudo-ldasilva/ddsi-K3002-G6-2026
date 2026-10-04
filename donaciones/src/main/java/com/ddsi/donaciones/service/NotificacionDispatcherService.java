@@ -5,6 +5,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.http.MediaType;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.NotificacionRequestDTO;
@@ -19,7 +20,7 @@ public class NotificacionDispatcherService {
         this.restClient = RestClient.builder().build();
     }
 
-    public void notificar(ArrayList<Contacto> contactos, String mensaje) {
+    public void notificar(List<Contacto> contactos, String mensaje) {
         NotificacionRequestDTO request = new NotificacionRequestDTO(
             contactos,
             mensaje

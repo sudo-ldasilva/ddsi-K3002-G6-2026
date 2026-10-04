@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -18,7 +19,7 @@ public class CampaniaNecesidadRecurrente {
     private Periodo periodo;
 
     @OneToMany(mappedBy = "campaniaRecurrente")
-    private ArrayList<CampaniaNecesidadPeriodo> campanias;
+    private List<CampaniaNecesidadPeriodo> campanias = new ArrayList<>();
 
     @Column
     private String descripcion;
@@ -28,7 +29,7 @@ public class CampaniaNecesidadRecurrente {
 
     @OneToMany
     @JoinColumn(name = "ID_Campania_Necesidad_Recurrente")
-    private ArrayList<NecesidadBase> necesidadesBase;
+    private List<NecesidadBase> necesidadesBase = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "ID_Entidad_Beneficiaria")
@@ -38,7 +39,7 @@ public class CampaniaNecesidadRecurrente {
     public CampaniaNecesidadRecurrente() {
     }
 
-    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, ArrayList<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
+    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, List<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
         if(periodo==null) throw new RuntimeException();
         if(descripcion==null) throw new RuntimeException();
         if(entidadBeneficiaria==null) throw new RuntimeException();
@@ -62,7 +63,7 @@ public class CampaniaNecesidadRecurrente {
         return periodo;
     }
 
-    public ArrayList<CampaniaNecesidadPeriodo> getCampanias() {
+    public List<CampaniaNecesidadPeriodo> getCampanias() {
         return campanias;
     }
 
@@ -74,7 +75,7 @@ public class CampaniaNecesidadRecurrente {
         return activo;
     }
 
-    public ArrayList<NecesidadBase> getNecesidadesBase() {
+    public List<NecesidadBase> getNecesidadesBase() {
         return necesidadesBase;
     }
 
@@ -91,7 +92,7 @@ public class CampaniaNecesidadRecurrente {
         this.periodo = periodo;
     }
 
-    public void setCampanias(ArrayList<CampaniaNecesidadPeriodo> campanias) {
+    public void setCampanias(List<CampaniaNecesidadPeriodo> campanias) {
         this.campanias = campanias;
     }
 
@@ -103,7 +104,7 @@ public class CampaniaNecesidadRecurrente {
         this.activo = activo;
     }
 
-    public void setNecesidadesBase(ArrayList<NecesidadBase> necesidadesBase) {
+    public void setNecesidadesBase(List<NecesidadBase> necesidadesBase) {
         this.necesidadesBase = necesidadesBase;
     }
 
@@ -127,9 +128,9 @@ public class CampaniaNecesidadRecurrente {
     }
 
     private LocalDate siguienteFechaInicio(){
-        if (campanias.size() == 0) return LocalDate.now();
+        if (campanias.isEmpty()) return LocalDate.now();
 
-        CampaniaNecesidadPeriodo ultimaCampania = campanias.get(campanias.size()-1);
+        CampaniaNecesidadPeriodo ultimaCampania = campanias.getLast();
 
         LocalDate fechaNueva;
         switch(periodo){

@@ -1,19 +1,19 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.Periodo;
 
 public class CampaniaNecesidadRecurrenteDTO {
-    private UUID uuid;
-    private Periodo periodo;
-    private ArrayList<CampaniaNecesidadDTO> campanias;
-    private String descripcion;
-    private boolean activo;
-    private ArrayList<NecesidadBaseDTO> necesidadesBase;
-    private String telefonoEntidadBeneficiaria;
+    private final UUID uuid;
+    private final Periodo periodo;
+    private final List<CampaniaNecesidadDTO> campanias;
+    private final String descripcion;
+    private final boolean activo;
+    private final List<NecesidadBaseDTO> necesidadesBase;
+    private final String telefonoEntidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, ArrayList<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, ArrayList<NecesidadBaseDTO> necesidadesBase, String telefonoEntidadBeneficiaria) {
+    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, List<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, List<NecesidadBaseDTO> necesidadesBase, String telefonoEntidadBeneficiaria) {
         this.uuid = uuid;
         this.periodo = periodo;
         this.campanias = campanias;
@@ -23,7 +23,7 @@ public class CampaniaNecesidadRecurrenteDTO {
         this.telefonoEntidadBeneficiaria = telefonoEntidadBeneficiaria;
     }
 
-    public ArrayList<NecesidadBaseDTO> getNecesidadesBase() {
+    public List<NecesidadBaseDTO> getNecesidadesBase() {
         return necesidadesBase;
     }
 
@@ -38,11 +38,8 @@ public class CampaniaNecesidadRecurrenteDTO {
     public Periodo getPeriodo() {
         return periodo;
     }
-    public void setPeriodo(Periodo periodo) {
-        this.periodo = periodo;
-    }
 
-    public ArrayList<CampaniaNecesidadDTO> getCampanias() {
+    public List<CampaniaNecesidadDTO> getCampanias() {
         return campanias;
     }
 

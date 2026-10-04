@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
@@ -18,7 +19,7 @@ public abstract class CampaniaNecesidad {
     private UUID uuid;
 
     @OneToMany(mappedBy = "campania")
-    ArrayList<NecesidadIndividual> necesidades;
+    List<NecesidadIndividual> necesidades = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "ID_Entidad_Beneficiaria")
@@ -31,9 +32,9 @@ public abstract class CampaniaNecesidad {
     String descripcion;
 
 
-    public CampaniaNecesidad() { }
+    protected CampaniaNecesidad() { }
 
-    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, ArrayList<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
+    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
         if(descripcion==null) throw new RuntimeException();
         this.uuid = UUID.randomUUID();
         this.necesidades = necesidades;
@@ -47,7 +48,7 @@ public abstract class CampaniaNecesidad {
         return uuid;
     }
 
-    public ArrayList<NecesidadIndividual> getNecesidades() {
+    public List<NecesidadIndividual> getNecesidades() {
         return necesidades;
     }
 
@@ -69,7 +70,7 @@ public abstract class CampaniaNecesidad {
         this.uuid = uuid;
     }
 
-    public void setNecesidades(ArrayList<NecesidadIndividual> necesidades) {
+    public void setNecesidades(List<NecesidadIndividual> necesidades) {
         this.necesidades = necesidades;
     }
 
@@ -89,15 +90,15 @@ public abstract class CampaniaNecesidad {
 
     //Otros
     public boolean estaCubierta() {
-        return necesidades.stream().allMatch(n -> n.estaCubierta());
+        return necesidades.stream().allMatch(NecesidadIndividual::estaCubierta);
     }
 
     public void agregarNecesidad(NecesidadIndividual necesidad) {
         necesidades.add(necesidad);
     }
 
-    public ArrayList<Subcategoria> getSubcategorias() {
-        ArrayList<Subcategoria> list = new ArrayList<>();
+    public List<Subcategoria> getSubcategorias() {
+        List<Subcategoria> list = new ArrayList<>();
         for (NecesidadIndividual necesidad : necesidades) {
             list.add(necesidad.getSubcategoria());
         }

@@ -200,7 +200,7 @@ public class Mapper {
     //Ranking
     public RankingDTO toDTO(Ranking ranking) {
         if(ranking == null) return null;
-        return new RankingDTO(ranking.getAlgoritmo(), ranking.getCampañas().stream().map(this::toDTO)
+        return new RankingDTO(ranking.getAlgoritmo(), ranking.getCampanias().stream().map(this::toDTO)
                 .collect(Collectors.toCollection(ArrayList::new)));
     }
 

@@ -3,6 +3,7 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table
@@ -16,16 +17,16 @@ public class Ranking {
     private String algoritmo;
 
     @ManyToMany
-    private ArrayList<CampaniaNecesidad> campañas;
+    private List<CampaniaNecesidad> campanias = new ArrayList<>();
 
 
     public Ranking() {
     }
 
-    public Ranking(String algoritmo, ArrayList<CampaniaNecesidad> campañas) {
-        if (algoritmo==null || campañas==null) throw new RuntimeException();
+    public Ranking(String algoritmo, List<CampaniaNecesidad> campanias) {
+        if (algoritmo==null || campanias==null) throw new RuntimeException();
         this.algoritmo = algoritmo;
-        this.campañas = campañas;
+        this.campanias = campanias;
     }
 
 
@@ -35,7 +36,7 @@ public class Ranking {
 
     public String getAlgoritmo() {return algoritmo;}
 
-    public ArrayList<CampaniaNecesidad> getCampañas() {return campañas;}
+    public List<CampaniaNecesidad> getCampanias() {return campanias;}
 
 
     public void setId(Long id) {
@@ -46,8 +47,8 @@ public class Ranking {
         this.algoritmo = algoritmo;
     }
 
-    public void setCampañas(ArrayList<CampaniaNecesidad> campañas) {
-        this.campañas = campañas;
+    public void setCampanias(List<CampaniaNecesidad> campanias) {
+        this.campanias = campanias;
     }
 
 }

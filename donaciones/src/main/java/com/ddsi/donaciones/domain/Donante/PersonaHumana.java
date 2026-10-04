@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain.Donante;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 
@@ -32,10 +33,8 @@ public class PersonaHumana extends Donante{
 
     public PersonaHumana() { super(); }
 
-    public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, ArrayList<Contacto> mediosDeContacto) {
-        if(nombreYApellido==null) throw new RuntimeException();
-        if(edad<=0) throw new RuntimeException();
-        if(genero==null) throw new RuntimeException();
+    public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
+        if(nombreYApellido==null || edad<=0 || genero==null) throw new RuntimeException();
         if(medioPredeterminado==null) {
             this.medioPredeterminado = new Contacto(mail, "mail");
         }
@@ -68,6 +67,15 @@ public class PersonaHumana extends Donante{
         return medioPredeterminado;
     }
 
+    @Override
+    public List<Contacto> getMediosDeContacto() {
+        if(!mediosDeContacto.getFirst().equals(medioPredeterminado)) {
+            mediosDeContacto.remove(medioPredeterminado); //Si el medio predeterminado no esta en la lista, no tira error, no hace nada
+            mediosDeContacto.addFirst(medioPredeterminado);
+        }
+        return mediosDeContacto;
+    }
+
 
     public void setNombreYApellido(String nombreYApellido) {
         this.nombreYApellido = nombreYApellido;
@@ -91,7 +99,7 @@ public class PersonaHumana extends Donante{
         }
         for(int i=0; i<this.getMediosDeContacto().size(); i++){
             if(mediosDeContacto.get(i).equals(medioPredeterminado)){
-                Contacto temp = mediosDeContacto.get(0);
+                Contacto temp = mediosDeContacto.getFirst();
                 mediosDeContacto.set(0, medioPredeterminado);
                 mediosDeContacto.set(i, temp);
             }

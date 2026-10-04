@@ -1,14 +1,14 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class CategoriaDTO {
-    private String nombre;
-    private ArrayList<SubcategoriaDTO> subcategorias;
-    private boolean esPerecedero;
-    private boolean esUsable;
+    private final String nombre;
+    private final List<SubcategoriaDTO> subcategorias;
+    private final boolean esPerecedero;
+    private final boolean esUsable;
 
-    public CategoriaDTO(String nombre, ArrayList<SubcategoriaDTO> subcategorias, boolean esPerecedero, boolean esUsable) {
+    public CategoriaDTO(String nombre, List<SubcategoriaDTO> subcategorias, boolean esPerecedero, boolean esUsable) {
         this.nombre = nombre;
         this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;
@@ -18,7 +18,8 @@ public class CategoriaDTO {
     public String getNombre() {
         return nombre;
     }
-    public ArrayList<SubcategoriaDTO> getSubcategorias() {
+
+    public List<SubcategoriaDTO> getSubcategorias() {
         return subcategorias;
     }
 

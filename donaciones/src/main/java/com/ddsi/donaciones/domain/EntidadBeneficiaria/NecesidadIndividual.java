@@ -1,9 +1,11 @@
 package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
 
+import com.ddsi.donaciones.domain.Donacion.BienDonado;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import jakarta.persistence.*;
@@ -23,7 +25,7 @@ public class NecesidadIndividual {
     private int cantidadNecesaria;//cuanto se necesita
 
     @OneToMany(mappedBy = "necesidad")
-    private ArrayList<DonacionIndependiente> donaciones;//las donaciones independientes que se van juntando para satisfacer
+    private List<DonacionIndependiente> donaciones = new ArrayList<>();//las donaciones independientes que se van juntando para satisfacer
 
     @ManyToOne
     @JoinColumn(name = "ID_Campania_Necesidad")
@@ -57,7 +59,7 @@ public class NecesidadIndividual {
         return cantidadNecesaria;
     }
 
-    public ArrayList<DonacionIndependiente> getDonaciones() {
+    public List<DonacionIndependiente> getDonaciones() {
         return donaciones;
     }
 
@@ -78,7 +80,7 @@ public class NecesidadIndividual {
         this.cantidadNecesaria = cantidadNecesaria;
     }
 
-    public void setDonaciones(ArrayList<DonacionIndependiente> donaciones) {
+    public void setDonaciones(List<DonacionIndependiente> donaciones) {
         this.donaciones = donaciones;
     }
 
@@ -93,7 +95,7 @@ public class NecesidadIndividual {
 
     public int getCantidadRecibida() {
         ToIntFunction<DonacionIndependiente> funcionGetCantidadBienes
-            = d -> d.getBienes().stream().mapToInt(b -> b.getCantidad()).sum();
+            = d -> d.getBienes().stream().mapToInt(BienDonado::getCantidad).sum();
 
         return donaciones.stream().mapToInt(funcionGetCantidadBienes).sum();
     }

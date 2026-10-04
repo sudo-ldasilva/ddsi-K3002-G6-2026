@@ -1,14 +1,15 @@
 package com.ddsi.donaciones.service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
 
 public class ValidadorDeDatos {
 
-    private final ArrayList<CriterioDuplicado> criterios;
+    private final List<CriterioDuplicado> criterios;
 
-    public ValidadorDeDatos(ArrayList<CriterioDuplicado> criterios) {
+    public ValidadorDeDatos(List<CriterioDuplicado> criterios) {
         this.criterios = criterios;
     }
 
@@ -18,7 +19,7 @@ public class ValidadorDeDatos {
         return new ValidadorDeDatos(criterios);
     }
 
-    public boolean existeElDonante(ArrayList<Donante> donantesActuales, Donante candidato) {
+    public boolean existeElDonante(List<Donante> donantesActuales, Donante candidato) {
         return donantesActuales.stream()
                                .anyMatch(existente -> criterios.stream()
                                                                 .anyMatch(criterio -> criterio.sonPosibleDuplicado(existente, candidato)));

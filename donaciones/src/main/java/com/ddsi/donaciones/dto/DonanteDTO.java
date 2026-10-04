@@ -3,18 +3,15 @@ package com.ddsi.donaciones.dto;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Donante.Documento;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class DonanteDTO {
-    protected String mail;
-    protected ArrayList<Contacto> mediosDeContacto;
-    protected Documento documento;
-    protected String tipo;
+    protected final String mail;
+    protected final List<Contacto> mediosDeContacto;
+    protected final Documento documento;
+    protected final String tipo;
 
-    public DonanteDTO() {
-    }
-
-    public DonanteDTO(String mail, ArrayList<Contacto> mediosDeContacto, Documento documento,  String tipo) {
+    public DonanteDTO(String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo) {
         this.mail = mail;
         this.mediosDeContacto = mediosDeContacto;
         this.documento = documento;
@@ -25,7 +22,7 @@ public class DonanteDTO {
         return mail;
     }
 
-    public ArrayList<Contacto> getMediosDeContacto() {
+    public List<Contacto> getMediosDeContacto() {
         return mediosDeContacto;
     }
 

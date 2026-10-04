@@ -33,7 +33,7 @@ public class GestorEntidadesBeneficiarias {
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
     }
 
-    public CampaniaNecesidadDTO getCampañaNecesidad(String telefono, UUID uuid) {
+    public CampaniaNecesidadDTO getCampaniaNecesidad(String telefono, UUID uuid) {
         EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
         CampaniaNecesidad cn = eb.obtenerCampaniaNecesidad(uuid);
         return mapper.toDTO(cn);
@@ -116,7 +116,6 @@ public class GestorEntidadesBeneficiarias {
                 }
             }
         }
-        System.out.println("El gestor no encontro la campaña");
         throw new NecesidadNotFoundException();
     }
 
@@ -133,15 +132,15 @@ public class GestorEntidadesBeneficiarias {
         EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
         CampaniaNecesidadRecurrente cnr = new CampaniaNecesidadRecurrente(cnrdto.getPeriodo(), cnrdto.getDescripcion(), cnrdto.getActivo(),
                 cnrdto.getNecesidadesBase().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)), eb);
-        eb.agregarCampañaRecurrente(cnr);
+        eb.agregarCampaniaRecurrente(cnr);
     }
 
     public ArrayList<CampaniaNecesidadRecurrenteDTO>  getNecesidadesRecurrentesEntidad(String telefono) {
-        return this.obtenerEntidad(telefono).getCampañasRecurrentes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+        return this.obtenerEntidad(telefono).getCampaniasRecurrentes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public CampaniaNecesidadRecurrenteDTO obtenerCampaniaRecurrente(String telefono, UUID uuid) {
-        return mapper.toDTO(this.obtenerEntidad(telefono).getCampañaRecurrente(uuid));
+        return mapper.toDTO(this.obtenerEntidad(telefono).getCampaniaRecurrente(uuid));
     }
 
     public CampaniaNecesidadDTO crearCampaniaNecesidadExtraordinaria(String telefono, CampaniaNecesidadDTO cndto) {
