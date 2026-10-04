@@ -26,13 +26,19 @@ import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class GestorDonaciones {
     private final DonacionRepository donacionRepository;
     private final DonacionIndependienteRepository donacionIndependienteRepository;
-
+    private final RestClient restClient;
+    private static final String URL_ENVIO_DONACIONES_LOGISTICA = "http://localhost:8083/rutas";
+    private static final String URL_RECIBIR_NOTIFICACIONES = "http://localhost:8083/notificaciones";
     private final Mapper mapper;
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
     private final GestorDonantes gestorDonantes;
@@ -45,6 +51,7 @@ public class GestorDonaciones {
         this.mapper = mapper;
         this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
         this.gestorDonantes = gestorDonantes;
+        this.restClient = RestClient.builder().build();
         this.strategies = new HashMap<>();
 
         this.strategies.put(TipoNotificacion.INICIO_RUTA, new StrategyInicioRuta());
@@ -132,6 +139,7 @@ public class GestorDonaciones {
         return mapper.toDTO(donacion);
     }
 
+    @Scheduled(cron="0 0 0 * * *")
     public List<DonacionIndependienteDTO> segmentarDonaciones() {
         ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
         // TODO SQL Magic needed here please
@@ -212,6 +220,7 @@ public class GestorDonaciones {
         // notificacionDispatcherService.notificar(contactoEntidad, String.format("Asignacion de Donacion: Se te asigno el bien %s", donacionIndependiente.getSubcategoria()));
     }
 
+    @Scheduled(cron = "0 0 0 * * *")
     public void cambiarEstadoDonacionesVencidas() {
         // TODO Ayuda SQL
         donacionIndependienteRepository.findAll()
@@ -236,6 +245,39 @@ public class GestorDonaciones {
 
     public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
         strategies.get(notificacion.getTipoNotificacion()).procesarNotificacionLogistica(notificacion);
+    }
+
+    @Scheduled(cron = "0 0 3 * * *")
+    public void enviarDonacionesAsignadas(){
+        // TODO SQL Magic right here please
+        ArrayList<DonacionIndependiente> donacionesAsignadas = donacionIndependienteRepository.findAll().stream().filter(d -> d.getEstadoActual().getEstado().equals(EstadoDeDonacion.ASIGNACION_REALIZADA)).collect(Collectors.toCollection(ArrayList::new));
+
+        ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> new DonacionIndependienteLogisticaDTO(
+                d.getUUID(), d.pesoTotal(), d.volumenTotal(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion(),
+                d.getDonacion().getDireccionDeposito()
+        )).collect(Collectors.toCollection(ArrayList::new));
+
+        restClient
+                .post()
+                .uri(URL_ENVIO_DONACIONES_LOGISTICA)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .toBodilessEntity();
+
+        donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now())));
+    }
+
+    @Scheduled(cron = "0 */1 * * * *")
+    public void recibirNotificaciones(){
+        ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
+                .get()
+                .uri(URL_RECIBIR_NOTIFICACIONES)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>(){});
+
+        if(notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
     }
 
     public void dropDonaciones() {

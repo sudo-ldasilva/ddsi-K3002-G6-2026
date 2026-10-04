@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.dto;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donante.TipoPersonaJuridica;
 import com.ddsi.donaciones.domain.Representante.Representante;
@@ -13,8 +14,8 @@ public class PersonaJuridicaDTO extends DonanteDTO {
     private final String rubro;
     private final List<Representante> representantes;
 
-    public PersonaJuridicaDTO(String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<Contacto> mediosDeContacto, List<Representante> representantes) {
-        super(mail, mediosDeContacto, documento, "Juridica");
+    public PersonaJuridicaDTO(UUID uuid, String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<Contacto> mediosDeContacto, List<Representante> representantes) {
+        super(uuid, mail, mediosDeContacto, documento, "Juridica");
         this.razonSocial = razonSocial;
         this.tipoPersonaJuridica = tipo;
         this.rubro = rubro;

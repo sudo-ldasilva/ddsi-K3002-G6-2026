@@ -21,11 +21,11 @@ public abstract class Donante {
     @Column(unique = true, length = 30)
     protected String mail;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Donante")
     protected List<Contacto> mediosDeContacto = new ArrayList<>();
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "ID_Documento")
     protected Documento documento;
 

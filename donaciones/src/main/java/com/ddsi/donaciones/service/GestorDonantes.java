@@ -24,6 +24,7 @@ import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.DonanteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -74,9 +75,9 @@ public class GestorDonantes {
 
     }
 
-    public void registrarDonanteSinNotificar(DonanteDTO dto) {
+    public DonanteDTO registrarDonanteSinNotificar(DonanteDTO dto) {
         if(donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
-        donanteRepository.save(mapper.toEntity(dto));
+        return mapper.toDTO(donanteRepository.save(mapper.toEntity(dto)));
     }
 
     //PUT
@@ -110,6 +111,7 @@ public class GestorDonantes {
         return mapper.toDTO(juridica);
     }
 
+    @Scheduled(cron = "0 0 8 * * *")
     public void notificarDonantesInactivos() {
         // TODO SQL hacé tu magia acá
         donanteRepository.findAll().stream().filter(d -> gestorDonaciones.getDonacionesByDonante(d)

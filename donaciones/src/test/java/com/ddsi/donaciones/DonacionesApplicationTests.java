@@ -4,55 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.ddsi.donaciones.dto.DonacionDTO;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import java.io.File;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
-import com.ddsi.donaciones.domain.Donacion.Bien;
-import com.ddsi.donaciones.domain.Donacion.BienDonado;
-import com.ddsi.donaciones.domain.Donacion.BienPerecedero;
-import com.ddsi.donaciones.domain.Donacion.Categoria;
-import com.ddsi.donaciones.domain.Donacion.Donacion;
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
-import com.ddsi.donaciones.domain.Donacion.Subcategoria;
-import com.ddsi.donaciones.domain.Donante.Documento;
-import com.ddsi.donaciones.domain.Donante.Donante;
-import com.ddsi.donaciones.domain.Donante.Genero;
-import com.ddsi.donaciones.domain.Donante.PersonaHumana;
-import com.ddsi.donaciones.domain.Donante.TipoDocumento;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadExtraordinaria;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadPeriodo;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadRecurrente;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadBase;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.Periodo;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
-import com.ddsi.donaciones.domain.Locacion.Ciudad;
-import com.ddsi.donaciones.domain.Locacion.Contacto;
-import com.ddsi.donaciones.domain.Locacion.Direccion;
-import com.ddsi.donaciones.domain.Locacion.Pais;
-import com.ddsi.donaciones.domain.Locacion.Provincia;
-import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
-import com.ddsi.donaciones.mapper.Mapper;
-import com.ddsi.donaciones.service.AlgoritmoPrioridadSubatendidos;
-import com.ddsi.donaciones.service.CargaDeDatosDesdeCSV;
-import com.ddsi.donaciones.service.GeneracionDeCampaniasDelPeriodoScheduler;
-import com.ddsi.donaciones.service.GestorDonaciones;
-import com.ddsi.donaciones.service.GestorDonantes;
-import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
-import com.ddsi.donaciones.service.AlgoritmoSeleccion;
-import com.ddsi.donaciones.service.Rankeador;
-import com.ddsi.donaciones.service.AlgoritmoCompatibilidadSemantica;
 
 @SpringBootTest
 class DonacionesApplicationTests {

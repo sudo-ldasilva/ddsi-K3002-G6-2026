@@ -172,7 +172,7 @@ public class Mapper {
     //PersonaHumana
     public PersonaHumanaDTO toDTO(PersonaHumana personaHumana) {
         if(personaHumana == null) return null;
-        return new PersonaHumanaDTO(personaHumana.getMail(), personaHumana.getDocumento(), personaHumana.getNombreYApellido(),
+        return new PersonaHumanaDTO(personaHumana.getId() ,personaHumana.getMail(), personaHumana.getDocumento(), personaHumana.getNombreYApellido(),
                 personaHumana.getEdad(), personaHumana.getGenero(), personaHumana.getDireccion(), personaHumana.getMedioPredeterminado(),
                 personaHumana.getMediosDeContacto());
     }
@@ -186,7 +186,7 @@ public class Mapper {
     //PersonaJuridica
     public PersonaJuridicaDTO toDTO(PersonaJuridica personaJuridica) {
         if(personaJuridica == null) return null;
-        return new PersonaJuridicaDTO(personaJuridica.getMail(), personaJuridica.getDocumento(), personaJuridica.getRazonSocial(),
+        return new PersonaJuridicaDTO(personaJuridica.getId(), personaJuridica.getMail(), personaJuridica.getDocumento(), personaJuridica.getRazonSocial(),
                 personaJuridica.getTipo(), personaJuridica.getRubro(), personaJuridica.getMediosDeContacto(),
                 personaJuridica.getRepresentantes());
     }

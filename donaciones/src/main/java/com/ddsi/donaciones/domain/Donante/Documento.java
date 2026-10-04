@@ -4,7 +4,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 @Entity
-@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"tipoDocumento", "documento"})})
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"tipoDocumento", "numeroDocumento"})})
 public class Documento {
 
     @Id

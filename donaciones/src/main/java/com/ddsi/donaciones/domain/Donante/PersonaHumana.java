@@ -22,11 +22,11 @@ public class PersonaHumana extends Donante{
     @Enumerated(EnumType.STRING)
     private Genero genero;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "ID_Direccion_Persona_Humana")
     private Direccion direccion;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.MERGE, orphanRemoval = true)
     @JoinColumn(name = "ID_Contacto_Predeterminado")
     private Contacto medioPredeterminado;
 

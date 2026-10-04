@@ -18,6 +18,7 @@ import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
 import com.ddsi.donaciones.repository.EntidadBeneficiariaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -120,9 +121,20 @@ public class GestorEntidadesBeneficiarias {
         throw new NecesidadNotFoundException();
     }
 
+    @Scheduled(cron = "0 0 0 1 1,5,9 *")
     public void reiniciarContadoresDeDonaciones(){
         ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<>(entidadBeneficiariaRepository.findAll());
         entidadesBeneficiarias.forEach(e-> e.setCantidadDeDonacionesDelCuatrimestre(0));
+    }
+
+    private void crearCampaniasDelPeriodoDeEntidadBeneficiaria(EntidadBeneficiaria entidad) {
+        entidad.getCampaniasRecurrentes().forEach(CampaniaNecesidadRecurrente::crearSiguientePeriodoSiEsNecesario);
+    }
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void crearTodasLasCampaniasDelPeriodo(){
+        this.obtenerEntidadesBeneficiarias()
+                .forEach(this::crearCampaniasDelPeriodoDeEntidadBeneficiaria);
     }
 
     public List<CampaniaNecesidadDTO> getNecesidadesEntidad(String telefono) {
