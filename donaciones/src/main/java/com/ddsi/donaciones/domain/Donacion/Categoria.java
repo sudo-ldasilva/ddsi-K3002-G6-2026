@@ -15,7 +15,7 @@ public class Categoria {
     @Column(unique = true)
     private String nombre;
 
-    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Subcategoria> subcategorias = new ArrayList<>();
 
     @Column

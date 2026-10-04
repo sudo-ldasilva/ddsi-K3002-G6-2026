@@ -24,10 +24,11 @@ public class Subcategoria {
     public Subcategoria() {
     }
 
-    public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) {
+    public Subcategoria(Long id ,String nombre, String unidadDeConteo, Categoria categoria) {
         if(nombre==null) throw new RuntimeException();
         if(unidadDeConteo==null) throw new RuntimeException();
         if(categoria==null) throw new RuntimeException();
+        this.id = id;
         this.nombre = nombre;
         this.unidadDeConteo = unidadDeConteo;
         this.categoria = categoria;

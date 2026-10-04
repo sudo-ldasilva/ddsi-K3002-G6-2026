@@ -209,4 +209,18 @@ public class ErrorHandler {
             .body(response);
     }
 
+    @ExceptionHandler(SubcategoriaYaExistenteException.class)
+    @ApiResponse(responseCode = "409", description = "Categoria ya existe")
+    public ResponseEntity<ErrorResponse> handleSubcategoriaYaExistenteException(SubcategoriaYaExistenteException e) {
+        ErrorResponse response = new ErrorResponse(
+                409,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
 }

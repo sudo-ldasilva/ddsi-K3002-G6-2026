@@ -81,7 +81,7 @@ public class Mapper {
     //Categoria
     public CategoriaDTO toDTO(Categoria categoria) {
         if(categoria == null) return null;
-        return new CategoriaDTO(categoria.getNombre(), categoria.getSubcategorias().stream().
+        return new CategoriaDTO(categoria.getId() ,categoria.getNombre(), categoria.getSubcategorias().stream().
                 map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
                 categoria.getEsPerecedero(), categoria.getEsUsable());
     }
@@ -90,7 +90,7 @@ public class Mapper {
         if(dto == null) return null;
         Categoria cat = new Categoria(dto.getNombre(), null, dto.getEsPerecedero(), dto.getEsUsable());
         cat.setSubcategorias(dto.getSubcategorias().stream()
-                .map(s -> new Subcategoria(s.getNombre(), s.getUnidadDeConteo(), cat))
+                .map(s -> new Subcategoria(s.getId(), s.getNombre(), s.getUnidadDeConteo(), cat))
                 .collect(Collectors.toCollection(ArrayList::new)));
         return cat;
     }
@@ -207,7 +207,7 @@ public class Mapper {
     // Subcategoria
     public SubcategoriaDTO toDTO(Subcategoria subcategoria) {
         if(subcategoria == null) return null;
-        return new SubcategoriaDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getNombre());
+        return new SubcategoriaDTO(subcategoria.getId() ,subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getNombre());
     }
 
     public Subcategoria toEntity(SubcategoriaDTO dto) {
@@ -216,6 +216,6 @@ public class Mapper {
         if (cat == null) {
             throw new CategoriaNotFoundException();
         }
-        return new Subcategoria(dto.getNombre(), dto.getUnidadDeConteo(), cat);
+        return new Subcategoria(dto.getId(), dto.getNombre(), dto.getUnidadDeConteo(), cat);
     }
 }
