@@ -2,11 +2,7 @@ package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
-import com.ddsi.logistica.repository.CamionRepository;
-import com.ddsi.logistica.repository.EntregaRepository;
-import com.ddsi.logistica.repository.NotificacionesRepository;
-import com.ddsi.logistica.repository.ParadaRepository;
-import com.ddsi.logistica.repository.RutaRepository;
+import com.ddsi.logistica.repository.*;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
@@ -26,13 +22,17 @@ import org.springframework.stereotype.Service;
 public class GestorRuta {
 
     private CamionRepository camionRepository;
+    private DireccionRepository direccionRepository; // TODO Implementar
+    private DonacionIndependienteRepository donacionIndependienteRepository;
     private EntregaRepository entregaRepository;
     private ParadaRepository paradaRepository;
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
 
-    public GestorRuta(CamionRepository camionRepository, EntregaRepository entregaRepository, ParadaRepository paradaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
+    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, ParadaRepository paradaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
         this.camionRepository = camionRepository;
+        this.direccionRepository = direccionRepository;
+        this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.entregaRepository = entregaRepository;
         this.paradaRepository = paradaRepository;
         this.notificacionesRepository = notificacionesRepository;
@@ -78,6 +78,8 @@ public class GestorRuta {
                   .map(d->d.getDireccionDeposito())
                   .collect(Collectors.toCollection(ArrayList::new))
         );
+
+        donacionIndependienteRepository.saveAll(donaciones);
 
         ArrayList<Entrega> entregas = this.armarEntregas(donaciones);
         entregaRepository.saveAll(entregas);

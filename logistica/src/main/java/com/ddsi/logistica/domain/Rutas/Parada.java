@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Rutas;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -9,8 +10,9 @@ import com.ddsi.logistica.domain.Entregas.Entrega;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 @Entity
 @Table
@@ -21,17 +23,21 @@ public class Parada {
     @Column
     private int nroOrden;
 
-    @Transient
+    @OneToOne
     private ArrayList<Entrega> entregas;
 
-    @Transient
+    @ManyToOne
     private Direccion direccion;
 
     @Column
     private boolean visitada;
 
-    @Transient
+    @ManyToOne
     private Ruta ruta;
+
+    @Column
+    LocalDate tiempoLlegada;
+    // TODO Implementar tiempo de llegada
 
     public Parada() { }
 
@@ -42,6 +48,7 @@ public class Parada {
         this.visitada = false;
         this.direccion = direccion;
         this.ruta = ruta;
+        this.tiempoLlegada = null;
     }
 
     public UUID getUUID() {

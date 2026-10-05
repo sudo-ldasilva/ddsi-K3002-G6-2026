@@ -10,8 +10,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 @Entity
 @Table
@@ -19,19 +21,16 @@ public class Entrega {
     @Id
     private UUID uuid;
 
-    // TODO No se persiste, tira null
-    @Transient
+    @OneToMany
     private ArrayList<DonacionIndependiente> donaciones;
 
     @Column
     private String razonSocial;
 
-    // TODO No se persiste, tira null
-    @Transient
+    @ManyToOne
     private Direccion direccionEntidad;
 
-    // TODO No se persiste, tira null
-    @Transient
+    @ManyToOne
     private Direccion direccionDeposito;
 
     @Column
@@ -47,7 +46,7 @@ public class Entrega {
     @Column
     private Estado estado;
 
-    @Transient
+    @OneToOne
     private Parada parada;
 
     public Entrega() { }

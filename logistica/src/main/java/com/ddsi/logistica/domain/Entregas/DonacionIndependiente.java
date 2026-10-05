@@ -2,13 +2,35 @@ package com.ddsi.logistica.domain.Entregas;
 
 import java.util.UUID;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+// TODO Falta hacerle el save
+@Entity
+@Table
 public class DonacionIndependiente {
+    @Id
     private UUID uuid;
+
+    @Column
     private float peso;
+
+    @Column
     private float volumen;
+
+    @Column
     private UUID uuidEntidad;
+
+    @Column
     private String razonSocial;
+
+    @ManyToOne
     private Direccion direccionEntidad;
+
+    @ManyToOne
     private Direccion direccionDeposito;
 
     public DonacionIndependiente() { }
