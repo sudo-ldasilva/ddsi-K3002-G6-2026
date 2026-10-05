@@ -152,10 +152,11 @@ public class EntidadBeneficiaria {
     public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid) {
         for (int i = 0; i < necesidades.size(); i++) {
             if (necesidades.get(i).getUuid().equals(uuid)) {
-                return necesidades.remove(i);
+                necesidades.get(i).setActivo(false);
+                return necesidades.get(i);
             }
         }
-        throw new NecesidadNotFoundException();
+        return null;
     }
 
     //Otros
@@ -186,6 +187,6 @@ public class EntidadBeneficiaria {
     }
 
     public List<CampaniaNecesidad> getNecesidadesPorSubcategoria(Subcategoria subcategoria) { return necesidades.stream()
-            .filter(n -> n.necesitaEstaSubcategoria(subcategoria)).toList();}
+            .filter(n ->n.isActivo() && n.necesitaEstaSubcategoria(subcategoria)).toList();}
 
 }

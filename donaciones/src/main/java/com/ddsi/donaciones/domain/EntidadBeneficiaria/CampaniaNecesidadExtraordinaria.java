@@ -19,9 +19,9 @@ public class CampaniaNecesidadExtraordinaria extends CampaniaNecesidad {
     public CampaniaNecesidadExtraordinaria() {
     }
 
-    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio) {
+    public CampaniaNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, String situacionExcepcional, LocalDate fechaInicio, boolean activo) {
         if(situacionExcepcional==null) throw new UnprocessableEntityException();
-        super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
+        super(entidadBeneficiaria, descripcion, necesidades, fechaInicio, activo);
         this.situacionExcepcional = situacionExcepcional;
     }
 

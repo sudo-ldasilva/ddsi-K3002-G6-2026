@@ -13,8 +13,9 @@ public class CampaniaNecesidadDTO {
     private final String situacionExcepcional;
     private final String telefonoEntidadBeneficiaria;
     private final UUID campaniaRecurrente;
+    private final Boolean activo;
 
-    public CampaniaNecesidadDTO(UUID uuid, String tipo, List<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, String telefonoEntidadBeneficiaria, UUID campaniaRecurrente) {
+    public CampaniaNecesidadDTO(UUID uuid, String tipo, List<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, String telefonoEntidadBeneficiaria, UUID campaniaRecurrente, Boolean activo) {
         this.uuid = uuid;
         this.tipo = tipo;
         this.necesidades = necesidades;
@@ -23,6 +24,7 @@ public class CampaniaNecesidadDTO {
         this.situacionExcepcional = situacionExcepcional;
         this.telefonoEntidadBeneficiaria = telefonoEntidadBeneficiaria;
         this.campaniaRecurrente = campaniaRecurrente;
+        this.activo = activo;
     }
 
     public UUID getUuid() {
@@ -48,5 +50,8 @@ public class CampaniaNecesidadDTO {
     }
     public UUID getCampaniaRecurrente() {
         return campaniaRecurrente;
+    }
+    public Boolean isActivo() {
+        return activo;
     }
 }

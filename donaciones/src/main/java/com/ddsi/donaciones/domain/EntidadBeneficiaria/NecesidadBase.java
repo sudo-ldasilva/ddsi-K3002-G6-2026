@@ -4,13 +4,14 @@ import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
+import java.util.UUID;
+
 @Entity
 @Table
 public class NecesidadBase {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @ManyToOne
     @JoinColumn(name = "ID_Subcategoria")
@@ -26,12 +27,13 @@ public class NecesidadBase {
     public NecesidadBase(Subcategoria subcategoria, int cantidadNecesaria) {
         if(subcategoria==null) throw new UnprocessableEntityException();
         if(cantidadNecesaria<=0) throw new UnprocessableEntityException();
+        this.id=UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
     }
 
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -44,7 +46,7 @@ public class NecesidadBase {
     }
 
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

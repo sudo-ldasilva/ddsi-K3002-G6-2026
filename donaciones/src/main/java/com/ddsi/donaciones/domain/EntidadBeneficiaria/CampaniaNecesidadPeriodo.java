@@ -21,9 +21,9 @@ public class CampaniaNecesidadPeriodo extends  CampaniaNecesidad {
     public CampaniaNecesidadPeriodo() {
     }
 
-    public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, List<NecesidadIndividual> necesidades) {
+    public CampaniaNecesidadPeriodo(EntidadBeneficiaria entidadBeneficiaria, String descripcion, LocalDate fechaInicio, CampaniaNecesidadRecurrente campaniaRecurrente, List<NecesidadIndividual> necesidades, boolean activo) {
         if(campaniaRecurrente==null) throw new UnprocessableEntityException();
-        super(entidadBeneficiaria, descripcion, necesidades, fechaInicio);
+        super(entidadBeneficiaria, descripcion, necesidades, fechaInicio, activo);
         this.campaniaRecurrente = campaniaRecurrente;
     }
 

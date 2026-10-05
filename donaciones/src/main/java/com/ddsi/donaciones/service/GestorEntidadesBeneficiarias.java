@@ -12,6 +12,7 @@ import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
 import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
 import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
+import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaYaExisteException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
@@ -19,6 +20,7 @@ import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRecurrenteRepository;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
 import com.ddsi.donaciones.repository.EntidadBeneficiariaRepository;
+import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -29,15 +31,17 @@ public class GestorEntidadesBeneficiarias {
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final CampaniaNecesidadRepository campaniaNecesidadRepository;
     private final CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository;
+    private final SubcategoriaRepository subcategoriaRepository;
     private final Mapper mapper;
 
     //Constructor
     @Autowired
-    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository) {
+    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, SubcategoriaRepository subcategoriaRepository) {
         this.mapper = mapper;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
         this.campaniaNecesidadRecurrenteRepository = campaniaNecesidadRecurrenteRepository;
+        this.subcategoriaRepository = subcategoriaRepository;
     }
 
     public CampaniaNecesidadDTO getCampaniaNecesidad(String telefono, UUID uuid) {
@@ -107,20 +111,22 @@ public class GestorEntidadesBeneficiarias {
         return this.obtenerEntidad(telefono).getNecesidades().stream().map(mapper::toDTO).toList();
     }
 
+    @Transactional
     public CampaniaNecesidadDTO crearCampaniaNecesidadExtraordinaria(String telefono, CampaniaNecesidadDTO cndto) {
         EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
         CampaniaNecesidadExtraordinaria cn = new CampaniaNecesidadExtraordinaria(eb, cndto.getDescripcion(), null ,
-                cndto.getSituacionExcepcional(), cndto.getFechaInicio());
-        cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(mapper.toEntity(n.getSubcategoria()),
-                n.getCantidadNecesaria(), cn)).toList());
+                cndto.getSituacionExcepcional(), cndto.getFechaInicio(), true);
+        cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(subcategoriaRepository.
+                findByNombre(n.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), n.getCantidadNecesaria(), cn)).
+                collect(Collectors.toCollection(ArrayList::new)));
         eb.crearCampaniaNecesidad(cn);
         return mapper.toDTO(campaniaNecesidadRepository.save(cn));
     }
 
+    @Transactional
     public CampaniaNecesidadDTO eliminarCampania(String telefono, UUID uuid) {
         EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
         CampaniaNecesidad cn = eb.eliminarCampaniaNecesidad(uuid);
-        campaniaNecesidadRepository.deleteById(uuid);
         return mapper.toDTO(cn);
     }
 
@@ -141,7 +147,9 @@ public class GestorEntidadesBeneficiarias {
     public CampaniaNecesidadRecurrenteDTO agregarNecesidadRecurrente(String telefono, CampaniaNecesidadRecurrenteDTO cnrdto) {
         EntidadBeneficiaria eb = this.obtenerEntidad(telefono);
         CampaniaNecesidadRecurrente cnr = new CampaniaNecesidadRecurrente(cnrdto.getPeriodo(), cnrdto.getDescripcion(), cnrdto.getActivo(),
-                cnrdto.getNecesidadesBase().stream().map(mapper::toEntity).toList(), eb);
+                cnrdto.getNecesidadesBase().stream().map(nb -> new NecesidadBase(subcategoriaRepository.
+                        findByNombre(nb.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), nb.getCantidadNecesaria())).
+                        collect(Collectors.toCollection(ArrayList::new)), eb);
         eb.agregarCampaniaRecurrente(cnr);
         return mapper.toDTO(campaniaNecesidadRecurrenteRepository.save(cnr));
     }
@@ -151,7 +159,7 @@ public class GestorEntidadesBeneficiarias {
         cnr.setActivo(cnrdto.getActivo());
         cnr.setPeriodo(cnrdto.getPeriodo());
         cnr.setDescripcion(cnrdto.getDescripcion());
-        cnr.setNecesidadesBase(cnrdto.getNecesidadesBase().stream().map(mapper::toEntity).toList());
+        //TODO Actualizar necesidades base
         return mapper.toDTO(campaniaNecesidadRecurrenteRepository.save(cnr));
     }
 

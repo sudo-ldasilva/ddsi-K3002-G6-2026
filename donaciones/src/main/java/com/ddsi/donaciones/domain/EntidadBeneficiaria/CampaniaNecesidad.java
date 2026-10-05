@@ -19,7 +19,7 @@ public abstract class CampaniaNecesidad {
     @Id
     private UUID uuid;
 
-    @OneToMany(mappedBy = "campania")
+    @OneToMany(mappedBy = "campania", cascade = CascadeType.ALL)
     List<NecesidadIndividual> necesidades = new ArrayList<>();
 
     @ManyToOne
@@ -32,16 +32,20 @@ public abstract class CampaniaNecesidad {
     @Column(length=100)
     String descripcion;
 
+    @Column
+    boolean activo;
+
 
     protected CampaniaNecesidad() { }
 
-    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio) {
+    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio, boolean activo) {
         if(descripcion==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.necesidades = necesidades;
         this.entidadBeneficiaria = entidadBeneficiaria;
         this.descripcion = descripcion;
         this.fechaInicio = fechaInicio;
+        this.activo = activo;
     }
 
     //Getters
@@ -65,6 +69,9 @@ public abstract class CampaniaNecesidad {
         return descripcion;
     }
 
+    public boolean isActivo() {
+        return activo;
+    }
 
     //Setters
     public void setUuid(UUID uuid) {
@@ -87,7 +94,9 @@ public abstract class CampaniaNecesidad {
         this.descripcion = descripcion;
     }
 
-
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
 
     //Otros
     public boolean estaCubierta() {

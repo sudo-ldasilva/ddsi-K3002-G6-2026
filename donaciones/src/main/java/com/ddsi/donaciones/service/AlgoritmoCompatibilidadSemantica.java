@@ -23,7 +23,7 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoSeleccion {
         ArrayList<CampaniaNecesidad> campaniasElegidas = gestorEntidadesBeneficiarias.obtenerEntidadesBeneficiarias()
                                                                                      .stream()
                                                                                      .flatMap(e -> e.getNecesidades().stream())
-                                                                                     .filter(n -> n.necesitaEstaSubcategoria(donacion.getSubcategoria()))
+                                                                                     .filter(n -> n.isActivo() && n.necesitaEstaSubcategoria(donacion.getSubcategoria()))
                                                                                      .sorted(Comparator.comparing(CampaniaNecesidad::getFechaInicio).reversed())
                                                                                      .limit(10)
                                                                                      .collect(Collectors.toCollection(ArrayList::new));

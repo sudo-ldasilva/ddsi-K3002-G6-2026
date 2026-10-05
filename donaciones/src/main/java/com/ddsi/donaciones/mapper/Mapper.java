@@ -10,6 +10,7 @@ import com.ddsi.donaciones.errors.CiudadNotFoundException;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.repository.CategoriaRepository;
 import com.ddsi.donaciones.repository.CiudadRepository;
+import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ public class Mapper {
         return new CampaniaNecesidadDTO(campaniaNecesidad.getUuid(), "Extraordinaria", campaniaNecesidad.getNecesidades()
                 .stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
                 campaniaNecesidad.getDescripcion(), campaniaNecesidad.getFechaInicio(), campaniaNecesidad.getSituacionExcepcional(),
-                campaniaNecesidad.getEntidadBeneficiaria().getTelefono(), null);
+                campaniaNecesidad.getEntidadBeneficiaria().getTelefono(), null, campaniaNecesidad.isActivo());
     }
 
     public CampaniaNecesidadDTO toDTO(CampaniaNecesidadPeriodo campaniaNecesidad) {
@@ -63,7 +64,8 @@ public class Mapper {
         return new CampaniaNecesidadDTO(campaniaNecesidad.getUuid(), "Periodo", campaniaNecesidad.getNecesidades()
                 .stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
                 campaniaNecesidad.getDescripcion(), campaniaNecesidad.getFechaInicio(), null,
-                campaniaNecesidad.getEntidadBeneficiaria().getTelefono(), campaniaNecesidad.getCampaniaRecurrente().getUUID());
+                campaniaNecesidad.getEntidadBeneficiaria().getTelefono(), campaniaNecesidad.getCampaniaRecurrente().getUUID(),
+                campaniaNecesidad.isActivo());
     }
 
     public CampaniaNecesidadDTO toDTO(CampaniaNecesidad campaniaNecesidad) {
@@ -170,19 +172,14 @@ public class Mapper {
     //NecesidadBase
     public NecesidadBaseDTO toDTO(NecesidadBase necesidadBase) {
         if(necesidadBase == null) return null;
-        return new NecesidadBaseDTO(this.toDTO(necesidadBase.getSubcategoria()), necesidadBase.getCantidadNecesaria());
-    }
-
-    public NecesidadBase toEntity(NecesidadBaseDTO dto) {
-        if(dto == null) return null;
-        return new NecesidadBase(this.toEntity(dto.getSubcategoria()), dto.getCantidadNecesaria());
+        return new NecesidadBaseDTO(necesidadBase.getSubcategoria().getNombre(), necesidadBase.getCantidadNecesaria());
     }
 
 
     //NecesidadIndividual
     public NecesidadIndividualDTO toDTO(NecesidadIndividual necesidadIndividual) {
         if(necesidadIndividual == null) return null;
-        return new NecesidadIndividualDTO(necesidadIndividual.getUuid(), this.toDTO(necesidadIndividual.getSubcategoria()),
+        return new NecesidadIndividualDTO(necesidadIndividual.getUuid(), necesidadIndividual.getSubcategoria().getNombre(),
                 necesidadIndividual.getCantidadNecesaria(), necesidadIndividual.getCampania().getUuid(),
                 necesidadIndividual.getDonaciones().stream().map(DonacionIndependiente::getUUID).
                 collect(Collectors.toCollection(ArrayList::new)));

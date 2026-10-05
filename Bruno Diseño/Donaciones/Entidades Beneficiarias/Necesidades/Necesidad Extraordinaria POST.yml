@@ -13,11 +13,7 @@ http:
         "tipo": "Extraordinaria",
         "necesidades": [ 
           {
-            "subcategoria": {
-              "nombre": "subcat1",
-              "unidadDeConteo": "string5",
-              "categoria": "cat1"
-            },
+            "subcategoria": "subcat1",
             "cantidadNecesaria": 10
           }     
         ],

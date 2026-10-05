@@ -19,7 +19,7 @@ public class CampaniaNecesidadRecurrente {
     @Enumerated(EnumType.STRING)
     private Periodo periodo;
 
-    @OneToMany(mappedBy = "campaniaRecurrente")
+    @OneToMany(mappedBy = "campaniaRecurrente", cascade = CascadeType.ALL)
     private List<CampaniaNecesidadPeriodo> campanias = new ArrayList<>();
 
     @Column(length = 100)
@@ -28,7 +28,7 @@ public class CampaniaNecesidadRecurrente {
     @Column
     private boolean activo;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Campania_Necesidad_Recurrente")
     private List<NecesidadBase> necesidadesBase = new ArrayList<>();
 
@@ -122,7 +122,7 @@ public class CampaniaNecesidadRecurrente {
         if (!activo || !this.seCumplioUltimoPeriodo()) return;
 
         ArrayList<NecesidadIndividual> necesidadesEfectivas = necesidadesBase.stream().map(nec -> new NecesidadIndividual(nec.getSubcategoria(), nec.getCantidadNecesaria(), null)).collect(Collectors.toCollection(ArrayList::new));
-        CampaniaNecesidadPeriodo nuevaCampania = new CampaniaNecesidadPeriodo(entidadBeneficiaria, descripcion, this.siguienteFechaInicio(), this, necesidadesEfectivas);
+        CampaniaNecesidadPeriodo nuevaCampania = new CampaniaNecesidadPeriodo(entidadBeneficiaria, descripcion, this.siguienteFechaInicio(), this, necesidadesEfectivas, true);
         nuevaCampania.getNecesidades().forEach(nec -> nec.setCampania(nuevaCampania));
         this.agregarCampania(nuevaCampania);
         entidadBeneficiaria.crearCampaniaNecesidad(nuevaCampania);
