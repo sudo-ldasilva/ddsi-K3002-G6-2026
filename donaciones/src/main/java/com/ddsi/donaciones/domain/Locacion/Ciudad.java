@@ -9,7 +9,7 @@ public class Ciudad{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(length=25)
     private String nombre;
@@ -22,15 +22,16 @@ public class Ciudad{
     public Ciudad() {
     }
 
-    public Ciudad(String nombre, Provincia provincia) {
+    public Ciudad(Long id ,String nombre, Provincia provincia) {
         if(nombre==null) throw new UnprocessableEntityException();
         if(provincia==null) throw new UnprocessableEntityException();
+        this.id = id;
         this.nombre = nombre;
         this.provincia = provincia;
     }
 
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
@@ -43,7 +44,7 @@ public class Ciudad{
     }
 
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

@@ -102,7 +102,7 @@ public class GestorEntidadesBeneficiarias {
         EntidadBeneficiaria entidadRegistrada = this.obtenerEntidad(telefono);
         entidadRegistrada.setRazonSocial(ebDto.getRazonSocial());
         entidadRegistrada.setTipo(ebDto.getTipo());
-        entidadRegistrada.setDireccion(ebDto.getDireccion());
+        entidadRegistrada.setDireccion(mapper.toEntity(ebDto.getDireccion()));
         entidadRegistrada.setRepresentantes(ebDto.getRepresentantes());
         entidadRegistrada.getNecesidades().forEach(campaniaNecesidadRepository::save);
         return mapper.toDTO(entidadRegistrada);

@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.domain.Donante;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.ddsi.donaciones.domain.Locacion.Direccion;
@@ -22,11 +23,10 @@ public class PersonaHumana extends Donante{
     @Enumerated(EnumType.STRING)
     private Genero genero;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "ID_Direccion_Persona_Humana")
+    @Embedded
     private Direccion direccion;
 
-    @OneToOne(cascade = CascadeType.MERGE, orphanRemoval = true)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Contacto_Predeterminado")
     private Contacto medioPredeterminado;
 
@@ -34,7 +34,7 @@ public class PersonaHumana extends Donante{
     public PersonaHumana() { super(); }
 
     public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
-        if(nombreYApellido==null || edad<=0 || genero==null) throw new UnprocessableEntityException();
+        if(nombreYApellido==null || edad<=0 || genero==null || !mediosDeContacto.contains(medioPredeterminado)) throw new UnprocessableEntityException();
         if(medioPredeterminado==null) {
             this.medioPredeterminado = new Contacto(mail, "mail");
         }
@@ -69,11 +69,12 @@ public class PersonaHumana extends Donante{
 
     @Override
     public List<Contacto> getMediosDeContacto() {
-        if(!mediosDeContacto.getFirst().equals(medioPredeterminado)) {
-            mediosDeContacto.remove(medioPredeterminado); //Si el medio predeterminado no esta en la lista, no tira error, no hace nada
-            mediosDeContacto.addFirst(medioPredeterminado);
+        List<Contacto> mediosDeContactoCopia = new ArrayList<>(this.mediosDeContacto);
+        if(!mediosDeContactoCopia.getFirst().equals(medioPredeterminado)) {
+            mediosDeContactoCopia.remove(medioPredeterminado); //Si el medio predeterminado no esta en la lista, no tira error, no hace nada
+            mediosDeContactoCopia.addFirst(medioPredeterminado);
         }
-        return mediosDeContacto;
+        return mediosDeContactoCopia;
     }
 
 
@@ -95,7 +96,7 @@ public class PersonaHumana extends Donante{
 
     public void setMedioPredeterminado(Contacto medioPredeterminado) {
         if (!this.getMediosDeContacto().contains(medioPredeterminado)){
-            throw new UnprocessableEntityException(); //El medio de contacto no esta definido (usar codificacion o booleano, no devolver mensaje de error)
+            mediosDeContacto.add(medioPredeterminado);
         }
         for(int i=0; i<this.getMediosDeContacto().size(); i++){
             if(mediosDeContacto.get(i).equals(medioPredeterminado)){

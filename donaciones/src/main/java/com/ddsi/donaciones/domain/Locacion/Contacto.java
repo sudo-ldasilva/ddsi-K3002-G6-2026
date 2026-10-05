@@ -4,6 +4,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import java.util.Objects;
+import java.util.UUID;
 
 //No puedo ponerle un embedded id directamente, entonces le pongo un id secuencial y la constraint unique
 @Entity
@@ -11,8 +12,7 @@ import java.util.Objects;
 public class Contacto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private UUID id;
 
     @Column(length=30)
     private String direccion;
@@ -27,12 +27,13 @@ public class Contacto {
     public Contacto(String direccion, String tipoContacto) {
         if(direccion==null) throw new UnprocessableEntityException();
         if(tipoContacto==null) throw new UnprocessableEntityException();
+        this.id = UUID.randomUUID();
         this.direccion = direccion;
         this.tipoContacto = tipoContacto;
     }
 
 
-    public int getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -45,7 +46,7 @@ public class Contacto {
     }
 
 
-    public void setId(int id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

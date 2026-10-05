@@ -94,9 +94,9 @@ public class GestorDonantes {
         humana.setNombreYApellido(dto.getNombreYApellido());
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
-        humana.setDireccion(dto.getDireccion());
+        humana.setDireccion(mapper.toEntity(dto.getDireccion()));
         humana.setMedioPredeterminado(dto.getMedioPredeterminado());
-        return mapper.toDTO(humana);
+        return mapper.toDTO(donanteRepository.save(humana));
     }
 
     public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {

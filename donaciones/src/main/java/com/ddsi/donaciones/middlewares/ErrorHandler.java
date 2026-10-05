@@ -56,6 +56,20 @@ public class ErrorHandler {
             .body(response);
     }
 
+    @ExceptionHandler(CiudadNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Ciudad no encontrada")
+    public ResponseEntity<ErrorResponse> handleCiudadNotFoundException(CiudadNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+                404,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
     @ExceptionHandler(DonacionIndependienteNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Donación independiente no existe")
     public ResponseEntity<ErrorResponse> handleDonacionIndependienteNotFoundException(DonacionIndependienteNotFoundException e) {

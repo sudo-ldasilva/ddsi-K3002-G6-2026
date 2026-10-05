@@ -23,7 +23,7 @@ http:
         ],
         "documento": {
           "tipoDocumento": "CUIT",
-          "documento": "string"
+          "numeroDocumento": "string"
         },
         "razonSocial": "string",
         "tipo": "GUBERNAMENTAL",
@@ -44,3 +44,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

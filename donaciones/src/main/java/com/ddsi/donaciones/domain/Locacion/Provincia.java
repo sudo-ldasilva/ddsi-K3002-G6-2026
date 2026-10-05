@@ -22,9 +22,10 @@ public class Provincia{
     public Provincia() {
     }
 
-    public Provincia(String nombre, Pais pais) {
+    public Provincia(Long id ,String nombre, Pais pais) {
         if(nombre==null) throw new UnprocessableEntityException();
         if(pais==null) throw new UnprocessableEntityException();
+        this.id = id;
         this.nombre = nombre;
         this.pais = pais;
     }

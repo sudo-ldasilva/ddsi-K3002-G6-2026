@@ -9,21 +9,22 @@ public class Pais{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
 
-    @Column(length=25)
+    @Column(length=25, unique=true)
     private String nombre;
 
 
     public Pais() {
     }
 
-    public Pais(String nombre) {
+    public Pais(Integer id, String nombre) {
         if(nombre==null) throw new UnprocessableEntityException();
+        this.id = id;
         this.nombre = nombre;
     }
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
@@ -32,7 +33,7 @@ public class Pais{
     }
 
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

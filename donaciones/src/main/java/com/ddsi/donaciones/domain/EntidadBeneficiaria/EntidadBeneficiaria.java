@@ -28,8 +28,7 @@ public class EntidadBeneficiaria {
     @Column(length=15, unique=true)
     private String telefono;
 
-    @OneToOne
-    @JoinColumn(name = "ID_Direccion")
+    @Embedded
     private Direccion direccion;
 
     @OneToMany

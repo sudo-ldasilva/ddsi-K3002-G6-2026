@@ -3,13 +3,8 @@ package com.ddsi.donaciones.domain.Locacion;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
-@Entity
-@Table
+@Embeddable
 public class Direccion {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
 
     @Column(length=25)
     private String callePrincipal;
@@ -46,10 +41,6 @@ public class Direccion {
     }
 
     //GETTERS
-    public int getId() {
-        return id;
-    }
-
     public String getCallePrincipal() {
         return callePrincipal;
     }
@@ -75,10 +66,6 @@ public class Direccion {
     }
 
     //SETTERS
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public void setCallePrincipal(String callePrincipal) {
         this.callePrincipal = callePrincipal;
     }

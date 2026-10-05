@@ -14,34 +14,34 @@ http:
         "mediosDeContacto": [
           {
             "direccion": "mail@mail.com",
-            "tipoContacto": "mail@mail.com"
+            "tipoContacto": "mail"
+          },
+          {
+            "direccion": "mail2@mail.com",
+            "tipoContacto": "mail"
+          },
+          {
+            "direccion": "mail3@mail.com",
+            "tipoContacto": "mail"
           }
         ],
         "documento": {
           "tipoDocumento": "CUIT",
-          "documento": "string"
+          "numeroDocumento": "string1"
         },
         "nombreYApellido": "string",
         "edad": 20,
         "genero": "FEMENINO",
         "direccion": {
-          "callePrincipal": "string",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "string",
-          "nroDepartamento": "string",
-          "ciudad": {
-            "nombre": "string",
-            "provincia": {
-              "nombre": "string",
-              "pais": {
-                "nombre": "string"
-              }
-            }
-          }
+          "callePrincipal": "string2",
+          "calleEntre1": "string2",
+          "calleEntre2": "string2",
+          "altura": "string2",
+          "nroDepartamento": "string2",
+          "ciudad_id": 1
         },
         "medioPredeterminado": {
-          "direccion": "mail@mail.com",
+          "direccion": "mail2@mail.com",
           "tipoContacto": "mail"
         }
       }

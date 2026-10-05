@@ -61,7 +61,7 @@ public class GestorDonaciones {
 
     //POST
     public DonacionDTO donar(DonacionDTO dto) {
-        Donacion donacion = new Donacion(dto.getDireccionDeposito(), gestorDonantes.obtenerDonante(dto.getDonante()),
+        Donacion donacion = new Donacion(mapper.toEntity(dto.getDireccionDeposito()), gestorDonantes.obtenerDonante(dto.getDonante()),
                 dto.getDescripcion(), dto.getBienes().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)),
                 dto.getFecha());
         donacionRepository.save(donacion);
@@ -83,7 +83,7 @@ public class GestorDonaciones {
         }
 
         donacion.setBienes(bienesListitos);
-        donacion.setDireccionDeposito(dto.getDireccionDeposito());
+        donacion.setDireccionDeposito(mapper.toEntity(dto.getDireccionDeposito()));
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
         donacion.setFueSegmentada(dto.yaFueSegmentada());
@@ -269,7 +269,8 @@ public class GestorDonaciones {
         donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now())));
     }
 
-    @Scheduled(cron = "0 */1 * * * *")
+    //TODO descomentar cuando se levante logistica
+    //@Scheduled(cron = "0 */1 * * * *")
     public void recibirNotificaciones(){
         ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
                 .get()
