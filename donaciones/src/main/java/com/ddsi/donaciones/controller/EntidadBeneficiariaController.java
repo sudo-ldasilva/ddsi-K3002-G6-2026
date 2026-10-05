@@ -9,14 +9,7 @@ import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
 import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 
 @RestController
@@ -25,7 +18,7 @@ public class EntidadBeneficiariaController {
 
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
 
-    public EntidadBeneficiariaController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias /*, Mapper mapper*/) {
+    public EntidadBeneficiariaController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias) {
         this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
     }
 
@@ -36,8 +29,7 @@ public class EntidadBeneficiariaController {
 
     @PostMapping
     public ResponseEntity<EntidadBeneficiariaDTO> agregarEntidadBeneficiaria(@RequestBody EntidadBeneficiariaDTO entidad) {
-        gestorEntidadesBeneficiarias.agregarEntidadBeneficiaria(entidad);
-        return ResponseEntity.status(201).body(entidad);
+        return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.agregarEntidadBeneficiaria(entidad));
     }
 
     @GetMapping("/{telefono}")
@@ -62,8 +54,7 @@ public class EntidadBeneficiariaController {
 
     @PostMapping("/{telefono}/necesidadesRecurrentes")
     public ResponseEntity<CampaniaNecesidadRecurrenteDTO> subirCampaniaNecesidad(@PathVariable String telefono, @RequestBody CampaniaNecesidadRecurrenteDTO cnr) {
-        gestorEntidadesBeneficiarias.agregarNecesidadRecurrente(telefono, cnr);
-        return ResponseEntity.status(201).body(cnr);
+        return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.agregarNecesidadRecurrente(telefono, cnr));
     }
 
     @GetMapping("/{telefono}/necesidadesRecurrentes")
@@ -73,7 +64,7 @@ public class EntidadBeneficiariaController {
 
     @GetMapping("/{telefono}/necesidadesRecurrentes/{uuid}")
     public ResponseEntity<CampaniaNecesidadRecurrenteDTO> getCampaniaNecesidad(@PathVariable String telefono, @PathVariable UUID uuid) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.obtenerCampaniaRecurrente(telefono, uuid));
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.obtenerCampaniaRecurrenteDTO(telefono, uuid));
     }
 
     @PostMapping("/{telefono}/necesidadesExtraordinarias")
@@ -89,5 +80,10 @@ public class EntidadBeneficiariaController {
     @DeleteMapping("/{telefono}/necesidades/{uuid}")
     public ResponseEntity<CampaniaNecesidadDTO> eliminarCampania(@PathVariable String telefono, @PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.eliminarCampania(telefono, uuid));
+    }
+
+    @PutMapping("/{telefono}/necesidadesRecurrentes/{id}")
+    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> actualizarCampaniaNecesidadRecurrente(@PathVariable String telefono, @PathVariable UUID id, CampaniaNecesidadRecurrenteDTO campania) {
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.actualizarNecesidadRecurrente(telefono, id, campania));
     }
 }

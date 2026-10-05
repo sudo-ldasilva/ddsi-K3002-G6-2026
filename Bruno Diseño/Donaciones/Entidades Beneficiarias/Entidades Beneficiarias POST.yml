@@ -19,15 +19,7 @@ http:
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad": {
-            "nombre": "string",
-            "provincia": {
-              "nombre": "string",
-              "pais": {
-                "nombre": "string"
-              }
-            }
-          }
+          "ciudad_id": 1
         },
         "representantes": [
           {

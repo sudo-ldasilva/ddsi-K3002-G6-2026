@@ -100,7 +100,7 @@ public class GestorDonantes {
             }
         }
 
-        humana.setMail(dto.getMail());
+        if(dto.getMail() != null) humana.setMail(dto.getMail());
         humana.getDocumento().setNumeroDocumento(dto.getDocumento().getNumeroDocumento());
         humana.getDocumento().setTipoDocumento(dto.getDocumento().getTipoDocumento());
         humana.setNombreYApellido(dto.getNombreYApellido());
@@ -136,7 +136,7 @@ public class GestorDonantes {
             }
         }
 
-        juridica.setMail(dto.getMail());
+        if(dto.getMail() != null) juridica.setMail(dto.getMail());
         juridica.getDocumento().setNumeroDocumento(dto.getDocumento().getNumeroDocumento());
         juridica.getDocumento().setTipoDocumento(dto.getDocumento().getTipoDocumento());
         juridica.setRazonSocial(dto.getRazonSocial());

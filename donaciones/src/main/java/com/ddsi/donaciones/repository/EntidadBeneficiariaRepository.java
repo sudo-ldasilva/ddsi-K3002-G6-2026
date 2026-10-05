@@ -13,5 +13,7 @@ public interface EntidadBeneficiariaRepository extends JpaRepository<EntidadBene
 
     Optional<EntidadBeneficiaria> findByTelefono(String telefono);
 
+    boolean existsByTelefono(String telefono);
+
     void deleteByTelefono(String telefono);
 }

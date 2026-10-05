@@ -1,7 +1,7 @@
 info:
   name: Entidades Beneficiarias PUT
   type: http
-  seq: 5
+  seq: 4
 
 http:
   method: PUT
@@ -10,23 +10,16 @@ http:
     type: json
     data: |-
       {
+        "telefono": "123456789",
         "razonSocial": "minga",
-        "tipo": "string",
+        "tipo": "string2",
         "direccion": {
-          "callePrincipal": "string",
+          "callePrincipal": "string2",
           "calleEntre1": "string",
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad": {
-            "nombre": "string",
-            "provincia": {
-              "nombre": "string",
-              "pais": {
-                "nombre": "string"
-              }
-            }
-          }
+          "ciudad_id": 1
         },
         "representantes": [
           {

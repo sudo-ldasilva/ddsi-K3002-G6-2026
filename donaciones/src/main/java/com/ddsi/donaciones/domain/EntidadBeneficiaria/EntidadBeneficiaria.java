@@ -31,7 +31,7 @@ public class EntidadBeneficiaria {
     @Embedded
     private Direccion direccion;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Entidad_Beneficiaria")
     private List<Representante> representantes = new ArrayList<>();
 
