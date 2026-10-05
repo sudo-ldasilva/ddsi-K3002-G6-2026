@@ -1,0 +1,22 @@
+info:
+  name: Notificaciones POST NO_RECIBIDA
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:8083/notificaciones/entrega_NO_RECIBIDA
+  body:
+    type: json
+    data: |-
+      {
+        "uuidEntrega": "7e13942f-c36f-4d03-a499-b868c0645bdb",
+        "justificacion": "Se me cayó del camión en el camino... Sorry. Atte. el camionero"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

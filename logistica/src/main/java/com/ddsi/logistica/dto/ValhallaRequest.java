@@ -3,15 +3,15 @@ package com.ddsi.logistica.dto;
 import java.util.ArrayList;
 
 public class ValhallaRequest {
-    private ArrayList<DireccionDTO> locations;
+    private ArrayList<PosicionDTO> locations;
     private String costing;
 
-    public ValhallaRequest(ArrayList<DireccionDTO> locations, String costing) {
+    public ValhallaRequest(ArrayList<PosicionDTO> locations, String costing) {
         this.locations = locations;
         this.costing = costing;
     }
 
-    public ArrayList<DireccionDTO> getLocations() {
+    public ArrayList<PosicionDTO> getLocations() {
         return locations;
     }
 

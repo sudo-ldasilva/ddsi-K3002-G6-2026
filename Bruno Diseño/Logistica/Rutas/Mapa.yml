@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8083/rutas/327b7c7f-5b05-4297-8454-c504bda95926/mapa
+  url: http://localhost:8083/rutas/3defe0db-7502-43d9-af1e-d363b041dd3a/mapa
   body:
     type: json
     data: |-

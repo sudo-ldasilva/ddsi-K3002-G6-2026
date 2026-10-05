@@ -6,7 +6,9 @@ import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.dto.*;
+import com.ddsi.logistica.repository.DireccionRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -14,6 +16,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class Mapper {
+
+    @Autowired
+    DireccionRepository direccionRepository;
 
     public Mapper() {
     }
@@ -25,7 +30,7 @@ public class Mapper {
             p.getUUID(),
             p.getNroOrden(),
             p.getEntregas().stream().map(e -> e.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
-            p.getDireccion(),
+            this.toDTO(p.getDireccion()),
             p.getVisitada(),
             p.getRuta().getUUID()
         );
@@ -57,8 +62,8 @@ public class Mapper {
         return new EntregaDTO(
             e.getDonaciones(),
             e.getRazonSocial(),
-            e.getDireccionEntidad(),
-            e.getDireccionDeposito(),
+            this.toDTO(e.getDireccionEntidad()),
+            this.toDTO(e.getDireccionDeposito()),
             e.getPeso(),
             e.getVolumen(),
             e.getEstado(),
@@ -79,8 +84,8 @@ public class Mapper {
             e.getVolumen(),
             e.getUuidEntidad(),
             e.getRazonSocial(),
-            e.getDireccionEntidad(),
-            e.getDireccionDeposito()
+            this.toDTO(e.getDireccionEntidad()),
+            this.toDTO(e.getDireccionDeposito())
         );
     }
 
@@ -91,20 +96,34 @@ public class Mapper {
             dto.getVolumen(),
             dto.getUuidEntidad(),
             dto.getRazonSocial(),
-            dto.getDireccionEntidad(),
-            dto.getDireccionDeposito()
+            this.toEntity(dto.getDireccionEntidad()),
+            this.toEntity(dto.getDireccionDeposito())
         );
     }
 
     // Direccion
     public DireccionDTO toDTO(Direccion e) {
-        return new DireccionDTO(e.getLatitud(), e.getLongitud());
+        return new DireccionDTO(
+            e.getDireccion(),
+            e.getCiudad(),
+            e.getPais()
+        );
     }
 
-    // public Direccion toEntity(DireccionDTO dto) {
-    //     if(dto == null) return null;
-    //     return new Direccion(
-    //     );
-    // }
+    public Direccion toEntity(DireccionDTO dto) {
+        if(dto == null) return null;
+
+        return direccionRepository
+            .findByDireccionAndCiudadAndPais(
+                dto.getDireccion(),
+                dto.getCiudad(),
+                dto.getPais()
+            )
+            .orElseGet(() -> direccionRepository.save(new Direccion(
+                dto.getDireccion(),
+                dto.getCiudad(),
+                dto.getPais()
+            )));
+    }
 
 }

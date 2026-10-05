@@ -1,6 +1,6 @@
 package com.ddsi.logistica.domain.Entregas;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.logistica.domain.Rutas.Parada;
@@ -22,7 +22,7 @@ public class Entrega {
     private UUID uuid;
 
     @OneToMany
-    private ArrayList<DonacionIndependiente> donaciones;
+    private List<DonacionIndependiente> donaciones;
 
     @Column
     private String razonSocial;
@@ -51,7 +51,7 @@ public class Entrega {
 
     public Entrega() { }
 
-    public Entrega(ArrayList<DonacionIndependiente> donaciones, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen) {
+    public Entrega(List<DonacionIndependiente> donaciones, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen) {
         this.uuid = UUID.randomUUID();
         this.donaciones = donaciones;
         this.razonSocial = razonSocial;
@@ -83,7 +83,7 @@ public class Entrega {
         return uuid;
     }
 
-    public ArrayList<DonacionIndependiente> getDonaciones() {
+    public List<DonacionIndependiente> getDonaciones() {
         return donaciones;
     }
 

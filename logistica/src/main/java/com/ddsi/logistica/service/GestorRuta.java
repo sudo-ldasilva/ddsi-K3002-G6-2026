@@ -22,19 +22,16 @@ import org.springframework.stereotype.Service;
 public class GestorRuta {
 
     private CamionRepository camionRepository;
-    private DireccionRepository direccionRepository; // TODO Implementar
     private DonacionIndependienteRepository donacionIndependienteRepository;
     private EntregaRepository entregaRepository;
-    private ParadaRepository paradaRepository;
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
 
-    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, ParadaRepository paradaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
+    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
         this.camionRepository = camionRepository;
-        this.direccionRepository = direccionRepository;
+        // this.direccionRepository = direccionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.entregaRepository = entregaRepository;
-        this.paradaRepository = paradaRepository;
         this.notificacionesRepository = notificacionesRepository;
         this.rutaRepository = rutaRepository;
     }
@@ -57,13 +54,14 @@ public class GestorRuta {
 
     public Camion eliminarCamion(String patente) throws CamionNotFoundException {
         Camion camion = this.buscarCamion(patente);
-        camionRepository.deleteById(patente);
+        camion.setDadoDeBaja(true);
+        camionRepository.save(camion);
         return camion;
     }
 
     public ArrayList<Ruta> crearRutas(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
         ArrayList<Camion> camionesDisponibles = camionRepository.findAll().stream()
-                                                                          .filter(c -> c.getDisponible())
+                                                                          .filter(c -> c.getDisponible() && !c.getDadoDeBaja())
                                                                           .collect(Collectors.toCollection(ArrayList::new));
 
 
@@ -86,9 +84,6 @@ public class GestorRuta {
 
         CalculoDeRutaAleatoria algoritmo = new CalculoDeRutaAleatoria();
         ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(obtenerEntregasPendientes(), camionesDisponibles);
-
-        // Persiste paradas
-        rutasNuevas.stream().forEach(r -> paradaRepository.saveAll(r.getParadas()));
 
         rutaRepository.saveAll(rutasNuevas);
         return rutasNuevas;
@@ -115,7 +110,7 @@ public class GestorRuta {
         }
 
         for (Map.Entry<Direccion, ArrayList<DonacionIndependiente>> entry : grupos.entrySet()) {
-            //Si todas las donaciones entran en algun camion, arma la entrega
+            //Si todas las donaciones entran en algún camión, arma la entrega
             if (this.entraEnAlgunCamion(entry.getValue())) {
                 entregas.add(new Entrega(
                     entry.getValue(),
@@ -181,7 +176,7 @@ public class GestorRuta {
         double pesoTotal = donaciones.stream().mapToDouble(DonacionIndependiente::getPeso).sum();
         double volumenTotal = donaciones.stream().mapToDouble(DonacionIndependiente::getVolumen).sum();
 
-        for (Camion camion : camionRepository.findAll()) {
+        for (Camion camion : camionRepository.findAll().stream().filter(c -> !c.getDadoDeBaja()).toList()) {
             if (camion.soportaEntrega(pesoTotal, volumenTotal)) {
                 return true;
             }
@@ -204,7 +199,7 @@ public class GestorRuta {
 
             ruta.getParadas()
                 .stream()
-                .map(p -> p.getEntregas().get(0).getRazonSocial())
+                .map(p -> (p.getEntregas().isEmpty()) ? null : p.getEntregas().getFirst().getRazonSocial())
                 .collect(Collectors.toCollection(ArrayList::new)),
 
             ruta.crearMapa(new ArmadoDeMapaGoogleMaps()),

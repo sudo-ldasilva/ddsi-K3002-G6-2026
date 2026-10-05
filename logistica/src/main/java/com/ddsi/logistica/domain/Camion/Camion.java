@@ -23,6 +23,9 @@ public class Camion {
     @Column
     private boolean disponible;
 
+    @Column
+    private boolean dadoDeBaja; // Camion eliminado (eliminado lógico)
+
     public Camion() { }
 
     public Camion(String patente, float capacidadVolumen, float capacidadCarga, float altura, boolean disponible) {
@@ -31,6 +34,7 @@ public class Camion {
         this.capacidadCarga = capacidadCarga;
         this.altura = altura;
         this.disponible = disponible;
+        this.dadoDeBaja = false;
     }
 
     public String getPatente() {
@@ -87,5 +91,13 @@ public class Camion {
 
     public boolean soportaEntrega(double pesoEntrega, double volumenEntrega) {
         return this.soportaPeso(pesoEntrega) && this.soportaVolumen(volumenEntrega);
+    }
+
+    public boolean getDadoDeBaja() {
+        return this.dadoDeBaja;
+    }
+
+    public void setDadoDeBaja(boolean b) {
+        this.dadoDeBaja = b;
     }
 }

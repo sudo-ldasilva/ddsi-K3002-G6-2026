@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8083/entregas/c2d78991-360c-4592-89f7-36b5edc4cadc
+  url: http://localhost:8083/entregas/f46731e0-2e3a-4001-84cd-5ebf8f9ed348
   auth: inherit
 
 settings:

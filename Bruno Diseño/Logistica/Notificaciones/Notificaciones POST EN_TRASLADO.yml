@@ -1,14 +1,14 @@
 info:
   name: Notificaciones POST EN_TRASLADO
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: POST
   url: http://localhost:8083/notificaciones/entrega_EN_TRASLADO
   body:
     type: json
-    data: '"a373fab1-3769-40b6-b118-9dfbdafc1f75"'
+    data: '"8407a028-ff65-42bc-a7e2-04162dc00e95"'
   auth: inherit
 
 settings:

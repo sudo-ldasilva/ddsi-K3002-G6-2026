@@ -1,0 +1,18 @@
+info:
+  name: Notificaciones POST PENDIENTE
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8083/notificaciones/entrega_PENDIENTE
+  body:
+    type: json
+    data: '"7e13942f-c36f-4d03-a499-b868c0645bdb"'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

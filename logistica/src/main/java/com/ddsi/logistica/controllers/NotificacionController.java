@@ -15,6 +15,7 @@ import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.dto.EntregaDTO;
+import com.ddsi.logistica.dto.NotificacionEntregaNoRecibidaDTO;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.service.GestorRuta;
 
@@ -57,21 +58,21 @@ public class NotificacionController {
     }
 
     @PostMapping("/entrega_NO_RECIBIDA")
-    public ResponseEntity<EntregaDTO> cambiarEstadoNoRecibida(@RequestBody UUID uuidEntrega, @RequestBody String justificacion) {
-        Entrega entrega = gestorRuta.buscarEntrega(uuidEntrega);
+    public ResponseEntity<EntregaDTO> cambiarEstadoNoRecibida(@RequestBody NotificacionEntregaNoRecibidaDTO n) {
+        Entrega entrega = gestorRuta.buscarEntrega(n.getUuidEntrega());
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setEstadoEntrega(Estado.NO_RECIBIDA);
-        gestorRuta.registrarEntregaFallida(entrega, justificacion);
+        gestorRuta.registrarEntregaFallida(entrega, n.getJustificacion());
 
         return ResponseEntity.status(200).body(mapper.toDTO(entrega));
     }
 
     @PostMapping("/entrega_PENDIENTE")
-    public ResponseEntity<Entrega> cambiarEstadoPendiente(@RequestBody UUID uuidEntrega) {
+    public ResponseEntity<EntregaDTO> cambiarEstadoPendiente(@RequestBody UUID uuidEntrega) {
         Entrega entrega = gestorRuta.buscarEntrega(uuidEntrega);
         if (entrega == null) return ResponseEntity.status(404).body(null);
         entrega.setEstadoEntrega(Estado.PENDIENTE);
 
-        return ResponseEntity.status(200).body(entrega);
+        return ResponseEntity.status(200).body(mapper.toDTO(entrega));
     }
 }

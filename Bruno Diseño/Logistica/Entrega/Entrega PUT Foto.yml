@@ -1,11 +1,11 @@
 info:
   name: Entrega PUT Foto
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: PUT
-  url: http://localhost:8083/entregas/7511f7fe-dc2c-4051-b59c-d2fa54c194fa/foto
+  url: http://localhost:8083/entregas/f46731e0-2e3a-4001-84cd-5ebf8f9ed348/foto
   body:
     type: text
     data: https://http.cat/images/403.jpg

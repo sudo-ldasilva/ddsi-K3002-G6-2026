@@ -1,25 +1,24 @@
 package com.ddsi.logistica.dto;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
-import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.domain.Entregas.Estado;
 
 public class EntregaDTO {
     private UUID uuid;
-    private ArrayList<DonacionIndependiente> donaciones;
+    private List<DonacionIndependiente> donaciones;
     private String razonSocial;
-    private Direccion direccionEntidad;
-    private Direccion direccionDeposito;
+    private DireccionDTO direccionEntidad;
+    private DireccionDTO direccionDeposito;
     private float peso;
     private float volumen;
     private String fotoConfirmacion;
     private Estado estado;
     private ParadaDTO parada;
 
-    public EntregaDTO(ArrayList<DonacionIndependiente> donaciones, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
+    public EntregaDTO(List<DonacionIndependiente> donaciones, String razonSocial, DireccionDTO direccionEntidad, DireccionDTO direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
         this.uuid = UUID.randomUUID();
         this.donaciones = donaciones;
         this.razonSocial = razonSocial;
@@ -51,7 +50,7 @@ public class EntregaDTO {
         return uuid;
     }
 
-    public ArrayList<DonacionIndependiente> getDonaciones() {
+    public List<DonacionIndependiente> getDonaciones() {
         return donaciones;
     }
 
@@ -71,11 +70,11 @@ public class EntregaDTO {
         return parada;
     }
 
-    public Direccion getDireccionEntidad() {
+    public DireccionDTO getDireccionEntidad() {
         return direccionEntidad;
     }
 
-    public Direccion getDireccionDeposito() {
+    public DireccionDTO getDireccionDeposito() {
         return direccionDeposito;
     }
 

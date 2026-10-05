@@ -3,19 +3,17 @@ package com.ddsi.logistica.dto;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import com.ddsi.logistica.domain.Entregas.Direccion;
-
 public class ParadaDTO {
     private UUID uuid;
     private int nroOrden;
     private ArrayList<UUID> entregas;
-    private Direccion direccion;
+    private DireccionDTO direccion;
     private boolean visitada;
     private UUID ruta;
 
     public ParadaDTO() { }
 
-    public ParadaDTO(UUID uuid, int nroOrden, ArrayList<UUID> entregas, Direccion direccion, boolean visitada, UUID ruta) {
+    public ParadaDTO(UUID uuid, int nroOrden, ArrayList<UUID> entregas, DireccionDTO direccion, boolean visitada, UUID ruta) {
         this.uuid = uuid;
         this.nroOrden = nroOrden;
         this.entregas = entregas;
@@ -44,11 +42,11 @@ public class ParadaDTO {
         return entregas;
     }
 
-    public Direccion getDireccion() {
+    public DireccionDTO getDireccion() {
         return direccion;
     }
 
-    public void setDireccion(Direccion direccion) {
+    public void setDireccion(DireccionDTO direccion) {
         this.direccion = direccion;
     }
 

@@ -1,12 +1,13 @@
 package com.ddsi.logistica.domain.Rutas;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
@@ -19,15 +20,15 @@ public class Ruta {
     @Id
     private UUID uuid;
 
-    @OneToMany
-    private ArrayList<Parada> paradas;
+    @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL)
+    private List<Parada> paradas;
 
     @ManyToOne
     private Camion camion;
 
     public Ruta() { }
 
-    public Ruta(ArrayList<Parada> paradas, Camion camion) {
+    public Ruta(List<Parada> paradas, Camion camion) {
         this.uuid = UUID.randomUUID();
         this.paradas = paradas;
         this.camion = camion;
@@ -37,7 +38,7 @@ public class Ruta {
         return this.uuid;
     }
 
-    public ArrayList<Parada> getParadas() {
+    public List<Parada> getParadas() {
         return paradas;
     }
 
@@ -49,11 +50,12 @@ public class Ruta {
         return paradas.getFirst().getEntregas().getFirst().getDireccionDeposito();
     }
     public String crearMapa(ArmadoDeMapaStrategy algoritmo) {
-        ArrayList<String> direcciones = paradas.stream()
+        List<String> direcciones = paradas.stream()
+                .sorted((p1, p2) -> Integer.compare(p1.getNroOrden(), p2.getNroOrden()))
                 .map(Parada::getDireccion)
                 .map(Direccion::getDireccion)
-                .collect(Collectors.toCollection(ArrayList::new));
+                .toList();
 
-        return algoritmo.generarLinkMapa(direcciones);
+        return algoritmo.generarLinkMapa(new ArrayList<>(direcciones));
     }
 }

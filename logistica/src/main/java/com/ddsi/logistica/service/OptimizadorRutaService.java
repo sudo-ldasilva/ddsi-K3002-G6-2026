@@ -1,4 +1,5 @@
 package com.ddsi.logistica.service;
+import com.ddsi.logistica.dto.PosicionDTO;
 import com.ddsi.logistica.dto.ValhallaLocation;
 import com.ddsi.logistica.dto.ValhallaRequest;
 import com.ddsi.logistica.dto.ValhallaResponse;
@@ -10,17 +11,14 @@ import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
-import com.ddsi.logistica.mapper.Mapper;
 
 @Service
 public class OptimizadorRutaService {
 
-    private final Mapper mapper;
     private final RestClient restClient;
 
     public OptimizadorRutaService() {
         this.restClient = RestClient.builder().baseUrl("https://valhalla1.openstreetmap.de/").build();
-        this.mapper = new Mapper();
     }
 
     public ArrayList<Direccion> ordenOptimo(Direccion base, ArrayList<Direccion> destinos){
@@ -52,7 +50,7 @@ public class OptimizadorRutaService {
         if (direcciones.size() <= 2) return direcciones;
 
         ValhallaRequest request = new ValhallaRequest(direcciones.stream()
-                                                                 .map(d -> this.mapper.toDTO(d))
+                                                                 .map(d -> new PosicionDTO(d.getLatitud(), d.getLongitud()))
                                                                  .collect(Collectors.toCollection(ArrayList::new)),
                                                       "auto");
 

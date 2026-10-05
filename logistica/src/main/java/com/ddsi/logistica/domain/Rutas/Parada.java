@@ -1,17 +1,18 @@
 package com.ddsi.logistica.domain.Rutas;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -23,8 +24,11 @@ public class Parada {
     @Column
     private int nroOrden;
 
-    @OneToOne
-    private ArrayList<Entrega> entregas;
+    @OneToMany(
+        mappedBy = "parada",
+        cascade = CascadeType.ALL
+    )
+    private List<Entrega> entregas;
 
     @ManyToOne
     private Direccion direccion;
@@ -41,7 +45,7 @@ public class Parada {
 
     public Parada() { }
 
-    public Parada(int nroOrden, ArrayList<Entrega> entregas, Direccion direccion, Ruta ruta) {
+    public Parada(int nroOrden, List<Entrega> entregas, Direccion direccion, Ruta ruta) {
         this.uuid = UUID.randomUUID();
         this.nroOrden = nroOrden;
         this.entregas = entregas;
@@ -67,7 +71,7 @@ public class Parada {
         return nroOrden;
     }
 
-    public ArrayList<Entrega> getEntregas() {
+    public List<Entrega> getEntregas() {
         return entregas;
     }
 

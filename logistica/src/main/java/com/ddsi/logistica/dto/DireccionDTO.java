@@ -1,30 +1,39 @@
 package com.ddsi.logistica.dto;
 
 public class DireccionDTO {
-    private float lat;
-    private float lon;
+    private String direccion;
+    private String ciudad;
+    private String pais;
 
-    public DireccionDTO() {
+    public DireccionDTO() { }
+
+    public DireccionDTO(String direccion, String ciudad, String pais) {
+        this.direccion = direccion;
+        this.ciudad = ciudad;
+        this.pais = pais;
     }
 
-    public DireccionDTO(float lat, float lon) {
-        this.lat = lat;
-        this.lon = lon;
+    public String getDireccion() {
+        return direccion;
     }
 
-    public float getLat() {
-        return lat;
+    public String getCiudad() {
+        return ciudad;
     }
 
-    public float getLon() {
-        return lon;
+    public String getPais() {
+        return pais;
     }
 
-    public void setLat(float lat) {
-        this.lat = lat;
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
     }
 
-    public void setLon(float lon) {
-        this.lon = lon;
+    public void setCiudad(String ciudad) {
+        this.ciudad = ciudad;
+    }
+
+    public void setPais(String pais) {
+        this.pais = pais;
     }
 }

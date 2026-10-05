@@ -1,7 +1,7 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
-import com.ddsi.logistica.dto.DireccionDTO;
+import com.ddsi.logistica.dto.PosicionDTO;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.RestClient;
 
@@ -17,7 +17,7 @@ public class GeolocalizadorService {
 
     public void geolocalizarDirecciones(ArrayList<Direccion> direcciones) {
         for (Direccion direccion : direcciones) {
-            ArrayList<DireccionDTO> res = restClient.get().
+            ArrayList<PosicionDTO> res = restClient.get().
                     uri(uriBuilder -> uriBuilder
                             .path("/search")
                             .queryParam("q", direccion.getDireccionCompleta())
@@ -25,7 +25,7 @@ public class GeolocalizadorService {
                             .queryParam("limit", 1)
                             .build())
                     .retrieve()
-                    .body(new ParameterizedTypeReference<ArrayList<DireccionDTO>>() {});
+                    .body(new ParameterizedTypeReference<ArrayList<PosicionDTO>>() {});
             direccion.setLongitud(res.getFirst().getLon());
             direccion.setLatitud(res.getFirst().getLat());
         }
