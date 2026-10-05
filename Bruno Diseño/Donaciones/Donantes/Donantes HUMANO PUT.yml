@@ -19,10 +19,6 @@ http:
           {
             "direccion": "mail2@mail.com",
             "tipoContacto": "mail"
-          },
-          {
-            "direccion": "mail3@mail.com",
-            "tipoContacto": "mail"
           }
         ],
         "documento": {

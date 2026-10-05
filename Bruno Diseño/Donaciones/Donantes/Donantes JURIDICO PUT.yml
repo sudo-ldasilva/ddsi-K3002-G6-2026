@@ -19,11 +19,11 @@ http:
         ],
         "documento": {
           "tipoDocumento": "CUIT",
-          "numeroDocumento": "string"
+          "numeroDocumento": "string2"
         },
-        "razonSocial": "string",
+        "razonSocial": "string2",
         "tipo": "GUBERNAMENTAL",
-        "rubro": "string",
+        "rubro": "string2",
         "representantes": [
           {
             "contacto": {

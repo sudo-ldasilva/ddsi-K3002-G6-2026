@@ -12,7 +12,8 @@ import java.util.UUID;
 public class Contacto {
 
     @Id
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @Column(length=30)
     private String direccion;
@@ -27,13 +28,12 @@ public class Contacto {
     public Contacto(String direccion, String tipoContacto) {
         if(direccion==null) throw new UnprocessableEntityException();
         if(tipoContacto==null) throw new UnprocessableEntityException();
-        this.id = UUID.randomUUID();
         this.direccion = direccion;
         this.tipoContacto = tipoContacto;
     }
 
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
@@ -46,7 +46,7 @@ public class Contacto {
     }
 
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

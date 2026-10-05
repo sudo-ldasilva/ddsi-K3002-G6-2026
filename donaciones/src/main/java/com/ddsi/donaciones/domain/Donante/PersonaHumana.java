@@ -26,7 +26,7 @@ public class PersonaHumana extends Donante{
     @Embedded
     private Direccion direccion;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne
     @JoinColumn(name = "ID_Contacto_Predeterminado")
     private Contacto medioPredeterminado;
 

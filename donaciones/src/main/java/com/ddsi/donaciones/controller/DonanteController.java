@@ -71,9 +71,4 @@ public class DonanteController {
     public ResponseEntity<List<Contacto>> getContactos(@PathVariable String mail) {
         return ResponseEntity.status(200).body(gestorDonantes.getContactosPorDonante(mail));
     }
-
-    @PostMapping("/{mail}/contactos")
-    public ResponseEntity<List<Contacto>> postContactos(@PathVariable String mail, @RequestBody Contacto contacto) {
-        return ResponseEntity.status(200).body(gestorDonantes.agregarContactoADonante(mail, contacto));
-    }
 }

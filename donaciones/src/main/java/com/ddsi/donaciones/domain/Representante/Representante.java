@@ -4,6 +4,8 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 @Entity
 @Table
 public class Representante {
@@ -12,7 +14,7 @@ public class Representante {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Contacto")
     private Contacto contacto;
 
@@ -41,5 +43,16 @@ public class Representante {
 
     public void setContacto(Contacto contacto) {
         this.contacto = contacto;
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Representante representante = (Representante) o;
+
+        return Objects.equals(contacto, representante.contacto);
     }
 }

@@ -12,14 +12,12 @@ import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonanteDTO;
 import com.ddsi.donaciones.dto.PersonaHumanaDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
-import com.ddsi.donaciones.errors.DonanteNoEsPersonaHumanaException;
-import com.ddsi.donaciones.errors.DonanteNoEsPersonaJuridicaException;
-import com.ddsi.donaciones.errors.DonanteNotFoundException;
-import com.ddsi.donaciones.errors.DonanteYaExistenteException;
+import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.DonanteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,24 +89,60 @@ public class GestorDonantes {
     public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
         Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
+
+        //Eliminos los contactos que ya no pertenecen al donante
+        humana.getMediosDeContacto().removeIf(c -> !dto.getMediosDeContacto().contains(c));
+
+        //Agrego los contactos del DTO
+        for(Contacto contacto : dto.getMediosDeContacto()) {
+            if(!humana.getMediosDeContacto().contains(contacto)) {
+                humana.agregarContacto(contacto);
+            }
+        }
+
+        humana.setMail(dto.getMail());
+        humana.getDocumento().setNumeroDocumento(dto.getDocumento().getNumeroDocumento());
+        humana.getDocumento().setTipoDocumento(dto.getDocumento().getTipoDocumento());
         humana.setNombreYApellido(dto.getNombreYApellido());
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
         humana.setDireccion(mapper.toEntity(dto.getDireccion()));
-        humana.setMedioPredeterminado(dto.getMedioPredeterminado());
+        humana.setMedioPredeterminado(humana.getMediosDeContacto().stream().filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new));
         return mapper.toDTO(donanteRepository.save(humana));
     }
 
     public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {
         Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaJuridica juridica))  throw new DonanteNoEsPersonaJuridicaException();
-        juridica.setMediosDeContacto(dto.getMediosDeContacto());
-        juridica.setDocumento(dto.getDocumento());
+
+
+        //Elimino los contactos que ya no pertenecen al donante
+        juridica.getMediosDeContacto().removeIf(c -> !dto.getMediosDeContacto().contains(c));
+
+        //Agrego los contactos del DTO
+        for(Contacto contacto : dto.getMediosDeContacto()) {
+            if(!juridica.getMediosDeContacto().contains(contacto)) {
+                juridica.agregarContacto(contacto);
+            }
+        }
+
+        //Elimino los representantes que ya no pertenecen al donante
+        juridica.getRepresentantes().removeIf(r -> !dto.getRepresentantes().contains(r));
+
+        //Agrego los representantes del DTO
+        for(Representante representante : dto.getRepresentantes()) {
+            if(!juridica.getRepresentantes().contains(representante)) {
+                juridica.agregarRepresentante(representante);
+            }
+        }
+
+        juridica.setMail(dto.getMail());
+        juridica.getDocumento().setNumeroDocumento(dto.getDocumento().getNumeroDocumento());
+        juridica.getDocumento().setTipoDocumento(dto.getDocumento().getTipoDocumento());
         juridica.setRazonSocial(dto.getRazonSocial());
         juridica.setTipo(dto.getTipoPersonaJuridica());
         juridica.setRubro(dto.getRubro());
-        juridica.setRepresentantes(dto.getRepresentantes());
-        return mapper.toDTO(juridica);
+        return mapper.toDTO(donanteRepository.save(juridica));
     }
 
     @Scheduled(cron = "0 0 8 * * *")
