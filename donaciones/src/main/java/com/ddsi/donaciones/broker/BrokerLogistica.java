@@ -25,8 +25,6 @@ import com.ddsi.donaciones.errors.LogisticaNoDisponibleException;
 @Service
 public class BrokerLogistica implements DisposableBean {
 
-    private static final Logger log = LoggerFactory.getLogger(BrokerLogistica.class);
-
     private final List<Destino> destinos = new ArrayList<>();
     private final int timeoutConfirmacionMs;
     private final JacksonJsonMessageConverter converter = new JacksonJsonMessageConverter();
@@ -61,8 +59,6 @@ public class BrokerLogistica implements DisposableBean {
             throw new LogisticaNoDisponibleException("No hay servicios de logística configurados (servicios.logistica.brokers)");
         }
 
-        // Se serializa UNA sola vez y antes del bucle: si esto falla es un problema nuestro (no del broker) y
-        // probar con el siguiente servicio no lo arreglaría.
         MessageProperties propiedades = new MessageProperties();
         propiedades.setMessageId(UUID.randomUUID().toString());
         Message mensaje = converter.toMessage(payload, propiedades);
@@ -79,7 +75,7 @@ public class BrokerLogistica implements DisposableBean {
             } catch (Exception e) {
                 if (e instanceof InterruptedException) {
                     Thread.currentThread().interrupt();
-                    throw new LogisticaNoDisponibleException("Se interrumpió el envío de logística ", e);
+                    throw new LogisticaNoDisponibleException("Se interrumpió el envío de logística", e);
                 }
                 String motivo = motivo(e);
                 System.out.println("[broker-logistica] "+ destino +" no disponible ("+ motivo +"), se prueba con el siguiente");
@@ -96,7 +92,6 @@ public class BrokerLogistica implements DisposableBean {
             throws InterruptedException, ExecutionException, TimeoutException {
         CorrelationData correlacion = new CorrelationData(mensaje.getMessageProperties().getMessageId());
 
-        // Acá es donde se abre la conexión (si no estaba abierta): AmqpConnectException si no se puede.
         destino.template().send(destino.exchange(), destino.routingKey(), mensaje, correlacion);
 
         CorrelationData.Confirm confirmacion =
@@ -121,10 +116,9 @@ public class BrokerLogistica implements DisposableBean {
         factory.setUsername(config.getUsername());
         factory.setPassword(config.getPassword());
         factory.setVirtualHost(config.getVirtualHost());
-        // Sin esto el timeout por defecto es de decenas de segundos y probar varios servicios caídos tardaría una eternidad.
         factory.setConnectionTimeout(props.getTimeoutConexionMs());
         factory.getRabbitConnectionFactory().setHandshakeTimeout(props.getTimeoutConexionMs());
-        // Confirmaciones y devoluciones del broker, para saber si el mensaje realmente llegó a una cola.
+
         factory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.CORRELATED);
         factory.setPublisherReturns(true);
 

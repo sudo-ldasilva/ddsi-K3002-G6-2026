@@ -5,13 +5,15 @@ import java.util.List;
 import java.util.UUID;
 
 public class NotificacionLogisticaDTO {
-    private final TipoNotificacion tipoNotificacion;
-    private final List<UUID> donacionesIndependientes;
-    private final List<String> entidadBeneficiaria;
-    private final String mapa;
-    private final String camion;
-    private final LocalDateTime fechaHora;
-    private final String justificacion;
+    private TipoNotificacion tipoNotificacion;
+    private List<UUID> donacionesIndependientes;
+    private List<String> entidadBeneficiaria;
+    private String mapa;
+    private String camion;
+    private LocalDateTime fechaHora;
+    private String justificacion;
+
+    public NotificacionLogisticaDTO() { }
 
     public NotificacionLogisticaDTO(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora, String justificacion) {
         this.tipoNotificacion = tipoNotificacion;

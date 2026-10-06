@@ -12,7 +12,7 @@ import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.domain.Notificacion.TipoNotificacion;
 import com.ddsi.logistica.errors.*;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -26,14 +26,16 @@ public class GestorRuta {
     private EntregaRepository entregaRepository;
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
+    private PublicadorNotificaciones publicadorNotificaciones;
 
-    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
+    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, PublicadorNotificaciones publicadorNotificaciones) {
         this.camionRepository = camionRepository;
         // this.direccionRepository = direccionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.entregaRepository = entregaRepository;
         this.notificacionesRepository = notificacionesRepository;
         this.rutaRepository = rutaRepository;
+        this.publicadorNotificaciones = publicadorNotificaciones;
     }
 
     public Entrega buscarEntrega(UUID uuid) throws EntregaNotFoundException {
@@ -206,12 +208,13 @@ public class GestorRuta {
 
             ruta.getCamion().getPatente(),
 
-            LocalDate.now(),
+            LocalDateTime.now(),
 
             null
         );
 
         notificacionesRepository.save(notificacion);
+        publicadorNotificaciones.publicar(notificacion);
     }
 
     public void registrarEntregaExitosa(Entrega entrega) {
@@ -227,12 +230,13 @@ public class GestorRuta {
 
             entrega.getParada().getRuta().getCamion().getPatente(),
 
-            LocalDate.now(),
+            LocalDateTime.now(),
 
             null
         );
 
         notificacionesRepository.save(notificacion);
+        publicadorNotificaciones.publicar(notificacion);
     }
 
     public void registrarEntregaFallida(Entrega entrega, String justificacion) {
@@ -248,12 +252,13 @@ public class GestorRuta {
 
             entrega.getParada().getRuta().getCamion().getPatente(),
 
-            LocalDate.now(),
+            LocalDateTime.now(),
 
             justificacion
         );
 
         notificacionesRepository.save(notificacion);
+        publicadorNotificaciones.publicar(notificacion);
     }
 
     public ArrayList<Notificacion> leerNotificaciones() {

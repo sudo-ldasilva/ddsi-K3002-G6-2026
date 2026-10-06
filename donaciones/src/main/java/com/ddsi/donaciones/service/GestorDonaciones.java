@@ -13,6 +13,7 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 import com.ddsi.donaciones.domain.Donante.Donante;
+import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;

@@ -1,6 +1,6 @@
 package com.ddsi.logistica.domain.Notificacion;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -25,10 +25,10 @@ public class Notificacion {
     private ArrayList<String> entidadBeneficiaria;
     private String mapa;
     private String camion;
-    private LocalDate fechaHora;
+    private LocalDateTime fechaHora;
     private String justificacion;
 
-    public Notificacion(TipoNotificacion tipoNotificacion, ArrayList<UUID> donacionesIndependientes, ArrayList<String> entidadBeneficiaria, String mapa, String camion, LocalDate fechaHora,  String justificacion) {
+    public Notificacion(TipoNotificacion tipoNotificacion, ArrayList<UUID> donacionesIndependientes, ArrayList<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion) {
         this.uuid = UUID.randomUUID();
         this.tipoNotificacion = tipoNotificacion;
         this.donacionesIndependientes = donacionesIndependientes;
@@ -83,11 +83,11 @@ public class Notificacion {
         this.camion = camion;
     }
 
-    public LocalDate getFechaHora() {
+    public LocalDateTime getFechaHora() {
         return fechaHora;
     }
 
-    public void setFechaHora(LocalDate fechaHora) {
+    public void setFechaHora(LocalDateTime fechaHora) {
         this.fechaHora = fechaHora;
     }
 

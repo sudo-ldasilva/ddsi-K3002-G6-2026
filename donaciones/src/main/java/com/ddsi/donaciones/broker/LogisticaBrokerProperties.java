@@ -19,7 +19,37 @@ public class LogisticaBrokerProperties {
 
     private String routingKey = "logistica.rutas.solicitar";
 
+    private String notificacionesExchange = "logistica.notificaciones.exchange";
+
+    private String notificacionesQueue = "donaciones.notificaciones-logistica.queue";
+
+    private String notificacionesRoutingKey = "logistica.notificaciones.#";
+
     private List<Broker> brokers = new ArrayList<>();
+
+    public String getNotificacionesExchange() {
+        return notificacionesExchange;
+    }
+
+    public void setNotificacionesExchange(String notificacionesExchange) {
+        this.notificacionesExchange = notificacionesExchange;
+    }
+
+    public String getNotificacionesQueue() {
+        return notificacionesQueue;
+    }
+
+    public void setNotificacionesQueue(String notificacionesQueue) {
+        this.notificacionesQueue = notificacionesQueue;
+    }
+
+    public String getNotificacionesRoutingKey() {
+        return notificacionesRoutingKey;
+    }
+
+    public void setNotificacionesRoutingKey(String notificacionesRoutingKey) {
+        this.notificacionesRoutingKey = notificacionesRoutingKey;
+    }
 
     public int getTimeoutConexionMs() {
         return timeoutConexionMs;
