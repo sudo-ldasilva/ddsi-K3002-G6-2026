@@ -1,6 +1,7 @@
 package com.ddsi.incentivos.controllers;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
@@ -25,7 +26,7 @@ public class DonanteController {
     }
 
     @GetMapping("/donantes/{mail}/insignias")
-    public ResponseEntity<ArrayList<Insignia>> getInsignias(@PathVariable String mail) {
+    public ResponseEntity<List<Insignia>> getInsignias(@PathVariable String mail) {
         return ResponseEntity.status(200).body(gestorIncentivos.getInsigniasDonante(mail));
     }
 

@@ -3,16 +3,17 @@ package com.ddsi.incentivos.domain.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
-import com.ddsi.incentivos.services.DonacionesService;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table
@@ -20,24 +21,23 @@ public class Donante {
     @Id
     private String mail;
 
-    @Transient
+    @ManyToOne
     private Categoria categoriaActual;
 
     @Column
     private int indiceMisionActual;
 
-    @Transient
-    private ArrayList<Insignia> insignias;
+    @OneToMany
+    private List<Insignia> insignias;
 
     @Column
     private boolean mostrarInsignias;
 
-    @Transient
-    private ArrayList<DonacionIndependienteDTO> donaciones;
+    @OneToMany(cascade = CascadeType.ALL)
+    private List<DonacionIndependiente> donaciones;
 
     public Donante() { }
-
-    public Donante(String mail, Categoria categoriaActual, int indiceMisionActual, ArrayList<Insignia> insignias, boolean mostrarInsignias) {
+    public Donante(String mail, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
         this.mail = mail;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
@@ -58,11 +58,11 @@ public class Donante {
         return this.indiceMisionActual;
     }
 
-    public void setDonaciones(ArrayList<DonacionIndependienteDTO> donaciones) {
+    public void setDonaciones(List<DonacionIndependiente> donaciones) {
         this.donaciones = donaciones;
     }
 
-    public ArrayList<DonacionIndependienteDTO> getDonaciones() {
+    public List<DonacionIndependiente> getDonaciones() {
         return donaciones;
     }
 
@@ -84,17 +84,12 @@ public class Donante {
         return true;
     }
 
-    public ArrayList<Insignia> getInsignias() {
+    public List<Insignia> getInsignias() {
         return this.insignias;
     }
 
     public void agregarInsignia(Insignia insignia) {
         insignias.add(insignia);
-    }
-
-    public ArrayList<Contacto> getMedioDeContacto() {
-        DonacionesService donacionesService = new DonacionesService();
-        return donacionesService.getMediosDeContacto(mail);
     }
 
     public boolean mostrarInsignias() {

@@ -1,18 +1,38 @@
-package com.ddsi.incentivos.dto;
+package com.ddsi.incentivos.domain.Donante;
 
 import java.time.LocalDate;
 import java.util.UUID;
 import com.ddsi.incentivos.domain.Incentivos.EstadoDonacion;
 
-public class DonacionIndependienteDTO {
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table
+public class DonacionIndependiente {
+    @Id
     private UUID uuid;
+
+    @Column
     private String categoriaBien;
+
+    @Column
     private String mailDonante;
+
+    @Column
     private int cantidadBienes;
+
+    @Enumerated(EnumType.STRING)
     private EstadoDonacion estadoActual;
+
+    @Column
     private LocalDate fecha;
 
-    public DonacionIndependienteDTO(UUID uuid, String categoriaBien, String mailDonante, int cantidadBienes, EstadoDonacion estadoActual, LocalDate fecha) {
+    public DonacionIndependiente(UUID uuid, String categoriaBien, String mailDonante, int cantidadBienes, EstadoDonacion estadoActual, LocalDate fecha) {
         this.uuid = uuid;
         this.categoriaBien = categoriaBien;
         this.mailDonante = mailDonante;

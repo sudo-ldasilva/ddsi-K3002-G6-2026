@@ -1,9 +1,9 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDate;
 
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
+import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
 public class MisionRacha extends Mision {
@@ -30,9 +30,9 @@ public class MisionRacha extends Mision {
         return progreso;
     }
 
-    int esteMes(ArrayList<DonacionIndependienteDTO> donaciones, int mes){
+    int esteMes(List<DonacionIndependiente> donaciones, int mes){
         for (int i = 0; i<donaciones.size(); i++){
-            DonacionIndependienteDTO donacion = donaciones.get(i);
+            DonacionIndependiente donacion = donaciones.get(i);
             if(donacion.getFecha().getMonthValue()==mes) {
                 return 1;
             }

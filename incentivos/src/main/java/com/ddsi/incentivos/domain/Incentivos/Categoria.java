@@ -1,14 +1,16 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 @Entity
 @Table
@@ -16,13 +18,14 @@ public class Categoria {
     @Id
     private String nombre;
 
-    @Transient
-    private ArrayList<Mision> misionesACompletar;
+    @ManyToMany(cascade = CascadeType.ALL)
+    private List<Mision> misionesACompletar;
 
-    @Transient
+    @OneToOne
     private Categoria categoriaSiguiente;
 
-    public Categoria(String nombre, ArrayList<Mision> misionesACompletar, Categoria categoriaSiguiente) {
+    public Categoria() { }
+    public Categoria(String nombre, List<Mision> misionesACompletar, Categoria categoriaSiguiente) {
         this.nombre = nombre;
         this.misionesACompletar = misionesACompletar;
         this.categoriaSiguiente = categoriaSiguiente;

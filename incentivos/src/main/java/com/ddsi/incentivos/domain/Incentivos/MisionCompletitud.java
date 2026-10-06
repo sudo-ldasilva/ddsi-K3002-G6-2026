@@ -2,8 +2,8 @@ package com.ddsi.incentivos.domain.Incentivos;
 
 import java.util.ArrayList;
 
+import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 
 import jakarta.persistence.Entity;
 
@@ -20,7 +20,7 @@ public class MisionCompletitud extends Mision {
     public int getProgresoActual(Donante donante) {
         ArrayList<String> categorias = new ArrayList<>();
         for(int i = 0; i < donante.getDonaciones().size();i++){
-            DonacionIndependienteDTO donacion = donante.getDonaciones().get(i);
+            DonacionIndependiente donacion = donante.getDonaciones().get(i);
             if(!categorias.contains(donacion.getCategoriaBien())){
                 categorias.add(donacion.getCategoriaBien());
             }

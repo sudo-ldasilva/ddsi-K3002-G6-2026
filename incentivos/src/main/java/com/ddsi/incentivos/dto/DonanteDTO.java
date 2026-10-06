@@ -4,16 +4,16 @@ import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class DonanteDTO {
     private String mail;
     private Categoria categoriaActual;
     private int indiceMisionActual;
-    private ArrayList<Insignia> insignias;
+    private List<Insignia> insignias;
     private boolean mostrarInsignias;
 
-    public DonanteDTO(String mail, Categoria categoriaActual, int indiceMisionActual, ArrayList<Insignia> insignias, boolean mostrarInsignias) {
+    public DonanteDTO(String mail, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
         this.mail = mail;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
@@ -41,7 +41,7 @@ public class DonanteDTO {
         return this.categoriaActual;
     }
 
-    public ArrayList<Insignia> getInsignias() {
+    public List<Insignia> getInsignias() {
         return this.insignias;
     }
 

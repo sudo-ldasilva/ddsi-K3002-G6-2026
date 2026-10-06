@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.repository.CategoriaRepository;
 import com.ddsi.incentivos.repository.DonanteRepository;
+import com.ddsi.incentivos.repository.InsigniaRepository;
 import com.ddsi.incentivos.repository.MisionRepository;
 import com.ddsi.incentivos.repository.RankingRepository;
 
@@ -40,6 +41,12 @@ public class GestorIncentivos {
     @Autowired
     private MisionRepository misionRepository;
 
+    @Autowired
+    private InsigniaRepository insigniaRepository;
+
+    @Autowired
+    DonacionesService donacionesService;
+
     public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository) {
         this.donanteRepository = donanteRepository;
         this.categoriaRepository = categoriaRepository;
@@ -48,23 +55,33 @@ public class GestorIncentivos {
 
     @PostConstruct
     @Transactional
+    // PARA TESTS
     public void inicializar() {
-        // PARA TESTS
-        this.donanteRepository.save(new Donante(
+        ArrayList<Mision> misiones = new ArrayList<>();
+        misiones.add(new MisionCompletitud("Tremendo", 1, "unidades"));
+        misiones.add(new MisionCompletitud("Buenisimo", 2, "unidades"));
+        misiones.add(new MisionCompletitud("WOW", 5, "unidades"));
+        misiones.add(new MisionCompletitud("QUE EU FAÇO AGORA?", 10, "unidades"));
+        misiones.add(new MisionCompletitud("DEMASIADAS DONACIONES AAAAAAAAAAAAAAAAAAAAAAHHH", 22, "unidades"));
+        misiones.add(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
+        misiones.add(new MisionCompletitud("Tacaño", 5, "cat1"));
+
+        Categoria cat = new Categoria("Cat", misiones, null);
+        this.categoriaRepository.save(cat);
+
+        Insignia in = new Insignia(LocalDate.now(), null);
+        this.insigniaRepository.save(in);
+
+        Donante d = new Donante(
             "mail@empresa.com",
-            new Categoria("Cat", new ArrayList<Mision>(Arrays.asList(new MisionCompletitud("Tacaño", 5, "cat1"))), null),
+            cat,
             0,
-            new ArrayList<Insignia>(Arrays.asList(new Insignia(LocalDate.now(), null))),
+            Arrays.asList(in),
             true
-        ));
-        this.misionRepository.save(new MisionCompletitud("Tremendo", 1, "unidades"));
-        this.misionRepository.save(new MisionCompletitud("Buenisimo", 2, "unidades"));
-        this.misionRepository.save(new MisionCompletitud("WOW", 5, "unidades"));
-        this.misionRepository.save(new MisionCompletitud("QUE EU FAÇO AGORA?", 10, "unidades"));
-        this.misionRepository.save(new MisionCompletitud("DEMASIADAS DONACIONES AAAAAAAAAAAAAAAAAAAAAAHHH", 22, "unidades"));
-        this.misionRepository.save(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
-        this.donanteRepository.save(new Donante("email2@email.com", new Categoria("Catt", new ArrayList<Mision>(this.misionRepository.findAll()), null), 5, new ArrayList<Insignia>(), true));
+        );
+        this.donanteRepository.save(d);
     }
+
     public void agregarMision(Mision mision) {
         misionRepository.save(mision);
     }
@@ -74,12 +91,12 @@ public class GestorIncentivos {
     }
 
     public void actualizarProgreso() {
-        DonacionesService donacionesService = new DonacionesService();
         ArrayList<DonacionesPorMailDTO> donacionesActuales = donacionesService.getDonacionesPorMail();
         this.actualizarProgreso(donacionesActuales);
     }
 
     public void actualizarProgreso(ArrayList<DonacionesPorMailDTO> donacionesPorMails) {
+        System.out.println("-- ACTUALIZANDO PROGRESO DE DONANTES CON EL SERVICIO DE DONACIONES --");
         for (DonacionesPorMailDTO donacionesDeMail : donacionesPorMails) {
             String mailDonante = donacionesDeMail.getMailDonante();
 
@@ -103,6 +120,7 @@ public class GestorIncentivos {
             progresarEnCategoria(donante);
             donanteRepository.save(donante);
         }
+        System.out.println("-- ACTUALIZACIÓN FINALIZADA --");
     }
 
     public ArrayList<Categoria> getCategorias() {
@@ -183,7 +201,7 @@ public class GestorIncentivos {
         donanteRepository.save(donante);
     }
 
-    public ArrayList<Insignia> getInsigniasDonante(String mail) {
+    public List<Insignia> getInsigniasDonante(String mail) {
         return this.getDonante(mail).getInsignias();
     }
 

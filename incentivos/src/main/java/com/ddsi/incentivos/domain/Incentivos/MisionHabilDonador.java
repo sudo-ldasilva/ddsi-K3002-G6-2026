@@ -1,6 +1,6 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
-import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
+import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
 public class MisionHabilDonador extends Mision {
@@ -13,7 +13,7 @@ public class MisionHabilDonador extends Mision {
     public int getProgresoActual(Donante donante) {
         int max = 0;
         for (int i = 0; i<donante.getDonaciones().size(); i++){
-            DonacionIndependienteDTO donacion = donante.getDonaciones().get(i);
+            DonacionIndependiente donacion = donante.getDonaciones().get(i);
             if(donacion.getCantidadBienes()>max){
                 max = donacion.getCantidadBienes();
             }
