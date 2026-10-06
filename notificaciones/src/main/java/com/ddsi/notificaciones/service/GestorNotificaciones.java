@@ -58,21 +58,48 @@ public class GestorNotificaciones {
         }
     }
 
+    // Old
+    // public ArrayList<Notificacion> getNotificacionesAProcesar() {
+    //     ArrayList<Notificacion> notifs = notificaciones.stream()
+    //                                                    .filter(n ->
+    //                                                        !n.getEnProceso() && !(n.getEstado().equals(EstadoNotificacion.RECIBIDA) || n.getEstado().equals(EstadoNotificacion.FALLIDA))
+    //                                                    )
+    //                                                    .collect(Collectors.toCollection(ArrayList::new));
+    //     for (Notificacion n : notifs) {
+    //         System.out.println("Llega " + n.getMensaje() + " de tipo " + n.getSiguienteContactoAIntentar());
+    //     }
+    //     return notifs;
+    // }
+    public ArrayList<Notificacion> getNotificacionesAProcesar() {
+        ArrayList<Notificacion> ns = repository.findByEnProcesoFalseAndEstadoNotIn(
+            List.of(
+                EstadoNotificacion.RECIBIDA,
+                EstadoNotificacion.FALLIDA
+            )
+        );
+
+        for (Notificacion n : ns) {
+            System.out.println("Lee notificacion \"" + n.getMensaje() + "\" en estado " + n.getEstado().toString());
+        }
+        return ns;
+    }
+
     public void procesarNotificaciones() {
-        ArrayList<Notificacion> notificaciones = repository.getNotificacionesAProcesar();
+        ArrayList<Notificacion> notificaciones = this.getNotificacionesAProcesar();
         for (Notificacion notificacion : notificaciones) {
             notificacion.setEnProceso(true);
         }
-        // TODO Volcar en la base de datos
+        repository.saveAll(notificaciones);
 
         for (Notificacion notificacion : notificaciones) {
             procesarNotificacion(notificacion);
         }
 
         for (Notificacion notificacion : notificaciones) {
+            notificacion.actualizarEstado();
             notificacion.setEnProceso(false);
         }
-        // TODO Volcar en la base de datos
+        repository.saveAll(notificaciones);
     }
 
     public void crearNotificacion(ArrayList<Contacto> contactosDTO, String mensaje) {
@@ -88,7 +115,7 @@ public class GestorNotificaciones {
                         )
                         .collect(Collectors.toCollection(ArrayList::new));
 
-        repository.agregarNotificacion(new Notificacion(
+        repository.save(new Notificacion(
                 mensaje,
                 contactos
         ));

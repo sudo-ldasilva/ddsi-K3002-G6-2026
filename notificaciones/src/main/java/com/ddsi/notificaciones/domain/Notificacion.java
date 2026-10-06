@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.ddsi.notificaciones.errors.NoMasContactosException;
@@ -17,16 +16,18 @@ public class Notificacion {
 
     private String mensaje;
 
-    @Transient
     private ArrayList<ContactoDeNotificacion> contactos;
 
     private boolean enProceso; // Lo "agarra" un cron
+
+    private EstadoNotificacion estado;
 
     public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos) {
         this.uuid = UUID.randomUUID();
         this.mensaje = mensaje;
         this.contactos = contactos;
         this.enProceso = false;
+        this.estado = EstadoNotificacion.PENDIENTE;
     }
 
     public UUID getUUID() {
@@ -45,20 +46,26 @@ public class Notificacion {
         this.enProceso = enProceso;
     }
 
-    public EstadoNotificacion getEstado() {
+    public void actualizarEstado() {
         if (contactos.stream().allMatch(c -> c.getEstado().equals(EstadoNotificacion.FALLIDA))) {
-            return EstadoNotificacion.FALLIDA;
+            this.estado = EstadoNotificacion.FALLIDA;
         }
 
-        if (contactos.stream().anyMatch(c -> c.getEstado().equals(EstadoNotificacion.RECIBIDA))) {
-            return EstadoNotificacion.RECIBIDA;
+        else if (contactos.stream().anyMatch(c -> c.getEstado().equals(EstadoNotificacion.RECIBIDA))) {
+            this.estado = EstadoNotificacion.RECIBIDA;
         }
 
-        if (contactos.stream().anyMatch(c -> c.getEstado().equals(EstadoNotificacion.ENVIADA))) {
-            return EstadoNotificacion.ENVIADA;
+        else if (contactos.stream().anyMatch(c -> c.getEstado().equals(EstadoNotificacion.ENVIADA))) {
+            this.estado = EstadoNotificacion.ENVIADA;
         }
 
-        return EstadoNotificacion.PENDIENTE;
+        else {
+            this.estado = EstadoNotificacion.PENDIENTE;
+        }
+    }
+
+    public EstadoNotificacion getEstado() {
+        return this.estado;
     }
 
     public ContactoDeNotificacion getSiguienteContactoAIntentar() {

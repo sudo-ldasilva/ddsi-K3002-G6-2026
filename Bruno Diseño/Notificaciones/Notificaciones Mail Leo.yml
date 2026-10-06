@@ -12,7 +12,7 @@ http:
       {
         "contactos": [
           {
-            "tipoContacto": "mail",
+            "tipoContacto": "MAIL",
             "direccion": "ldasilva@frba.utn.edu.ar"
           }
         ],
