@@ -37,4 +37,8 @@ public class NotificacionService {
         }
         return true;
     }
+
+    public void procesarNotificaciones() {
+        gestor.procesarNotificaciones();
+    }
 }

@@ -91,6 +91,8 @@ public class GestorNotificaciones {
         }
         repository.saveAll(notificaciones);
 
+        System.out.println("COMIENZA PROCESAMIENTO");
+
         for (Notificacion notificacion : notificaciones) {
             procesarNotificacion(notificacion);
         }
@@ -100,6 +102,8 @@ public class GestorNotificaciones {
             notificacion.setEnProceso(false);
         }
         repository.saveAll(notificaciones);
+
+        System.out.println("TERMINA PROCESAMIENTO");
     }
 
     public void crearNotificacion(ArrayList<Contacto> contactosDTO, String mensaje) {

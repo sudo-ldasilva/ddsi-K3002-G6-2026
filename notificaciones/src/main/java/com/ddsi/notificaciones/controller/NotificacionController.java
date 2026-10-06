@@ -18,4 +18,10 @@ public class NotificacionController {
         notificacionService.enviar(request);
         return ResponseEntity.status(200).build();
     }
+
+    @PostMapping("/procesar")
+    public ResponseEntity<Void> forzarProcesamiento() {
+        notificacionService.procesarNotificaciones();
+        return ResponseEntity.status(200).build();
+    }
 }
