@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidadesRecurrentes/c16699da-2f3c-4b91-a4b5-6a9dc8d86c36
+  url: http://localhost:8080/campaniasNecesidadRecurrente/c16699da-2f3c-4b91-a4b5-6a9dc8d86c36
   body:
     type: json
     data: |-

@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidadesRecurrentes/206cf65a-fb9f-461a-8366-46b6b20ba134
+  url: http://localhost:8080/campaniasNecesidadRecurrente/206cf65a-fb9f-461a-8366-46b6b20ba134
   auth: inherit
 
 settings:
@@ -13,3 +13,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

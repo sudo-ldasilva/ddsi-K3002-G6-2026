@@ -29,6 +29,7 @@ public class GestorCategorias {
         this.subcategoriaRepository = subcategoriaRepository;
     }
 
+
     public CategoriaDTO agregarCategoria(CategoriaDTO categoriaDTO) {
         if (categoriaRepository.findByNombre(categoriaDTO.getNombre()).isPresent()) throw new CategoriaYaExistenteException();
         Categoria categoria = mapper.toEntity(categoriaDTO);
@@ -42,7 +43,7 @@ public class GestorCategorias {
         return cat;
     }
 
-    public List<CategoriaDTO> getCategorias() {
+    public List<CategoriaDTO> buscarCategorias() {
         return this.categoriaRepository.findAll().stream().map(mapper::toDTO).toList();
     }
 
@@ -56,7 +57,8 @@ public class GestorCategorias {
         Categoria cat = this.buscarCategoria(categoriaNombre);
 
         //Elimino las subcategorias persistidas que no forman parte del DTO
-        cat.getSubcategorias().removeIf(s -> dto.getSubcategorias().stream().noneMatch(sdto ->sdto.getId()!=null && sdto.getId().equals(s.getId())));
+        cat.getSubcategorias().removeIf(s -> dto.getSubcategorias().stream().noneMatch(sdto ->sdto.getId()!=null &&
+                sdto.getId().equals(s.getId())));
 
         //Agrego/Actualizo las subcategorias del DTO
         for (SubcategoriaDTO subDTO : dto.getSubcategorias()) {
@@ -66,7 +68,8 @@ public class GestorCategorias {
                 nueva.setCategoria(cat);
                 cat.getSubcategorias().add(nueva);
             } else {
-                Subcategoria existente = cat.getSubcategorias().stream().filter(s -> s.getId().equals(subDTO.getId())).findFirst().orElseThrow(SubcategoriaNotFoundException::new);
+                Subcategoria existente = cat.getSubcategorias().stream().filter(s -> s.getId().equals(subDTO.getId())).findFirst().
+                        orElseThrow(SubcategoriaNotFoundException::new);
                 existente.setNombre(subDTO.getNombre());
                 existente.setUnidadDeConteo(subDTO.getUnidadDeConteo());
             }

@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidades/794b8720-771d-4d28-8179-56aa0d95957b
+  url: http://localhost:8080/campaniasNecesidad/794b8720-771d-4d28-8179-56aa0d95957b
   auth: inherit
 
 settings:
@@ -13,3 +13,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

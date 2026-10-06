@@ -18,7 +18,7 @@ public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {
         ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>();
-        ArrayList<EntidadBeneficiaria> entidades = gestorEntidadesBeneficiarias.obtenerEntidadesBeneficiarias().stream().filter(e -> e.necesitaEstaSubcategoria(donacion.getSubcategoria())).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<EntidadBeneficiaria> entidades = gestorEntidadesBeneficiarias.getEntidadesBeneficiarias().stream().filter(e -> e.necesitaEstaSubcategoria(donacion.getSubcategoria())).collect(Collectors.toCollection(ArrayList::new));
         entidades.sort(Comparator.comparing(EntidadBeneficiaria::getCantidadDeDonacionesDelCuatrimestre));
 
         for (int i =0; campaniasElegidas.size() < 10 && i < entidades.size();i++) {

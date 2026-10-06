@@ -17,7 +17,7 @@ public class StrategyEntregaExitosa implements StrategyNotificacionLogistica {
 
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogistica) {
         for(UUID uuid : notificacionLogistica.getDonacionesIndependientes()){
-            DonacionIndependiente donacionInd = gestorDonaciones.obtenerDonacionIndependienteByUUID(uuid);
+            DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGADA, LocalDateTime.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();

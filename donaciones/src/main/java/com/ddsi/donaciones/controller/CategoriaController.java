@@ -30,7 +30,7 @@ public class CategoriaController {
 
     @GetMapping
     public ResponseEntity<List<CategoriaDTO>> getCategorias() {
-        return ResponseEntity.status(200).body(gestorCategorias.getCategorias());
+        return ResponseEntity.status(200).body(gestorCategorias.buscarCategorias());
     }
 
     @PostMapping

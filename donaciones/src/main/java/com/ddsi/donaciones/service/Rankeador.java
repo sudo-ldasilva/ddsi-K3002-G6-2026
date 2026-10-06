@@ -22,7 +22,7 @@ public class Rankeador {
     public List<Ranking> generarRankings(UUID uuidDonacionIndependiente) {
         //comparo los rankings
         ArrayList<Ranking> rankings = algoritmos.stream()
-                                                .map(a -> a.generarRanking(gestorDonaciones.obtenerDonacionIndependienteByUUID(uuidDonacionIndependiente)))
+                                                .map(a -> a.generarRanking(gestorDonaciones.getDonacionIndependienteByUUID(uuidDonacionIndependiente)))
                                                 .collect(Collectors.toCollection(ArrayList::new));
 
         ArrayList<CampaniaNecesidad> campaniasCompartidas = new ArrayList<>(

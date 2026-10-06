@@ -19,7 +19,7 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
     @Override
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for(UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()){
-            DonacionIndependiente donacionInd = gestorDonaciones.obtenerDonacionIndependienteByUUID(uuid);
+            DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDateTime.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();

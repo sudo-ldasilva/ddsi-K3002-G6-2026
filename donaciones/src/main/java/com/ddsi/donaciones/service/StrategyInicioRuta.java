@@ -18,7 +18,7 @@ public class StrategyInicioRuta implements StrategyNotificacionLogistica {
 
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for (UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()) {
-            DonacionIndependiente donacionInd = gestorDonaciones.obtenerDonacionIndependienteByUUID(uuid);
+            DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDateTime.now()));
             NotificacionDispatcherService notif = new NotificacionDispatcherService();

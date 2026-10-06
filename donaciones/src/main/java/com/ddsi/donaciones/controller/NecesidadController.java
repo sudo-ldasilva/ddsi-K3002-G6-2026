@@ -24,6 +24,6 @@ public class NecesidadController {
 
     @GetMapping("/{uuid}")
     public ResponseEntity<NecesidadIndividualDTO> getNecesidades(@PathVariable UUID uuid){
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.obtenerNecesidadIndividualDTO(uuid));
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadIndividualDTO(uuid));
     }
 }

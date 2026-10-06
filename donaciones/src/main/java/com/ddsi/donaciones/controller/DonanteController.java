@@ -62,13 +62,9 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorDonantes.eliminarDonante(mail));
     }
 
-    @GetMapping("/{mail}/independientesPorMail")
-    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorDonantes.getDonacionesIndependientesPorMail(mail));
-    }
-
     @GetMapping("/{mail}/contactos")
     public ResponseEntity<List<Contacto>> getContactos(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorDonantes.getContactosPorDonante(mail));
+        return ResponseEntity.status(200).body(gestorDonantes.getContactosDonante(mail));
     }
+
 }

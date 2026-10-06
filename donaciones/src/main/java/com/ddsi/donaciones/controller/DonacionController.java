@@ -31,7 +31,7 @@ public class DonacionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DonacionDTO>> getDonantes() {
+    public ResponseEntity<List<DonacionDTO>> getDonaciones() {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonaciones());
     }
 
@@ -63,17 +63,11 @@ public class DonacionController {
 
     @GetMapping("/independientes/{uuid}")
     public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) {
-        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionIndependienteByUUID(uuid));
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionIndependienteByUUIDDTO(uuid));
     }
 
     @PutMapping("/independientes/{uuid}/comprobante")
     public ResponseEntity<DonacionIndependienteDTO> reemplazarComprobanteDonacion(@PathVariable UUID uuid, @RequestBody ComprobanteRecepcion comprobante) {
         return ResponseEntity.status(200).body(gestorDonaciones.reemplazarComprobanteDonacion(uuid, comprobante));
-    }
-
-    @PostMapping("/independientes/{uuidDonacion}/asignaciones/{uuidNecesidad}")
-    public ResponseEntity<Void> asignarDonacion(@PathVariable UUID uuidDonacion, @PathVariable UUID uuidNecesidad) {
-        gestorDonaciones.asignarDonacionIndependiente(uuidDonacion, uuidNecesidad);
-        return ResponseEntity.noContent().build();
     }
 }

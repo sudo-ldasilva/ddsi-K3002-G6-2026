@@ -40,16 +40,14 @@ public class GestorDonaciones {
     private static final String URL_ENVIO_DONACIONES_LOGISTICA = "http://localhost:8083/rutas";
     private static final String URL_RECIBIR_NOTIFICACIONES = "http://localhost:8083/notificaciones";
     private final Mapper mapper;
-    private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
     private final GestorDonantes gestorDonantes;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
 
     @Autowired
-    public GestorDonaciones(Mapper mapper, GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository) {
+    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.mapper = mapper;
-        this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
         this.gestorDonantes = gestorDonantes;
         this.restClient = RestClient.builder().build();
         this.strategies = new HashMap<>();
@@ -59,7 +57,7 @@ public class GestorDonaciones {
         this.strategies.put(TipoNotificacion.ENTREGA_FALLIDA, new StrategyEntregaFallida());
     }
 
-    //POST
+    //CRUD Donacion
     public DonacionDTO donar(DonacionDTO dto) {
         Donacion donacion = new Donacion(mapper.toEntity(dto.getDireccionDeposito()), gestorDonantes.obtenerDonante(dto.getDonante()),
                 dto.getDescripcion(), dto.getBienes().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)),
@@ -68,14 +66,22 @@ public class GestorDonaciones {
         return mapper.toDTO(donacion);
     }
 
-    //GET
     public List<DonacionDTO> getDonaciones() {
         return donacionRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    //PUT
+    public Donacion getDonacionByUUID(UUID uuid) {
+        return donacionRepository.findById(uuid).orElseThrow(DonacionNotFoundException::new);
+    }
+
+    public List<Donacion> getDonacionesByDonante(Donante donante) {
+        // TODO Fix
+        // return donacionRepository.findAllByDonante(donante.getMail());
+        return null;
+    }
+
     public DonacionDTO actualizarDonacion(UUID uuid ,DonacionDTO dto) {
-        Donacion donacion = this.obtenerDonacionByUUID(uuid);
+        Donacion donacion = this.getDonacionByUUID(uuid);
 
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();
         for (BienDonadoDTO bien : dto.getBienes()) {
@@ -90,15 +96,23 @@ public class GestorDonaciones {
         return dto;
     }
 
-    //DELETE
     public DonacionDTO eliminarDonacionByUUID(UUID uuid) {
         DonacionDTO d = mapper.toDTO(donacionRepository.findById(uuid).orElse(null));
         donacionRepository.deleteById(uuid);
         return d;
     }
 
+    //GET/PUT Donacion Independiente
     public List<DonacionIndependienteDTO> getDonacionesIndependientes() {
         return donacionIndependienteRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public DonacionIndependienteDTO getDonacionIndependienteByUUIDDTO(UUID uuid) {
+        return mapper.toDTO(this.getDonacionIndependienteByUUID(uuid));
+    }
+
+    public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) {
+        return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
     }
 
     public List<DonacionesPorMailDTO> getDonacionesIndependientesPorMail() {
@@ -115,40 +129,26 @@ public class GestorDonaciones {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public List<Donacion> getDonacionesByDonante(Donante donante) {
-        // TODO Fix
-        // return donacionRepository.findAllByDonante(donante.getMail());
-        return null;
-    }
-
-    public DonacionIndependienteDTO getDonacionIndependienteByUUID(UUID uuid) {
-        return mapper.toDTO(this.obtenerDonacionIndependienteByUUID(uuid));
-    }
-
-    public DonacionIndependiente obtenerDonacionIndependienteByUUID(UUID uuid) {
-        return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
-    }
-
-    public Donacion obtenerDonacionByUUID(UUID uuid) {
-        return donacionRepository.findById(uuid).orElseThrow(DonacionNotFoundException::new);
-    }
-
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid ,ComprobanteRecepcion comprobanteRecepcion) {
-        DonacionIndependiente donacion = this.obtenerDonacionIndependienteByUUID(uuid);
+        DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
         donacion.setComprobante(comprobanteRecepcion);
         return mapper.toDTO(donacion);
     }
 
-    @Scheduled(cron="0 0 0 * * *")
-    public List<DonacionIndependienteDTO> segmentarDonaciones() {
-        ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
-        // TODO SQL Magic needed here please
-        donacionRepository.findAll().stream().filter(d->!d.getFueSegmentada()).forEach(d -> {
-                List<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
-                donacionesCreadas.addAll(dis);
-        });
-        donacionesCreadas.forEach(donacionIndependienteRepository::save);
-        return donacionesCreadas.stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    public DonacionIndependienteDTO cambiarEstado(UUID uuid, EstadoDeDonacion estado) {
+        DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
+        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDateTime.now()));
+        return mapper.toDTO(donacion);
+    }
+
+    //OTROS
+
+    public boolean puedeReasignarse(String justificacion) {
+        return !justificacion.contentEquals("vencida");
+    }
+
+    public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
+        strategies.get(notificacion.getTipoNotificacion()).procesarNotificacionLogistica(notificacion);
     }
 
     public List<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) {
@@ -188,36 +188,17 @@ public class GestorDonaciones {
         return donacionesInd;
     }
 
-    public void asignarDonacionIndependiente(UUID donacionUUID, UUID campaniaUUID) {
-        DonacionIndependiente donacionIndependiente = this.obtenerDonacionIndependienteByUUID(donacionUUID);
-
-        EntidadBeneficiaria entidadBeneficiaria = gestorEntidadesBeneficiarias.obtenerEntidad(gestorEntidadesBeneficiarias.obtenerCampaniaDeNecesidad(campaniaUUID).getTelefonoEntidadBeneficiaria());
-        CampaniaNecesidad campania = entidadBeneficiaria.obtenerCampaniaNecesidad(campaniaUUID);
-
-        NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getNombre().equals(donacionIndependiente.getSubcategoria().getNombre())).findFirst().orElse(null);
-        if (necesidadAsignada == null){
-            throw new NecesidadNotFoundException();
-        }
-        if (necesidadAsignada.estaCubierta()) throw new NecesidadYaCubiertaException();
-
-        //Asignacion
-        necesidadAsignada.recibir(donacionIndependiente);
-        donacionIndependiente.setNecesidad(necesidadAsignada);
-        entidadBeneficiaria.sumarDonacionCuatrimestral();
-
-        //Cambio de Estado
-        donacionIndependiente.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ASIGNACION_REALIZADA, LocalDateTime.now()));
-
-
-        //Envio de notificaciones
-        // NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
-        // ArrayList<Contacto> contactosDonante = new ArrayList<>(donacionIndependiente.getDonacion().getDonante().getMediosDeContacto());
-        // notificacionDispatcherService.notificar(contactosDonante,
-        //         String.format("Asignacion de Donacion: Se asigno el bien %s a la entidad %s", donacionIndependiente.getSubcategoria(), campania.getEntidadBeneficiaria().getRazonSocial()));
-        // ArrayList<Contacto> contactoEntidad = new ArrayList<>();
-        // contactoEntidad.add(new Contacto(campania.getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-        // contactoEntidad.add(new Contacto(campania.getEntidadBeneficiaria().getTelefono(), "sms"));
-        // notificacionDispatcherService.notificar(contactoEntidad, String.format("Asignacion de Donacion: Se te asigno el bien %s", donacionIndependiente.getSubcategoria()));
+    //SCHEDULERS
+    @Scheduled(cron="0 0 0 * * *")
+    public List<DonacionIndependienteDTO> segmentarDonaciones() {
+        ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
+        // TODO SQL Magic needed here please
+        donacionRepository.findAll().stream().filter(d->!d.getFueSegmentada()).forEach(d -> {
+            List<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
+            donacionesCreadas.addAll(dis);
+        });
+        donacionesCreadas.forEach(donacionIndependienteRepository::save);
+        return donacionesCreadas.stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Scheduled(cron = "0 0 0 * * *")
@@ -231,20 +212,6 @@ public class GestorDonaciones {
                 && ((BienPerecedero) d.getBienes().getFirst().getBien()).estaVencido()
             )
             .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
-    }
-
-    public DonacionIndependienteDTO cambiarEstado(UUID uuid, EstadoDeDonacion estado) {
-        DonacionIndependiente donacion = this.obtenerDonacionIndependienteByUUID(uuid);
-        donacion.cambiarEstado(new EstadoDonacion(estado, LocalDateTime.now()));
-        return mapper.toDTO(donacion);
-    }
-
-    public boolean puedeReasignarse(String justificacion) {
-        return !justificacion.contentEquals("vencida");
-    }
-
-    public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
-        strategies.get(notificacion.getTipoNotificacion()).procesarNotificacionLogistica(notificacion);
     }
 
     @Scheduled(cron = "0 0 3 * * *")
@@ -279,10 +246,5 @@ public class GestorDonaciones {
                 .body(new ParameterizedTypeReference<>(){});
 
         if(notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
-    }
-
-    public void dropDonaciones() {
-        donacionRepository.deleteAll();
-        donacionIndependienteRepository.deleteAll();
     }
 }

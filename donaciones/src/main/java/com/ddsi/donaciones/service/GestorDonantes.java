@@ -79,13 +79,6 @@ public class GestorDonantes {
     }
 
     //PUT
-    public DonanteDTO actualizarDonante(String mail, DonanteDTO dto) {
-        if(dto.getTipo().equals("Humana")){
-            return this.actualizarPersonaHumana(mail, (PersonaHumanaDTO) dto);
-        }
-        return this.actualizarPersonaJuridica(mail, (PersonaJuridicaDTO) dto);
-    }
-
     public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
         Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
@@ -145,36 +138,24 @@ public class GestorDonantes {
         return mapper.toDTO(donanteRepository.save(juridica));
     }
 
+    //OTROS
+    public List<Contacto> getContactosDonante(String mail){
+        return this.getDonante(mail).getMediosDeContacto();
+    }
+
+    //SCHEDULER
     @Scheduled(cron = "0 0 8 * * *")
     public void notificarDonantesInactivos() {
         // TODO SQL hacé tu magia acá
         donanteRepository.findAll().stream().filter(d -> gestorDonaciones.getDonacionesByDonante(d)
-                            .stream()
-                            .max(Comparator.comparing(Donacion::getFecha))
-                            .map(donacion -> ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20)
-                            .orElse(false) // si no tiene donaciones
+                        .stream()
+                        .max(Comparator.comparing(Donacion::getFecha))
+                        .map(donacion -> ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20)
+                        .orElse(false) // si no tiene donaciones
                 )
                 .forEach( d -> {
                     NotificacionDispatcherService notif = new NotificacionDispatcherService();
                     notif.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
                 });
-    }
-
-    public List<DonacionIndependienteDTO> getDonacionesIndependientesPorMail(String mail) {
-        return gestorDonaciones.getDonacionesIndependientes().stream().filter(d -> d.getMailDonante().equalsIgnoreCase(mail)).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public List<Contacto> getContactosPorDonante(String mail) {
-        return this.obtenerDonante(mail).getMediosDeContacto();
-    }
-
-    public List<Contacto> agregarContactoADonante(String mail, Contacto contacto) {
-        Donante donante = this.obtenerDonante(mail);
-        donante.agregarContacto(contacto);
-        return donante.getMediosDeContacto();
-    }
-
-    public void dropDonantes() {
-        donanteRepository.deleteAll();
     }
 }

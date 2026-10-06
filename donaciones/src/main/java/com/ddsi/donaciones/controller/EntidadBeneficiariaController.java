@@ -24,17 +24,17 @@ public class EntidadBeneficiariaController {
 
     @GetMapping
     public ResponseEntity<List<EntidadBeneficiariaDTO>> getEntidades(){
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidadesBeneficiarias());
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidadesBeneficiariasDTO());
+    }
+
+    @GetMapping("/{telefono}")
+    public ResponseEntity<EntidadBeneficiariaDTO> getEntidadBeneficiaria(@PathVariable String telefono) {
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidadDTO(telefono));
     }
 
     @PostMapping
     public ResponseEntity<EntidadBeneficiariaDTO> agregarEntidadBeneficiaria(@RequestBody EntidadBeneficiariaDTO entidad) {
         return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.agregarEntidadBeneficiaria(entidad));
-    }
-
-    @GetMapping("/{telefono}")
-    public ResponseEntity<EntidadBeneficiariaDTO> getEntidadBeneficiaria(@PathVariable String telefono) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidad(telefono));
     }
 
     @PutMapping("/{telefono}")
@@ -47,24 +47,19 @@ public class EntidadBeneficiariaController {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.eliminarEntidad(telefono));
     }
 
-    @GetMapping("/{telefono}/necesidades")
-    public ResponseEntity<List<CampaniaNecesidadDTO>> getNecesidades(@PathVariable String telefono) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadesEntidad(telefono));
-    }
-
-    @PostMapping("/{telefono}/necesidadesRecurrentes")
-    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> subirCampaniaNecesidad(@PathVariable String telefono, @RequestBody CampaniaNecesidadRecurrenteDTO cnr) {
-        return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.agregarNecesidadRecurrente(telefono, cnr));
-    }
-
     @GetMapping("/{telefono}/necesidadesRecurrentes")
-    public ResponseEntity<List<CampaniaNecesidadRecurrenteDTO>> getCampaniaNecesidad(@PathVariable String telefono) {
+    public ResponseEntity<List<CampaniaNecesidadRecurrenteDTO>> getCampaniasNecesidadRecurrente(@PathVariable String telefono) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadesRecurrentesEntidad(telefono));
     }
 
-    @GetMapping("/{telefono}/necesidadesRecurrentes/{uuid}")
-    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> getCampaniaNecesidad(@PathVariable String telefono, @PathVariable UUID uuid) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.obtenerCampaniaRecurrenteDTO(telefono, uuid));
+    @PostMapping("/{telefono}/necesidadesRecurrentes")
+    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> agregarCampaniaNecesidadRecurrente(@PathVariable String telefono, @RequestBody CampaniaNecesidadRecurrenteDTO cnr) {
+        return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.agregarNecesidadRecurrente(telefono, cnr));
+    }
+
+    @GetMapping("/{telefono}/necesidades")
+    public ResponseEntity<List<CampaniaNecesidadDTO>> getNecesidades(@PathVariable String telefono) {
+        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadesEntidadDTO(telefono));
     }
 
     @PostMapping("/{telefono}/necesidadesExtraordinarias")
@@ -72,18 +67,4 @@ public class EntidadBeneficiariaController {
         return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.crearCampaniaNecesidadExtraordinaria(telefono, campania));
     }
 
-    @GetMapping("/{telefono}/necesidades/{uuid}")
-    public ResponseEntity<CampaniaNecesidadDTO> getCampaniaNecesidadEnParticular(@PathVariable String telefono, @PathVariable UUID uuid) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getCampaniaNecesidad(telefono, uuid));
-    }
-
-    @DeleteMapping("/{telefono}/necesidades/{uuid}")
-    public ResponseEntity<CampaniaNecesidadDTO> eliminarCampania(@PathVariable String telefono, @PathVariable UUID uuid) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.eliminarCampania(telefono, uuid));
-    }
-
-    @PutMapping("/{telefono}/necesidadesRecurrentes/{id}")
-    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> actualizarCampaniaNecesidadRecurrente(@PathVariable String telefono, @PathVariable UUID id, @RequestBody CampaniaNecesidadRecurrenteDTO campania) {
-        return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.actualizarNecesidadRecurrente(telefono, id, campania));
-    }
 }
