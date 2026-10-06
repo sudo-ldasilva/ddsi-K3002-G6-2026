@@ -156,10 +156,14 @@ public class GestorEntidadesBeneficiarias {
 
     public CampaniaNecesidadRecurrenteDTO actualizarNecesidadRecurrente(String telefono, UUID uuid, CampaniaNecesidadRecurrenteDTO cnrdto) {
         CampaniaNecesidadRecurrente cnr = this.obtenerCampaniaRecurrente(telefono, uuid);
+
         cnr.setActivo(cnrdto.getActivo());
         cnr.setPeriodo(cnrdto.getPeriodo());
         cnr.setDescripcion(cnrdto.getDescripcion());
-        //TODO Actualizar necesidades base
+        cnr.getNecesidadesBase().clear();
+        cnr.getNecesidadesBase().addAll(cnrdto.getNecesidadesBase().stream().map(dto ->
+                new NecesidadBase(subcategoriaRepository.findByNombre(dto.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new),
+                        dto.getCantidadNecesaria())).collect(Collectors.toCollection(ArrayList::new)));
         return mapper.toDTO(campaniaNecesidadRecurrenteRepository.save(cnr));
     }
 

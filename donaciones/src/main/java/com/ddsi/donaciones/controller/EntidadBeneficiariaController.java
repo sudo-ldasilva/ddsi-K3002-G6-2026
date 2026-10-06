@@ -83,7 +83,7 @@ public class EntidadBeneficiariaController {
     }
 
     @PutMapping("/{telefono}/necesidadesRecurrentes/{id}")
-    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> actualizarCampaniaNecesidadRecurrente(@PathVariable String telefono, @PathVariable UUID id, CampaniaNecesidadRecurrenteDTO campania) {
+    public ResponseEntity<CampaniaNecesidadRecurrenteDTO> actualizarCampaniaNecesidadRecurrente(@PathVariable String telefono, @PathVariable UUID id, @RequestBody CampaniaNecesidadRecurrenteDTO campania) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.actualizarNecesidadRecurrente(telefono, id, campania));
     }
 }

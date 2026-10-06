@@ -9,11 +9,11 @@ public class CampaniaNecesidadRecurrenteDTO {
     private final Periodo periodo;
     private final List<CampaniaNecesidadDTO> campanias;
     private final String descripcion;
-    private final boolean activo;
+    private final Boolean activo;
     private final List<NecesidadBaseDTO> necesidadesBase;
     private final String telefonoEntidadBeneficiaria;
 
-    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, List<CampaniaNecesidadDTO> campanias, String descripcion, boolean activo, List<NecesidadBaseDTO> necesidadesBase, String telefonoEntidadBeneficiaria) {
+    public CampaniaNecesidadRecurrenteDTO(UUID uuid, Periodo periodo, List<CampaniaNecesidadDTO> campanias, String descripcion, Boolean activo, List<NecesidadBaseDTO> necesidadesBase, String telefonoEntidadBeneficiaria) {
         this.uuid = uuid;
         this.periodo = periodo;
         this.campanias = campanias;

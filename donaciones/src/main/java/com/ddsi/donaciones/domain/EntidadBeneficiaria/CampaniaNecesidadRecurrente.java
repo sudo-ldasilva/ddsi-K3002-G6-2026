@@ -26,7 +26,7 @@ public class CampaniaNecesidadRecurrente {
     private String descripcion;
 
     @Column
-    private boolean activo;
+    private Boolean activo;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Campania_Necesidad_Recurrente")
@@ -40,7 +40,7 @@ public class CampaniaNecesidadRecurrente {
     public CampaniaNecesidadRecurrente() {
     }
 
-    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, boolean activo, List<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
+    public CampaniaNecesidadRecurrente(Periodo periodo, String descripcion, Boolean activo, List<NecesidadBase> necesidadesBase, EntidadBeneficiaria entidadBeneficiaria) {
         if(periodo==null) throw new UnprocessableEntityException();
         if(descripcion==null) throw new UnprocessableEntityException();
         if(entidadBeneficiaria==null) throw new UnprocessableEntityException();
@@ -101,7 +101,7 @@ public class CampaniaNecesidadRecurrente {
         this.descripcion = descripcion;
     }
 
-    public void setActivo(boolean activo) {
+    public void setActivo(Boolean activo) {
         this.activo = activo;
     }
 
