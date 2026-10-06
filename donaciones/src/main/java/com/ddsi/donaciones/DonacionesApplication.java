@@ -1,8 +1,13 @@
 package com.ddsi.donaciones;
 
+import java.util.ArrayList;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
+
+import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.service.NotificacionDispatcherService;
 
 // import java.util.ArrayList;
 // import com.ddsi.donaciones.domain.Contacto;
@@ -22,20 +27,20 @@ public class DonacionesApplication {
     //     );
     // }
 
-    // private static void molestarALeo() {
-    //     NotificacionDispatcherService notif = new NotificacionDispatcherService();
-    //     ArrayList<Contacto> cs = new ArrayList<>();
-    //     cs.add(new Contacto("ldasilva@frba.utn.edu.ar", "mail"));
-    //     notif.notificar(
-    //         cs,
-    //         "Bueeeeenas"
-    //     );
-    // }
+    private static void molestarALeo() {
+        NotificacionDispatcherService notif = new NotificacionDispatcherService();
+        ArrayList<Contacto> cs = new ArrayList<>();
+        cs.add(new Contacto("ldasilva@frba.utn.edu.ar", "mail"));
+        notif.notificar(
+            cs,
+            "Bueeeeenas, te estoy mandando un mensaje desde Donaciones, mediante Notificaciones :). Voy a llorar si funciona"
+        );
+    }
 
 	public static void main(String[] args) {
 		System.out.println("Hola, mundo!");
         // molestarAAnto();
-        // molestarALeo();
+        molestarALeo();
 		SpringApplication.run(DonacionesApplication.class, args);
 	}
 }
