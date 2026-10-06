@@ -35,6 +35,7 @@ public class GestorDonaciones {
     private final RestClient restClient;
     private final Mapper mapper;
     private final GestorDonantes gestorDonantes;
+    private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
 
     @Value("${servicios.logistica.direccion}")
@@ -44,11 +45,12 @@ public class GestorDonaciones {
     private String notificacionesDireccionBase;
 
     @Autowired
-    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository) {
+    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository, BrokerLogistica brokerLogistica) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.mapper = mapper;
         this.gestorDonantes = gestorDonantes;
+        this.brokerLogistica = brokerLogistica;
         this.restClient = RestClient.builder().build();
         this.strategies = new HashMap<>();
 
@@ -219,19 +221,23 @@ public class GestorDonaciones {
         // TODO SQL Magic right here please
         ArrayList<DonacionIndependiente> donacionesAsignadas = donacionIndependienteRepository.findAll().stream().filter(d -> d.getEstadoActual().getEstado().equals(EstadoDeDonacion.ASIGNACION_REALIZADA)).collect(Collectors.toCollection(ArrayList::new));
 
+        if (donacionesAsignadas.isEmpty()) return;
+
         ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> new DonacionIndependienteLogisticaDTO(
-                d.getUUID(), d.pesoTotal(), d.volumenTotal(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(),
+                d.getUUID(), d.pesoTotal(), d.volumenTotal(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion(),
                 d.getDonacion().getDireccionDeposito()
         )).collect(Collectors.toCollection(ArrayList::new));
 
-        restClient
+        /* restClient
                 .post()
                 .uri(this.logisticaDireccionBase + "/rutas")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
                 .toBodilessEntity();
+        */
+        brokerLogistica.enviarSolicitudDeRutas(request);
 
         donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now())));
     }
