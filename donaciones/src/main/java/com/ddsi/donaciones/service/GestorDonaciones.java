@@ -9,9 +9,6 @@ import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.BienDonado;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.domain.Donacion.BienPerecedero;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
-import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
@@ -19,12 +16,11 @@ import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;
-import com.ddsi.donaciones.errors.NecesidadNotFoundException;
-import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
@@ -37,11 +33,19 @@ public class GestorDonaciones {
     private final DonacionRepository donacionRepository;
     private final DonacionIndependienteRepository donacionIndependienteRepository;
     private final RestClient restClient;
-    private static final String URL_ENVIO_DONACIONES_LOGISTICA = "http://localhost:8083/rutas";
-    private static final String URL_RECIBIR_NOTIFICACIONES = "http://localhost:8083/notificaciones";
     private final Mapper mapper;
     private final GestorDonantes gestorDonantes;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
+
+    @Value("${servicios.logistica.direccion}")
+    private String logisticaDireccionBase;
+
+    private String logisticaDireccionRutas;
+
+    @Value("${servicios.notificaciones.direccion}")
+    private String notificacionesDireccionBase;
+
+    private String notificacionesDireccion;
 
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository) {
@@ -55,6 +59,9 @@ public class GestorDonaciones {
         this.strategies.put(TipoNotificacion.INICIO_RUTA, new StrategyInicioRuta());
         this.strategies.put(TipoNotificacion.ENTREGA_EXITOSA, new StrategyEntregaExitosa());
         this.strategies.put(TipoNotificacion.ENTREGA_FALLIDA, new StrategyEntregaFallida());
+
+        this.logisticaDireccionRutas = this.logisticaDireccionBase + "/rutas";
+        this.notificacionesDireccion = this.notificacionesDireccionBase + "/notificaciones";
     }
 
     //CRUD Donacion
@@ -227,7 +234,7 @@ public class GestorDonaciones {
 
         restClient
                 .post()
-                .uri(URL_ENVIO_DONACIONES_LOGISTICA)
+                .uri(logisticaDireccionRutas)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -241,7 +248,7 @@ public class GestorDonaciones {
     public void recibirNotificaciones(){
         ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
                 .get()
-                .uri(URL_RECIBIR_NOTIFICACIONES)
+                .uri(notificacionesDireccion)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>(){});
 

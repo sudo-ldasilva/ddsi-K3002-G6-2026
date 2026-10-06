@@ -4,6 +4,7 @@ import com.ddsi.incentivos.domain.Donante.Contacto;
 import com.ddsi.incentivos.dto.NotificacionRequestDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
 import java.util.ArrayList;
@@ -12,10 +13,15 @@ import java.util.ArrayList;
 public class NotificacionDispatcherService {
 
     private final RestClient restClient;
-    private static final String URL_NOTIFICACIONES = "http://localhost:8081/notificaciones";
+
+    @Value("${servicios.notificaciones.direccion}")
+    private String direccionBase;
+
+    private String direccion;
 
     public NotificacionDispatcherService() {
         this.restClient = RestClient.builder().build();
+        this.direccion = direccionBase + "/notificaciones";
     }
 
     public void notificar(ArrayList<Contacto> contactos, String mensaje) {
@@ -26,7 +32,7 @@ public class NotificacionDispatcherService {
 
         restClient
                 .post()
-                .uri(URL_NOTIFICACIONES)
+                .uri(direccion)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()

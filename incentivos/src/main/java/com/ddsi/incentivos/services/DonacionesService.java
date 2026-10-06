@@ -5,7 +5,7 @@ import com.ddsi.incentivos.domain.Donante.Contacto;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-// import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 
 import java.util.ArrayList;
@@ -14,7 +14,9 @@ import java.util.ArrayList;
 public class DonacionesService {
 
     private final RestClient restClient;
-    private static final String URL_BASE = "http://localhost:8080/";
+
+    @Value("${servicios.donaciones.direccion}")
+    private String direccionBase;
 
     // @Autowired
     // private GestorIncentivos gestorIncentivos;
@@ -24,7 +26,7 @@ public class DonacionesService {
     }
 
     public ArrayList<DonacionesPorMailDTO> getDonacionesPorMail() {
-        String endpoint = URL_BASE + "donaciones/independientesPorMail";
+        String endpoint = this.direccionBase + "donaciones/independientesPorMail";
         return restClient
                 .get()
                 .uri(endpoint)
@@ -33,7 +35,7 @@ public class DonacionesService {
     }
 
     public ArrayList<Contacto> getMediosDeContacto(String mailDonante) {
-        String endpoint = URL_BASE + "donantes/" + mailDonante + "/contactos";
+        String endpoint = this.direccionBase + "donantes/" + mailDonante + "/contactos";
         return restClient
                 .get()
                 .uri(endpoint)

@@ -2,6 +2,7 @@ package com.ddsi.donaciones.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
 import java.util.List;
@@ -13,10 +14,15 @@ import com.ddsi.donaciones.dto.NotificacionRequestDTO;
 public class NotificacionDispatcherService {
 
     private final RestClient restClient;
-    private static final String URL_NOTIFICACIONES = "http://localhost:8081/notificaciones";
+
+    @Value("${servicios.notificaciones.direccion}")
+    private String direccionBase;
+
+    private String direccion;
 
     public NotificacionDispatcherService() {
         this.restClient = RestClient.builder().build();
+        this.direccion = direccionBase + "/notificaciones";
     }
 
     public void notificar(List<Contacto> contactos, String mensaje) {
@@ -27,7 +33,7 @@ public class NotificacionDispatcherService {
 
         restClient
                 .post()
-                .uri(URL_NOTIFICACIONES)
+                .uri(direccion)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
