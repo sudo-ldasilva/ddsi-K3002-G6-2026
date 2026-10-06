@@ -3,7 +3,6 @@ package com.ddsi.donaciones.domain.Donacion;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

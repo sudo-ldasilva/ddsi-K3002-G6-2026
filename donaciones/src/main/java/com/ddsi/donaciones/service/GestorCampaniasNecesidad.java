@@ -12,7 +12,6 @@ import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,7 +23,9 @@ public class GestorCampaniasNecesidad {
     private final CampaniaNecesidadRepository campaniaNecesidadRepository;
     private final GestorDonaciones gestorDonaciones;
 
-    @Autowired
+    // @Autowired
+    // private NotificacionDispatcherService notificacionDispatcherService;
+
     public GestorCampaniasNecesidad(Mapper mapper, CampaniaNecesidadRepository campaniaNecesidadRepository, GestorDonaciones gestorDonaciones) {
         this.mapper = mapper;
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
@@ -68,7 +69,6 @@ public class GestorCampaniasNecesidad {
 
 
         //Envio de notificaciones
-        // NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
         // ArrayList<Contacto> contactosDonante = new ArrayList<>(donacionIndependiente.getDonacion().getDonante().getMediosDeContacto());
         // notificacionDispatcherService.notificar(contactosDonante,
         //         String.format("Asignacion de Donacion: Se asigno el bien %s a la entidad %s", donacionIndependiente.getSubcategoria(), campania.getEntidadBeneficiaria().getRazonSocial()));

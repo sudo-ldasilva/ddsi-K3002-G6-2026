@@ -1,7 +1,6 @@
 package com.ddsi.donaciones.controller;
 
 import java.util.List;
-import java.util.UUID;
 
 import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;

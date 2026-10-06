@@ -16,18 +16,20 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
     @Autowired
     GestorDonaciones gestorDonaciones;
 
+    @Autowired
+    private NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
+
     @Override
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for(UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()){
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDateTime.now()));
-            NotificacionDispatcherService notif = new NotificacionDispatcherService();
-            notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
+            notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-            notif.notificar(contactosEntidad, "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
+            notificacionDispatcherService.notificar(contactosEntidad, "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
             // TODO Notificar al usuario Administrador también
 
             if (gestorDonaciones.puedeReasignarse(notificacionLogisticaDTO.getJustificacion())) {

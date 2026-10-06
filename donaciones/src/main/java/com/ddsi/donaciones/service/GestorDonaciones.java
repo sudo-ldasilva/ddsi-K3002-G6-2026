@@ -40,12 +40,8 @@ public class GestorDonaciones {
     @Value("${servicios.logistica.direccion}")
     private String logisticaDireccionBase;
 
-    private String logisticaDireccionRutas;
-
     @Value("${servicios.notificaciones.direccion}")
     private String notificacionesDireccionBase;
-
-    private String notificacionesDireccion;
 
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository) {
@@ -59,9 +55,6 @@ public class GestorDonaciones {
         this.strategies.put(TipoNotificacion.INICIO_RUTA, new StrategyInicioRuta());
         this.strategies.put(TipoNotificacion.ENTREGA_EXITOSA, new StrategyEntregaExitosa());
         this.strategies.put(TipoNotificacion.ENTREGA_FALLIDA, new StrategyEntregaFallida());
-
-        this.logisticaDireccionRutas = this.logisticaDireccionBase + "/rutas";
-        this.notificacionesDireccion = this.notificacionesDireccionBase + "/notificaciones";
     }
 
     //CRUD Donacion
@@ -234,7 +227,7 @@ public class GestorDonaciones {
 
         restClient
                 .post()
-                .uri(logisticaDireccionRutas)
+                .uri(this.logisticaDireccionBase + "/rutas")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -248,7 +241,7 @@ public class GestorDonaciones {
     public void recibirNotificaciones(){
         ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
                 .get()
-                .uri(notificacionesDireccion)
+                .uri(this.notificacionesDireccionBase + "/notificaciones")
                 .retrieve()
                 .body(new ParameterizedTypeReference<>(){});
 

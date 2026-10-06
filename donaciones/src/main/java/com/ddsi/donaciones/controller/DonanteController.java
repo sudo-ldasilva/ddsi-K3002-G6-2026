@@ -3,7 +3,6 @@ package com.ddsi.donaciones.controller;
 import java.util.List;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
-import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonanteDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
 import com.ddsi.donaciones.dto.PersonaHumanaDTO;

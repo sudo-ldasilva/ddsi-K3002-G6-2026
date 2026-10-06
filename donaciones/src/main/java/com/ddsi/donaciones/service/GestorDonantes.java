@@ -13,7 +13,6 @@ import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Representante.Representante;
-import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.dto.DonanteDTO;
 import com.ddsi.donaciones.dto.PersonaHumanaDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
@@ -32,6 +31,8 @@ public class GestorDonantes {
     private final GestorDonaciones gestorDonaciones;
 
     @Autowired
+    private NotificacionDispatcherService notificacionDispatcherService;
+
     public GestorDonantes(Mapper mapper, @Lazy GestorDonaciones gestorDonaciones, DonanteRepository donanteRepository) {
         this.mapper = mapper;
         this.gestorDonaciones = gestorDonaciones;
@@ -66,7 +67,6 @@ public class GestorDonantes {
     //POST
     public void registrarDonante(DonanteDTO donante) {
         this.registrarDonanteSinNotificar(donante);
-        NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
         ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto());
         contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenida: Gracias por unirte a la iniciativa");
@@ -154,8 +154,7 @@ public class GestorDonantes {
                         .orElse(false) // si no tiene donaciones
                 )
                 .forEach( d -> {
-                    NotificacionDispatcherService notif = new NotificacionDispatcherService();
-                    notif.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
+                    notificacionDispatcherService.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
                 });
     }
 }

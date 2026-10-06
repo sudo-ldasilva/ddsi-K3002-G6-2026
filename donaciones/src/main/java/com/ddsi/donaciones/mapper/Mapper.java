@@ -10,7 +10,6 @@ import com.ddsi.donaciones.errors.CiudadNotFoundException;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.repository.CategoriaRepository;
 import com.ddsi.donaciones.repository.CiudadRepository;
-import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

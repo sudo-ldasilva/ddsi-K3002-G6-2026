@@ -16,17 +16,19 @@ public class StrategyInicioRuta implements StrategyNotificacionLogistica {
     @Autowired
     private GestorDonaciones gestorDonaciones;
 
+    @Autowired
+    private NotificacionDispatcherService notificacionDispatcherService;
+
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for (UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()) {
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_TRASLADO, LocalDateTime.now()));
-            NotificacionDispatcherService notif = new NotificacionDispatcherService();
-            notif.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa());
+            notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
-            notif.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa());
+            notificacionDispatcherService.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa());
         };
     }
 }

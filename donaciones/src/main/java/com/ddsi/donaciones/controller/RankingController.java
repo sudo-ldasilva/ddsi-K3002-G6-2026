@@ -1,7 +1,6 @@
 package com.ddsi.donaciones.controller;
 
 import com.ddsi.donaciones.mapper.Mapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,7 +23,6 @@ public class RankingController {
 
     private final Mapper mapper;
 
-    @Autowired
     public RankingController(Mapper mapper) {
         this.mapper = mapper;
     }
@@ -35,5 +33,4 @@ public class RankingController {
         algoritmos.add(new AlgoritmoPrioridadSubatendidos());
         return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(uuidDonacionIndependiente).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
     }
-
 }
