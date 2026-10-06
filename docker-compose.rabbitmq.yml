@@ -1,0 +1,14 @@
+services:
+  rabbit-principal:
+    image: rabbitmq:4-management
+    container_name: rabbit-logistica-principal
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  rabbit-respaldo:
+    image: rabbitmq:4-management
+    container_name: rabbit-logistica-respaldo
+    ports:
+      - "5673:5672"
+      - "15673:15672"
