@@ -2,11 +2,13 @@ package com.ddsi.donaciones.domain.Locacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Embeddable
 public class Direccion {
 
-    @Column(length=25)
+    @Column(length=25,  nullable = false)
+    @NotBlank
     private String callePrincipal;
 
     @Column(length=25)
@@ -22,7 +24,7 @@ public class Direccion {
     private String nroDepartamento;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Ciudad")
+    @JoinColumn(name = "ID_Ciudad", nullable = false)
     private Ciudad ciudad;
 
     public Direccion() {

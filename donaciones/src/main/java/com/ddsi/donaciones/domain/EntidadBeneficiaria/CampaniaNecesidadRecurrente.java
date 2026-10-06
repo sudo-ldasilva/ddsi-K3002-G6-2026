@@ -2,6 +2,8 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -22,7 +24,8 @@ public class CampaniaNecesidadRecurrente {
     @OneToMany(mappedBy = "campaniaRecurrente", cascade = CascadeType.ALL)
     private List<CampaniaNecesidadPeriodo> campanias = new ArrayList<>();
 
-    @Column(length = 100)
+    @Column(length = 100, nullable = false)
+    @NotBlank
     private String descripcion;
 
     @Column
@@ -30,10 +33,11 @@ public class CampaniaNecesidadRecurrente {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Campania_Necesidad_Recurrente")
+    @Size(min = 1)
     private List<NecesidadBase> necesidadesBase = new ArrayList<>();
 
     @ManyToOne
-    @JoinColumn(name = "ID_Entidad_Beneficiaria")
+    @JoinColumn(name = "ID_Entidad_Beneficiaria", nullable = false)
     private EntidadBeneficiaria entidadBeneficiaria;
 
 

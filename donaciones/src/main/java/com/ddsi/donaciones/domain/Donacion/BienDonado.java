@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
 
 @Entity
 @Table
@@ -12,10 +13,11 @@ public class BienDonado {
     private Long id;
 
     @Column
+    @Min(0)
     private int cantidad;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Bien")
+    @JoinColumn(name = "ID_Bien", nullable = false)
     private Bien bien;
 
 

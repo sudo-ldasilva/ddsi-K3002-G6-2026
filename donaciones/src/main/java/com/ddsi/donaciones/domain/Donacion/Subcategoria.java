@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table
@@ -11,14 +12,16 @@ public class Subcategoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, length = 20)
+    @Column(unique = true, length = 20,  nullable = false)
+    @NotBlank
     public String nombre;
 
-    @Column(length = 10)
+    @Column(length = 10, nullable = false)
+    @NotBlank
     public String unidadDeConteo;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Categoria")
+    @JoinColumn(name = "ID_Categoria", nullable = false)
     public Categoria categoria;
 
 

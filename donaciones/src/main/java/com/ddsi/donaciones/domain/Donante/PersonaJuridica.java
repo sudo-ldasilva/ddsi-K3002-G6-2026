@@ -7,12 +7,14 @@ import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @DiscriminatorValue("Juridica")
 public class PersonaJuridica extends Donante {
 
-    @Column(length = 20)
+    @Column(length = 20, nullable = false)
+    @NotBlank
     private String razonSocial;
 
     @Enumerated(EnumType.STRING)

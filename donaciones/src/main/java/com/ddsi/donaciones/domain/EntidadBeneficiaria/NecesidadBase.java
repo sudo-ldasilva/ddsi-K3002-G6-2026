@@ -3,6 +3,7 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
 
 import java.util.UUID;
 
@@ -14,10 +15,11 @@ public class NecesidadBase {
     private UUID id;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Subcategoria")
+    @JoinColumn(name = "ID_Subcategoria", nullable = false)
     private Subcategoria subcategoria;//que se necesita,ej)sillas,ropa,comida
 
-    @Column
+    @Column(nullable = false)
+    @Min(0)
     public int cantidadNecesaria;//cuanto se necesita
 
 

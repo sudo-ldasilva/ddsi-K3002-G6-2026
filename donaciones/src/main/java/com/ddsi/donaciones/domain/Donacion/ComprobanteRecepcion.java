@@ -16,10 +16,10 @@ public class ComprobanteRecepcion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(nullable = false)
     private LocalDateTime fechaHora;
 
-    @Column
+    @Column(nullable = false, length = 15)
     private String camion;
 
     @Transient

@@ -4,6 +4,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
 
@@ -11,7 +12,8 @@ import java.time.LocalDateTime;
 @DiscriminatorValue("1")
 public class EstadoEntregaFallida extends EstadoDonacion {
 
-    @Column(length = 50)
+    @Column(length = 50, nullable = false)
+    @NotBlank
     private String justificacion;
 
 

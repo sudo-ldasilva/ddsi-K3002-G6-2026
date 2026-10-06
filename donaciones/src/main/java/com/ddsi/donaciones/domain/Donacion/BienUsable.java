@@ -30,4 +30,9 @@ public class BienUsable extends Bien {
     public void setEsUsado(boolean esUsado) {
         this.esUsado = esUsado;
     }
+
+    public void setSubcategoria(Subcategoria subcategoria) {
+        if(!subcategoria.getCategoria().getEsUsable()) throw new UnprocessableEntityException();
+        super.setSubcategoria(subcategoria);
+    }
 }

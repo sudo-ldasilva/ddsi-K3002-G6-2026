@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Locacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -15,10 +16,12 @@ public class Contacto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length=30)
+    @Column(length=30, nullable = false)
+    @NotBlank
     private String direccion;
 
-    @Column(length=10)
+    @Column(length=10, nullable = false)
+    @NotBlank
     private String tipoContacto;
 
 

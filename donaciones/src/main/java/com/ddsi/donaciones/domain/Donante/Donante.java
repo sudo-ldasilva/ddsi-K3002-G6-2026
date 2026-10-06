@@ -4,6 +4,7 @@ import com.ddsi.donaciones.domain.Locacion.Contacto;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +19,8 @@ public abstract class Donante {
     @Id
     protected UUID uuid;
 
-    @Column(unique = true, length = 30)
+    @Column(unique = true, length = 30, nullable = false)
+    @NotBlank
     protected String mail;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -26,7 +28,7 @@ public abstract class Donante {
     protected List<Contacto> mediosDeContacto = new ArrayList<>();
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "ID_Documento")
+    @JoinColumn(name = "ID_Documento",  nullable = false)
     protected Documento documento;
 
 

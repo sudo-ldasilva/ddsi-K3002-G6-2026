@@ -10,6 +10,7 @@ import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
 
 @Entity
 @Table
@@ -19,17 +20,18 @@ public class NecesidadIndividual {
     private UUID uuid;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Subcategoria")
+    @JoinColumn(name = "ID_Subcategoria", nullable = false)
     private Subcategoria subcategoria;//que se necesita,ej)sillas,ropa,comida
 
-    @Column
+    @Column(nullable = false)
+    @Min(0)
     private int cantidadNecesaria;//cuanto se necesita
 
     @OneToMany(mappedBy = "necesidad")
     private List<DonacionIndependiente> donaciones = new ArrayList<>();//las donaciones independientes que se van juntando para satisfacer
 
     @ManyToOne
-    @JoinColumn(name = "ID_Campania_Necesidad")
+    @JoinColumn(name = "ID_Campania_Necesidad", nullable = false)
     private CampaniaNecesidad campania;
 
 

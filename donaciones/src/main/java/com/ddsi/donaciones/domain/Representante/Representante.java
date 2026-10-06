@@ -15,7 +15,7 @@ public class Representante {
     private Long id;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "ID_Contacto")
+    @JoinColumn(name = "ID_Contacto", nullable = false)
     private Contacto contacto;
 
 

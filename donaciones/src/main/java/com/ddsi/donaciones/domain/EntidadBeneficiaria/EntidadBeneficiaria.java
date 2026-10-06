@@ -11,6 +11,8 @@ import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table
@@ -19,13 +21,16 @@ public class EntidadBeneficiaria {
     @Id
     private UUID uuid;
 
-    @Column(length = 30)
+    @Column(length = 30, nullable = false)
+    @NotBlank
     private String razonSocial;
 
-    @Column(length=30)
+    @Column(length=30,  nullable = false)
+    @NotBlank
     private String tipo;
 
-    @Column(length=15, unique=true)
+    @Column(length=15, unique=true, nullable = false)
+    @NotBlank
     private String telefono;
 
     @Embedded
@@ -38,7 +43,8 @@ public class EntidadBeneficiaria {
     @OneToMany(mappedBy = "entidadBeneficiaria")
     private List<CampaniaNecesidad> necesidades = new ArrayList<>();
 
-    @Column
+    @Column(nullable = false)
+    @Min(0)
     private int cantidadDeDonacionesDelCuatrimestre;
 
     @OneToMany(mappedBy = "entidadBeneficiaria")

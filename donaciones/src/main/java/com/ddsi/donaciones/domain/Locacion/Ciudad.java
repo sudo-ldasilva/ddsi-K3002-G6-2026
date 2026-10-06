@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Locacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"nombre", "ID_Provincia"})})
@@ -11,11 +12,12 @@ public class Ciudad{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length=25)
+    @Column(length=25, nullable = false)
+    @NotBlank
     private String nombre;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Provincia")
+    @JoinColumn(name = "ID_Provincia", nullable = false)
     private Provincia provincia;
 
 

@@ -19,7 +19,7 @@ public class EstadoDonacion {
     @Enumerated(EnumType.STRING)
     protected EstadoDeDonacion estado;
 
-    @Column
+    @Column(nullable = false)
     protected LocalDateTime fechaInicio ;
 
 

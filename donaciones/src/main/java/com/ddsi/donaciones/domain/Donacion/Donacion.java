@@ -11,6 +11,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table
@@ -49,20 +50,21 @@ public class Donacion {
     private Direccion direccionDeposito;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Donante")
+    @JoinColumn(name = "ID_Donante", nullable = false)
     private Donante donante;
 
-    @Column(length = 50)
+    @Column(length = 50, nullable = false)
+    @NotBlank
     private String descripcion;
 
     @OneToMany
-    @JoinColumn(name = "ID_Donacion")
+    @JoinColumn(name = "ID_Donacion",  nullable = false)
     private List<BienDonado> bienes = new ArrayList<>();
 
     @Column
     private boolean fueSegmentada;
 
-    @Column
+    @Column(nullable = false)
     private LocalDate fecha;
 
 

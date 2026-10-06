@@ -2,6 +2,8 @@ package com.ddsi.donaciones.domain.Donacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -14,20 +16,23 @@ public class Bien {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 50)
+    @Column(length = 50, nullable = false)
+    @NotBlank
     private String descripcion;
 
     @Column
     private String foto;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Subcategoria")
+    @JoinColumn(name = "ID_Subcategoria", nullable = false)
     private Subcategoria subcategoria;
 
     @Column
+    @Min(0)
     private double peso;
 
     @Column
+    @Min(0)
     private double volumen;
 
 

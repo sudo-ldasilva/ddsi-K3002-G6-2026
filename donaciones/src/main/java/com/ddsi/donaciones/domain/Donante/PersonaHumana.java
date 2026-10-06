@@ -9,15 +9,18 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @DiscriminatorValue("Humana")
 public class PersonaHumana extends Donante{
 
-    @Column(length = 40)
+    @Column(length = 40, nullable = false)
+    @NotBlank
     private String nombreYApellido;
 
-    @Column
+    @Min(0)
     private int edad;
 
     @Enumerated(EnumType.STRING)

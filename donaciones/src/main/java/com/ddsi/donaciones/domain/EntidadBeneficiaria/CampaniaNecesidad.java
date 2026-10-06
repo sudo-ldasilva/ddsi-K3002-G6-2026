@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -20,25 +22,27 @@ public abstract class CampaniaNecesidad {
     private UUID uuid;
 
     @OneToMany(mappedBy = "campania", cascade = CascadeType.ALL)
+    @Size(min = 1)
     List<NecesidadIndividual> necesidades = new ArrayList<>();
 
     @ManyToOne
-    @JoinColumn(name = "ID_Entidad_Beneficiaria")
+    @JoinColumn(name = "ID_Entidad_Beneficiaria", nullable = false)
     EntidadBeneficiaria entidadBeneficiaria;
 
-    @Column
+    @Column(nullable = false)
     LocalDate fechaInicio;
 
-    @Column(length=100)
+    @Column(length=100, nullable = false)
+    @NotBlank
     String descripcion;
 
     @Column
-    boolean activo;
+    Boolean activo;
 
 
     protected CampaniaNecesidad() { }
 
-    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio, boolean activo) {
+    protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio, Boolean activo) {
         if(descripcion==null) throw new UnprocessableEntityException();
         this.uuid = UUID.randomUUID();
         this.necesidades = necesidades;
@@ -69,7 +73,7 @@ public abstract class CampaniaNecesidad {
         return descripcion;
     }
 
-    public boolean isActivo() {
+    public Boolean isActivo() {
         return activo;
     }
 
@@ -94,7 +98,7 @@ public abstract class CampaniaNecesidad {
         this.descripcion = descripcion;
     }
 
-    public void setActivo(boolean activo) {
+    public void setActivo(Boolean activo) {
         this.activo = activo;
     }
 

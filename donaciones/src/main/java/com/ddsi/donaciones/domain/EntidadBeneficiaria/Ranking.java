@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,8 @@ public class Ranking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length=30)
+    @Column(length=30, nullable=false)
+    @NotBlank
     private String algoritmo;
 
     @ManyToMany

@@ -2,6 +2,7 @@ package com.ddsi.donaciones.domain.Donante;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"tipoDocumento", "numeroDocumento"})})
@@ -14,7 +15,8 @@ public class Documento {
     @Enumerated(EnumType.STRING)
     private TipoDocumento tipoDocumento;
 
-    @Column(length = 20)
+    @Column(length = 20, nullable = false)
+    @NotBlank
     private String numeroDocumento;
 
 

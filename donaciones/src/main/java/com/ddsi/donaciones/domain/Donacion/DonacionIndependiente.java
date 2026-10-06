@@ -19,7 +19,7 @@ public class DonacionIndependiente {
     private UUID uuid;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Subcategoria")
+    @JoinColumn(name = "ID_Subcategoria", nullable = false)
     private Subcategoria subcategoria;
 
     @ManyToOne
@@ -27,7 +27,7 @@ public class DonacionIndependiente {
     private NecesidadIndividual necesidad;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Donacion")
+    @JoinColumn(name = "ID_Donacion", nullable = false)
     private Donacion donacion;
 
     @OneToMany
@@ -39,7 +39,7 @@ public class DonacionIndependiente {
     @OrderBy("fechaInicio ASC")
     private List<EstadoDonacion> historialEstados = new ArrayList<>();
 
-    @Column
+    @Column(nullable = false)
     private LocalDate fechaCreacion;
 
     @OneToOne
