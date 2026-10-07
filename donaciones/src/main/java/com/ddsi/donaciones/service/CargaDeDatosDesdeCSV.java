@@ -1,13 +1,20 @@
 package com.ddsi.donaciones.service;
 
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
 
 import com.ddsi.donaciones.domain.Donante.Documento;
 import com.ddsi.donaciones.domain.Donante.Donante;
@@ -17,92 +24,58 @@ import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
+import com.ddsi.donaciones.repository.DonanteJdbcRepository;
 
+@Service
 public class CargaDeDatosDesdeCSV implements CargaDeDatos {
 
-    private final ValidadorDeDatos validador;
+    private final DonanteJdbcRepository repository;
 
-    public CargaDeDatosDesdeCSV() {
-        this.validador = ValidadorDeDatos.conCriteriosPredeterminados();
-    }
-
-    public CargaDeDatosDesdeCSV(ValidadorDeDatos validador) {
-        this.validador = validador;
+    public CargaDeDatosDesdeCSV(DonanteJdbcRepository repository) {
+        this.repository = repository;
     }
 
     @Override
-    public List<Donante> cargarDonantes(List<Donante> donantesActuales, String origen){
-        ArrayList<Map<String, String>> filas = leerCSV(origen);
-        ArrayList<Donante> resultado = new ArrayList<>(donantesActuales);
-        for (Map<String, String> fila : filas) {
-            procesarFila(fila, resultado);
-        }
-        return resultado;
+    public ResultadoCarga cargarDonantes(String origen) {
+        return procesar(origen, true);
     }
 
     @Override
-    public List<Donante> validarDatos(List<Donante> donantesActuales, String origen){
-        ArrayList<Map<String, String>> filas = leerCSV(origen);
-        ArrayList<Donante> candidatos = new ArrayList<>();
+    public ResultadoCarga validarDatos(String origen) {
+        return procesar(origen, false);
+    }
+
+    private ResultadoCarga procesar(String origen, boolean persistir) {
+        List<Map<String, String>> filas = leerCSV(origen);
+
+        // Un mismo email puede venir varias veces en el archivo: se queda la última fila.
+        Map<String, Donante> porEmail = new LinkedHashMap<>();
+        List<String> errores = new ArrayList<>();
+        int repetidos = 0;
+        int nroLinea = 1; // la línea 1 es el encabezado
 
         for (Map<String, String> fila : filas) {
-            Donante candidato = construirDonante(fila);
-            if (candidato != null) {
-                if (validador.existeElDonante(donantesActuales, candidato)) {
-                    System.out.printf("[ValidadorDeDatos] Posible duplicado: %s%n",
-                            fila.getOrDefault("Email", "(sin email)"));
-                } else {
-                    candidatos.add(candidato);
+            nroLinea++;
+            try {
+                Donante donante = construirDonante(fila);
+                if (porEmail.put(donante.getMail(), donante) != null) {
+                    repetidos++;
                 }
+            } catch (RuntimeException e) {
+                errores.add("Línea " + nroLinea + ": "
+                        + (e.getMessage() != null ? e.getMessage() : "datos inválidos"));
             }
         }
 
-        return candidatos;
-    }
+        Set<String> existentes = repository.emailsExistentes();
+        int actualizados = (int) porEmail.keySet().stream().filter(existentes::contains).count();
+        int nuevos = porEmail.size() - actualizados;
 
-    private void procesarFila(Map<String, String> fila, ArrayList<Donante> donantesActuales){
-        String email = fila.getOrDefault("Email", "").trim();
-        Contacto contactoMail = new Contacto(email, "mail");
-
-        Donante existente = donantesActuales.stream()
-                .filter(d -> d.tieneContacto(contactoMail))
-                .findFirst()
-                .orElse(null);
-
-        if (existente != null) {
-            System.out.println("[CSV] Actualiza: " + existente.getMail());
-            actualizarDonante(existente, fila);
-        } else {
-            Donante nuevo = construirDonante(fila);
-            if (nuevo != null) {
-                donantesActuales.add(nuevo);
-            }
-        }
-    }
-
-    private void actualizarDonante(Donante donante, Map<String, String> fila) {
-        // No contemplamos que pueda cambiar de Tipo de donante (humano - juridico)
-
-        String tipoDoc = fila.getOrDefault("TipoDoc", "").trim();
-        String doc = fila.getOrDefault("Documento", "").trim();
-        donante.setDocumento(new Documento(TipoDocumento.valueOf(tipoDoc), doc));
-
-        String nombre = fila.getOrDefault("Nombre/Razón Social", "").trim();
-        if (donante instanceof PersonaHumana) {
-            ( (PersonaHumana) donante).setNombreYApellido(nombre);
-        } else if (donante instanceof PersonaHumana) {
-            ( (PersonaJuridica) donante).setRazonSocial(nombre);
+        if (persistir && !porEmail.isEmpty()) {
+            repository.guardarTodos(porEmail.values());
         }
 
-        String telefono = fila.getOrDefault("Teléfono", "").trim();
-        if (!telefono.isEmpty()) {
-            boolean yaEsta = donante.getMediosDeContacto().stream()
-                    .filter(c -> "telefono".equalsIgnoreCase(c.getTipoContacto()))
-                    .anyMatch(c -> c.getDireccion().equals(telefono));
-            if (!yaEsta) {
-                donante.agregarContacto(new Contacto(telefono, "telefono"));
-            }
-        }
+        return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores);
     }
 
     private Donante construirDonante(Map<String, String> fila) {
@@ -110,43 +83,22 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         String tipoDocStr  = fila.getOrDefault("TipoDoc", "").trim().toUpperCase();
         String nroDoc      = fila.getOrDefault("Documento", "").trim();
         String nombre      = fila.getOrDefault("Nombre/Razón Social", "").trim();
-        String mail        = fila.getOrDefault("Email", "").trim();
+        String mail        = fila.getOrDefault("Email", "").trim().toLowerCase();
         String telefono    = fila.getOrDefault("Teléfono", "").trim();
 
-        TipoDocumento tipoDoc = parsearTipoDocumento(tipoDocStr);
-        Documento documento   = new Documento(tipoDoc, nroDoc);
+        if (mail.isEmpty()) throw new IllegalArgumentException("falta el Email");
+        if (nroDoc.isEmpty()) throw new IllegalArgumentException("falta el Documento");
+        if (nombre.isEmpty()) throw new IllegalArgumentException("falta el Nombre/Razón Social");
 
-        Donante donante;
+        Documento documento = new Documento(parsearTipoDocumento(tipoDocStr), nroDoc);
 
-        switch (tipoPersona) {
-            case "HUMANA" -> {
-                donante = new PersonaHumana(
-                        mail,
-                        documento,
-                        nombre,
-                        18,
-                        Genero.OTRO,
-                        null,
-                        null,
-                        new ArrayList<>()
-                );
-            }
-            case "JURIDICA" -> {
-                donante = new PersonaJuridica(
-                        mail,
-                        documento,
-                        nombre,
-                        null,
-                        null,
-                        null,
-                        new ArrayList<>()
-                );
-            }
-            default -> {
-                System.out.printf("[CargaCSV] Tipo de persona desconocido: '%s'%n", tipoPersona);
-                return null;
-            }
-        }
+        Donante donante = switch (tipoPersona) {
+            case "HUMANA" -> new PersonaHumana(mail, documento, nombre, 18, Genero.OTRO,
+                    null, null, new ArrayList<>());
+            case "JURIDICA" -> new PersonaJuridica(mail, documento, nombre,
+                    null, null, null, new ArrayList<>());
+            default -> throw new IllegalArgumentException("tipo de persona desconocido: '" + tipoPersona + "'");
+        };
 
         if (!telefono.isEmpty()) donante.agregarContacto(new Contacto(telefono, "telefono"));
 
@@ -161,10 +113,10 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         }
     }
 
-    private ArrayList<Map<String, String>> leerCSV(String path) {
-        ArrayList<Map<String, String>> filas = new ArrayList<>();
+    private List<Map<String, String>> leerCSV(String path) {
+        List<Map<String, String>> filas = new ArrayList<>();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+        try (BufferedReader br = Files.newBufferedReader(Path.of(path), StandardCharsets.UTF_8)) {
             String headerLine = br.readLine();
             if (headerLine == null) throw new UnprocessableEntityException("El archivo CSV está vacío: " + path);
 
@@ -183,10 +135,10 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                 }
                 filas.add(fila);
             }
-        } catch (FileNotFoundException _) {
-            throw new UnprocessableEntityException(); //TODO definir como resolver estas excepciones
-        } catch (IOException _) {
-
+        } catch (NoSuchFileException e) {
+            throw new UnprocessableEntityException("No se encontró el archivo: " + path); //TODO definir como resolver estas excepciones
+        } catch (IOException e) {
+            throw new UncheckedIOException("Error leyendo el CSV: " + path, e);
         }
 
         return filas;
