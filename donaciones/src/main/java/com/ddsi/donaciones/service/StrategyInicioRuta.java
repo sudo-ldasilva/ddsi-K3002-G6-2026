@@ -6,18 +6,24 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
+@Service
 public class StrategyInicioRuta implements StrategyNotificacionLogistica {
 
-    @Autowired
-    private GestorDonaciones gestorDonaciones;
+    private final GestorDonaciones gestorDonaciones;
+    private final NotificacionDispatcherService notificacionDispatcherService;
 
     @Autowired
-    private NotificacionDispatcherService notificacionDispatcherService;
+    public StrategyInicioRuta(@Lazy GestorDonaciones gestorDonaciones, NotificacionDispatcherService notificacionDispatcherService) {
+        this.gestorDonaciones = gestorDonaciones;
+        this.notificacionDispatcherService = notificacionDispatcherService;
+    }
 
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for (UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()) {
@@ -29,6 +35,6 @@ public class StrategyInicioRuta implements StrategyNotificacionLogistica {
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
             notificacionDispatcherService.notificar(contactosEntidad, "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa());
-        };
+        }
     }
 }

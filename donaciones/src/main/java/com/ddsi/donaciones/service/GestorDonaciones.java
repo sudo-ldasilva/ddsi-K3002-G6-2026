@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -36,17 +37,16 @@ public class GestorDonaciones {
     private final GestorDonantes gestorDonantes;
     private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
-
-    /*
     @Value("${servicios.logistica.direccion}")
     private String logisticaDireccionBase;
-
     @Value("${servicios.notificaciones.direccion}")
     private String notificacionesDireccionBase;
-     */
+
 
     @Autowired
-    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository, SubcategoriaRepository subcategoriaRepository, BienRepository bienRepository, BrokerLogistica brokerLogistica) {
+    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
+                            SubcategoriaRepository subcategoriaRepository, BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta,
+                            StrategyEntregaExitosa strategyEntregaExitosa, StrategyEntregaFallida strategyEntregaFallida) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.subcategoriaRepository = subcategoriaRepository;
@@ -54,12 +54,8 @@ public class GestorDonaciones {
         this.mapper = mapper;
         this.gestorDonantes = gestorDonantes;
         this.brokerLogistica = brokerLogistica;
+        this.strategies = Map.of(TipoNotificacion.INICIO_RUTA, strategyInicioRuta, TipoNotificacion.ENTREGA_EXITOSA, strategyEntregaExitosa, TipoNotificacion.ENTREGA_FALLIDA, strategyEntregaFallida);
         this.restClient = RestClient.builder().build();
-        this.strategies = new HashMap<>();
-
-        this.strategies.put(TipoNotificacion.INICIO_RUTA, new StrategyInicioRuta());
-        this.strategies.put(TipoNotificacion.ENTREGA_EXITOSA, new StrategyEntregaExitosa());
-        this.strategies.put(TipoNotificacion.ENTREGA_FALLIDA, new StrategyEntregaFallida());
     }
 
     //CRUD Donacion
@@ -250,14 +246,14 @@ public class GestorDonaciones {
                 d.getDonacion().getDireccionDeposito()
         )).collect(Collectors.toCollection(ArrayList::new));
 
-        /* restClient
+        restClient
                 .post()
                 .uri(this.logisticaDireccionBase + "/rutas")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
                 .toBodilessEntity();
-        */
+
         brokerLogistica.enviarSolicitudDeRutas(request);
 
         donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now())));
@@ -265,7 +261,6 @@ public class GestorDonaciones {
 
     //TODO descomentar cuando se levante logistica
     //@Scheduled(cron = "0 */1 * * * *")
-    /*
     public void recibirNotificaciones(){
         ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
                 .get()
@@ -275,5 +270,5 @@ public class GestorDonaciones {
 
         if(notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
     }
-     */
+
 }

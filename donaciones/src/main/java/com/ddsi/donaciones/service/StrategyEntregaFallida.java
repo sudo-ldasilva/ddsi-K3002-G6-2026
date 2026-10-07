@@ -6,18 +6,24 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
+@Service
 public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
 
-    @Autowired
-    GestorDonaciones gestorDonaciones;
+    private final GestorDonaciones gestorDonaciones;
+    private final NotificacionDispatcherService notificacionDispatcherService;
 
     @Autowired
-    private NotificacionDispatcherService notificacionDispatcherService = new NotificacionDispatcherService();
+    public StrategyEntregaFallida(@Lazy GestorDonaciones gestorDonaciones, NotificacionDispatcherService notificacionDispatcherService) {
+        this.gestorDonaciones = gestorDonaciones;
+        this.notificacionDispatcherService = notificacionDispatcherService;
+    }
 
     @Override
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
