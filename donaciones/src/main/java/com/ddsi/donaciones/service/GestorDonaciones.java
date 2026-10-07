@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -38,11 +37,13 @@ public class GestorDonaciones {
     private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
 
+    /*
     @Value("${servicios.logistica.direccion}")
     private String logisticaDireccionBase;
 
     @Value("${servicios.notificaciones.direccion}")
     private String notificacionesDireccionBase;
+     */
 
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository, SubcategoriaRepository subcategoriaRepository, BienRepository bienRepository, BrokerLogistica brokerLogistica) {
@@ -75,7 +76,7 @@ public class GestorDonaciones {
             } else if(cat.getEsUsable()) {
                 bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienUsable(bienDTO.getDescripcion(), bienDTO.getFoto(), sub, bienDTO.getEsUsado(), bienDTO.getPeso(), bienDTO.getVolumen())));
             } else {
-                bienes.add(new BienDonado(bienDonadodto.getCantidad(), bienRepository.findByDescripcionAndTipoBien(bienDTO.getDescripcion(), "Normal").orElseThrow(BienNotFoundException::new)));
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), bienRepository.findBienNormalByDescripcion(bienDTO.getDescripcion()).orElseThrow(BienNotFoundException::new)));
             }
         }
 
@@ -264,6 +265,7 @@ public class GestorDonaciones {
 
     //TODO descomentar cuando se levante logistica
     //@Scheduled(cron = "0 */1 * * * *")
+    /*
     public void recibirNotificaciones(){
         ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
                 .get()
@@ -273,4 +275,5 @@ public class GestorDonaciones {
 
         if(notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
     }
+     */
 }

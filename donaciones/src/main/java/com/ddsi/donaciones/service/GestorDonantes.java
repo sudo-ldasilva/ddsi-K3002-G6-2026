@@ -29,14 +29,13 @@ public class GestorDonantes {
     private final DonanteRepository donanteRepository;
     private final Mapper mapper;
     private final GestorDonaciones gestorDonaciones;
-
-    @Autowired
     private NotificacionDispatcherService notificacionDispatcherService;
 
-    public GestorDonantes(Mapper mapper, @Lazy GestorDonaciones gestorDonaciones, DonanteRepository donanteRepository) {
+    public GestorDonantes(Mapper mapper, @Lazy GestorDonaciones gestorDonaciones, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService) {
         this.mapper = mapper;
         this.gestorDonaciones = gestorDonaciones;
         this.donanteRepository = donanteRepository;
+        this.notificacionDispatcherService = notificacionDispatcherService;
     }
 
     //GET

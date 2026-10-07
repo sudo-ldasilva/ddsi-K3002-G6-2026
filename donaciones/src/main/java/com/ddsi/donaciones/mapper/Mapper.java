@@ -35,8 +35,19 @@ public class Mapper {
 
     //Bien
     public BienDTO toDTO(Bien bien) {
-        if(bien == null) return null;
-        return new BienDTO(bien.getDescripcion(), bien.getFoto(), this.toDTO(bien.getSubcategoria()), bien.getPeso(), bien.getVolumen());
+        return switch (bien) {
+            case null -> null;
+            case BienPerecedero bienPerecedero ->
+                    new BienDTO(bienPerecedero.getDescripcion(), bienPerecedero.getFoto(), bienPerecedero.getSubcategoria().getNombre(), bienPerecedero.getPeso(),
+                            bienPerecedero.getVolumen(), bienPerecedero.getFechaVencimiento(), null);
+            case BienUsable bienUsable ->
+                    new BienDTO(bienUsable.getDescripcion(), bienUsable.getFoto(), bienUsable.getSubcategoria().getNombre(), bienUsable.getPeso(),
+                            bienUsable.getVolumen(), null, bienUsable.getEsUsado());
+            default ->
+                    new BienDTO(bien.getDescripcion(), bien.getFoto(), bien.getSubcategoria().getNombre(), bien.getPeso(), bien.getVolumen(),
+                            null, null);
+        };
+
     }
 
 

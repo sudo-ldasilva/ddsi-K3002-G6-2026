@@ -6,7 +6,7 @@ import com.ddsi.donaciones.domain.Donante.Donante;
 
 public interface CargaDeDatos {
 
-    List<Donante> cargarDonantes(String origen);
+    ResultadoCarga cargarDonantes(String origen);
 
-    List<Donante> validarDatos(String origen);
+    ResultadoCarga validarDatos(String origen);
 }

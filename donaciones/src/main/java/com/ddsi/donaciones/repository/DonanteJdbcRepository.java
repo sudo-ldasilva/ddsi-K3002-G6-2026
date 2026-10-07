@@ -60,7 +60,7 @@ public class DonanteJdbcRepository {
         jdbc.batchUpdate(UPSERT_DONANTE, donantes, TAMANIO_LOTE, (ps, d) -> {
             ps.setString(1, d.getMail());
             ps.setString(3, d.getDocumento().getTipoDocumento().name());
-            ps.setString(4, d.getDocumento().getDocumento());
+            ps.setString(4, d.getDocumento().getNumeroDocumento());
 
             if (d instanceof PersonaHumana h) {
                 ps.setString(2, "HUMANA");
