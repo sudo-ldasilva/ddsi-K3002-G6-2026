@@ -16,7 +16,7 @@ import jakarta.validation.constraints.NotBlank;
 @DiscriminatorValue("Humana")
 public class PersonaHumana extends Donante{
 
-    @Column(length = 40, nullable = false)
+    @Column(length = 40)
     @NotBlank
     private String nombreYApellido;
 

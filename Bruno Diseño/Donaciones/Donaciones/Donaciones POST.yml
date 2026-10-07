@@ -23,13 +23,7 @@ http:
         "bienes": [
           {
             "cantidad": 10,
-            "bien": {
-              "descripcion": "string",
-              "foto": "string",
-              "subcategoria": "subcat1",
-              "peso": 10,
-              "volumen": 2
-            }
+            "bien": 1
           }
         ],
         "fecha": "2026-08-08T20:40:35.112Z"

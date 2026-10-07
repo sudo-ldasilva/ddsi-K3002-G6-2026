@@ -23,8 +23,8 @@ http:
             "categoria": "string4"
           }
         ],
-        "esPerecedero": true,
-        "esUsable": true
+        "esPerecedero": false,
+        "esUsable": false
       }
   auth: inherit
 

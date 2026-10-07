@@ -7,14 +7,16 @@ public class BienDTO {
     private final Long subcategoria;
     private final double peso;
     private final double volumen;
+    private final Boolean activo;
 
-    public BienDTO(Long id, String descripcion, String foto, Long subcategoria, double peso, double volumen) {
+    public BienDTO(Long id, String descripcion, String foto, Long subcategoria, double peso, double volumen, Boolean activo) {
         this.id = id;
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;
         this.peso = peso;
         this.volumen = volumen;
+        this.activo = activo;
     }
 
     public Long getId() {
@@ -39,5 +41,8 @@ public class BienDTO {
         return volumen;
     }
 
+    public Boolean getActivo() {
+        return activo;
+    }
 }
 

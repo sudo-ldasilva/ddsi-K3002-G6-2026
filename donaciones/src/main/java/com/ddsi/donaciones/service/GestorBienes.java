@@ -38,7 +38,7 @@ public class GestorBienes {
     }
 
     public List<BienDTO> getBienesSubcategoria(Long subcategoria) {
-        return bienRepository.findBySubcategoria_Id(subcategoria).stream().map(mapper::toDTO).toList();
+        return bienRepository.findByActivoAndSubcategoria_Id(true, subcategoria).stream().map(mapper::toDTO).toList();
     }
 
     public BienDTO agregarBien(BienDTO bienDTO) {
@@ -59,7 +59,10 @@ public class GestorBienes {
 
     public BienDTO eliminarBien(Long id) {
         Bien guardado = bienRepository.findById(id).orElse(null);
-        bienRepository.deleteById(id);
+        if(guardado != null){
+            guardado.setActivo(false);
+            bienRepository.save(guardado);
+        }
         return mapper.toDTO(guardado);
     }
 

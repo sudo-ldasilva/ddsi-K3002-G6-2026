@@ -33,6 +33,7 @@ public class Categoria {
 
     public Categoria(String nombre, List<Subcategoria> subcategorias, boolean esPerecedero, boolean esUsable) {
         if(nombre==null) throw new UnprocessableEntityException();
+        if(esPerecedero && esUsable) throw new UnprocessableEntityException();
         this.nombre = nombre;
         this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;

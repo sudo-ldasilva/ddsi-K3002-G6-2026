@@ -32,6 +32,7 @@ public class Bien {
     @Min(0)
     private double volumen;
 
+    @Column
     private Boolean activo;
 
     public Bien() {

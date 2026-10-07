@@ -57,7 +57,7 @@ public class Donacion {
     @NotBlank
     private String descripcion;
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Donacion",  nullable = false)
     private List<BienDonado> bienes = new ArrayList<>();
 
