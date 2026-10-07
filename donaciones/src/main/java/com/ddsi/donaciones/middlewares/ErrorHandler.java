@@ -98,6 +98,20 @@ public class ErrorHandler {
             .body(response);
     }
 
+    @ExceptionHandler(DonacionNotFoundException.class)
+    @ApiResponse(responseCode = "409", description = "Donación ya segmentada")
+    public ResponseEntity<ErrorResponse> handleDonacionYaSegmentadaException(DonacionYaSegmentadaException e) {
+        ErrorResponse response = new ErrorResponse(
+                409,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
     @ExceptionHandler(DonanteNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Donante no encontrado")
     public ResponseEntity<ErrorResponse> handleDonanteNotFoundException(DonanteNotFoundException e) {

@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -8,15 +9,11 @@ import com.ddsi.donaciones.domain.Donacion.*;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
-import com.ddsi.donaciones.errors.BienNotFoundException;
-import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
-import com.ddsi.donaciones.errors.DonacionNotFoundException;
-import com.ddsi.donaciones.errors.UnprocessableEntityException;
+import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
-import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -30,7 +27,6 @@ import org.springframework.web.client.RestClient;
 public class GestorDonaciones {
     private final DonacionRepository donacionRepository;
     private final DonacionIndependienteRepository donacionIndependienteRepository;
-    private final SubcategoriaRepository subcategoriaRepository;
     private final BienRepository bienRepository;
     private final RestClient restClient;
     private final Mapper mapper;
@@ -45,11 +41,10 @@ public class GestorDonaciones {
 
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
-                            SubcategoriaRepository subcategoriaRepository, BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta,
-                            StrategyEntregaExitosa strategyEntregaExitosa, StrategyEntregaFallida strategyEntregaFallida) {
+                            BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta, StrategyEntregaExitosa strategyEntregaExitosa,
+                            StrategyEntregaFallida strategyEntregaFallida) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
-        this.subcategoriaRepository = subcategoriaRepository;
         this.bienRepository = bienRepository;
         this.mapper = mapper;
         this.gestorDonantes = gestorDonantes;
@@ -75,7 +70,7 @@ public class GestorDonaciones {
         }
 
         Donacion donacion = new Donacion(mapper.toEntity(dto.getDireccionDeposito()), gestorDonantes.obtenerDonante(dto.getDonante()),
-                dto.getDescripcion(), bienes, dto.getFecha());
+                dto.getDescripcion(), bienes, LocalDate.now());
         return mapper.toDTO(donacionRepository.save(donacion));
     }
 
@@ -88,32 +83,38 @@ public class GestorDonaciones {
     }
 
     public List<Donacion> getDonacionesByDonante(Donante donante) {
-        // TODO Fix
-        // return donacionRepository.findAllByDonante(donante.getMail());
-        return null;
+        return donacionRepository.findByDonante(donante);
     }
 
     public DonacionDTO actualizarDonacion(UUID uuid ,DonacionDTO dto) {
-        //TODO Arreglar
-        /*
         Donacion donacion = this.getDonacionByUUID(uuid);
 
+        if(donacion.getFueSegmentada()) throw new DonacionYaSegmentadaException();
+
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();
-        for (BienDonadoDTO bien : dto.getBienes()) {
-            bienesListitos.add(mapper.toEntity(bien));
+        for(BienDonadoDTO bienDonadodto : dto.getBienes()){
+            Bien bien = bienRepository.findById(bienDonadodto.getBien()).orElseThrow(BienNotFoundException::new);
+            Categoria cat = bien.getSubcategoria().getCategoria();
+            if(cat.getEsPerecedero()){
+                bienesListitos.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, bienDonadodto.getFechaVencimiento()));
+            } else if(cat.getEsUsable()) {
+                bienesListitos.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, bienDonadodto.getEsUsado()));
+            } else {
+                bienesListitos.add(new BienDonado(bienDonadodto.getCantidad(), bien));
+            }
         }
 
-        donacion.setBienes(bienesListitos);
+        donacion.getBienes().clear();
+        donacion.getBienes().addAll(bienesListitos);
         donacion.setDireccionDeposito(mapper.toEntity(dto.getDireccionDeposito()));
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
-        donacion.setFueSegmentada(dto.yaFueSegmentada());
-        */
         return dto;
     }
 
     public DonacionDTO eliminarDonacionByUUID(UUID uuid) {
         DonacionDTO d = mapper.toDTO(donacionRepository.findById(uuid).orElse(null));
+        if(d.yaFueSegmentada()) throw new DonacionYaSegmentadaException();
         donacionRepository.deleteById(uuid);
         return d;
     }
