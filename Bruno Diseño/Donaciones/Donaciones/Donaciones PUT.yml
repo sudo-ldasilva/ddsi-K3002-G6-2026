@@ -16,15 +16,7 @@ http:
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad": {
-            "nombre": "string",
-            "provincia": {
-              "nombre": "string",
-              "pais": {
-                "nombre": "string"
-              }
-            }
-          }
+          "ciudad_id": 1
         },
         "donante": "mail@empresa.com",
         "descripcion": "string",
@@ -34,11 +26,7 @@ http:
             "bien": {
               "descripcion": "string",
               "foto": "string",
-              "subcategoria": {
-                "nombre": "subcat1",
-                "unidadDeConteo": "string",
-                "categoria": "cat1"
-              },
+              "subcategoria": "subcat1",
               "peso": 1,
               "volumen": 3
             }

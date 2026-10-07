@@ -33,21 +33,12 @@ public class Mapper {
         return new BienDonadoDTO(bienDonado.getCantidad(), this.toDTO(bienDonado.getBien()));
     }
 
-    public BienDonado toEntity(BienDonadoDTO dto) {
-        if(dto == null) return null;
-        return new BienDonado(dto.getCantidad(), this.toEntity(dto.getBien()));
-    }
-
     //Bien
     public BienDTO toDTO(Bien bien) {
         if(bien == null) return null;
         return new BienDTO(bien.getDescripcion(), bien.getFoto(), this.toDTO(bien.getSubcategoria()), bien.getPeso(), bien.getVolumen());
     }
 
-    public Bien toEntity(BienDTO dto) {
-        if(dto == null) return null;
-        return new Bien(dto.getDescripcion(), dto.getFoto(), this.toEntity(dto.getSubcategoria()), dto.getPeso(), dto.getVolumen());
-    }
 
     //CampañaNecesidad
     public CampaniaNecesidadDTO toDTO(CampaniaNecesidadExtraordinaria campaniaNecesidad) {

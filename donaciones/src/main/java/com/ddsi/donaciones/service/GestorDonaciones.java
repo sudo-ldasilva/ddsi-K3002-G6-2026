@@ -4,22 +4,19 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import com.ddsi.donaciones.domain.Donacion.Donacion;
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
-import com.ddsi.donaciones.domain.Donacion.BienDonado;
-import com.ddsi.donaciones.domain.Donacion.Subcategoria;
-import com.ddsi.donaciones.domain.Donacion.BienPerecedero;
-import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
-import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
-import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
+import com.ddsi.donaciones.domain.Donacion.*;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
+import com.ddsi.donaciones.errors.BienNotFoundException;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;
+import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.mapper.Mapper;
+import com.ddsi.donaciones.repository.BienRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
+import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -33,6 +30,8 @@ import org.springframework.web.client.RestClient;
 public class GestorDonaciones {
     private final DonacionRepository donacionRepository;
     private final DonacionIndependienteRepository donacionIndependienteRepository;
+    private final SubcategoriaRepository subcategoriaRepository;
+    private final BienRepository bienRepository;
     private final RestClient restClient;
     private final Mapper mapper;
     private final GestorDonantes gestorDonantes;
@@ -46,9 +45,11 @@ public class GestorDonaciones {
     private String notificacionesDireccionBase;
 
     @Autowired
-    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository, BrokerLogistica brokerLogistica) {
+    public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository, SubcategoriaRepository subcategoriaRepository, BienRepository bienRepository, BrokerLogistica brokerLogistica) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
+        this.subcategoriaRepository = subcategoriaRepository;
+        this.bienRepository = bienRepository;
         this.mapper = mapper;
         this.gestorDonantes = gestorDonantes;
         this.brokerLogistica = brokerLogistica;
@@ -62,11 +63,26 @@ public class GestorDonaciones {
 
     //CRUD Donacion
     public DonacionDTO donar(DonacionDTO dto) {
+        ArrayList<BienDonado> bienes = new ArrayList<>();
+
+        for(BienDonadoDTO bienDonadodto : dto.getBienes()){
+            BienDTO bienDTO = bienDonadodto.getBien();
+            Subcategoria sub = subcategoriaRepository.findByNombre(bienDonadodto.getBien().getSubcategoria()).orElseThrow(UnprocessableEntityException::new);
+            Categoria cat = sub.getCategoria();
+            if(cat.getEsPerecedero()){
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienPerecedero(bienDTO.getDescripcion(), bienDTO.getFoto(), sub,
+                        bienDTO.getFechaVencimiento(), bienDTO.getPeso(), bienDTO.getVolumen())));
+            } else if(cat.getEsUsable()) {
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienUsable(bienDTO.getDescripcion(), bienDTO.getFoto(), sub, bienDTO.getEsUsado(), bienDTO.getPeso(), bienDTO.getVolumen())));
+            } else {
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), bienRepository.findByDescripcionAndTipoBien(bienDTO.getDescripcion(), "Normal").orElseThrow(BienNotFoundException::new)));
+            }
+        }
+
+
         Donacion donacion = new Donacion(mapper.toEntity(dto.getDireccionDeposito()), gestorDonantes.obtenerDonante(dto.getDonante()),
-                dto.getDescripcion(), dto.getBienes().stream().map(mapper::toEntity).collect(Collectors.toCollection(ArrayList::new)),
-                dto.getFecha());
-        donacionRepository.save(donacion);
-        return mapper.toDTO(donacion);
+                dto.getDescripcion(), bienes, dto.getFecha());
+        return mapper.toDTO(donacionRepository.save(donacion));
     }
 
     public List<DonacionDTO> getDonaciones() {
@@ -84,6 +100,8 @@ public class GestorDonaciones {
     }
 
     public DonacionDTO actualizarDonacion(UUID uuid ,DonacionDTO dto) {
+        //TODO Arreglar
+        /*
         Donacion donacion = this.getDonacionByUUID(uuid);
 
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();
@@ -96,6 +114,7 @@ public class GestorDonaciones {
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
         donacion.setFueSegmentada(dto.yaFueSegmentada());
+        */
         return dto;
     }
 
