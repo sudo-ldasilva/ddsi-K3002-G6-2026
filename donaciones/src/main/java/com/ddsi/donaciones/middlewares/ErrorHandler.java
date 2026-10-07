@@ -98,7 +98,7 @@ public class ErrorHandler {
             .body(response);
     }
 
-    @ExceptionHandler(DonacionNotFoundException.class)
+    @ExceptionHandler(DonacionYaSegmentadaException.class)
     @ApiResponse(responseCode = "409", description = "Donación ya segmentada")
     public ResponseEntity<ErrorResponse> handleDonacionYaSegmentadaException(DonacionYaSegmentadaException e) {
         ErrorResponse response = new ErrorResponse(

@@ -29,7 +29,7 @@ public class BienController {
         return ResponseEntity.status(200).body(gestorBienes.getBienDTO(id));
     }
 
-    @GetMapping
+    @GetMapping(params = "subcategoriaId")
     public ResponseEntity<List<BienDTO>> getBienesSubcategoria(@RequestParam Long subcategoriaId) {
         return ResponseEntity.status(200).body(gestorBienes.getBienesSubcategoria(subcategoriaId));
     }
