@@ -32,11 +32,12 @@ public class Bien {
     @Min(0)
     private double volumen;
 
+    private Boolean activo;
 
     public Bien() {
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen) {
+    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen, Boolean activo) {
         if(subcategoria==null) throw new UnprocessableEntityException();
         if(descripcion==null) throw new UnprocessableEntityException();
         if(peso<=0) throw new UnprocessableEntityException();
@@ -46,6 +47,7 @@ public class Bien {
         this.subcategoria = subcategoria;
         this.peso = peso;
         this.volumen = volumen;
+        this.activo = activo;
     }
 
 
@@ -73,6 +75,9 @@ public class Bien {
         return volumen;
     }
 
+    public Boolean getActivo() {
+        return activo;
+    }
 
     public void setId(Long id) {
         this.id = id;
@@ -98,4 +103,7 @@ public class Bien {
         this.volumen = volumen;
     }
 
+    public void setActivo(Boolean activo) {
+        this.activo = activo;
+    }
 }

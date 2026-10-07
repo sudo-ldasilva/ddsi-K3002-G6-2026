@@ -41,7 +41,8 @@ public class Mapper {
 
     //Bien
     public BienDTO toDTO(Bien bien) {
-        return new BienDTO(bien.getId(), bien.getDescripcion(), bien.getFoto(), bien.getSubcategoria().getNombre(), bien.getPeso(), bien.getVolumen());
+        if(bien == null) return null;
+        return new BienDTO(bien.getId(), bien.getDescripcion(), bien.getFoto(), bien.getSubcategoria().getId(), bien.getPeso(), bien.getVolumen());
     }
 
 
