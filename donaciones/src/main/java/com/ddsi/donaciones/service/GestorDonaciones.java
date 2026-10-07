@@ -8,12 +8,9 @@ import com.ddsi.donaciones.domain.Donacion.*;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
-import com.ddsi.donaciones.errors.BienNotFoundException;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;
-import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.mapper.Mapper;
-import com.ddsi.donaciones.repository.BienRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import com.ddsi.donaciones.repository.SubcategoriaRepository;
@@ -31,7 +28,6 @@ public class GestorDonaciones {
     private final DonacionRepository donacionRepository;
     private final DonacionIndependienteRepository donacionIndependienteRepository;
     private final SubcategoriaRepository subcategoriaRepository;
-    private final BienRepository bienRepository;
     private final RestClient restClient;
     private final Mapper mapper;
     private final GestorDonantes gestorDonantes;
@@ -45,12 +41,11 @@ public class GestorDonaciones {
 
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
-                            SubcategoriaRepository subcategoriaRepository, BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta,
+                            SubcategoriaRepository subcategoriaRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta,
                             StrategyEntregaExitosa strategyEntregaExitosa, StrategyEntregaFallida strategyEntregaFallida) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.subcategoriaRepository = subcategoriaRepository;
-        this.bienRepository = bienRepository;
         this.mapper = mapper;
         this.gestorDonantes = gestorDonantes;
         this.brokerLogistica = brokerLogistica;
@@ -62,19 +57,21 @@ public class GestorDonaciones {
     public DonacionDTO donar(DonacionDTO dto) {
         ArrayList<BienDonado> bienes = new ArrayList<>();
 
+        /*
         for(BienDonadoDTO bienDonadodto : dto.getBienes()){
             BienDTO bienDTO = bienDonadodto.getBien();
             Subcategoria sub = subcategoriaRepository.findByNombre(bienDonadodto.getBien().getSubcategoria()).orElseThrow(UnprocessableEntityException::new);
             Categoria cat = sub.getCategoria();
             if(cat.getEsPerecedero()){
-                bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienPerecedero(bienDTO.getDescripcion(), bienDTO.getFoto(), sub,
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienDonadoPerecedero(bienDTO.getDescripcion(), bienDTO.getFoto(), sub,
                         bienDTO.getFechaVencimiento(), bienDTO.getPeso(), bienDTO.getVolumen())));
             } else if(cat.getEsUsable()) {
-                bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienUsable(bienDTO.getDescripcion(), bienDTO.getFoto(), sub, bienDTO.getEsUsado(), bienDTO.getPeso(), bienDTO.getVolumen())));
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), new BienDonadoUsable(bienDTO.getDescripcion(), bienDTO.getFoto(), sub, bienDTO.getEsUsado(), bienDTO.getPeso(), bienDTO.getVolumen())));
             } else {
                 bienes.add(new BienDonado(bienDonadodto.getCantidad(), bienRepository.findBienNormalByDescripcion(bienDTO.getDescripcion()).orElseThrow(BienNotFoundException::new)));
             }
         }
+         */
 
 
         Donacion donacion = new Donacion(mapper.toEntity(dto.getDireccionDeposito()), gestorDonantes.obtenerDonante(dto.getDonante()),
@@ -174,7 +171,7 @@ public class GestorDonaciones {
         ArrayList<DonacionIndependiente> donacionesInd = new ArrayList<>();
 
         for (BienDonado bien : donacion.getBienes()) {//para vencidos
-            if (bien.getBien() instanceof BienPerecedero bienPerecedero && bienPerecedero.estaVencido()) {
+            if (bien instanceof BienDonadoPerecedero bienPerecedero && bienPerecedero.estaVencido()) {
                     continue;
             }
 
@@ -188,7 +185,7 @@ public class GestorDonaciones {
                         && (
                             !sc.getCategoria().getEsPerecedero()
                             || !d.getSubcategoria().getCategoria().getEsPerecedero()
-                            || ((BienPerecedero) d.getBienes().getFirst().getBien()).getFechaVencimiento().equals(((BienPerecedero) bien.getBien()).getFechaVencimiento())
+                            || ((BienDonadoPerecedero) d.getBienes().getFirst()).getFechaVencimiento().equals(((BienDonadoPerecedero) bien).getFechaVencimiento())
                         )
                 )
                 .findFirst()
@@ -228,7 +225,7 @@ public class GestorDonaciones {
             .filter(d ->
                 d.getEstadoActual().getEstado() == EstadoDeDonacion.EN_DEPOSITO
                 && d.getSubcategoria().getCategoria().getEsPerecedero()
-                && ((BienPerecedero) d.getBienes().getFirst().getBien()).estaVencido()
+                && ((BienDonadoPerecedero) d.getBienes().getFirst()).estaVencido()
             )
             .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
     }

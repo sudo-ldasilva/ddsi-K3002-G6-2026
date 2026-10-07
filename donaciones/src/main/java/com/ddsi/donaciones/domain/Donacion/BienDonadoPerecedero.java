@@ -7,18 +7,18 @@ import java.time.LocalDate;
 
 @Entity
 @DiscriminatorValue("Perecedero")
-public class BienPerecedero extends Bien {
+public class BienDonadoPerecedero extends BienDonado {
 
     @Column(nullable = false)
     private LocalDate fechaVencimiento;
 
 
-    public BienPerecedero() {
+    public BienDonadoPerecedero() {
     }
 
-    public BienPerecedero(String descripcion, String foto, Subcategoria subcategoria, LocalDate fechaVencimiento, double peso, double volumen) {
-        if(!subcategoria.getCategoria().getEsPerecedero() || fechaVencimiento == null) throw new UnprocessableEntityException();
-        super(descripcion, foto, subcategoria, peso, volumen);
+    public BienDonadoPerecedero(int cantidad, Bien bien, LocalDate fechaVencimiento) {
+        if(!bien.getSubcategoria().getCategoria().getEsPerecedero() || fechaVencimiento == null) throw new UnprocessableEntityException();
+        super(cantidad, bien);
         this.fechaVencimiento = fechaVencimiento;
     }
 
@@ -35,12 +35,6 @@ public class BienPerecedero extends Bien {
 
     public boolean estaVencido() {
         return fechaVencimiento.isBefore(LocalDate.now());
-    }
-
-    @Override
-    public void setSubcategoria(Subcategoria subcategoria) {
-        if(!subcategoria.getCategoria().getEsPerecedero()) throw new UnprocessableEntityException();
-        super.setSubcategoria(subcategoria);
     }
 
 }

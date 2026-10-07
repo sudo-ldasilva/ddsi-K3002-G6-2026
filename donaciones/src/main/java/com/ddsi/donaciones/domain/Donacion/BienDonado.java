@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipoBien", discriminatorType = DiscriminatorType.STRING, length = 15)
+@DiscriminatorValue("Normal")
 @Table
 public class BienDonado {
 
