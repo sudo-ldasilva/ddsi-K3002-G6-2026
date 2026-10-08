@@ -1,4 +1,4 @@
-package com.ddsi.logistica.controller;
+package com.ddsi.logistica.controllers;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

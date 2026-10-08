@@ -18,23 +18,20 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 @Service
 public class GestorDonaciones {
     private final DonacionRepository donacionRepository;
     private final DonacionIndependienteRepository donacionIndependienteRepository;
     private final BienRepository bienRepository;
-    private final RestClient restClient;
     private final Mapper mapper;
     private final GestorDonantes gestorDonantes;
     private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
-    @Value("${servicios.logistica.direccion}")
-    private String logisticaDireccionBase;
+    // @Value("${servicios.logistica.direccion}")
+    // private String logisticaDireccionBase;
     @Value("${servicios.notificaciones.direccion}")
     private String notificacionesDireccionBase;
 
@@ -50,7 +47,6 @@ public class GestorDonaciones {
         this.gestorDonantes = gestorDonantes;
         this.brokerLogistica = brokerLogistica;
         this.strategies = Map.of(TipoNotificacion.INICIO_RUTA, strategyInicioRuta, TipoNotificacion.ENTREGA_EXITOSA, strategyEntregaExitosa, TipoNotificacion.ENTREGA_FALLIDA, strategyEntregaFallida);
-        this.restClient = RestClient.builder().build();
     }
 
     //CRUD Donacion
@@ -234,13 +230,13 @@ public class GestorDonaciones {
                 d.getDonacion().getDireccionDeposito()
         )).collect(Collectors.toCollection(ArrayList::new));
 
-        restClient
-                .post()
-                .uri(this.logisticaDireccionBase + "/rutas")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
+        // restClient
+        //         .post()
+        //         .uri(this.logisticaDireccionBase + "/rutas")
+        //         .contentType(MediaType.APPLICATION_JSON)
+        //         .body(request)
+        //         .retrieve()
+        //         .toBodilessEntity();
 
         brokerLogistica.enviarSolicitudDeRutas(request);
 
