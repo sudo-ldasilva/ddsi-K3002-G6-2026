@@ -7,30 +7,38 @@ import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class InstanciasLogistica {
 
     private final RabbitAdmin admin;
-    private final List<String> instancias;
+    private final CopyOnWriteArrayList<String> instancias = new CopyOnWriteArrayList<>();
 
     public InstanciasLogistica(RabbitAdmin admin, LogisticaBrokerProperties props) {
         this.admin = admin;
-        this.instancias = props.getInstancias().stream()
+        props.getInstancias().stream()
                 .map(String::trim)
                 .filter(nombre -> !nombre.isEmpty())
-                .toList();
+                .forEach(this::agregar);
 
-        if (this.instancias.isEmpty()) {
-            System.out.println("[broker-logistica] No hay instancias de logística configuradas (servicios.logistica.instancias)");
-        } else {
-            System.out.println("[broker-logistica] Instancias de logística, en orden de preferencia: " + this.instancias);
-        }
+        System.out.println("[broker-logistica] Instancias de logística, en orden de preferencia: " + instancias);
     }
 
     public List<String> todas() {
-        return instancias;
+        return List.copyOf(instancias);
+    }
+
+    public boolean existe(String instancia) {
+        return instancias.contains(instancia);
+    }
+
+    public boolean agregar(String instancia) {
+        return instancias.addIfAbsent(instancia);
+    }
+
+    public boolean quitar(String instancia) {
+        return instancias.remove(instancia);
     }
 
     public boolean estaEncendida(String instancia) {

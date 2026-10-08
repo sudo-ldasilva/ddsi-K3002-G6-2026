@@ -200,6 +200,7 @@ public class GestorRuta {
             ruta.getParadas()
                 .stream()
                 .map(p -> (p.getEntregas().isEmpty()) ? null : p.getEntregas().getFirst().getRazonSocial())
+                .filter(Objects::nonNull)
                 .collect(Collectors.toCollection(ArrayList::new)),
 
             ruta.crearMapa(new ArmadoDeMapaGoogleMaps()),

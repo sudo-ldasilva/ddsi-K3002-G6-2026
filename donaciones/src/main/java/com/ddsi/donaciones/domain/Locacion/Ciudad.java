@@ -24,7 +24,7 @@ public class Ciudad{
     public Ciudad() {
     }
 
-    public Ciudad(Long id ,String nombre, Provincia provincia) {
+    public Ciudad(Long id, String nombre, Provincia provincia) {
         if(nombre==null) throw new UnprocessableEntityException();
         if(provincia==null) throw new UnprocessableEntityException();
         this.id = id;

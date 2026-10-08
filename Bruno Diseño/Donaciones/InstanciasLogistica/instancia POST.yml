@@ -1,0 +1,18 @@
+info:
+  name: instancia POST
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8080/instanciasLogistica
+  body:
+    type: json
+    data: '{"nombre": "logistica-2"}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

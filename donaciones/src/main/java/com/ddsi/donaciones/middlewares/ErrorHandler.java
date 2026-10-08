@@ -14,6 +14,20 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(BienNotFoundException.class)
+    @ApiResponse(responseCode = "400", description = "Bien perecedero no tiene una subcategoria que sea perecedera")
+    public ResponseEntity<ErrorResponse> handleBienNotFoundException(BienNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            400,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(BienPerecederoNoTieneSubcategoriaPerecederaException.class)
     @ApiResponse(responseCode = "400", description = "Bien perecedero no tiene una subcategoria que sea perecedera")
     public ResponseEntity<ErrorResponse> handleBienPerecederoNoTieneSubcategoriaPerecederaException(BienPerecederoNoTieneSubcategoriaPerecederaException e) {

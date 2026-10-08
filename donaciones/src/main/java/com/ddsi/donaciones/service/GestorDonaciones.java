@@ -12,6 +12,7 @@ import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
+import com.ddsi.donaciones.repository.CiudadRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import jakarta.transaction.Transactional;
@@ -225,9 +226,21 @@ public class GestorDonaciones {
 
         // TODO Mapper
         ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> new DonacionIndependienteLogisticaDTO(
-                d.getUUID(), d.pesoTotal(), d.volumenTotal(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(), d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion(),
-                d.getDonacion().getDireccionDeposito()
+                d.getUUID(),
+                d.pesoTotal(),
+                d.volumenTotal(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
+                new DireccionLogisticaDTO(
+                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCallePrincipal() + " " + d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getAltura(),
+                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getNombre(),
+                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getProvincia().getPais().getNombre()
+                ),
+                new DireccionLogisticaDTO(
+                    d.getDonacion().getDireccionDeposito().getCallePrincipal() + " " + d.getDonacion().getDireccionDeposito().getAltura(),
+                    d.getDonacion().getDireccionDeposito().getCiudad().getNombre(),
+                    d.getDonacion().getDireccionDeposito().getCiudad().getProvincia().getPais().getNombre()
+                )
         )).collect(Collectors.toCollection(ArrayList::new));
 
         // restClient
