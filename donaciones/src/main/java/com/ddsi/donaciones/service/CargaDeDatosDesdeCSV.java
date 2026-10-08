@@ -13,6 +13,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import jakarta.transaction.Transactional;
+import com.ddsi.donaciones.repository.DonanteRepository;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -24,18 +27,23 @@ import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
-import com.ddsi.donaciones.repository.DonanteJdbcRepository;
-
+//import com.ddsi.donaciones.repository.DonanteJdbcRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 @Service
 public class CargaDeDatosDesdeCSV implements CargaDeDatos {
 
-    private final DonanteJdbcRepository repository;
+    private final DonanteRepository  repository;
 
-    public CargaDeDatosDesdeCSV(DonanteJdbcRepository repository) {
+    @PersistenceContext
+    private EntityManager em;
+
+    public CargaDeDatosDesdeCSV(DonanteRepository  repository) {
         this.repository = repository;
     }
 
     @Override
+    @Transactional // todo o nada: si algo falla se revierte el archivo entero
     public ResultadoCarga cargarDonantes(String origen) {
         return procesar(origen, true);
     }
@@ -67,15 +75,41 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
             }
         }
 
-        Set<String> existentes = repository.emailsExistentes();
-        int actualizados = (int) porEmail.keySet().stream().filter(existentes::contains).count();
-        int nuevos = porEmail.size() - actualizados;
+        Map<String, Donante> existentes = repository.findAll().stream()
+                .collect(Collectors.toMap(Donante::getMail, d -> d));
 
-        if (persistir && !porEmail.isEmpty()) {
-            repository.guardarTodos(porEmail.values());
+        int nuevos = 0;
+        int actualizados = 0;
+        for (Donante d : porEmail.values()) {
+            Donante existente = existentes.get(d.getMail());
+            if (existente != null) {
+                actualizados++;
+                if (persistir) actualizar(existente, d);
+            } else {
+                nuevos++;
+                if (persistir) em.persist(d); // persist (no save): el id ya viene asignado y save haría merge
+            }
         }
 
         return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores);
+    }
+
+    // si ya existe el mail se actualizan sólo los datos que trae el CSV (documento, nombre y teléfono)
+    private void actualizar(Donante existente, Donante nuevo) {
+        existente.getDocumento().setTipoDocumento(nuevo.getDocumento().getTipoDocumento());
+        existente.getDocumento().setNumeroDocumento(nuevo.getDocumento().getNumeroDocumento());
+
+        if (existente instanceof PersonaHumana h && nuevo instanceof PersonaHumana n) {
+            h.setNombreYApellido(n.getNombreYApellido());
+        } else if (existente instanceof PersonaJuridica j && nuevo instanceof PersonaJuridica n) {
+            j.setRazonSocial(n.getRazonSocial());
+        }
+
+        for (Contacto c : nuevo.getMediosDeContacto()) {
+            if (!existente.getMediosDeContacto().contains(c)) {
+                existente.getMediosDeContacto().add(c);
+            }
+        }
     }
 
     private Donante construirDonante(Map<String, String> fila) {
@@ -92,17 +126,18 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
 
         Documento documento = new Documento(parsearTipoDocumento(tipoDocStr), nroDoc);
 
-        Donante donante = switch (tipoPersona) {
-            case "HUMANA" -> new PersonaHumana(mail, documento, nombre, 18, Genero.OTRO,
-                    null, null, new ArrayList<>());
+        // Los constructores de dominio exigen que el contacto de mail ya esté en la lista
+        Contacto cMail = new Contacto(mail, "mail");
+        List<Contacto> contactos = new ArrayList<>(List.of(cMail));
+        if (!telefono.isEmpty()) contactos.add(new Contacto(telefono, "telefono"));
+
+        return switch (tipoPersona) {
+            case "HUMANA" -> new PersonaHumana(mail, documento, nombre, null , Genero.OTRO,
+                    null, cMail, contactos);
             case "JURIDICA" -> new PersonaJuridica(mail, documento, nombre,
-                    null, null, null, new ArrayList<>());
+                    null, null, new ArrayList<>(), contactos);
             default -> throw new IllegalArgumentException("tipo de persona desconocido: '" + tipoPersona + "'");
         };
-
-        if (!telefono.isEmpty()) donante.agregarContacto(new Contacto(telefono, "telefono"));
-
-        return donante;
     }
 
     private TipoDocumento parsearTipoDocumento(String valor) {

@@ -19,7 +19,7 @@ public abstract class Donante {
     @Id
     protected UUID uuid;
 
-    @Column(unique = true, length = 30, nullable = false)
+    @Column(unique = true, length = 100, nullable = false)
     @NotBlank
     protected String mail;
 

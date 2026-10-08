@@ -21,7 +21,7 @@ public class PersonaHumana extends Donante{
     private String nombreYApellido;
 
     @Min(0)
-    private int edad;
+    private Integer edad;
 
     @Enumerated(EnumType.STRING)
     private Genero genero;
@@ -36,9 +36,8 @@ public class PersonaHumana extends Donante{
 
     public PersonaHumana() { super(); }
 
-    public PersonaHumana(String mail, Documento documento, String nombreYApellido, int edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
-        if(nombreYApellido==null || edad<=0 || genero==null || !mediosDeContacto.contains(medioPredeterminado)) throw new UnprocessableEntityException();
-        if(medioPredeterminado==null) {
+    public PersonaHumana(String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
+        if(nombreYApellido==null || (edad != null && edad <= 0) || genero==null || !mediosDeContacto.contains(medioPredeterminado)) throw new UnprocessableEntityException();        if(medioPredeterminado==null) {
             this.medioPredeterminado = new Contacto(mail, "mail");
         }
         super(mail, documento, mediosDeContacto);
@@ -49,12 +48,11 @@ public class PersonaHumana extends Donante{
         this.medioPredeterminado = medioPredeterminado;
     }
 
-
     public String getNombreYApellido() {
         return nombreYApellido;
     }
 
-    public int getEdad() {
+    public Integer getEdad() {
         return edad;
     }
 
@@ -80,12 +78,11 @@ public class PersonaHumana extends Donante{
         return mediosDeContactoCopia;
     }
 
-
     public void setNombreYApellido(String nombreYApellido) {
         this.nombreYApellido = nombreYApellido;
     }
 
-    public void setEdad(int edad) {
+    public void setEdad(Integer edad) {
         this.edad = edad;
     }
 

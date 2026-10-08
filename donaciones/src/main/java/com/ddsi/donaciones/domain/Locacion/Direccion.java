@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 @Embeddable
 public class Direccion {
 
-    @Column(length=25,  nullable = false)
+    @Column(length=25)
     @NotBlank
     private String callePrincipal;
 
@@ -24,7 +24,7 @@ public class Direccion {
     private String nroDepartamento;
 
     @ManyToOne
-    @JoinColumn(name = "ID_Ciudad", nullable = false)
+    @JoinColumn(name = "ID_Ciudad")
     private Ciudad ciudad;
 
     public Direccion() {

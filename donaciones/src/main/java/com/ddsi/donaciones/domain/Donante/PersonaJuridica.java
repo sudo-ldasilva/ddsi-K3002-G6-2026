@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 @DiscriminatorValue("Juridica")
 public class PersonaJuridica extends Donante {
 
-    @Column(length = 20)
+    @Column(length = 100)
     @NotBlank
     private String razonSocial;
 

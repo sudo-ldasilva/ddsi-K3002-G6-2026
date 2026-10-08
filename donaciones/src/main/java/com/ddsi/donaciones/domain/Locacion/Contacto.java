@@ -8,14 +8,14 @@ import java.util.Objects;
 
 //No puedo ponerle un embedded id directamente, entonces le pongo un id secuencial y la constraint unique
 @Entity
-@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"direccion", "tipoContacto"})})
+@Table // (uniqueConstraints = {@UniqueConstraint(columnNames = {"direccion", "tipoContacto"})})
 public class Contacto {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length=30, nullable = false)
+    @Column(length = 100, nullable = false)
     @NotBlank
     private String direccion;
 
