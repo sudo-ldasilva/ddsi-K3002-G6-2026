@@ -215,21 +215,16 @@ public class GestorDonaciones {
 
     @Scheduled(cron = "0 0 0 * * *")
     public void cambiarEstadoDonacionesVencidas() {
-        // TODO Ayuda SQL
-        donacionIndependienteRepository.findAll()
-            .stream()
-            .filter(d ->
-                d.getEstadoActual().getEstado() == EstadoDeDonacion.EN_DEPOSITO
-                && d.getSubcategoria().getCategoria().getEsPerecedero()
-                && ((BienDonadoPerecedero) d.getBienes().getFirst()).estaVencido()
-            )
-            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
+        ArrayList<DonacionIndependiente> donacionesVencidas = new ArrayList<>(donacionIndependienteRepository.findDonacionesIndependientesVencidadEnDeposito());
+        donacionesVencidas.forEach(d -> {
+            d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now()));
+            donacionIndependienteRepository.save(d);
+        });
     }
 
     @Scheduled(cron = "0 0 3 * * *")
     public void enviarDonacionesAsignadas(){
-        // TODO SQL Magic right here please
-        ArrayList<DonacionIndependiente> donacionesAsignadas = donacionIndependienteRepository.findAll().stream().filter(d -> d.getEstadoActual().getEstado().equals(EstadoDeDonacion.ASIGNACION_REALIZADA)).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<DonacionIndependiente> donacionesAsignadas = new ArrayList<>(donacionIndependienteRepository.findDonacionesAsignadas());
 
         if (donacionesAsignadas.isEmpty()) return;
 
@@ -249,7 +244,10 @@ public class GestorDonaciones {
 
         brokerLogistica.enviarSolicitudDeRutas(request);
 
-        donacionesAsignadas.forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now())));
+        donacionesAsignadas.forEach(d -> {
+            d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now()));
+            donacionIndependienteRepository.save(d);
+        });
     }
 
     //TODO descomentar cuando se levante logistica
