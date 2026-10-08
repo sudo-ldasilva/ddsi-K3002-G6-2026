@@ -9,7 +9,7 @@ import java.time.LocalDate;
 @DiscriminatorValue("Perecedero")
 public class BienDonadoPerecedero extends BienDonado {
 
-    @Column(nullable = false)
+    @Column
     private LocalDate fechaVencimiento;
 
 
