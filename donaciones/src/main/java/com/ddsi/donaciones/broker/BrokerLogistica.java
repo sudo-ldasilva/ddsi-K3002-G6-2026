@@ -1,133 +1,172 @@
 package com.ddsi.donaciones.broker;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
-import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Service;
 
 import com.ddsi.donaciones.dto.DonacionIndependienteLogisticaDTO;
+import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import com.ddsi.donaciones.errors.LogisticaNoDisponibleException;
+
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 
 @Service
-public class BrokerLogistica implements DisposableBean {
+public class BrokerLogistica {
 
-    private final List<Destino> destinos = new ArrayList<>();
+    private final RabbitTemplate rabbitTemplate;
+    private final InstanciasLogistica instancias;
+    private final RegistroInstanciasLogistica registro;
+    private final String exchange;
     private final int timeoutConfirmacionMs;
+    private final int timeoutProgresoMs;
+
     private final JacksonJsonMessageConverter converter = new JacksonJsonMessageConverter();
+    private final JsonMapper mapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
-    public BrokerLogistica(LogisticaBrokerProperties props) {
+    public BrokerLogistica(RabbitTemplate rabbitTemplate, InstanciasLogistica instancias, RegistroInstanciasLogistica registro, LogisticaBrokerProperties props) {
+        this.rabbitTemplate = rabbitTemplate;
+        this.instancias = instancias;
+        this.registro = registro;
+        this.exchange = props.getExchange();
         this.timeoutConfirmacionMs = props.getTimeoutConfirmacionMs();
+        this.timeoutProgresoMs = props.getTimeoutProgresoMs();
 
-        List<LogisticaBrokerProperties.Broker> configurados = props.getBrokers();
-        for (int i = 0; i < configurados.size(); i++) {
-            LogisticaBrokerProperties.Broker config = configurados.get(i);
-            if (config.getHost() == null || config.getHost().isBlank()) {
-                System.out.printf("[broker-logistica] El broker %n no tiene 'host' configurado, se ignora", i);
-                continue;
-            }
-            this.destinos.add(crearDestino(i, config, props));
-        }
-
-        if (this.destinos.isEmpty()) {
-            System.out.println("[broker-logistica] No hay servicios de logística configurados (servicios.logistica.brokers)");
-        } else {
-            System.out.println("[broker-logistica] Servicios de logística, en orden de prueba: " + this.destinos);
-        }
+        this.rabbitTemplate.setMandatory(true);
+        this.rabbitTemplate.setReplyTimeout(this.timeoutProgresoMs);
+        this.rabbitTemplate.setReturnsCallback(devuelto -> System.out.println(
+                "[broker-logistica] RabbitMQ devolvió un mensaje sin rutear: " + devuelto.getReplyText() + " (exchange='" + devuelto.getExchange() + "', routingKey='" + devuelto.getRoutingKey() + "')"));
     }
-
 
     public String enviarSolicitudDeRutas(List<DonacionIndependienteLogisticaDTO> donaciones) {
-        return publicar(donaciones);
-    }
-
-    private String publicar(Object payload) {
-        if (destinos.isEmpty()) {
-            throw new LogisticaNoDisponibleException("No hay servicios de logística configurados (servicios.logistica.brokers)");
-        }
-
         MessageProperties propiedades = new MessageProperties();
         propiedades.setMessageId(UUID.randomUUID().toString());
-        Message mensaje = converter.toMessage(payload, propiedades);
-
-        // En el try intenta enviar el mensaje y en el catch lanza la excepción si es del tipo interrupción.
-        // Ante cualquier problema, sea interrupción o no, se agrega a la lista de fallos con su motivo.
+        Message mensaje = converter.toMessage(donaciones, propiedades);
+        String idMensaje = propiedades.getMessageId();
 
         List<String> fallos = new ArrayList<>();
-        for (Destino destino : destinos) {
-            try {
-                enviarA(destino, mensaje);
-                System.out.println("[broker-logistica] Mensaje "+ propiedades.getMessageId() +" aceptado por "+ destino);
-                return destino.nombre();
-            } catch (Exception e) {
-                if (e instanceof InterruptedException) {
-                    Thread.currentThread().interrupt();
-                    throw new LogisticaNoDisponibleException("Se interrumpió el envío de logística", e);
-                }
-                String motivo = motivo(e);
-                System.out.println("[broker-logistica] "+ destino +" no disponible ("+ motivo +"), se prueba con el siguiente");
-                fallos.add(destino + " -> " + motivo);
+        for (String instancia : candidatasParaRutas()) {
+            if (!instancias.estaEncendida(instancia)) {
+                fallos.add(instancia + " -> apagada");
+                continue;
             }
+
+            try {
+                publicarConConfirmacion(instancia, idMensaje, mensaje);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new LogisticaNoDisponibleException("Se interrumpió el envío del pedido de rutas", e);
+            } catch (Exception e) {
+                String motivo = motivo(e);
+                System.out.println("[broker-logistica] " + instancia + " no pudo recibir el pedido (" + motivo + "), se prueba con la siguiente");
+                fallos.add(instancia + " -> " + motivo);
+                continue;
+            }
+
+            registro.registrar(instancia);
+            System.out.println("[broker-logistica] Pedido de rutas " + idMensaje + " aceptado por " + instancia);
+            return instancia;
         }
 
         throw new LogisticaNoDisponibleException(
-                "Ningún servicio de logística pudo recibir el mensaje. Intentos: " + String.join(" | ", fallos));
+                "Ninguna instancia de logística pudo recibir el pedido de rutas. Intentos: " + String.join(" | ", fallos));
     }
 
+    public List<NotificacionLogisticaDTO> obtenerProgreso() {
+        List<String> conRutas = registro.conRutas();
 
-    private void enviarA(Destino destino, Message mensaje)
-            throws InterruptedException, ExecutionException, TimeoutException {
-        CorrelationData correlacion = new CorrelationData(mensaje.getMessageProperties().getMessageId());
+        if (conRutas.isEmpty()) {
+            return List.of();
+        }
 
-        destino.template().send(destino.exchange(), destino.routingKey(), mensaje, correlacion);
+        List<NotificacionLogisticaDTO> notificaciones = new ArrayList<>();
+        List<String> fallos = new ArrayList<>();
+        boolean algunaRespondio = false;
 
-        CorrelationData.Confirm confirmacion =
-                correlacion.getFuture().get(timeoutConfirmacionMs, TimeUnit.MILLISECONDS);
+        for (String instancia : conRutas) {
+            if (!instancias.estaEncendida(instancia)) {
+                System.out.println("[broker-logistica] " + instancia + " tiene rutas pero está apagada, su progreso se pide cuando vuelva a estar encendida");
+                fallos.add(instancia + " -> apagada");
+                continue;
+            }
+
+            try {
+                notificaciones.addAll(pedirProgreso(instancia));
+                algunaRespondio = true;
+            } catch (LogisticaNoDisponibleException e) {
+                fallos.add(instancia + " -> " + e.getMessage());
+            }
+        }
+
+        if (!algunaRespondio) {
+            throw new LogisticaNoDisponibleException("Ninguna de las instancias que armaron las rutas pudo dar el progreso (no se le pide a otra porque no tendría esas rutas). Intentos: "+ String.join(" | ", fallos));
+        }
+
+        return notificaciones;
+    }
+
+    private List<NotificacionLogisticaDTO> pedirProgreso(String instancia) {
+        MessageProperties propiedades = new MessageProperties();
+        propiedades.setContentType(MessageProperties.CONTENT_TYPE_JSON);
+        propiedades.setMessageId(UUID.randomUUID().toString());
+        propiedades.setExpiration(String.valueOf(timeoutProgresoMs));
+        Message pedido = new Message("{}".getBytes(StandardCharsets.UTF_8), propiedades);
+
+        Message respuesta;
+        try {
+            respuesta = rabbitTemplate.sendAndReceive(exchange, NombresRabbit.routingKeyProgreso(instancia), pedido);
+        } catch (AmqpException e) {
+            throw new LogisticaNoDisponibleException("No se pudo pedir el progreso a " + instancia + ": " + motivo(e), e);
+        }
+
+        if (respuesta == null) {
+            throw new LogisticaNoDisponibleException(instancia + " no respondió el pedido de progreso en " + timeoutProgresoMs + " ms");
+        }
+
+        NotificacionLogisticaDTO[] recibidas;
+        try {
+            recibidas = mapper.readValue(respuesta.getBody(), NotificacionLogisticaDTO[].class);
+        } catch (RuntimeException e) {
+            throw new LogisticaNoDisponibleException("La respuesta de progreso de " + instancia + " no se pudo leer: " + e.getMessage(), e);
+        }
+
+        System.out.println("[broker-logistica] Progreso obtenido de " + instancia + ": " + recibidas.length + " notificaciones");
+        return List.of(recibidas);
+    }
+
+    private List<String> candidatasParaRutas() {
+        LinkedHashSet<String> candidatas = new LinkedHashSet<>();
+        registro.ultima().ifPresent(candidatas::add);
+        candidatas.addAll(instancias.todas());
+        return new ArrayList<>(candidatas);
+    }
+
+    private void publicarConConfirmacion(String instancia, String idMensaje, Message mensaje) throws Exception {
+        CorrelationData correlacion = new CorrelationData(idMensaje);
+        rabbitTemplate.send(exchange, NombresRabbit.routingKeyRutas(instancia), mensaje, correlacion);
+
+        CorrelationData.Confirm confirmacion = correlacion.getFuture().get(timeoutConfirmacionMs, TimeUnit.MILLISECONDS);
 
         if (!confirmacion.isAck()) {
-            throw new IllegalStateException("el broker rechazó el mensaje (nack): " + confirmacion.getReason());
+            throw new IllegalStateException("RabbitMQ rechazó el mensaje (nack): " + confirmacion.getReason());
         }
         if (correlacion.getReturned() != null) {
-            throw new IllegalStateException("el broker no pudo rutear el mensaje a ninguna cola ("+ correlacion.getReturned().getReplyText() +")");
+            throw new IllegalStateException("RabbitMQ no pudo rutear el mensaje a ninguna cola (" + correlacion.getReturned().getReplyText() + ")");
         }
-    }
-
-    private Destino crearDestino(int indice, LogisticaBrokerProperties.Broker config, LogisticaBrokerProperties props) {
-        String nombre = (config.getNombre() == null || config.getNombre().isBlank())
-                ? "logistica-" + (indice + 1)
-                : config.getNombre();
-        String exchange = config.getExchange() != null ? config.getExchange() : props.getExchange();
-        String routingKey = config.getRoutingKey() != null ? config.getRoutingKey() : props.getRoutingKey();
-
-        CachingConnectionFactory factory = new CachingConnectionFactory(config.getHost(), config.getPort());
-        factory.setUsername(config.getUsername());
-        factory.setPassword(config.getPassword());
-        factory.setVirtualHost(config.getVirtualHost());
-        factory.setConnectionTimeout(props.getTimeoutConexionMs());
-        factory.getRabbitConnectionFactory().setHandshakeTimeout(props.getTimeoutConexionMs());
-
-        factory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.CORRELATED);
-        factory.setPublisherReturns(true);
-
-        RabbitTemplate template = new RabbitTemplate(factory);
-        template.setMandatory(true);
-        template.setReturnsCallback(devuelto -> System.out.println(
-                "[broker-logistica] "+ nombre +" devolvió el mensaje sin rutear: "+ devuelto.getReplyText() +" (exchange='"+ devuelto.getExchange() +"', routingKey='"+ devuelto.getRoutingKey() +"')"));
-
-        return new Destino(nombre, config.getHost(), config.getPort(), exchange, routingKey, factory, template);
     }
 
     private static String motivo(Exception e) {
@@ -137,18 +176,5 @@ public class BrokerLogistica implements DisposableBean {
         }
         String detalle = causa.getMessage();
         return causa.getClass().getSimpleName() + (detalle != null ? ": " + detalle : "");
-    }
-
-    @Override
-    public void destroy() {
-        destinos.forEach(d -> d.factory().destroy());
-    }
-
-    private record Destino(String nombre, String host, int puerto, String exchange, String routingKey,
-                           CachingConnectionFactory factory, RabbitTemplate template) {
-        @Override
-        public String toString() {
-            return nombre + " (" + host + ":" + puerto + ")";
-        }
     }
 }

@@ -26,16 +26,14 @@ public class GestorRuta {
     private EntregaRepository entregaRepository;
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
-    private PublicadorNotificaciones publicadorNotificaciones;
 
-    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, PublicadorNotificaciones publicadorNotificaciones) {
+    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
         this.camionRepository = camionRepository;
         // this.direccionRepository = direccionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.entregaRepository = entregaRepository;
         this.notificacionesRepository = notificacionesRepository;
         this.rutaRepository = rutaRepository;
-        this.publicadorNotificaciones = publicadorNotificaciones;
     }
 
     public Entrega buscarEntrega(UUID uuid) throws EntregaNotFoundException {
@@ -214,7 +212,6 @@ public class GestorRuta {
         );
 
         notificacionesRepository.save(notificacion);
-        publicadorNotificaciones.publicar(notificacion);
     }
 
     public void registrarEntregaExitosa(Entrega entrega) {
@@ -236,7 +233,6 @@ public class GestorRuta {
         );
 
         notificacionesRepository.save(notificacion);
-        publicadorNotificaciones.publicar(notificacion);
     }
 
     public void registrarEntregaFallida(Entrega entrega, String justificacion) {
@@ -258,7 +254,6 @@ public class GestorRuta {
         );
 
         notificacionesRepository.save(notificacion);
-        publicadorNotificaciones.publicar(notificacion);
     }
 
     public ArrayList<Notificacion> leerNotificaciones() {
