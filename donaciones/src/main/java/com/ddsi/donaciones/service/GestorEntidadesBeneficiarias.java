@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -104,7 +105,7 @@ public class GestorEntidadesBeneficiarias {
     public CampaniaNecesidadDTO crearCampaniaNecesidadExtraordinaria(String telefono, CampaniaNecesidadDTO cndto) {
         EntidadBeneficiaria eb = this.getEntidad(telefono);
         CampaniaNecesidadExtraordinaria cn = new CampaniaNecesidadExtraordinaria(eb, cndto.getDescripcion(), null ,
-                cndto.getSituacionExcepcional(), cndto.getFechaInicio(), true);
+                cndto.getSituacionExcepcional(), LocalDate.now(), true);
         cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(subcategoriaRepository.
                 findByNombre(n.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), n.getCantidadNecesaria(), cn)).
                 collect(Collectors.toCollection(ArrayList::new)));

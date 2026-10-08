@@ -23,11 +23,12 @@ public interface CampaniaNecesidadRepository extends JpaRepository<CampaniaNeces
     List<CampaniaNecesidad> buscarCampaniasCompatibilidadSemantica(@Param("subcategoria")Subcategoria subcategoria, Pageable pageable);
 
     @Query("""
-    SELECT DISTINCT cn
+    SELECT cn
     FROM CampaniaNecesidad cn
     JOIN cn.entidadBeneficiaria eb
     JOIN cn.necesidades ni
     WHERE cn.activo = true AND ni.subcategoria = :subcategoria
+    GROUP BY cn, eb.cantidadDeDonacionesDelCuatrimestre
     ORDER BY eb.cantidadDeDonacionesDelCuatrimestre ASC
     """)
     List<CampaniaNecesidad> buscarCampaniasPrioridadSubatendidos(@Param("subcategoria") Subcategoria subcategoria, Pageable pageable);

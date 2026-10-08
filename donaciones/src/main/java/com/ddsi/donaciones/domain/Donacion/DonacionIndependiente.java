@@ -42,7 +42,7 @@ public class DonacionIndependiente {
     @Column(nullable = false)
     private LocalDate fechaCreacion;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Comprobante_Recepcion")
     private ComprobanteRecepcion comprobante;
 

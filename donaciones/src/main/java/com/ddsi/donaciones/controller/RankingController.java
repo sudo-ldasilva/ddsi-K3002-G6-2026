@@ -22,15 +22,15 @@ import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 public class RankingController {
 
     private final Mapper mapper;
+    private final Rankeador rankeador;
 
-    public RankingController(Mapper mapper) {
+    public RankingController(Mapper mapper, Rankeador rankeador) {
         this.mapper = mapper;
+        this.rankeador = rankeador;
     }
 
     @GetMapping("/{uuidDonacionIndependiente}")
     public ResponseEntity<List<RankingDTO>> getRanking(@PathVariable UUID uuidDonacionIndependiente) {
-        List<AlgoritmoSeleccion> algoritmos = new ArrayList<>();
-        algoritmos.add(new AlgoritmoPrioridadSubatendidos());
-        return ResponseEntity.status(200).body(new Rankeador(algoritmos).generarRankings(uuidDonacionIndependiente).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
+        return ResponseEntity.status(200).body(rankeador.generarRankings(uuidDonacionIndependiente).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new)));
     }
 }

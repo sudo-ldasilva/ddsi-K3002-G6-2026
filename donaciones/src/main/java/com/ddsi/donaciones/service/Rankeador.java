@@ -7,16 +7,16 @@ import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+@Service
 public class Rankeador {
     private final List<AlgoritmoSeleccion> algoritmos;
-
-    @Autowired
     private GestorDonaciones gestorDonaciones;
 
-    public Rankeador(List<AlgoritmoSeleccion> algoritmos) {
+    public Rankeador(List<AlgoritmoSeleccion> algoritmos, GestorDonaciones gestorDonaciones) {
         this.algoritmos = algoritmos;
+        this.gestorDonaciones = gestorDonaciones;
     }
 
     public List<Ranking> generarRankings(UUID uuidDonacionIndependiente) {

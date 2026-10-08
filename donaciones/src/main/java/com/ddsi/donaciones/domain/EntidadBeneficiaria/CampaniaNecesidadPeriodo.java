@@ -14,7 +14,7 @@ import java.util.List;
 public class CampaniaNecesidadPeriodo extends  CampaniaNecesidad {
 
     @ManyToOne
-    @JoinColumn(name = "ID_Campania_Necesidad_Recurrente", nullable = false)
+    @JoinColumn(name = "ID_Campania_Necesidad_Recurrente")
     private CampaniaNecesidadRecurrente campaniaRecurrente;
 
 
