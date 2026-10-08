@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.repository;
 
-import com.ddsi.donaciones.domain.Donacion.Donacion;
-import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import org.springframework.data.domain.Pageable;

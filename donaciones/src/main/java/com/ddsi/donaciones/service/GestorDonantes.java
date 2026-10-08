@@ -1,14 +1,11 @@
 package com.ddsi.donaciones.service;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
-import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
@@ -19,8 +16,6 @@ import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.DonanteRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
