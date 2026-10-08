@@ -8,26 +8,19 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
+import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 
 public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
 
     @Autowired
-    private GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
+    private CampaniaNecesidadRepository campaniaNecesidadRepository;
 
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {
-        ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>();
-        ArrayList<EntidadBeneficiaria> entidades = gestorEntidadesBeneficiarias.getEntidadesBeneficiarias().stream().filter(e -> e.necesitaEstaSubcategoria(donacion.getSubcategoria())).collect(Collectors.toCollection(ArrayList::new));
-        entidades.sort(Comparator.comparing(EntidadBeneficiaria::getCantidadDeDonacionesDelCuatrimestre));
-
-        for (int i =0; campaniasElegidas.size() < 10 && i < entidades.size();i++) {
-            campaniasElegidas.addAll(entidades.get(i).getNecesidadesPorSubcategoria(donacion.getSubcategoria()));
-        }
-
-        campaniasElegidas = campaniasElegidas.stream()
-                                             .limit(10)
-                                             .collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>(campaniaNecesidadRepository.buscarCampaniasPrioridadSubatendidos(donacion,
+                PageRequest.of(0, 10))); //Obtengo las primeras 10 campanias de la query
 
         return new Ranking("Prioridad Subatendidos", campaniasElegidas);
     }

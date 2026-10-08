@@ -21,5 +21,13 @@ public interface CampaniaNecesidadRepository extends JpaRepository<CampaniaNeces
     """)
     List<CampaniaNecesidad> buscarCampaniasCompatibilidadSemantica(@Param("donacion") DonacionIndependiente donacionIndependiente, Pageable pageable);
 
-
+    @Query("""
+    SELECT DISTINCT cn
+    FROM CampaniaNecesidad cn
+    JOIN cn.entidadBeneficiaria eb
+    JOIN cn.necesidades ni
+    WHERE cn.activo = true AND ni.subcategoria = :donacionIndependiente.subcategoria
+    ORDER BY eb.cantidadDeDonacionesDelCuatrimestre ASC
+    """)
+    List<CampaniaNecesidad> buscarCampaniasPrioridadSubatendidos(@Param("donacion") DonacionIndependiente donacionIndependiente, Pageable pageable);
 }
