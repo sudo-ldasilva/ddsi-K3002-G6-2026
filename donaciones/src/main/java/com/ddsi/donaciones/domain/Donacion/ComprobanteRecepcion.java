@@ -21,7 +21,12 @@ public class ComprobanteRecepcion {
     @Column(nullable = false, length = 15)
     private String camion;
 
-    @Transient
+    @ElementCollection
+    @CollectionTable(
+            name = "foto_comprobante",
+            joinColumns = @JoinColumn(name = "comprobante_id")
+    )
+    @Column(name = "url")
     private List<String> fotos = new ArrayList<>();
 
 
