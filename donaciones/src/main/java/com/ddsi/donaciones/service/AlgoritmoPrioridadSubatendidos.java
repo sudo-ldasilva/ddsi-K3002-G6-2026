@@ -19,7 +19,7 @@ public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
 
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {
-        ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>(campaniaNecesidadRepository.buscarCampaniasPrioridadSubatendidos(donacion,
+        ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>(campaniaNecesidadRepository.buscarCampaniasPrioridadSubatendidos(donacion.getSubcategoria(),
                 PageRequest.of(0, 10))); //Obtengo las primeras 10 campanias de la query
 
         return new Ranking("Prioridad Subatendidos", campaniasElegidas);

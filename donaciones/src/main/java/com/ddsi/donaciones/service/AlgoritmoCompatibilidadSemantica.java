@@ -22,7 +22,7 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoSeleccion {
 
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {
-        ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>(campaniaNecesidadRepository.buscarCampaniasCompatibilidadSemantica(donacion,
+        ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>(campaniaNecesidadRepository.buscarCampaniasCompatibilidadSemantica(donacion.getSubcategoria(),
                 PageRequest.of(0, 10))); //Indico que solo agarro los primeros 10
         return new Ranking("Compatibilidad Semántica", campaniasElegidas);
     }

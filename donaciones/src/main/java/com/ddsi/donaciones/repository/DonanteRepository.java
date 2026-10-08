@@ -26,7 +26,7 @@ public interface DonanteRepository extends JpaRepository<Donante, UUID> {
     FROM Donacion d
     RIGHT JOIN d.donante dona
     GROUP BY dona
-    HAVING MAX(d.fechaDonacion) IS NULL OR MAX(d.fechaDonacion) < :fechaLimite
+    HAVING MAX(d.fecha) IS NULL OR MAX(d.fecha) < :fechaLimite
     """)
     List<Donante> buscarDonantesQueNoDonanDesde(@Param("fechaLimite") LocalDate fechaLimite);
 }
