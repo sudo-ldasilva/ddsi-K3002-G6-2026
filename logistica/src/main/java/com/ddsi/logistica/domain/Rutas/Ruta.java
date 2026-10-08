@@ -26,6 +26,13 @@ public class Ruta {
     @ManyToOne
     private Camion camion;
 
+    // TODO
+    // Implementar
+    // - tiempoInicio
+    // - tiempoFin
+    // - kilometros
+    // - minutosDuracion
+
     public Ruta() { }
 
     public Ruta(List<Parada> paradas, Camion camion) {
