@@ -7,16 +7,19 @@ import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
+import com.ddsi.donaciones.repository.RankingRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class Rankeador {
     private final List<AlgoritmoSeleccion> algoritmos;
     private final GestorDonaciones gestorDonaciones;
+    private final RankingRepository rankingRepository;
 
-    public Rankeador(List<AlgoritmoSeleccion> algoritmos, GestorDonaciones gestorDonaciones) {
+    public Rankeador(List<AlgoritmoSeleccion> algoritmos, GestorDonaciones gestorDonaciones, RankingRepository rankingRepository) {
         this.algoritmos = algoritmos;
         this.gestorDonaciones = gestorDonaciones;
+        this.rankingRepository = rankingRepository;
     }
 
     public List<Ranking> generarRankings(UUID uuidDonacionIndependiente) {
@@ -39,6 +42,7 @@ public class Rankeador {
         if(!campaniasCompartidas.isEmpty()) {
             String algoritmo = "final";
             Ranking ranking = new Ranking(algoritmo, campaniasCompartidas);
+            rankingRepository.save(ranking);
             ArrayList<Ranking> rankingCompartido = new ArrayList<>();
             rankingCompartido.add(ranking);
             return rankingCompartido;

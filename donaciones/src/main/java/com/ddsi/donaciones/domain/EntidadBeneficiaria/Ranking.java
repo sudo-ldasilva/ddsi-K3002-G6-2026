@@ -4,6 +4,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,6 +23,9 @@ public class Ranking {
     @ManyToMany
     private List<CampaniaNecesidad> campanias = new ArrayList<>();
 
+    @Column(nullable=false)
+    private LocalDate fecha;
+
 
     public Ranking() {
     }
@@ -30,6 +34,7 @@ public class Ranking {
         if (algoritmo==null || campanias==null) throw new UnprocessableEntityException();
         this.algoritmo = algoritmo;
         this.campanias = campanias;
+        this.fecha = LocalDate.now();
     }
 
 
@@ -41,6 +46,9 @@ public class Ranking {
 
     public List<CampaniaNecesidad> getCampanias() {return campanias;}
 
+    public LocalDate getFecha() {
+        return fecha;
+    }
 
     public void setId(Long id) {
         this.id = id;
@@ -54,4 +62,7 @@ public class Ranking {
         this.campanias = campanias;
     }
 
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
 }

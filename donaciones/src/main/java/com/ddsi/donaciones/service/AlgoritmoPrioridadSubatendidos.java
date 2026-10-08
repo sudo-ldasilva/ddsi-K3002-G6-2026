@@ -6,6 +6,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
+import com.ddsi.donaciones.repository.RankingRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
@@ -13,9 +14,11 @@ import org.springframework.stereotype.Component;
 public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
 
     private final CampaniaNecesidadRepository campaniaNecesidadRepository;
+    private final RankingRepository rankingRepository;
 
-    public AlgoritmoPrioridadSubatendidos(CampaniaNecesidadRepository campaniaNecesidadRepository) {
+    public AlgoritmoPrioridadSubatendidos(CampaniaNecesidadRepository campaniaNecesidadRepository, RankingRepository rankingRepository) {
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
+        this.rankingRepository = rankingRepository;
     }
 
     @Override
@@ -23,6 +26,7 @@ public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
         ArrayList<CampaniaNecesidad> campaniasElegidas = new ArrayList<>(campaniaNecesidadRepository.buscarCampaniasPrioridadSubatendidos(donacion.getSubcategoria(),
                 PageRequest.of(0, 10))); //Obtengo las primeras 10 campanias de la query
 
-        return new Ranking("Prioridad Subatendidos", campaniasElegidas);
+        Ranking ranking = new Ranking("Prioridad Subatendidos", campaniasElegidas);
+        return rankingRepository.save(ranking);
     }
 }
