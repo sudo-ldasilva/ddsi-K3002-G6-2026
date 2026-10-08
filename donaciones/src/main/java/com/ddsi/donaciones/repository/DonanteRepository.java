@@ -4,7 +4,11 @@ import com.ddsi.donaciones.domain.Donante.Donante;
 
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +20,13 @@ public interface DonanteRepository extends JpaRepository<Donante, UUID> {
     void deleteByMail(String mail);
 
     boolean existsByMail(String mail);
+
+    @Query("""
+    SELECT dona
+    FROM Donacion d
+    RIGHT JOIN d.donante dona
+    GROUP BY dona
+    HAVING MAX(d.fechaDonacion) IS NULL OR MAX(d.fechaDonacion) < :fechaLimite
+    """)
+    List<Donante> buscarDonantesQueNoDonanDesde(@Param("fechaLimite") LocalDate fechaLimite);
 }

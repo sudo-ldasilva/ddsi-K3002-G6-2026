@@ -28,12 +28,10 @@ import org.springframework.stereotype.Service;
 public class GestorDonantes {
     private final DonanteRepository donanteRepository;
     private final Mapper mapper;
-    private final GestorDonaciones gestorDonaciones;
-    private NotificacionDispatcherService notificacionDispatcherService;
+    private final NotificacionDispatcherService notificacionDispatcherService;
 
-    public GestorDonantes(Mapper mapper, @Lazy GestorDonaciones gestorDonaciones, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService) {
+    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService) {
         this.mapper = mapper;
-        this.gestorDonaciones = gestorDonaciones;
         this.donanteRepository = donanteRepository;
         this.notificacionDispatcherService = notificacionDispatcherService;
     }
@@ -145,15 +143,9 @@ public class GestorDonantes {
     //SCHEDULER
     @Scheduled(cron = "0 0 8 * * *")
     public void notificarDonantesInactivos() {
-        // TODO SQL hacé tu magia acá
-        donanteRepository.findAll().stream().filter(d -> gestorDonaciones.getDonacionesByDonante(d)
-                        .stream()
-                        .max(Comparator.comparing(Donacion::getFecha))
-                        .map(donacion -> ChronoUnit.DAYS.between(donacion.getFecha(), LocalDate.now()) >= 20)
-                        .orElse(false) // si no tiene donaciones
-                )
-                .forEach( d -> {
-                    notificacionDispatcherService.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)");
-                });
+        donanteRepository.buscarDonantesQueNoDonanDesde(LocalDate.now().minusDays(20))
+                .forEach( d ->
+                    notificacionDispatcherService.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)")
+                );
     }
 }

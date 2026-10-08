@@ -53,7 +53,7 @@ public class GestorCampaniasNecesidad {
         CampaniaNecesidad campania = this.getCampaniaNecesidad(campaniaUUID);
         EntidadBeneficiaria entidadBeneficiaria = campania.getEntidadBeneficiaria();
 
-        NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getNombre().equals(donacionIndependiente.getSubcategoria().getNombre())).findFirst().orElse(null);
+        NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getId().equals(donacionIndependiente.getSubcategoria().getId())).findFirst().orElse(null);
         if (necesidadAsignada == null){
             throw new NecesidadNotFoundException();
         }
