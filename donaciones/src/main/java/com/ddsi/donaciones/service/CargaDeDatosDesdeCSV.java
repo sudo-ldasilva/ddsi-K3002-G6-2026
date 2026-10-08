@@ -105,11 +105,20 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
             j.setRazonSocial(n.getRazonSocial());
         }
 
-        for (Contacto c : nuevo.getMediosDeContacto()) {
-            if (!existente.getMediosDeContacto().contains(c)) {
-                existente.getMediosDeContacto().add(c);
-            }
+        List<Contacto> telefonosNuevos = nuevo.getMediosDeContacto().stream()
+                .filter(c -> c.getTipoContacto().equalsIgnoreCase("telefono"))
+                .toList();
+
+        if (!telefonosNuevos.isEmpty()) { // si el CSV no trae teléfono, se conserva el que ya tenía
+            existente.getMediosDeContacto().stream()
+                    .filter(c -> c.getTipoContacto().equalsIgnoreCase("telefono"))
+                    .filter(c -> !telefonosNuevos.contains(c))
+                    .filter(c -> !(existente instanceof PersonaHumana h && c.equals(h.getMedioPredeterminado())))
+                    .toList()
+                    .forEach(existente::eliminarContacto);
         }
+
+        nuevo.getMediosDeContacto().forEach(existente::agregarContacto);
     }
 
     private Donante construirDonante(Map<String, String> fila) {

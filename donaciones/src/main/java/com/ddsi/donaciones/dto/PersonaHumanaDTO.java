@@ -27,7 +27,7 @@ public class PersonaHumanaDTO extends DonanteDTO{
         return nombreYApellido;
     }
 
-    public int getEdad() {
+    public Integer getEdad() {
         return edad;
     }
 
