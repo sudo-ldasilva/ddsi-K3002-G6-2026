@@ -4,9 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.ddsi.logistica.config.RabbitMQConfig;
@@ -19,19 +18,19 @@ import com.ddsi.logistica.service.GestorRuta;
 @Component
 public class RutasListener {
 
-    private static final Logger log = LoggerFactory.getLogger(RutasListener.class);
-
     private final GestorRuta gestorRuta;
     private final Mapper mapper;
+    private final String instanciaId;
 
-    public RutasListener(GestorRuta gestorRuta, Mapper mapper) {
+    public RutasListener(GestorRuta gestorRuta, Mapper mapper, @Value("${logistica.instancia.id}") String instanciaId) {
         this.gestorRuta = gestorRuta;
         this.mapper = mapper;
+        this.instanciaId = instanciaId;
     }
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE)
+    @RabbitListener(queues = RabbitMQConfig.COLA_RUTAS)
     public void solicitarRutas(List<DonacionIndependienteDTO> donacionesDTO) {
-        log.info("[rutas] Pedido de rutas recibido por RabbitMQ con {} donaciones", donacionesDTO.size());
+        System.out.println("[rutas] "+ instanciaId +": pedido de rutas recibido del broker con "+ donacionesDTO.size() +" donaciones");
 
         ArrayList<DonacionIndependiente> donaciones = donacionesDTO.stream()
                 .map(d -> mapper.toEntity(d))

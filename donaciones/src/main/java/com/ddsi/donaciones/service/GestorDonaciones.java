@@ -57,12 +57,12 @@ public class GestorDonaciones {
     public DonacionDTO donar(DonacionDTO dto) {
         ArrayList<BienDonado> bienes = new ArrayList<>();
 
-        for(BienDonadoDTO bienDonadodto : dto.getBienes()){
+        for (BienDonadoDTO bienDonadodto : dto.getBienes()) {
             Bien bien = bienRepository.findById(bienDonadodto.getBien()).orElseThrow(BienNotFoundException::new);
             Categoria cat = bien.getSubcategoria().getCategoria();
-            if(cat.getEsPerecedero()){
+            if (cat.getEsPerecedero()) {
                 bienes.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, bienDonadodto.getFechaVencimiento()));
-            } else if(cat.getEsUsable()) {
+            } else if (cat.getEsUsable()) {
                 bienes.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, bienDonadodto.getEsUsado()));
             } else {
                 bienes.add(new BienDonado(bienDonadodto.getCantidad(), bien));
@@ -86,18 +86,18 @@ public class GestorDonaciones {
         return donacionRepository.findByDonante(donante);
     }
 
-    public DonacionDTO actualizarDonacion(UUID uuid ,DonacionDTO dto) {
+    public DonacionDTO actualizarDonacion(UUID uuid, DonacionDTO dto) {
         Donacion donacion = this.getDonacionByUUID(uuid);
 
-        if(donacion.getFueSegmentada()) throw new DonacionYaSegmentadaException();
+        if (donacion.getFueSegmentada()) throw new DonacionYaSegmentadaException();
 
         ArrayList<BienDonado> bienesListitos = new ArrayList<>();
-        for(BienDonadoDTO bienDonadodto : dto.getBienes()){
+        for (BienDonadoDTO bienDonadodto : dto.getBienes()) {
             Bien bien = bienRepository.findById(bienDonadodto.getBien()).orElseThrow(BienNotFoundException::new);
             Categoria cat = bien.getSubcategoria().getCategoria();
-            if(cat.getEsPerecedero()){
+            if (cat.getEsPerecedero()) {
                 bienesListitos.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, bienDonadodto.getFechaVencimiento()));
-            } else if(cat.getEsUsable()) {
+            } else if (cat.getEsUsable()) {
                 bienesListitos.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, bienDonadodto.getEsUsado()));
             } else {
                 bienesListitos.add(new BienDonado(bienDonadodto.getCantidad(), bien));
@@ -114,7 +114,7 @@ public class GestorDonaciones {
 
     public DonacionDTO eliminarDonacionByUUID(UUID uuid) {
         DonacionDTO d = mapper.toDTO(donacionRepository.findById(uuid).orElse(null));
-        if(d.yaFueSegmentada()) throw new DonacionYaSegmentadaException();
+        if (d.yaFueSegmentada()) throw new DonacionYaSegmentadaException();
         donacionRepository.deleteById(uuid);
         return d;
     }
@@ -146,7 +146,7 @@ public class GestorDonaciones {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid ,ComprobanteRecepcion comprobanteRecepcion) {
+    public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid, ComprobanteRecepcion comprobanteRecepcion) {
         DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
         donacion.setComprobante(comprobanteRecepcion);
         return mapper.toDTO(donacion);
@@ -173,24 +173,24 @@ public class GestorDonaciones {
 
         for (BienDonado bien : donacion.getBienes()) {//para vencidos
             if (bien instanceof BienDonadoPerecedero bienPerecedero && bienPerecedero.estaVencido()) {
-                    continue;
+                continue;
             }
 
             Subcategoria sc = bien.getBien().getSubcategoria();
 
             DonacionIndependiente donacionInd =
-                donacionesInd
-                .stream()
-                .filter(
-                        d -> d.getSubcategoria().equals(sc)
-                        && (
-                            !sc.getCategoria().getEsPerecedero()
-                            || !d.getSubcategoria().getCategoria().getEsPerecedero()
-                            || ((BienDonadoPerecedero) d.getBienes().getFirst()).getFechaVencimiento().equals(((BienDonadoPerecedero) bien).getFechaVencimiento())
-                        )
-                )
-                .findFirst()
-                .orElse(null); // Devuelve el objeto si lo encuentra, o null si no
+                    donacionesInd
+                            .stream()
+                            .filter(
+                                    d -> d.getSubcategoria().equals(sc)
+                                            && (
+                                            !sc.getCategoria().getEsPerecedero()
+                                                    || !d.getSubcategoria().getCategoria().getEsPerecedero()
+                                                    || ((BienDonadoPerecedero) d.getBienes().getFirst()).getFechaVencimiento().equals(((BienDonadoPerecedero) bien).getFechaVencimiento())
+                                    )
+                            )
+                            .findFirst()
+                            .orElse(null); // Devuelve el objeto si lo encuentra, o null si no
 
             if (donacionInd == null) {
                 donacionInd = new DonacionIndependiente(sc, null, donacion);
@@ -206,11 +206,11 @@ public class GestorDonaciones {
     }
 
     //SCHEDULERS
-    @Scheduled(cron="0 0 0 * * *")
+    @Scheduled(cron = "0 0 0 * * *")
     public List<DonacionIndependienteDTO> segmentarDonaciones() {
         ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
         // TODO SQL Magic needed here please
-        donacionRepository.findAll().stream().filter(d->!d.getFueSegmentada()).forEach(d -> {
+        donacionRepository.findAll().stream().filter(d -> !d.getFueSegmentada()).forEach(d -> {
             List<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
             donacionesCreadas.addAll(dis);
         });
@@ -222,17 +222,17 @@ public class GestorDonaciones {
     public void cambiarEstadoDonacionesVencidas() {
         // TODO Ayuda SQL
         donacionIndependienteRepository.findAll()
-            .stream()
-            .filter(d ->
-                d.getEstadoActual().getEstado() == EstadoDeDonacion.EN_DEPOSITO
-                && d.getSubcategoria().getCategoria().getEsPerecedero()
-                && ((BienDonadoPerecedero) d.getBienes().getFirst()).estaVencido()
-            )
-            .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
+                .stream()
+                .filter(d ->
+                        d.getEstadoActual().getEstado() == EstadoDeDonacion.EN_DEPOSITO
+                                && d.getSubcategoria().getCategoria().getEsPerecedero()
+                                && ((BienDonadoPerecedero) d.getBienes().getFirst()).estaVencido()
+                )
+                .forEach(d -> d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now())));
     }
 
     @Scheduled(cron = "0 0 3 * * *")
-    public void enviarDonacionesAsignadas(){
+    public void enviarDonacionesAsignadas() {
         // TODO SQL Magic right here please
         ArrayList<DonacionIndependiente> donacionesAsignadas = donacionIndependienteRepository.findAll().stream().filter(d -> d.getEstadoActual().getEstado().equals(EstadoDeDonacion.ASIGNACION_REALIZADA)).collect(Collectors.toCollection(ArrayList::new));
 
@@ -259,14 +259,33 @@ public class GestorDonaciones {
 
     //TODO descomentar cuando se levante logistica
     //@Scheduled(cron = "0 */1 * * * *")
-    public void recibirNotificaciones(){
+    public void recibirNotificaciones() {
         ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
                 .get()
                 .uri(this.notificacionesDireccionBase + "/notificaciones")
                 .retrieve()
-                .body(new ParameterizedTypeReference<>(){});
+                .body(new ParameterizedTypeReference<>() {
+                });
 
-        if(notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
+        if (notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
     }
 
+    @Scheduled(cron = "0 */1 * * * *")
+    public void recibirProgresoLogistica() {
+        List<NotificacionLogisticaDTO> notificaciones;
+        try {
+            notificaciones = brokerLogistica.obtenerProgreso();
+        } catch (LogisticaNoDisponibleException e) {
+            System.out.println("[progreso-logistica] No se pudo obtener el progreso: " + e.getMessage());
+            return;
+        }
+
+        for (NotificacionLogisticaDTO notificacion : notificaciones) {
+            try {
+                this.procesarNotificacion(notificacion);
+            } catch (Exception e) {
+                System.out.println("[progreso-logistica] No se pudo procesar la notificación " + notificacion.getTipoNotificacion() + ": " + e.getMessage());
+            }
+        }
+    }
 }
