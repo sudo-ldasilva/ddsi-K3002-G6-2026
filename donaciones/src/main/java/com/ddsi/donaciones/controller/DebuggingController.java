@@ -23,9 +23,10 @@ public class DebuggingController {
     }
 
     @PostMapping("/donaciones/segmentar")
-    public ResponseEntity<List<DonacionIndependienteDTO>> segmentate() {
+    public ResponseEntity<Void> segmentate() {
         try {
-            return ResponseEntity.status(200).body(gestorDonaciones.segmentarDonaciones());
+            gestorDonaciones.segmentarDonaciones();
+            return ResponseEntity.noContent().build();
         } catch (Exception _) {
             return ResponseEntity.badRequest().build();
         }

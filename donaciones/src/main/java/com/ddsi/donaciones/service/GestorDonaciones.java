@@ -14,6 +14,7 @@ import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -149,17 +150,16 @@ public class GestorDonaciones {
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid ,ComprobanteRecepcion comprobanteRecepcion) {
         DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
         donacion.setComprobante(comprobanteRecepcion);
-        return mapper.toDTO(donacion);
+        return mapper.toDTO(donacionIndependienteRepository.save(donacion));
     }
 
     public DonacionIndependienteDTO cambiarEstado(UUID uuid, EstadoDeDonacion estado) {
         DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
         donacion.cambiarEstado(new EstadoDonacion(estado, LocalDateTime.now()));
-        return mapper.toDTO(donacion);
+        return mapper.toDTO(donacionIndependienteRepository.save(donacion));
     }
 
     //OTROS
-
     public boolean puedeReasignarse(String justificacion) {
         return !justificacion.contentEquals("vencida");
     }
@@ -168,7 +168,8 @@ public class GestorDonaciones {
         strategies.get(notificacion.getTipoNotificacion()).procesarNotificacionLogistica(notificacion);
     }
 
-    public List<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) {
+    @Transactional
+    public void generarDonacionesIndependientes(Donacion donacion) {
         ArrayList<DonacionIndependiente> donacionesInd = new ArrayList<>();
 
         for (BienDonado bien : donacion.getBienes()) {//para vencidos
@@ -182,7 +183,7 @@ public class GestorDonaciones {
                 donacionesInd
                 .stream()
                 .filter(
-                        d -> d.getSubcategoria().equals(sc)
+                        d -> d.getSubcategoria().getId().equals(sc.getId())
                         && (
                             !sc.getCategoria().getEsPerecedero()
                             || !d.getSubcategoria().getCategoria().getEsPerecedero()
@@ -201,21 +202,15 @@ public class GestorDonaciones {
         }
 
         donacion.marcarSegmentada();
+        donacionRepository.save(donacion);
 
-        return donacionesInd;
+        donacionesInd.forEach(donacionIndependienteRepository::save);
     }
 
     //SCHEDULERS
     @Scheduled(cron="0 0 0 * * *")
-    public List<DonacionIndependienteDTO> segmentarDonaciones() {
-        ArrayList<DonacionIndependiente> donacionesCreadas = new ArrayList<>();
-        // TODO SQL Magic needed here please
-        donacionRepository.findAll().stream().filter(d->!d.getFueSegmentada()).forEach(d -> {
-            List<DonacionIndependiente> dis = this.generarDonacionesIndependientes(d);
-            donacionesCreadas.addAll(dis);
-        });
-        donacionesCreadas.forEach(donacionIndependienteRepository::save);
-        return donacionesCreadas.stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    public void segmentarDonaciones() {
+        donacionRepository.findByFueSegmentada(false).forEach(this::generarDonacionesIndependientes);
     }
 
     @Scheduled(cron = "0 0 0 * * *")

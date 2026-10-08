@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import jakarta.transaction.Transactional;
 import com.ddsi.donaciones.repository.DonanteRepository;
 import java.util.stream.Collectors;
@@ -27,7 +26,6 @@ import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
-//import com.ddsi.donaciones.repository.DonanteJdbcRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 @Service

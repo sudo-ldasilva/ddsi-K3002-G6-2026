@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @DiscriminatorValue("1")
 public class EstadoEntregaFallida extends EstadoDonacion {
 
-    @Column(length = 50, nullable = false)
+    @Column(length = 50)
     @NotBlank
     private String justificacion;
 

@@ -34,7 +34,7 @@ public class DonacionIndependiente {
     @JoinColumn(name = "ID_Donacion_Independiente")
     private List<BienDonado> bienes = new ArrayList<>();
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "ID_Donacion_Independiente")
     @OrderBy("fechaInicio ASC")
     private List<EstadoDonacion> historialEstados = new ArrayList<>();
