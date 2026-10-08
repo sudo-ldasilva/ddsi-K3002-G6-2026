@@ -13,12 +13,12 @@ public class DonacionDTO {
     private final boolean fueSegmentada;
     private final LocalDate fecha;
 
-    public DonacionDTO(UUID uuid ,DireccionDTO direccionDeposito, String donante, String descripcion, List<BienDonadoDTO> bienesDonados, LocalDate fecha){
+    public DonacionDTO(UUID uuid ,DireccionDTO direccionDeposito, String donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha){
         this.uuid = uuid;
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;
         this.descripcion = descripcion;
-        this.bienes = bienesDonados;
+        this.bienes = bienes;
         this.fueSegmentada = false;
         this.fecha = fecha;
     }

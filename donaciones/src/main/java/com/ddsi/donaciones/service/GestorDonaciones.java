@@ -109,7 +109,7 @@ public class GestorDonaciones {
         donacion.setDireccionDeposito(mapper.toEntity(dto.getDireccionDeposito()));
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
-        return dto;
+        return mapper.toDTO(donacionRepository.save(donacion));
     }
 
     public DonacionDTO eliminarDonacionByUUID(UUID uuid) {

@@ -18,15 +18,14 @@ http:
           "nroDepartamento": "string",
           "ciudad_id": 1
         },
-        "donante": "mail@empresa.com",
+        "donante": "mail@mail.com",
         "descripcion": "string",
         "bienes": [
           {
             "cantidad": 10,
             "bien": 1
           }
-        ],
-        "fecha": "2026-08-08T20:40:35.112Z"
+        ]
       }
   auth: inherit
 

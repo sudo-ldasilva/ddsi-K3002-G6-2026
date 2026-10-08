@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/donaciones/81145656-7e85-4b38-8e3f-ecf499a1d82c
+  url: http://localhost:8080/donaciones/c88195df-a67a-4bde-814c-b581ff50f691
   body:
     type: json
     data: |-
@@ -18,21 +18,14 @@ http:
           "nroDepartamento": "string",
           "ciudad_id": 1
         },
-        "donante": "mail@empresa.com",
-        "descripcion": "string",
+        "donante": "mail@mail.com",
+        "descripcion": "string2",
         "bienes": [
           {
-            "cantidad": 2,
-            "bien": {
-              "descripcion": "string",
-              "foto": "string",
-              "subcategoria": "subcat1",
-              "peso": 1,
-              "volumen": 3
-            }
+            "cantidad": 3,
+            "bien": 1
           }
-        ],
-        "fecha": "2026-08-08T20:40:35.112Z"
+        ]
       }
   auth: inherit
 
