@@ -139,7 +139,10 @@ public class GestorEntidadesBeneficiarias {
     }
 
     private void crearCampaniasDelPeriodoDeEntidadBeneficiaria(EntidadBeneficiaria entidad) {
-        entidad.getCampaniasRecurrentes().forEach(CampaniaNecesidadRecurrente::crearSiguientePeriodoSiEsNecesario);
+        entidad.getCampaniasRecurrentes().forEach(cnr -> {
+            cnr.crearSiguientePeriodoSiEsNecesario();
+            campaniaNecesidadRecurrenteRepository.save(cnr);
+        });
     }
 
     @Scheduled(cron = "0 0 0 * * *")
@@ -151,6 +154,9 @@ public class GestorEntidadesBeneficiarias {
     @Scheduled(cron = "0 0 0 1 1,5,9 *")
     public void reiniciarContadoresDeDonaciones(){
         ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<>(entidadBeneficiariaRepository.findAll());
-        entidadesBeneficiarias.forEach(e-> e.setCantidadDeDonacionesDelCuatrimestre(0));
+        entidadesBeneficiarias.forEach(e-> {
+            e.setCantidadDeDonacionesDelCuatrimestre(0);
+            entidadBeneficiariaRepository.save(e);
+        });
     }
 }

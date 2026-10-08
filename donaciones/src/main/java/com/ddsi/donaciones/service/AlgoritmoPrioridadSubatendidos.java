@@ -6,15 +6,17 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.Ranking;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AlgoritmoPrioridadSubatendidos implements AlgoritmoSeleccion {
 
-    @Autowired
-    private CampaniaNecesidadRepository campaniaNecesidadRepository;
+    private final CampaniaNecesidadRepository campaniaNecesidadRepository;
+
+    public AlgoritmoPrioridadSubatendidos(CampaniaNecesidadRepository campaniaNecesidadRepository) {
+        this.campaniaNecesidadRepository = campaniaNecesidadRepository;
+    }
 
     @Override
     public Ranking generarRanking(DonacionIndependiente donacion) {

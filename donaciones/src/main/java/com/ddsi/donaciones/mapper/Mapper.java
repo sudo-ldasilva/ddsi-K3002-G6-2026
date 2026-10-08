@@ -159,12 +159,6 @@ public class Mapper {
                 this.toDTO(entidadBeneficiaria.getDireccion()), entidadBeneficiaria.getRepresentantes());
     }
 
-    public EntidadBeneficiaria toEntity(EntidadBeneficiariaDTO dto) {
-        if(dto == null) return null;
-        return new EntidadBeneficiaria(dto.getRazonSocial(), dto.getTipo(), dto.getTelefono(), this.toEntity(dto.getDireccion()),
-                dto.getRepresentantes());
-    }
-
     //NecesidadBase
     public NecesidadBaseDTO toDTO(NecesidadBase necesidadBase) {
         if(necesidadBase == null) return null;

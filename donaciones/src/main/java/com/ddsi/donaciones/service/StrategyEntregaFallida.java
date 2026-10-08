@@ -28,9 +28,9 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
     @Override
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for(UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()){
+            gestorDonaciones.cambiarEstado(uuid, EstadoDeDonacion.ENTREGA_FALLIDA);
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
-            donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.ENTREGA_FALLIDA, LocalDateTime.now()));
             notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));

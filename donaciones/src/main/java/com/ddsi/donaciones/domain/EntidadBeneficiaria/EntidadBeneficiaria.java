@@ -155,15 +155,6 @@ public class EntidadBeneficiaria {
         throw new NecesidadNotFoundException();
     }
 
-    public CampaniaNecesidad eliminarCampaniaNecesidad(UUID uuid) {
-        for (int i = 0; i < necesidades.size(); i++) {
-            if (necesidades.get(i).getUuid().equals(uuid)) {
-                necesidades.get(i).setActivo(false);
-                return necesidades.get(i);
-            }
-        }
-        return null;
-    }
 
     //Otros
     public void agregarRepresentante(Representante representante) {
@@ -178,9 +169,6 @@ public class EntidadBeneficiaria {
         this.cantidadDeDonacionesDelCuatrimestre++;
     }
 
-    public boolean necesitaEstaSubcategoria(Subcategoria subcategoria){
-        return necesidades.stream().anyMatch(n -> n.necesitaEstaSubcategoria(subcategoria));
-    }
 
     public void agregarCampaniaRecurrente(CampaniaNecesidadRecurrente cnr) {
         campaniasRecurrentes.add(cnr);
@@ -191,8 +179,5 @@ public class EntidadBeneficiaria {
         if (cnr == null) throw new NecesidadNotFoundException();
         return cnr;
     }
-
-    public List<CampaniaNecesidad> getNecesidadesPorSubcategoria(Subcategoria subcategoria) { return necesidades.stream()
-            .filter(n ->n.isActivo() && n.necesitaEstaSubcategoria(subcategoria)).toList();}
 
 }

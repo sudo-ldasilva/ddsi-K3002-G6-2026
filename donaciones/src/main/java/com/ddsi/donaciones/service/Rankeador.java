@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class Rankeador {
     private final List<AlgoritmoSeleccion> algoritmos;
-    private GestorDonaciones gestorDonaciones;
+    private final GestorDonaciones gestorDonaciones;
 
     public Rankeador(List<AlgoritmoSeleccion> algoritmos, GestorDonaciones gestorDonaciones) {
         this.algoritmos = algoritmos;

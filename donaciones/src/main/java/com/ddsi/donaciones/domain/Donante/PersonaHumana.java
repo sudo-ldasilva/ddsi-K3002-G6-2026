@@ -37,7 +37,8 @@ public class PersonaHumana extends Donante{
     public PersonaHumana() { super(); }
 
     public PersonaHumana(String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
-        if(nombreYApellido==null || (edad != null && edad <= 0) || genero==null || !mediosDeContacto.contains(medioPredeterminado)) throw new UnprocessableEntityException();        if(medioPredeterminado==null) {
+        if(nombreYApellido==null || (edad != null && edad <= 0) || genero==null || !mediosDeContacto.contains(medioPredeterminado)) throw new UnprocessableEntityException();
+        if(medioPredeterminado==null) {
             this.medioPredeterminado = new Contacto(mail, "mail");
         }
         super(mail, documento, mediosDeContacto);

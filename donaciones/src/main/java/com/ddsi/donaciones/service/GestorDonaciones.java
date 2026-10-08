@@ -18,7 +18,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -248,19 +247,6 @@ public class GestorDonaciones {
             d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now()));
             donacionIndependienteRepository.save(d);
         });
-    }
-
-    //TODO descomentar cuando se levante logistica
-    //@Scheduled(cron = "0 */1 * * * *")
-    public void recibirNotificaciones(){
-        ArrayList<NotificacionLogisticaDTO> notificaciones = restClient
-                .get()
-                .uri(this.notificacionesDireccionBase + "/notificaciones")
-                .retrieve()
-                .body(new ParameterizedTypeReference<>() {
-                });
-
-        if (notificaciones != null) notificaciones.forEach(this::procesarNotificacion);
     }
 
     @Scheduled(cron = "0 */1 * * * *")
