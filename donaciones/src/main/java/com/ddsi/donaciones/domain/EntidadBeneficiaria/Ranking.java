@@ -21,6 +21,12 @@ public class Ranking {
     private String algoritmo;
 
     @ManyToMany
+    @JoinTable(
+            name = "ranking_campanias",
+            joinColumns = @JoinColumn(name = "id_ranking"),
+            inverseJoinColumns = @JoinColumn(name = "id_campania_necesidad")
+    )
+    @OrderColumn(name = "posicion")
     private List<CampaniaNecesidad> campanias = new ArrayList<>();
 
     @Column(nullable=false)
