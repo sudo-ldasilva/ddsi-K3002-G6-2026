@@ -23,6 +23,7 @@ public class Ranking {
     @Column
     private int mes;
 
+    // TODO No se persiste el orden
     @ManyToMany
     private List<Donante> donantes;
 
