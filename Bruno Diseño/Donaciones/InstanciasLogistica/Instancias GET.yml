@@ -6,9 +6,6 @@ info:
 http:
   method: GET
   url: http://localhost:8080/instanciasLogistica
-  body:
-    type: json
-    data: '{"nombre": "logistica-2"}'
   auth: inherit
 
 settings:

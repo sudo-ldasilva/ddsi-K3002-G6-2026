@@ -8,7 +8,10 @@ http:
   url: http://localhost:8080/instanciasLogistica
   body:
     type: json
-    data: '{"nombre": "logistica-2"}'
+    data: |-
+      {
+        "nombre": "https://ddsi-k3002-g6-2026-logistica.onrender.com"
+      }
   auth: inherit
 
 settings:
