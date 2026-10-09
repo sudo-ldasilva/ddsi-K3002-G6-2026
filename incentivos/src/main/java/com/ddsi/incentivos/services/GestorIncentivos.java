@@ -53,9 +53,10 @@ public class GestorIncentivos {
         this.misionRepository = misionRepository;
     }
 
-    @PostConstruct
-    @Transactional
+    //@PostConstruct
+    //@Transactional
     // PARA TESTS
+    /*
     public void inicializar() {
         ArrayList<Mision> misiones = new ArrayList<>();
         misiones.add(new MisionCompletitud("Tremendo", 1, "unidades"));
@@ -81,6 +82,8 @@ public class GestorIncentivos {
         );
         this.donanteRepository.save(d);
     }
+
+     */
 
     public void agregarMision(Mision mision) {
         misionRepository.save(mision);

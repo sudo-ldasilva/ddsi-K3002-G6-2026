@@ -5,11 +5,7 @@ import java.util.UUID;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table
@@ -23,8 +19,13 @@ public class Ranking {
     @Column
     private int mes;
 
-    // TODO No se persiste el orden
     @ManyToMany
+    @JoinTable(
+            name = "ranking_donante",
+            joinColumns = @JoinColumn(name = "ranking_uuid"),
+            inverseJoinColumns = @JoinColumn(name = "donante_mail")
+    )
+    @OrderColumn(name = "posicion")
     private List<Donante> donantes;
 
     public Ranking() { }
