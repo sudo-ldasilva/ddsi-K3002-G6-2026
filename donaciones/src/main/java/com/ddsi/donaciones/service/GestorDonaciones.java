@@ -12,7 +12,6 @@ import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
-import com.ddsi.donaciones.repository.CiudadRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import jakarta.transaction.Transactional;
@@ -161,7 +160,9 @@ public class GestorDonaciones {
     }
 
     public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
-        strategies.get(notificacion.getTipoNotificacion()).procesarNotificacionLogistica(notificacion);
+        StrategyNotificacionLogistica st = strategies.get(notificacion.getTipoNotificacion());
+        if (st == null) throw new StrategyNotificacionLogisticaNotFoundException();
+        st.procesarNotificacionLogistica(notificacion);
     }
 
     @Transactional
@@ -274,6 +275,7 @@ public class GestorDonaciones {
                 this.procesarNotificacion(notificacion);
             } catch (Exception e) {
                 System.out.println("[progreso-logistica] No se pudo procesar la notificación " + notificacion.getTipoNotificacion() + ": " + e.getMessage());
+                throw e;
             }
         }
     }

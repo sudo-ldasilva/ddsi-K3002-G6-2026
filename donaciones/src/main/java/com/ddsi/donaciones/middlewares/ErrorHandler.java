@@ -14,8 +14,22 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(StrategyNotificacionLogisticaNotFoundException.class)
+    @ApiResponse(responseCode = "424", description = "Tipo de notificación no contemplada en el sistema")
+    public ResponseEntity<ErrorResponse> handleStrategyNotificacionLogisticaNotFoundException(StrategyNotificacionLogisticaNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            424,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(BienNotFoundException.class)
-    @ApiResponse(responseCode = "400", description = "Bien perecedero no tiene una subcategoria que sea perecedera")
+    @ApiResponse(responseCode = "400", description = "Bien no encontrado")
     public ResponseEntity<ErrorResponse> handleBienNotFoundException(BienNotFoundException e) {
         ErrorResponse response = new ErrorResponse(
             400,
