@@ -46,7 +46,7 @@ public class Entrega {
     @Column
     private Estado estado;
 
-    @OneToOne
+    @ManyToOne
     private Parada parada;
 
     public Entrega() { }

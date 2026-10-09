@@ -7,12 +7,7 @@ import java.util.UUID;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table
@@ -21,6 +16,7 @@ public class Ruta {
     private UUID uuid;
 
     @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL)
+    @OrderBy("nroOrden ASC")
     private List<Parada> paradas;
 
     @ManyToOne
