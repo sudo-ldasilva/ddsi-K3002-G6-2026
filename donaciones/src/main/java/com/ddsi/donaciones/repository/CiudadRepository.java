@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface CiudadRepository extends JpaRepository<Ciudad, Long> {
-    List<Ciudad> findByProvincia_Id(Long id);
+    public List<Ciudad> findByProvincia_Id(Long id);
 }

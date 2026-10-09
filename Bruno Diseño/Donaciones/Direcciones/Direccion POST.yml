@@ -1,0 +1,26 @@
+info:
+  name: Direccion POST
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:8080/direcciones
+  body:
+    type: json
+    data: |
+      {
+          "callePrincipal": "Av. Medrano",
+          "calleEntre1": "Tucumán",
+          "calleEntre2": "Lavalle",
+          "altura": "951",
+          "nroDepartamento": null,
+          "ciudad_id": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
-import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
@@ -33,7 +32,7 @@ public class EntidadBeneficiaria {
     @NotBlank
     private String telefono;
 
-    @Embedded
+    @ManyToOne
     private Direccion direccion;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)

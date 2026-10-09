@@ -14,6 +14,34 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(DireccionNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Direccion no encontrada")
+    public ResponseEntity<ErrorResponse> handleDireccionNotFoundException(DireccionNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(DireccionYaExisteException.class)
+    @ApiResponse(responseCode = "409", description = "Ya existe la dirección")
+    public ResponseEntity<ErrorResponse> handleDireccionYaExisteException(DireccionYaExisteException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(StrategyNotificacionLogisticaNotFoundException.class)
     @ApiResponse(responseCode = "424", description = "Tipo de notificación no contemplada en el sistema")
     public ResponseEntity<ErrorResponse> handleStrategyNotificacionLogisticaNotFoundException(StrategyNotificacionLogisticaNotFoundException e) {

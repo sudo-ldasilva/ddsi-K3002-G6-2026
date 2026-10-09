@@ -1,6 +1,9 @@
 package com.ddsi.donaciones.dto;
 
+import java.util.UUID;
+
 public class DireccionDTO {
+    private final UUID uuid;
     private final String callePrincipal;
     private final String calleEntre1;
     private final String calleEntre2;
@@ -8,13 +11,18 @@ public class DireccionDTO {
     private final String nroDepartamento;
     private final Long ciudad_id;
 
-    public DireccionDTO(String callePrincipal, String calleEntre1, String calleEntre2, String altura, String nroDepartamento, Long ciudad_id) {
+    public DireccionDTO(UUID uuid, String callePrincipal, String calleEntre1, String calleEntre2, String altura, String nroDepartamento, Long ciudad_id) {
+        this.uuid = uuid;
         this.callePrincipal = callePrincipal;
         this.calleEntre1 = calleEntre1;
         this.calleEntre2 = calleEntre2;
         this.altura = altura;
         this.nroDepartamento = nroDepartamento;
         this.ciudad_id = ciudad_id;
+    }
+
+    public UUID getUUID() {
+        return this.uuid;
     }
 
     public String getCallePrincipal() {

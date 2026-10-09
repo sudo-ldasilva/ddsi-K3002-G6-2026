@@ -21,12 +21,13 @@ public class PersonaHumana extends Donante{
     private String nombreYApellido;
 
     @Min(0)
+    @Column
     private Integer edad;
 
     @Enumerated(EnumType.STRING)
     private Genero genero;
 
-    @Embedded
+    @ManyToOne
     private Direccion direccion;
 
     @OneToOne

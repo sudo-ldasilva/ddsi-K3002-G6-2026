@@ -102,7 +102,7 @@ public class Mapper {
     //Direccion
     public DireccionDTO toDTO(Direccion direccion) {
         if(direccion == null) return null;
-        return new DireccionDTO(direccion.getCallePrincipal(), direccion.getCalleEntre1(), direccion.getCalleEntre2(), direccion.getAltura(),
+        return new DireccionDTO(direccion.getUUID(), direccion.getCallePrincipal(), direccion.getCalleEntre1(), direccion.getCalleEntre2(), direccion.getAltura(),
                 direccion.getNroDepartamento(), direccion.getCiudad().getId());
     }
 

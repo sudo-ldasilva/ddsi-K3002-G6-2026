@@ -1,0 +1,15 @@
+info:
+  name: Direccion GET
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8080/direcciones/81fb1dbc-a6f3-4b85-9202-24d5a11956c3
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

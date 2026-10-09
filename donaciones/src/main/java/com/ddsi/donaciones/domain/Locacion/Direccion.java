@@ -1,11 +1,17 @@
 package com.ddsi.donaciones.domain.Locacion;
 
+import java.util.UUID;
+
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
-@Embeddable
+@Table
+@Entity
 public class Direccion {
+
+    @Id
+    UUID uuid;
 
     @Column(length=25)
     @NotBlank
@@ -34,6 +40,7 @@ public class Direccion {
         if(callePrincipal==null) throw new UnprocessableEntityException();
         if(altura==null) throw new UnprocessableEntityException();
         if(ciudad==null) throw new UnprocessableEntityException();
+        this.uuid = UUID.randomUUID();
         this.callePrincipal = callePrincipal;
         this.calleEntre1 = calleEntre1;
         this.calleEntre2 = calleEntre2;
@@ -43,6 +50,10 @@ public class Direccion {
     }
 
     //GETTERS
+    public UUID getUUID() {
+        return this.uuid;
+    }
+
     public String getCallePrincipal() {
         return callePrincipal;
     }

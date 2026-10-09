@@ -20,33 +20,7 @@ public class Donacion {
     @Id
     private UUID uuid;
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(
-                    name = "callePrincipal",
-                    column = @Column(name = "callePrincipalDeposito")
-            ),
-            @AttributeOverride(
-                    name = "calleEntre1",
-                    column = @Column(name = "calleEntre1Deposito")
-            ),
-            @AttributeOverride(
-                    name = "calleEntre2",
-                    column = @Column(name = "calleEntre2Deposito")
-            ),
-            @AttributeOverride(
-                    name = "altura",
-                    column = @Column(name = "alturaDeposito")
-            ),
-            @AttributeOverride(
-                    name = "nroDepartamento",
-                    column = @Column(name = "nroDepartamentoDeposito")
-            )
-    })
-    @AssociationOverride(
-            name = "ciudad",
-            joinColumns =  @JoinColumn(name = "ciudadDeposito")
-    )
+    @ManyToOne
     private Direccion direccionDeposito;
 
     @ManyToOne
