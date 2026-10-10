@@ -7,7 +7,6 @@ import com.ddsi.donaciones.domain.Locacion.Provincia;
 import com.ddsi.donaciones.dto.DireccionDTO;
 import com.ddsi.donaciones.errors.CiudadNotFoundException;
 import com.ddsi.donaciones.errors.DireccionNotFoundException;
-import com.ddsi.donaciones.errors.DireccionYaExisteException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CiudadRepository;
 import com.ddsi.donaciones.repository.DireccionRepository;
@@ -51,15 +50,14 @@ public class GestorDirecciones {
     }
 
     public DireccionDTO registrarDireccion(DireccionDTO direccionDTO) {
-        Optional<Direccion> existente = direccionRepository.findByCallePrincipalAndCalleEntre1AndCalleEntre2AndAlturaAndNroDepartamentoAndCiudad(
+        Optional<Direccion> existente = direccionRepository.findByCallePrincipalAndAlturaAndNroDepartamentoAndCiudad(
             direccionDTO.getCallePrincipal(),
-            direccionDTO.getCalleEntre1(),
-            direccionDTO.getCalleEntre2(),
             direccionDTO.getAltura(),
             direccionDTO.getNroDepartamento(),
             ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(() -> new CiudadNotFoundException())
         );
-        if (!existente.isEmpty()) throw new DireccionYaExisteException();
+
+        if (!existente.isEmpty()) return mapper.toDTO(existente.get());
 
         Direccion direccion = mapper.toEntity(direccionDTO);
         direccionRepository.save(direccion);

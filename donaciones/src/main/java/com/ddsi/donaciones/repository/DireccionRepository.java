@@ -10,10 +10,8 @@ import java.util.UUID;
 
 public interface DireccionRepository extends JpaRepository<Direccion, UUID> {
 
-    public Optional<Direccion> findByCallePrincipalAndCalleEntre1AndCalleEntre2AndAlturaAndNroDepartamentoAndCiudad(
+    public Optional<Direccion> findByCallePrincipalAndAlturaAndNroDepartamentoAndCiudad(
         String callePrincipal,
-        String calleEntre1,
-        String calleEntre2,
         String altura,
         String nroDepartamento,
         Ciudad ciudad
