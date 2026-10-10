@@ -13,6 +13,7 @@ import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
 import com.ddsi.donaciones.dto.EntidadBeneficiariaDTO;
 import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
+import com.ddsi.donaciones.errors.DireccionNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaYaExisteException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
@@ -31,16 +32,18 @@ public class GestorEntidadesBeneficiarias {
     private final NecesidadIndividualRepository necesidadIndividualRepository;
     private final SubcategoriaRepository subcategoriaRepository;
     private final Mapper mapper;
+    private final DireccionRepository direccionRepository;
 
     //Constructor
     @Autowired
-    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, NecesidadIndividualRepository necesidadIndividualRepository, SubcategoriaRepository subcategoriaRepository) {
+    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, NecesidadIndividualRepository necesidadIndividualRepository, SubcategoriaRepository subcategoriaRepository, DireccionRepository direccionRepository) {
         this.mapper = mapper;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
         this.campaniaNecesidadRecurrenteRepository = campaniaNecesidadRecurrenteRepository;
         this.necesidadIndividualRepository = necesidadIndividualRepository;
         this.subcategoriaRepository = subcategoriaRepository;
+        this.direccionRepository = direccionRepository;
     }
 
 
@@ -72,8 +75,7 @@ public class GestorEntidadesBeneficiarias {
         if (entidadBeneficiariaRepository.existsByTelefono(ebDto.getTelefono())) {
             throw new EntidadBeneficiariaYaExisteException();
         }
-        EntidadBeneficiaria eb = new EntidadBeneficiaria(ebDto.getRazonSocial(), ebDto.getTipo(), ebDto.getTelefono(), mapper.toEntity(ebDto.getDireccion()), ebDto.getRepresentantes());
-        return mapper.toDTO(entidadBeneficiariaRepository.save(eb));
+        return mapper.toDTO(entidadBeneficiariaRepository.save(mapper.toEntity(ebDto)));
     }
 
     public EntidadBeneficiariaDTO actualizarEntidadBeneficiaria(String telefono, EntidadBeneficiariaDTO ebDto) {
@@ -92,7 +94,7 @@ public class GestorEntidadesBeneficiarias {
         if(ebDto.getTelefono() != null) entidadRegistrada.setTelefono(ebDto.getTelefono());
         entidadRegistrada.setRazonSocial(ebDto.getRazonSocial());
         entidadRegistrada.setTipo(ebDto.getTipo());
-        entidadRegistrada.setDireccion(mapper.toEntity(ebDto.getDireccion()));
+        entidadRegistrada.setDireccion(direccionRepository.findById(ebDto.getDireccion()).orElseThrow(() -> new DireccionNotFoundException()));
         return mapper.toDTO(entidadBeneficiariaRepository.save(entidadRegistrada));
     }
 

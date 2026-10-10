@@ -10,14 +10,7 @@ http:
     type: json
     data: |-
       {
-        "direccionDeposito": {
-          "callePrincipal": "string",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "string",
-          "nroDepartamento": "string",
-          "ciudad_id": 1
-        },
+        "direccionDeposito": "ea8712ed-3877-4a52-99ee-eafaf462b677",
         "donante": "mail@mail.com",
         "descripcion": "string",
         "bienes": [
@@ -34,4 +27,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

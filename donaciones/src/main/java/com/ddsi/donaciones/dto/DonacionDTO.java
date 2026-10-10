@@ -6,14 +6,14 @@ import java.util.UUID;
 
 public class DonacionDTO {
     private final UUID uuid;
-    private final DireccionDTO direccionDeposito;
+    private final UUID direccionDeposito;
     private final String donante; // mail
     private final String descripcion;
     private final List<BienDonadoDTO> bienes;
     private final boolean fueSegmentada;
     private final LocalDate fecha;
 
-    public DonacionDTO(UUID uuid ,DireccionDTO direccionDeposito, String donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha){
+    public DonacionDTO(UUID uuid ,UUID direccionDeposito, String donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha){
         this.uuid = uuid;
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;
@@ -31,7 +31,7 @@ public class DonacionDTO {
         return uuid;
     }
 
-    public DireccionDTO getDireccionDeposito(){
+    public UUID getDireccionDeposito(){
         return direccionDeposito;
     }
 

@@ -13,14 +13,7 @@ http:
         "razonSocial": "string",
         "tipo": "string",
         "telefono": "123456789",
-        "direccion": {
-          "callePrincipal": "string",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "string",
-          "nroDepartamento": "string",
-          "ciudad_id": 1
-        },
+        "direccion": "ea8712ed-3877-4a52-99ee-eafaf462b677",
         "representantes": [
           {
             "contacto" : {
@@ -37,4 +30,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

@@ -7,9 +7,12 @@ import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.CiudadNotFoundException;
+import com.ddsi.donaciones.errors.DireccionNotFoundException;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.repository.CategoriaRepository;
 import com.ddsi.donaciones.repository.CiudadRepository;
+import com.ddsi.donaciones.repository.DireccionRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,10 +24,12 @@ public class Mapper {
 
     private final CategoriaRepository categoriaRepository;
     private final CiudadRepository ciudadRepository;
+    private final DireccionRepository direccionRepository;
 
-    public Mapper(CategoriaRepository categoriaRepository,  CiudadRepository ciudadRepository) {
+    public Mapper(CategoriaRepository categoriaRepository, CiudadRepository ciudadRepository, DireccionRepository direccionRepository) {
         this.categoriaRepository = categoriaRepository;
         this.ciudadRepository = ciudadRepository;
+        this.direccionRepository = direccionRepository;
     }
 
     //BienDonado
@@ -115,9 +120,14 @@ public class Mapper {
     //Donacion
     public DonacionDTO toDTO(Donacion donacion) {
         if(donacion == null) return null;
-        return new DonacionDTO(donacion.getUUID() ,this.toDTO(donacion.getDireccionDeposito()), donacion.getDonante().getMail(), donacion.getDescripcion(),
-                donacion.getBienes().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
-                donacion.getFecha());
+        return new DonacionDTO(
+            donacion.getUUID(),
+            donacion.getDireccionDeposito().getUUID(),
+            donacion.getDonante().getMail(),
+            donacion.getDescripcion(),
+            donacion.getBienes().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
+            donacion.getFecha()
+        );
     }
 
     //DonacionIndependiente
@@ -155,8 +165,22 @@ public class Mapper {
     //EntidadBeneficiaria
     public EntidadBeneficiariaDTO toDTO(EntidadBeneficiaria entidadBeneficiaria) {
         if(entidadBeneficiaria == null) return null;
-        return new EntidadBeneficiariaDTO(entidadBeneficiaria.getRazonSocial(), entidadBeneficiaria.getTipo(), entidadBeneficiaria.getTelefono(),
-                this.toDTO(entidadBeneficiaria.getDireccion()), entidadBeneficiaria.getRepresentantes());
+        return new EntidadBeneficiariaDTO(
+            entidadBeneficiaria.getRazonSocial(),
+            entidadBeneficiaria.getTipo(),
+            entidadBeneficiaria.getTelefono(),
+            entidadBeneficiaria.getDireccion().getUUID(),
+            entidadBeneficiaria.getRepresentantes()
+        );
+    }
+    public EntidadBeneficiaria toEntity(EntidadBeneficiariaDTO ebDto) {
+        if (ebDto == null) return null;
+        return new EntidadBeneficiaria(ebDto.getRazonSocial(),
+            ebDto.getTipo(),
+            ebDto.getTelefono(),
+            direccionRepository.findById(ebDto.getDireccion()).orElseThrow(() -> new DireccionNotFoundException()),
+            ebDto.getRepresentantes()
+        );
     }
 
     //NecesidadBase
@@ -178,17 +202,33 @@ public class Mapper {
     //PersonaHumana
     public PersonaHumanaDTO toDTO(PersonaHumana personaHumana) {
         if(personaHumana == null) return null;
-        return new PersonaHumanaDTO(personaHumana.getId() ,personaHumana.getMail(), personaHumana.getDocumento(), personaHumana.getNombreYApellido(),
-                personaHumana.getEdad(), personaHumana.getGenero(), this.toDTO(personaHumana.getDireccion()), personaHumana.getMedioPredeterminado(),
-                personaHumana.getMediosDeContacto());
+        return new PersonaHumanaDTO(
+            personaHumana.getId(),
+            personaHumana.getMail(),
+            personaHumana.getDocumento(),
+            personaHumana.getNombreYApellido(),
+            personaHumana.getEdad(),
+            personaHumana.getGenero(),
+            personaHumana.getDireccion().getUUID(),
+            personaHumana.getMedioPredeterminado(),
+            personaHumana.getMediosDeContacto()
+        );
     }
 
     public PersonaHumana toEntity(PersonaHumanaDTO dto) {
         if(dto == null) return null;
-        return new PersonaHumana(dto.getMail(), dto.getDocumento(), dto.getNombreYApellido(), dto.getEdad(), dto.getGenero(),
-                this.toEntity(dto.getDireccion()),  dto.getMediosDeContacto().stream().
-                filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new),
-                dto.getMediosDeContacto());
+        return new PersonaHumana(
+            dto.getMail(),
+            dto.getDocumento(),
+            dto.getNombreYApellido(),
+            dto.getEdad(),
+            dto.getGenero(),
+            direccionRepository.findById(dto.getDireccion()).orElseThrow(() -> new DireccionNotFoundException()),
+            dto.getMediosDeContacto()
+               .stream()
+               .filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new),
+            dto.getMediosDeContacto()
+        );
     }
 
     //PersonaJuridica

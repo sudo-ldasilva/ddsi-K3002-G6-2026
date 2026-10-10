@@ -28,14 +28,7 @@ http:
         "nombreYApellido": "string",
         "edad": 20,
         "genero": "FEMENINO",
-        "direccion": {
-          "callePrincipal": "string2",
-          "calleEntre1": "string2",
-          "calleEntre2": "string2",
-          "altura": "string2",
-          "nroDepartamento": "string2",
-          "ciudad_id": 1
-        },
+        "direccion": "ea8712ed-3877-4a52-99ee-eafaf462b677",
         "medioPredeterminado": {
           "direccion": "mail2@mail.com",
           "tipoContacto": "mail"
@@ -48,4 +41,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

@@ -25,7 +25,7 @@ http:
           "tipoDocumento": "CUIT",
           "numeroDocumento": "string"
         },
-        "razonSocial": "string",
+        "razonSocial": "CompuMundoHiperMegaRed",
         "tipo": "GUBERNAMENTAL",
         "rubro": "string",
         "representantes": [
@@ -44,4 +44,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

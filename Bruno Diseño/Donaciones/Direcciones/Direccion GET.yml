@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/direcciones/81fb1dbc-a6f3-4b85-9202-24d5a11956c3
+  url: http://localhost:8080/direcciones/ea8712ed-3877-4a52-99ee-eafaf462b677
   auth: inherit
 
 settings:

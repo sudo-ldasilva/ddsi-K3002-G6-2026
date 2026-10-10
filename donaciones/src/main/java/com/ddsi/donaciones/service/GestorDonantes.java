@@ -15,6 +15,7 @@ import com.ddsi.donaciones.dto.PersonaHumanaDTO;
 import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
+import com.ddsi.donaciones.repository.DireccionRepository;
 import com.ddsi.donaciones.repository.DonanteRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -24,11 +25,13 @@ public class GestorDonantes {
     private final DonanteRepository donanteRepository;
     private final Mapper mapper;
     private final NotificacionDispatcherService notificacionDispatcherService;
+    private final DireccionRepository direccionRepository;
 
-    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService) {
+    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService, DireccionRepository direccionRepository) {
         this.mapper = mapper;
         this.donanteRepository = donanteRepository;
         this.notificacionDispatcherService = notificacionDispatcherService;
+        this.direccionRepository = direccionRepository;
     }
 
     //GET
@@ -91,7 +94,7 @@ public class GestorDonantes {
         humana.setNombreYApellido(dto.getNombreYApellido());
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
-        humana.setDireccion(mapper.toEntity(dto.getDireccion()));
+        humana.setDireccion(direccionRepository.findById(dto.getDireccion()).orElseThrow(() -> new DireccionNotFoundException()));
         humana.setMedioPredeterminado(humana.getMediosDeContacto().stream().filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new));
         return mapper.toDTO(donanteRepository.save(humana));
     }

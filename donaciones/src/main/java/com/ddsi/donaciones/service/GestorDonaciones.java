@@ -12,6 +12,7 @@ import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
+import com.ddsi.donaciones.repository.DireccionRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import jakarta.transaction.Transactional;
@@ -30,6 +31,7 @@ public class GestorDonaciones {
     private final GestorDonantes gestorDonantes;
     private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
+    private final DireccionRepository direccionRepository;
     // @Value("${servicios.logistica.direccion}")
     // private String logisticaDireccionBase;
     @Value("${servicios.notificaciones.direccion}")
@@ -39,7 +41,7 @@ public class GestorDonaciones {
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
                             BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta, StrategyEntregaExitosa strategyEntregaExitosa,
-                            StrategyEntregaFallida strategyEntregaFallida) {
+                            StrategyEntregaFallida strategyEntregaFallida, DireccionRepository direccionRepository) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.bienRepository = bienRepository;
@@ -47,6 +49,7 @@ public class GestorDonaciones {
         this.gestorDonantes = gestorDonantes;
         this.brokerLogistica = brokerLogistica;
         this.strategies = Map.of(TipoNotificacion.INICIO_RUTA, strategyInicioRuta, TipoNotificacion.ENTREGA_EXITOSA, strategyEntregaExitosa, TipoNotificacion.ENTREGA_FALLIDA, strategyEntregaFallida);
+        this.direccionRepository = direccionRepository;
     }
 
     //CRUD Donacion
@@ -65,8 +68,13 @@ public class GestorDonaciones {
             }
         }
 
-        Donacion donacion = new Donacion(mapper.toEntity(dto.getDireccionDeposito()), gestorDonantes.obtenerDonante(dto.getDonante()),
-                dto.getDescripcion(), bienes, LocalDate.now());
+        Donacion donacion = new Donacion(
+            direccionRepository.findById(dto.getDireccionDeposito()).orElseThrow(() -> new DireccionNotFoundException()),
+            gestorDonantes.obtenerDonante(dto.getDonante()),
+            dto.getDescripcion(),
+            bienes,
+            LocalDate.now()
+        );
         return mapper.toDTO(donacionRepository.save(donacion));
     }
 
@@ -102,7 +110,7 @@ public class GestorDonaciones {
 
         donacion.getBienes().clear();
         donacion.getBienes().addAll(bienesListitos);
-        donacion.setDireccionDeposito(mapper.toEntity(dto.getDireccionDeposito()));
+        donacion.setDireccionDeposito(direccionRepository.findById(dto.getDireccionDeposito()).orElseThrow(() -> new DireccionNotFoundException()));
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
         return mapper.toDTO(donacionRepository.save(donacion));
@@ -225,23 +233,22 @@ public class GestorDonaciones {
 
         if (donacionesAsignadas.isEmpty()) return;
 
-        // TODO Mapper
         ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> new DonacionIndependienteLogisticaDTO(
-                d.getUUID(),
-                d.pesoTotal(),
-                d.volumenTotal(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
-                new DireccionLogisticaDTO(
-                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCallePrincipal() + " " + d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getAltura(),
-                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getNombre(),
-                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getProvincia().getPais().getNombre()
-                ),
-                new DireccionLogisticaDTO(
-                    d.getDonacion().getDireccionDeposito().getCallePrincipal() + " " + d.getDonacion().getDireccionDeposito().getAltura(),
-                    d.getDonacion().getDireccionDeposito().getCiudad().getNombre(),
-                    d.getDonacion().getDireccionDeposito().getCiudad().getProvincia().getPais().getNombre()
-                )
+            d.getUUID(),
+            d.pesoTotal(),
+            d.volumenTotal(),
+            d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
+            d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
+            new DireccionLogisticaDTO(
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCallePrincipal() + " " + d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getAltura(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getNombre(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getProvincia().getPais().getNombre()
+            ),
+            new DireccionLogisticaDTO(
+                d.getDonacion().getDireccionDeposito().getCallePrincipal() + " " + d.getDonacion().getDireccionDeposito().getAltura(),
+                d.getDonacion().getDireccionDeposito().getCiudad().getNombre(),
+                d.getDonacion().getDireccionDeposito().getCiudad().getProvincia().getPais().getNombre()
+            )
         )).collect(Collectors.toCollection(ArrayList::new));
 
         // restClient
