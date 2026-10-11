@@ -6,11 +6,9 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.*;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
-import com.ddsi.donaciones.errors.CiudadNotFoundException;
 import com.ddsi.donaciones.errors.DireccionNotFoundException;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.repository.CategoriaRepository;
-import com.ddsi.donaciones.repository.CiudadRepository;
 import com.ddsi.donaciones.repository.DireccionRepository;
 
 import org.springframework.stereotype.Service;
@@ -23,12 +21,10 @@ import java.util.stream.Collectors;
 public class Mapper {
 
     private final CategoriaRepository categoriaRepository;
-    private final CiudadRepository ciudadRepository;
     private final DireccionRepository direccionRepository;
 
-    public Mapper(CategoriaRepository categoriaRepository, CiudadRepository ciudadRepository, DireccionRepository direccionRepository) {
+    public Mapper(CategoriaRepository categoriaRepository, DireccionRepository direccionRepository) {
         this.categoriaRepository = categoriaRepository;
-        this.ciudadRepository = ciudadRepository;
         this.direccionRepository = direccionRepository;
     }
 
@@ -107,14 +103,15 @@ public class Mapper {
     //Direccion
     public DireccionDTO toDTO(Direccion direccion) {
         if(direccion == null) return null;
-        return new DireccionDTO(direccion.getUUID(), direccion.getCallePrincipal(), direccion.getCalleEntre1(), direccion.getCalleEntre2(), direccion.getAltura(),
-                direccion.getNroDepartamento(), direccion.getCiudad().getId());
-    }
-
-    public Direccion toEntity(DireccionDTO dto) {
-        if(dto == null) return null;
-        return new Direccion(dto.getCallePrincipal(), dto.getCalleEntre1(), dto.getCalleEntre2(), dto.getAltura(), dto.getNroDepartamento(),
-                ciudadRepository.findById(dto.getCiudad_id()).orElseThrow(CiudadNotFoundException::new));
+        return new DireccionDTO(
+            direccion.getUUID(),
+            direccion.getCallePrincipal(),
+            direccion.getCalleEntre1(),
+            direccion.getCalleEntre2(),
+            direccion.getAltura(),
+            direccion.getNroDepartamento(),
+            direccion.getCiudad().getId()
+        );
     }
 
     //Donacion

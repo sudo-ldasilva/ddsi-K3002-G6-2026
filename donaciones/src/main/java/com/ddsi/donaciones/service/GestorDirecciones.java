@@ -59,7 +59,8 @@ public class GestorDirecciones {
 
         if (!existente.isEmpty()) return mapper.toDTO(existente.get());
 
-        Direccion direccion = mapper.toEntity(direccionDTO);
+        Direccion direccion = new Direccion(direccionDTO.getCallePrincipal(), direccionDTO.getCalleEntre1(), direccionDTO.getCalleEntre2(), direccionDTO.getAltura(), direccionDTO.getNroDepartamento(),
+                ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(CiudadNotFoundException::new));
         direccionRepository.save(direccion);
 
         return mapper.toDTO(direccion);
