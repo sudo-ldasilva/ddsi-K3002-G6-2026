@@ -6,8 +6,16 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
-@Table
 @Entity
+@Table(
+        name = "direccion",
+        indexes = {
+                @Index(
+                        name = "idx_direccion_nombre",
+                        columnList = "calle_principal, altura, nro_departamento, id_ciudad"
+                )
+        }
+)
 public class Direccion {
 
     @Id

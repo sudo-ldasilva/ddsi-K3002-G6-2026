@@ -31,7 +31,7 @@ public class GestorDonaciones {
     private final GestorDonantes gestorDonantes;
     private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
-    private final DireccionRepository direccionRepository;
+    private final GestorDirecciones gestorDirecciones;
     // @Value("${servicios.logistica.direccion}")
     // private String logisticaDireccionBase;
     @Value("${servicios.notificaciones.direccion}")
@@ -41,7 +41,7 @@ public class GestorDonaciones {
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
                             BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta, StrategyEntregaExitosa strategyEntregaExitosa,
-                            StrategyEntregaFallida strategyEntregaFallida, DireccionRepository direccionRepository) {
+                            StrategyEntregaFallida strategyEntregaFallida, GestorDirecciones gestorDirecciones) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.bienRepository = bienRepository;
@@ -49,7 +49,7 @@ public class GestorDonaciones {
         this.gestorDonantes = gestorDonantes;
         this.brokerLogistica = brokerLogistica;
         this.strategies = Map.of(TipoNotificacion.INICIO_RUTA, strategyInicioRuta, TipoNotificacion.ENTREGA_EXITOSA, strategyEntregaExitosa, TipoNotificacion.ENTREGA_FALLIDA, strategyEntregaFallida);
-        this.direccionRepository = direccionRepository;
+        this.gestorDirecciones = gestorDirecciones;
     }
 
     //CRUD Donacion
@@ -69,7 +69,7 @@ public class GestorDonaciones {
         }
 
         Donacion donacion = new Donacion(
-            direccionRepository.findById(dto.getDireccionDeposito()).orElseThrow(() -> new DireccionNotFoundException()),
+            gestorDirecciones.registrarDireccion(dto.getDireccionDeposito()),
             gestorDonantes.obtenerDonante(dto.getDonante()),
             dto.getDescripcion(),
             bienes,
@@ -110,7 +110,7 @@ public class GestorDonaciones {
 
         donacion.getBienes().clear();
         donacion.getBienes().addAll(bienesListitos);
-        donacion.setDireccionDeposito(direccionRepository.findById(dto.getDireccionDeposito()).orElseThrow(() -> new DireccionNotFoundException()));
+        donacion.setDireccionDeposito(gestorDirecciones.registrarDireccion(dto.getDireccionDeposito()));
         donacion.setDonante(gestorDonantes.obtenerDonante(dto.getDonante()));
         donacion.setDescripcion(dto.getDescripcion());
         return mapper.toDTO(donacionRepository.save(donacion));

@@ -32,18 +32,18 @@ public class GestorEntidadesBeneficiarias {
     private final NecesidadIndividualRepository necesidadIndividualRepository;
     private final SubcategoriaRepository subcategoriaRepository;
     private final Mapper mapper;
-    private final DireccionRepository direccionRepository;
+    private final GestorDirecciones gestorDirecciones;
 
     //Constructor
     @Autowired
-    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, NecesidadIndividualRepository necesidadIndividualRepository, SubcategoriaRepository subcategoriaRepository, DireccionRepository direccionRepository) {
+    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, NecesidadIndividualRepository necesidadIndividualRepository, SubcategoriaRepository subcategoriaRepository, GestorDirecciones gestorDirecciones) {
         this.mapper = mapper;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
         this.campaniaNecesidadRecurrenteRepository = campaniaNecesidadRecurrenteRepository;
         this.necesidadIndividualRepository = necesidadIndividualRepository;
         this.subcategoriaRepository = subcategoriaRepository;
-        this.direccionRepository = direccionRepository;
+        this.gestorDirecciones = gestorDirecciones;
     }
 
 
@@ -75,7 +75,8 @@ public class GestorEntidadesBeneficiarias {
         if (entidadBeneficiariaRepository.existsByTelefono(ebDto.getTelefono())) {
             throw new EntidadBeneficiariaYaExisteException();
         }
-        return mapper.toDTO(entidadBeneficiariaRepository.save(mapper.toEntity(ebDto)));
+        EntidadBeneficiaria eb = new EntidadBeneficiaria(ebDto.getRazonSocial(), ebDto.getTipo(), ebDto.getTelefono(), gestorDirecciones.registrarDireccion(ebDto.getDireccion()), ebDto.getRepresentantes());
+        return mapper.toDTO(entidadBeneficiariaRepository.save(eb));
     }
 
     public EntidadBeneficiariaDTO actualizarEntidadBeneficiaria(String telefono, EntidadBeneficiariaDTO ebDto) {
@@ -94,7 +95,7 @@ public class GestorEntidadesBeneficiarias {
         if(ebDto.getTelefono() != null) entidadRegistrada.setTelefono(ebDto.getTelefono());
         entidadRegistrada.setRazonSocial(ebDto.getRazonSocial());
         entidadRegistrada.setTipo(ebDto.getTipo());
-        entidadRegistrada.setDireccion(direccionRepository.findById(ebDto.getDireccion()).orElseThrow(() -> new DireccionNotFoundException()));
+        entidadRegistrada.setDireccion(gestorDirecciones.registrarDireccion(ebDto.getDireccion()));
         return mapper.toDTO(entidadBeneficiariaRepository.save(entidadRegistrada));
     }
 

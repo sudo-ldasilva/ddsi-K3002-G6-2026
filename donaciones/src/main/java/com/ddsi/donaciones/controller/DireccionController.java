@@ -46,11 +46,6 @@ public class DireccionController {
         return ResponseEntity.status(200).body(gestorDirecciones.obtenerCiudad(id));
     }
 
-    @PostMapping("/direcciones")
-    public ResponseEntity<DireccionDTO> registrarDireccion(@RequestBody DireccionDTO direccionDTO) {
-        return ResponseEntity.status(200).body(gestorDirecciones.registrarDireccion(direccionDTO));
-    }
-
     @GetMapping("/direcciones/{uuid}")
     public ResponseEntity<DireccionDTO> obtenerDireccion(@PathVariable String uuid) {
         return ResponseEntity.status(200).body(gestorDirecciones.obtenerDireccion(UUID.fromString(uuid)));

@@ -49,21 +49,21 @@ public class GestorDirecciones {
         return ciudadRepository.findByProvincia_Id(id);
     }
 
-    public DireccionDTO registrarDireccion(DireccionDTO direccionDTO) {
+    public Direccion registrarDireccion(DireccionDTO direccionDTO) {
         Optional<Direccion> existente = direccionRepository.findByCallePrincipalAndAlturaAndNroDepartamentoAndCiudad(
             direccionDTO.getCallePrincipal(),
             direccionDTO.getAltura(),
             direccionDTO.getNroDepartamento(),
-            ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(() -> new CiudadNotFoundException())
+            ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(CiudadNotFoundException::new)
         );
 
-        if (!existente.isEmpty()) return mapper.toDTO(existente.get());
+        if (!existente.isEmpty()) return existente.get();
 
         Direccion direccion = new Direccion(direccionDTO.getCallePrincipal(), direccionDTO.getCalleEntre1(), direccionDTO.getCalleEntre2(), direccionDTO.getAltura(), direccionDTO.getNroDepartamento(),
                 ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(CiudadNotFoundException::new));
         direccionRepository.save(direccion);
 
-        return mapper.toDTO(direccion);
+        return direccion;
     }
 
     public DireccionDTO obtenerDireccion(UUID direccionUUID) {

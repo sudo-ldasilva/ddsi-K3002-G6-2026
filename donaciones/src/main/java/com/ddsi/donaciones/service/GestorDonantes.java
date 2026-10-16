@@ -25,13 +25,13 @@ public class GestorDonantes {
     private final DonanteRepository donanteRepository;
     private final Mapper mapper;
     private final NotificacionDispatcherService notificacionDispatcherService;
-    private final DireccionRepository direccionRepository;
+    private final GestorDirecciones gestorDirecciones;
 
-    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService, DireccionRepository direccionRepository) {
+    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService, GestorDirecciones gestorDirecciones) {
         this.mapper = mapper;
         this.donanteRepository = donanteRepository;
         this.notificacionDispatcherService = notificacionDispatcherService;
-        this.direccionRepository = direccionRepository;
+        this.gestorDirecciones = gestorDirecciones;
     }
 
     //GET
@@ -70,7 +70,27 @@ public class GestorDonantes {
 
     public DonanteDTO registrarDonanteSinNotificar(DonanteDTO dto) {
         if(donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
-        return mapper.toDTO(donanteRepository.save(mapper.toEntity(dto)));
+        Donante donante;
+        if(dto.getTipo().equals("Humana")) {
+            donante = this.registrarPersonaHumana((PersonaHumanaDTO) dto);
+        } else if(dto.getTipo().equals("Juridica")) {
+            donante = this.registrarPersonaJuridica((PersonaJuridicaDTO) dto);
+        } else {
+            throw new UnprocessableEntityException();
+        }
+        return mapper.toDTO(donanteRepository.save(donante));
+    }
+
+    public PersonaHumana registrarPersonaHumana(PersonaHumanaDTO dto) {
+        return new PersonaHumana(dto.getMail(), dto.getDocumento(), dto.getNombreYApellido(), dto.getEdad(), dto.getGenero(),
+                gestorDirecciones.registrarDireccion(dto.getDireccion()), dto.getMediosDeContacto().stream().
+                filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new),
+                dto.getMediosDeContacto());
+    }
+
+    public PersonaJuridica registrarPersonaJuridica(PersonaJuridicaDTO dto) {
+        return new PersonaJuridica(dto.getMail(), dto.getDocumento(), dto.getRazonSocial(), dto.getTipoPersonaJuridica(), dto.getRubro(),
+                dto.getRepresentantes(), dto.getMediosDeContacto());
     }
 
     //PUT
@@ -94,7 +114,7 @@ public class GestorDonantes {
         humana.setNombreYApellido(dto.getNombreYApellido());
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
-        humana.setDireccion(direccionRepository.findById(dto.getDireccion()).orElseThrow(() -> new DireccionNotFoundException()));
+        humana.setDireccion(gestorDirecciones.registrarDireccion(dto.getDireccion()));
         humana.setMedioPredeterminado(humana.getMediosDeContacto().stream().filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new));
         return mapper.toDTO(donanteRepository.save(humana));
     }
