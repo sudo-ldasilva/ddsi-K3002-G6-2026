@@ -8,7 +8,7 @@ import java.util.Objects;
 
 //No puedo ponerle un embedded id directamente, entonces le pongo un id secuencial y la constraint unique
 @Entity
-@Table // (uniqueConstraints = {@UniqueConstraint(columnNames = {"direccion", "tipoContacto"})})
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"direccion", "tipoContacto"})})
 public class Contacto {
 
     @Id

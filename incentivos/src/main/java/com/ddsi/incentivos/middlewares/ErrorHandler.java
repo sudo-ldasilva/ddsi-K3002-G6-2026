@@ -42,4 +42,18 @@ public class ErrorHandler {
             .body(response);
     }
 
+    @ExceptionHandler(DonacionNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Donacion no encontrada")
+    public ResponseEntity<ErrorResponse> handleDonacionNotFoundException(DonacionNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+                404,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
 }

@@ -214,7 +214,7 @@ public class GestorDonaciones {
         // se actualiza el progreso con incentivos
 
         DonacionesPorMailDTO donacionesPorMail = this.getDonacionesIndependientesPorMail(donacion.getDonante().getMail());
-        incentivosService.actualizarProgreso(donacionesPorMail);
+        incentivosService.enviarDonaciones(donacionesPorMail);
     }
 
     //SCHEDULERS

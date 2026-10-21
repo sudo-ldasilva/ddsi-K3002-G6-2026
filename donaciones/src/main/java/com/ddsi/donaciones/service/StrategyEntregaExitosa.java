@@ -15,17 +15,21 @@ import java.util.UUID;
 public class StrategyEntregaExitosa implements StrategyNotificacionLogistica {
     private final GestorDonaciones gestorDonaciones;
     private final NotificacionDispatcherService notificacionDispatcherService;
+    private final IncentivosService incentivosService;
 
     @Autowired
-    public StrategyEntregaExitosa(@Lazy GestorDonaciones gestorDonaciones, NotificacionDispatcherService notificacionDispatcherService) {
+    public StrategyEntregaExitosa(@Lazy GestorDonaciones gestorDonaciones, NotificacionDispatcherService notificacionDispatcherService, IncentivosService incentivosService) {
         this.gestorDonaciones = gestorDonaciones;
         this.notificacionDispatcherService = notificacionDispatcherService;
+        this.incentivosService = incentivosService;
     }
 
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogistica) {
         for(UUID uuid : notificacionLogistica.getDonacionesIndependientes()){
             gestorDonaciones.cambiarEstado(uuid, EstadoDeDonacion.ENTREGADA);
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
+
+            incentivosService.marcarEntregada(uuid);
 
             notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación fue entregada! Comprobante: " + notificacionLogistica.getCamion() + " " + notificacionLogistica.getFechaHora());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();

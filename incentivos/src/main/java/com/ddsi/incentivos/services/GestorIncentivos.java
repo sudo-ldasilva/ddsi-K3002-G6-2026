@@ -4,21 +4,15 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.dto.DonanteDTO;
-import com.ddsi.incentivos.repository.CategoriaRepository;
-import com.ddsi.incentivos.repository.DonanteRepository;
-import com.ddsi.incentivos.repository.InsigniaRepository;
-import com.ddsi.incentivos.repository.MisionRepository;
-import com.ddsi.incentivos.repository.RankingRepository;
-
-import jakarta.annotation.PostConstruct;
-import jakarta.transaction.Transactional;
+import com.ddsi.incentivos.errors.DonacionNotFoundException;
+import com.ddsi.incentivos.repository.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
-import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
 import com.ddsi.incentivos.errors.DonanteNotFoundException;
 import com.ddsi.incentivos.domain.Donante.Contacto;
 import com.ddsi.incentivos.domain.Donante.Donante;
@@ -29,28 +23,19 @@ import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 
 @Service
 public class GestorIncentivos {
-    @Autowired
-    private DonanteRepository donanteRepository;
+    private final DonanteRepository donanteRepository;
+    private final RankingRepository rankingRepository;
+    private final CategoriaRepository categoriaRepository;
+    private final MisionRepository misionRepository;
+    private final DonacionRepository donacionRepository;
 
-    @Autowired
-    private RankingRepository rankingRepository;
 
-    @Autowired
-    private CategoriaRepository categoriaRepository;
-
-    @Autowired
-    private MisionRepository misionRepository;
-
-    @Autowired
-    private InsigniaRepository insigniaRepository;
-
-    @Autowired
-    DonacionesService donacionesService;
-
-    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository) {
+    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository) {
         this.donanteRepository = donanteRepository;
         this.categoriaRepository = categoriaRepository;
         this.misionRepository = misionRepository;
+        this.rankingRepository = rankingRepository;
+        this.donacionRepository = donacionRepository;
     }
 
     //@PostConstruct
@@ -210,5 +195,11 @@ public class GestorIncentivos {
     public Integer getMetrica(String mail) {
         Donante donante = getDonante(mail);
         return donante.getMisionActual().getProgresoActual(donante);
+    }
+
+    public void marcarEntregada(UUID uuid) {
+        DonacionIndependiente di = this.donacionRepository.findById(uuid).orElseThrow(DonacionNotFoundException::new);
+        di.setEntregada(true);
+        donacionRepository.save(di);
     }
 }

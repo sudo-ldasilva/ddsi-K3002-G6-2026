@@ -2,24 +2,10 @@ package com.ddsi.incentivos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
-import com.ddsi.incentivos.domain.Donante.Donante;
-import com.ddsi.incentivos.domain.Incentivos.Categoria;
-import com.ddsi.incentivos.domain.Incentivos.EstadoDonacion;
-import com.ddsi.incentivos.domain.Incentivos.Mision;
-import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
-import com.ddsi.incentivos.domain.Incentivos.MisionRacha;
-import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
-import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.services.GestorIncentivos;
 
-import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.UUID;
 
 @SpringBootTest
 class IncentivosApplicationTests {

@@ -99,7 +99,7 @@ public class GestorDonantes {
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
 
         //Eliminos los contactos que ya no pertenecen al donante
-        humana.getMediosDeContacto().removeIf(c -> !dto.getMediosDeContacto().contains(c));
+        humana.getMediosDeContacto().removeIf(c ->!dto.getMediosDeContacto().contains(c));
 
         //Agrego los contactos del DTO
         for(Contacto contacto : dto.getMediosDeContacto()) {

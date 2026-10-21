@@ -2,6 +2,7 @@ package com.ddsi.incentivos.controllers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 import com.ddsi.incentivos.dto.DonanteDTO;
@@ -39,9 +40,16 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.getMetrica(mail));
     }
 
-    @PutMapping("/donantes/actualizarProgreso")
-    public ResponseEntity<Void> actualizarProgreso(@RequestBody DonacionesPorMailDTO dto) {
+    @PostMapping("/donaciones")
+    public ResponseEntity<Void> agregarDonaciones(@RequestBody DonacionesPorMailDTO dto) {
         gestorIncentivos.actualizarProgreso(dto);
         return ResponseEntity.status(200).build();
     }
+
+    @PatchMapping("/donaciones/entregada/{uuid}")
+    public ResponseEntity<Void> marcarEntregada(@PathVariable UUID uuid) {
+        gestorIncentivos.marcarEntregada(uuid);
+        return ResponseEntity.status(200).build();
+    }
+
 }

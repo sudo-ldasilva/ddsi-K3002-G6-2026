@@ -1,9 +1,12 @@
 package com.ddsi.donaciones.service;
 
+import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
+
+import java.util.UUID;
 
 @Service
 public class IncentivosService {
@@ -17,7 +20,7 @@ public class IncentivosService {
         this.restClient = RestClient.builder().build();
     }
 
-    public void actualizarProgreso(DonacionesPorMailDTO dto) {
+    public void enviarDonaciones(DonacionesPorMailDTO dto) {
         String endpoint = this.direccionBase + "donantes/actualizarProgreso";
 
         restClient.put()
@@ -25,5 +28,11 @@ public class IncentivosService {
                 .body(dto)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    public void marcarEntregada(UUID uuid) {
+        String endpoint = this.direccionBase + "donaciones/entregada/" + uuid;
+
+        restClient.patch().uri(endpoint).retrieve().toBodilessEntity();
     }
 }

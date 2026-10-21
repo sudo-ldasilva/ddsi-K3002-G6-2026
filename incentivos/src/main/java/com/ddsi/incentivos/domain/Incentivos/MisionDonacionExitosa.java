@@ -14,7 +14,7 @@ public class MisionDonacionExitosa extends Mision {
         int recibidas = 0;
         for (int i = 0; i < donante.getDonaciones().size(); i++){
             DonacionIndependiente donacion = donante.getDonaciones().get(i);
-            if (donacion.getEstadoActual() == EstadoDonacion.ASIGNACION_REALIZADA) {
+            if (donacion.getEntregada()) {
                 recibidas++;
             }
         }
