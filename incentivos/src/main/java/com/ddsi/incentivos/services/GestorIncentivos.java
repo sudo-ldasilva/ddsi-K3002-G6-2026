@@ -93,36 +93,31 @@ public class GestorIncentivos {
         return new ArrayList<Mision>(misionRepository.findAll());
     }
 
-    public void actualizarProgreso() {
-        ArrayList<DonacionesPorMailDTO> donacionesActuales = donacionesService.getDonacionesPorMail();
-        this.actualizarProgreso(donacionesActuales);
-    }
+    public void actualizarProgreso(DonacionesPorMailDTO donacionesDeMail) {
+        System.out.println("-- ACTUALIZANDO PROGRESO DE DONANTE CON EL SERVICIO DE DONACIONES --");
 
-    public void actualizarProgreso(ArrayList<DonacionesPorMailDTO> donacionesPorMails) {
-        System.out.println("-- ACTUALIZANDO PROGRESO DE DONANTES CON EL SERVICIO DE DONACIONES --");
-        for (DonacionesPorMailDTO donacionesDeMail : donacionesPorMails) {
-            String mailDonante = donacionesDeMail.getMailDonante();
+        String mailDonante = donacionesDeMail.getMailDonante();
 
-            Donante donante = null;
-            Iterator<Donante> it = donanteRepository.findAll().iterator();
-            while (it.hasNext()) {
-                Donante actual = it.next();
-                if (actual.getMail().equalsIgnoreCase(mailDonante)) {
-                    donante = actual;
-                    it.remove();
-                    break;
-                }
+        Donante donante = null;
+        Iterator<Donante> it = donanteRepository.findAll().iterator();
+        while (it.hasNext()) {
+            Donante actual = it.next();
+            if (actual.getMail().equalsIgnoreCase(mailDonante)) {
+                donante = actual;
+                it.remove();
+                break;
             }
-
-            if (donante == null) {
-                donante = new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false);
-            }
-
-            donante.setDonaciones(donacionesDeMail.getDonaciones());
-
-            progresarEnCategoria(donante);
-            donanteRepository.save(donante);
         }
+
+        if (donante == null) {
+            donante = new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false);
+        }
+
+        donante.setDonaciones(donacionesDeMail.getDonaciones());
+
+        progresarEnCategoria(donante);
+        donanteRepository.save(donante);
+
         System.out.println("-- ACTUALIZACIÓN FINALIZADA --");
     }
 

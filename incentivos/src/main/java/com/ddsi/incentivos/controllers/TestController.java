@@ -14,9 +14,9 @@ public class TestController {
     @Autowired
     private GestorIncentivos gestorIncentivos;
 
-    @PostMapping("/actualizarProgreso")
-    public ResponseEntity<Void> actualizarProgreso() throws DonanteNotFoundException {
-        gestorIncentivos.actualizarProgreso();
+    @PutMapping("/actualizarProgreso")
+    public ResponseEntity<Void> actualizarProgreso(@RequestBody DonacionesPorMailDTO dto) throws DonanteNotFoundException {
+        gestorIncentivos.actualizarProgreso(dto);
         return ResponseEntity.status(200).build();
     }
 

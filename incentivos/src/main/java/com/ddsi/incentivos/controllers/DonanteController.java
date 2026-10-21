@@ -39,4 +39,10 @@ public class DonanteController {
     public ResponseEntity<Integer> getMetricas(@PathVariable String mail) {
         return ResponseEntity.status(200).body(gestorIncentivos.getMetrica(mail));
     }
+
+    @PutMapping("/donantes/actualizarProgreso")
+    public ResponseEntity<Void> actualizarProgreso(@RequestBody DonacionesPorMailDTO dto) throws DonanteNotFoundException {
+        gestorIncentivos.actualizarProgreso(dto);
+        return ResponseEntity.status(200).build();
+    }
 }

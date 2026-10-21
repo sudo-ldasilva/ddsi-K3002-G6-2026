@@ -25,15 +25,6 @@ public class DonacionesService {
         this.restClient = RestClient.builder().build();
     }
 
-    public ArrayList<DonacionesPorMailDTO> getDonacionesPorMail() {
-        String endpoint = this.direccionBase + "donaciones/independientesPorMail";
-        return restClient
-                .get()
-                .uri(endpoint)
-                .retrieve()
-                .body(new ParameterizedTypeReference<ArrayList<DonacionesPorMailDTO>>() {});
-    }
-
     public ArrayList<Contacto> getMediosDeContacto(String mailDonante) {
         String endpoint = this.direccionBase + "donantes/" + mailDonante + "/contactos";
         return restClient

@@ -11,6 +11,7 @@ import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
+import com.ddsi.donaciones.service.IncentivosService;
 import com.ddsi.donaciones.repository.BienRepository;
 import com.ddsi.donaciones.repository.DireccionRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
@@ -32,6 +33,7 @@ public class GestorDonaciones {
     private final BrokerLogistica brokerLogistica;
     private final Map<TipoNotificacion, StrategyNotificacionLogistica> strategies;
     private final GestorDirecciones gestorDirecciones;
+    private final IncentivosService incentivosService;
     // @Value("${servicios.logistica.direccion}")
     // private String logisticaDireccionBase;
     @Value("${servicios.notificaciones.direccion}")
@@ -41,7 +43,7 @@ public class GestorDonaciones {
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
                             BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta, StrategyEntregaExitosa strategyEntregaExitosa,
-                            StrategyEntregaFallida strategyEntregaFallida, GestorDirecciones gestorDirecciones) {
+                            StrategyEntregaFallida strategyEntregaFallida, GestorDirecciones gestorDirecciones, IncentivosService incentivosService) {
         this.donacionRepository = donacionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.bienRepository = bienRepository;
@@ -50,6 +52,7 @@ public class GestorDonaciones {
         this.brokerLogistica = brokerLogistica;
         this.strategies = Map.of(TipoNotificacion.INICIO_RUTA, strategyInicioRuta, TipoNotificacion.ENTREGA_EXITOSA, strategyEntregaExitosa, TipoNotificacion.ENTREGA_FALLIDA, strategyEntregaFallida);
         this.gestorDirecciones = gestorDirecciones;
+        this.incentivosService = incentivosService;
     }
 
     //CRUD Donacion
@@ -136,18 +139,14 @@ public class GestorDonaciones {
         return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
     }
 
-    public List<DonacionesPorMailDTO> getDonacionesIndependientesPorMail() {
+    public DonacionesPorMailDTO getDonacionesIndependientesPorMail(String mail) {
         List<DonacionIndependienteDTO> donaciones = this.getDonacionesIndependientes();
 
-        Map<String, ArrayList<DonacionIndependienteDTO>> agrupadas = donaciones.stream()
-                .collect(Collectors.groupingBy(
-                        DonacionIndependienteDTO::getMailDonante,
-                        Collectors.toCollection(ArrayList::new)
-                ));
-
-        return agrupadas.entrySet().stream()
-                .map(entry -> new DonacionesPorMailDTO(entry.getKey(), entry.getValue()))
+        ArrayList<DonacionIndependienteDTO> donacionesFiltradas = donaciones.stream()
+                .filter(d -> mail.equals(d.getMailDonante()))
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        return new DonacionesPorMailDTO(mail, donacionesFiltradas);
     }
 
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid, ComprobanteRecepcion comprobanteRecepcion) {
@@ -210,6 +209,12 @@ public class GestorDonaciones {
         donacionRepository.save(donacion);
 
         donacionesInd.forEach(donacionIndependienteRepository::save);
+
+        // una vez creadas las donaciones independientes a partir de la donacion de un donante,
+        // se actualiza el progreso con incentivos
+
+        DonacionesPorMailDTO donacionesPorMail = this.getDonacionesIndependientesPorMail(donacion.getDonante().getMail());
+        incentivosService.actualizarProgreso(donacionesPorMail);
     }
 
     //SCHEDULERS
