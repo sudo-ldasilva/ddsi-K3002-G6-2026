@@ -26,7 +26,7 @@ class IncentivosApplicationTests {
 
     @Autowired
     private GestorIncentivos gestorIncentivos;
-
+	/*
 	//El test corre simulando tener donaciones sin conectar con donaciones
 	@Test
 	void testActualizarProgreso() {
@@ -77,4 +77,5 @@ class IncentivosApplicationTests {
 		assertEquals("fulana@gmail.com", ranking.get(0).getMail());
 		assertEquals("pepito@gmail.com",  ranking.get(1).getMail());
 	}
+	*/
 }

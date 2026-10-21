@@ -3,6 +3,7 @@ package com.ddsi.incentivos.controllers;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
@@ -10,9 +11,7 @@ import com.ddsi.incentivos.services.GestorIncentivos;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 public class DonanteController {
@@ -41,7 +40,7 @@ public class DonanteController {
     }
 
     @PutMapping("/donantes/actualizarProgreso")
-    public ResponseEntity<Void> actualizarProgreso(@RequestBody DonacionesPorMailDTO dto) throws DonanteNotFoundException {
+    public ResponseEntity<Void> actualizarProgreso(@RequestBody DonacionesPorMailDTO dto) {
         gestorIncentivos.actualizarProgreso(dto);
         return ResponseEntity.status(200).build();
     }
