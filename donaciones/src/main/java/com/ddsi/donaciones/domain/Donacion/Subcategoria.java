@@ -24,18 +24,20 @@ public class Subcategoria {
     @JoinColumn(name = "ID_Categoria", nullable = false)
     public Categoria categoria;
 
+    @Column(nullable = false)
+    public boolean activo;
 
     public Subcategoria() {
     }
 
-    public Subcategoria(Long id ,String nombre, String unidadDeConteo, Categoria categoria) {
+    public Subcategoria(String nombre, String unidadDeConteo, Categoria categoria) {
         if(nombre==null) throw new UnprocessableEntityException();
         if(unidadDeConteo==null) throw new UnprocessableEntityException();
         if(categoria==null) throw new UnprocessableEntityException();
-        this.id = id;
         this.nombre = nombre;
         this.unidadDeConteo = unidadDeConteo;
         this.categoria = categoria;
+        this.activo = true;
     }
 
     public Long getId() {
@@ -54,6 +56,10 @@ public class Subcategoria {
         return unidadDeConteo;
     }
 
+    public boolean getActivo() {
+        return activo;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -68,6 +74,10 @@ public class Subcategoria {
 
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
 }

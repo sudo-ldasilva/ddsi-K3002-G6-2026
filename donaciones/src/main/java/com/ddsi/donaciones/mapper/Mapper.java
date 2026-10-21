@@ -5,9 +5,6 @@ import com.ddsi.donaciones.domain.Donante.*;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.*;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.dto.*;
-import com.ddsi.donaciones.errors.CategoriaNotFoundException;
-import com.ddsi.donaciones.errors.DireccionNotFoundException;
-import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.repository.CategoriaRepository;
 import com.ddsi.donaciones.repository.DireccionRepository;
 
@@ -84,21 +81,11 @@ public class Mapper {
     }
 
     //Categoria
-    public CategoriaDTO toDTO(Categoria categoria) {
+    public CategoriaResponseDTO toDTO(Categoria categoria) {
         if(categoria == null) return null;
-        return new CategoriaDTO(categoria.getId() ,categoria.getNombre(), categoria.getSubcategorias().stream().
-                map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
-                categoria.getEsPerecedero(), categoria.getEsUsable());
+        return new CategoriaResponseDTO(categoria.getId() ,categoria.getNombre(), categoria.getEsPerecedero(), categoria.getEsUsable());
     }
 
-    public Categoria toEntity(CategoriaDTO dto) {
-        if(dto == null) return null;
-        Categoria cat = new Categoria(dto.getNombre(), null, dto.getEsPerecedero(), dto.getEsUsable());
-        cat.setSubcategorias(dto.getSubcategorias().stream()
-                .map(s -> new Subcategoria(s.getId(), s.getNombre(), s.getUnidadDeConteo(), cat))
-                .collect(Collectors.toCollection(ArrayList::new)));
-        return cat;
-    }
 
     //Direccion
     public DireccionDTO toDTO(Direccion direccion) {
@@ -173,7 +160,7 @@ public class Mapper {
     //NecesidadIndividual
     public NecesidadIndividualDTO toDTO(NecesidadIndividual necesidadIndividual) {
         if(necesidadIndividual == null) return null;
-        return new NecesidadIndividualDTO(necesidadIndividual.getUuid(), necesidadIndividual.getSubcategoria().getNombre(),
+        return new NecesidadIndividualDTO(necesidadIndividual.getUuid(), necesidadIndividual.getSubcategoria().getId(),
                 necesidadIndividual.getCantidadNecesaria(), necesidadIndividual.getCampania().getUuid(),
                 necesidadIndividual.getDonaciones().stream().map(DonacionIndependiente::getUUID).
                 collect(Collectors.toCollection(ArrayList::new)));
@@ -211,17 +198,9 @@ public class Mapper {
     }
 
     // Subcategoria
-    public SubcategoriaDTO toDTO(Subcategoria subcategoria) {
+    public SubcategoriaResponseDTO toDTO(Subcategoria subcategoria) {
         if(subcategoria == null) return null;
-        return new SubcategoriaDTO(subcategoria.getId() ,subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getNombre());
+        return new SubcategoriaResponseDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getId());
     }
 
-    public Subcategoria toEntity(SubcategoriaDTO dto) {
-        if(dto == null) return null;
-        Categoria cat = categoriaRepository.findByNombre(dto.getCategoria()).orElse(null);
-        if (cat == null) {
-            throw new CategoriaNotFoundException();
-        }
-        return new Subcategoria(dto.getId(), dto.getNombre(), dto.getUnidadDeConteo(), cat);
-    }
 }

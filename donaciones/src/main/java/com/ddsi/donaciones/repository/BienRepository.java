@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface BienRepository extends JpaRepository<Bien, Long> {
     List<Bien> findByActivoAndSubcategoria_Id(Boolean activo ,Long subcategoria);
+
+    List<Bien> findByActivo(boolean activo);
 }

@@ -25,7 +25,7 @@ public class CampaniaNecesidadController {
     }
 
     @DeleteMapping("/{uuid}")
-    public ResponseEntity<CampaniaNecesidadDTO> eliminarCampania(@PathVariable String telefono, @PathVariable UUID uuid) {
+    public ResponseEntity<CampaniaNecesidadDTO> eliminarCampania(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorCampaniasNecesidad.eliminarCampania(uuid));
     }
 

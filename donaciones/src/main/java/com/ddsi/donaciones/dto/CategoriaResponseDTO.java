@@ -2,17 +2,18 @@ package com.ddsi.donaciones.dto;
 
 import java.util.List;
 
-public class CategoriaDTO {
+//GET categorias -> cat1/cat2
+//GET categorias/cat2/subcategorias
+
+public class CategoriaResponseDTO {
     private final Long id;
     private final String nombre;
-    private final List<SubcategoriaDTO> subcategorias;
     private final boolean esPerecedero;
     private final boolean esUsable;
 
-    public CategoriaDTO(Long id, String nombre, List<SubcategoriaDTO> subcategorias, boolean esPerecedero, boolean esUsable) {
+    public CategoriaResponseDTO(Long id, String nombre, boolean esPerecedero, boolean esUsable) {
         this.id = id;
         this.nombre = nombre;
-        this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;
         this.esUsable = esUsable;
     }
@@ -23,10 +24,6 @@ public class CategoriaDTO {
 
     public String getNombre() {
         return nombre;
-    }
-
-    public List<SubcategoriaDTO> getSubcategorias() {
-        return subcategorias;
     }
 
     public boolean getEsPerecedero() {

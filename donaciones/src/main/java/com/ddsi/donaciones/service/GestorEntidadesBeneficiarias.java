@@ -110,7 +110,7 @@ public class GestorEntidadesBeneficiarias {
         CampaniaNecesidadExtraordinaria cn = new CampaniaNecesidadExtraordinaria(eb, cndto.getDescripcion(), null ,
                 cndto.getSituacionExcepcional(), LocalDate.now(), true);
         cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(subcategoriaRepository.
-                findByNombre(n.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), n.getCantidadNecesaria(), cn)).
+                findById(n.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), n.getCantidadNecesaria(), cn)).
                 collect(Collectors.toCollection(ArrayList::new)));
         eb.crearCampaniaNecesidad(cn);
         return mapper.toDTO(campaniaNecesidadRepository.save(cn));

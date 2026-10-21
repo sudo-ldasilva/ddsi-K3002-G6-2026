@@ -18,7 +18,7 @@ public class Categoria {
     @NotBlank
     private String nombre;
 
-    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "categoria")
     private List<Subcategoria> subcategorias = new ArrayList<>();
 
     @Column
@@ -27,6 +27,8 @@ public class Categoria {
     @Column
     private boolean esUsable;
 
+    @Column
+    private boolean activo;
 
     public Categoria() {
     }
@@ -38,6 +40,7 @@ public class Categoria {
         this.subcategorias = subcategorias;
         this.esPerecedero = esPerecedero;
         this.esUsable = esUsable;
+        this.activo = true;
     }
 
 
@@ -61,6 +64,9 @@ public class Categoria {
         return this.esUsable;
     }
 
+    public boolean getActivo() {
+        return activo;
+    }
 
     public void setId(Long id) {
         this.id = id;
@@ -82,4 +88,11 @@ public class Categoria {
         this.subcategorias = subcategorias;
     }
 
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
+
+    public void agregarSubcategoria(Subcategoria subcategoria) {
+        this.subcategorias.add(subcategoria);
+    }
 }

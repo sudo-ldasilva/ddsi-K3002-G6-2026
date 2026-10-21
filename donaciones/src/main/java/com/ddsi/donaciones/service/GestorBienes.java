@@ -34,7 +34,7 @@ public class GestorBienes {
     }
 
     public List<BienDTO> getBienesDTO() {
-        return bienRepository.findAll().stream().map(mapper::toDTO).toList();
+        return bienRepository.findByActivo(true).stream().map(mapper::toDTO).toList();
     }
 
     public List<BienDTO> getBienesSubcategoria(Long subcategoria) {

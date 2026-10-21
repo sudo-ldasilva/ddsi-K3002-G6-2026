@@ -3,13 +3,10 @@ package com.ddsi.donaciones.service;
 import java.util.List;
 
 import com.ddsi.donaciones.domain.Donacion.Categoria;
-import com.ddsi.donaciones.domain.Donacion.Subcategoria;
-import com.ddsi.donaciones.dto.CategoriaDTO;
-import com.ddsi.donaciones.dto.SubcategoriaDTO;
+import com.ddsi.donaciones.dto.CategoriaRequestDTO;
+import com.ddsi.donaciones.dto.CategoriaResponseDTO;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.CategoriaYaExistenteException;
-import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
-import com.ddsi.donaciones.errors.SubcategoriaYaExistenteException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CategoriaRepository;
 import com.ddsi.donaciones.repository.SubcategoriaRepository;
@@ -20,60 +17,39 @@ import org.springframework.stereotype.Service;
 public class GestorCategorias {
     private final Mapper mapper;
     private final CategoriaRepository categoriaRepository;
-    private final SubcategoriaRepository subcategoriaRepository;
 
     @Autowired
     public GestorCategorias(Mapper mapper, CategoriaRepository categoriaRepository, SubcategoriaRepository subcategoriaRepository) {
         this.mapper = mapper;
         this.categoriaRepository = categoriaRepository;
-        this.subcategoriaRepository = subcategoriaRepository;
     }
 
 
-    public CategoriaDTO agregarCategoria(CategoriaDTO categoriaDTO) {
-        if (categoriaRepository.findByNombre(categoriaDTO.getNombre()).isPresent()) throw new CategoriaYaExistenteException();
-        Categoria categoria = mapper.toEntity(categoriaDTO);
+    public CategoriaResponseDTO agregarCategoria(CategoriaRequestDTO req) {
+        if (categoriaRepository.findByNombre(req.getNombre()).isPresent()) throw new CategoriaYaExistenteException();
+        Categoria categoria = new Categoria(req.getNombre(), null, req.getEsPerecedero(), req.getEsUsable());
         categoriaRepository.save(categoria);
         return mapper.toDTO(categoria);
     }
 
-    public Categoria buscarCategoria(String categoriaNombre) {
-        Categoria cat = categoriaRepository.findByNombre(categoriaNombre).orElse(null);
-        if (cat == null) throw new CategoriaNotFoundException();
-        return cat;
+    public Categoria buscarCategoria(Long id) {
+        return categoriaRepository.findById(id).orElseThrow(CategoriaNotFoundException::new);
     }
 
-    public List<CategoriaDTO> buscarCategorias() {
+    public List<CategoriaResponseDTO> buscarCategorias() {
         return this.categoriaRepository.findAll().stream().map(mapper::toDTO).toList();
     }
 
-    public CategoriaDTO eliminarCategoria(String categoriaNombre) {
-        CategoriaDTO c = mapper.toDTO(this.buscarCategoria(categoriaNombre));
-        categoriaRepository.deleteByNombre(categoriaNombre);
-        return c;
+    public CategoriaResponseDTO eliminarCategoria(Long id) {
+        Categoria c = this.buscarCategoria(id);
+        c.setActivo(false);
+        return mapper.toDTO(c);
     }
 
-    public CategoriaDTO reemplazarCategoria(String categoriaNombre, CategoriaDTO dto) {
-        Categoria cat = this.buscarCategoria(categoriaNombre);
+    public CategoriaResponseDTO reemplazarCategoria(Long id, CategoriaRequestDTO dto) {
+        Categoria cat = this.buscarCategoria(id);
 
-        //Elimino las subcategorias persistidas que no forman parte del DTO
-        cat.getSubcategorias().removeIf(s -> dto.getSubcategorias().stream().noneMatch(sdto ->sdto.getId()!=null &&
-                sdto.getId().equals(s.getId())));
-
-        //Agrego/Actualizo las subcategorias del DTO
-        for (SubcategoriaDTO subDTO : dto.getSubcategorias()) {
-            if(subDTO.getId() == null){
-                if(subcategoriaRepository.existsByNombre(subDTO.getNombre())) throw new SubcategoriaYaExistenteException();
-                Subcategoria nueva = mapper.toEntity(subDTO);
-                nueva.setCategoria(cat);
-                cat.getSubcategorias().add(nueva);
-            } else {
-                Subcategoria existente = cat.getSubcategorias().stream().filter(s -> s.getId().equals(subDTO.getId())).findFirst().
-                        orElseThrow(SubcategoriaNotFoundException::new);
-                existente.setNombre(subDTO.getNombre());
-                existente.setUnidadDeConteo(subDTO.getUnidadDeConteo());
-            }
-        }
+        cat.setNombre(dto.getNombre());
         cat.setEsPerecedero(dto.getEsPerecedero());
         cat.setEsUsable(dto.getEsUsable());
 
