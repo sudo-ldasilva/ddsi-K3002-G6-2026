@@ -31,12 +31,17 @@ public class Categoria {
         this.categoriaSiguiente = categoriaSiguiente;
     }
 
+    // Las misiones se completan en orden, asi que se puede pasar de categoria una vez completada la ultima
     public boolean puedePasarASiguienteCategoria(Donante donante) {
-        return misionesACompletar.stream().allMatch( m -> m.misionCumplida(donante) != null) && categoriaSiguiente != null;
+        return donante.getIndiceMisionActual() >= misionesACompletar.size() && categoriaSiguiente != null;
+    }
+
+    public boolean tieneMision(int indice) {
+        return indice >= 0 && indice < misionesACompletar.size();
     }
 
     public Mision getMision(int indice) throws MisionNotFoundException {
-        if (indice < 0 || indice >= misionesACompletar.size()) throw new MisionNotFoundException();
+        if (!tieneMision(indice)) throw new MisionNotFoundException();
         return misionesACompletar.get(indice);
     }
 

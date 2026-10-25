@@ -1,6 +1,8 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.Objects;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
@@ -16,15 +18,21 @@ public class MisionCompletitud extends Mision {
         super(nombre, cantidadNecesaria, unidadDeMedida);
     }
 
+    // Cantidad de categorias distintas entre las donaciones persistidas del donante (que ya incluyen la nueva),
+    // asi volver a evaluar una donacion ya contada no cambia el progreso.
+    // Solo cuentan las donaciones hechas estando en esta mision: desde la ultima insignia obtenida (inclusive).
     @Override
-    public int getProgresoActual(Donante donante) {
-        ArrayList<String> categorias = new ArrayList<>();
-        for(int i = 0; i < donante.getDonaciones().size();i++){
-            DonacionIndependiente donacion = donante.getDonaciones().get(i);
-            if(!categorias.contains(donacion.getCategoriaBien())){
-                categorias.add(donacion.getCategoriaBien());
-            }
-        }
-        return categorias.size();
+    public int calcularProgreso(Donante donante, DonacionIndependiente donacion) {
+        LocalDate fechaUltimaInsignia = donante.getInsignias().stream()
+                .map(Insignia::getFechaCompletada)
+                .max(Comparator.naturalOrder())
+                .orElse(LocalDate.MIN);
+
+        return (int) donante.getDonaciones().stream()
+                .filter(d -> d.getFecha() != null && !d.getFecha().isBefore(fechaUltimaInsignia))
+                .map(DonacionIndependiente::getCategoriaBien)
+                .filter(Objects::nonNull)
+                .distinct()
+                .count();
     }
 }

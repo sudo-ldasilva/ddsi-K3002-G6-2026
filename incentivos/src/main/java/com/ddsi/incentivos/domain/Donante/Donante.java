@@ -27,7 +27,10 @@ public class Donante {
     @Column
     private int indiceMisionActual;
 
-    @OneToMany
+    @Column
+    private int progresoActual;
+
+    @OneToMany(cascade = CascadeType.ALL)
     private List<Insignia> insignias;
 
     @Column
@@ -54,6 +57,10 @@ public class Donante {
         return this.categoriaActual.getMision(indiceMisionActual);
     }
 
+    public boolean tieneMisionActual() {
+        return this.categoriaActual != null && this.categoriaActual.tieneMision(indiceMisionActual);
+    }
+
     public int getIndiceMisionActual() {
         return this.indiceMisionActual;
     }
@@ -66,23 +73,35 @@ public class Donante {
         return donaciones;
     }
 
-    public void siguienteMision() { this.indiceMisionActual = this.indiceMisionActual + 1; }
+    public void agregarDonaciones(List<DonacionIndependiente> nuevas) {
+        this.donaciones.addAll(nuevas);
+    }
+
+    public void siguienteMision() {
+        this.indiceMisionActual = this.indiceMisionActual + 1;
+        this.progresoActual = 0;
+    }
 
     public Categoria getCategoriaActual() {
         return this.categoriaActual;
     }
 
     public boolean cambiarCategoria() {
-        if (!categoriaActual.puedePasarASiguienteCategoria(this)) {
+        if (categoriaActual == null || !categoriaActual.puedePasarASiguienteCategoria(this)) {
             return false; //No se puede pasar a la siguiente categoria (usar codificacion o booleano, no un string)
         }
 
         if(categoriaActual.getSiguiente() != null) {
             categoriaActual = categoriaActual.getSiguiente();
             indiceMisionActual = 0;
+            progresoActual = 0;
         }
         return true;
     }
+
+    public int getProgresoActual(){ return this.progresoActual;}
+
+    public void setProgresoActual(int progresoActual) { this.progresoActual = progresoActual; }
 
     public List<Insignia> getInsignias() {
         return this.insignias;

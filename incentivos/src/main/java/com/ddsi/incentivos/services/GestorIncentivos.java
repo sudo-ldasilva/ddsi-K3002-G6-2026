@@ -83,24 +83,19 @@ public class GestorIncentivos {
 
         String mailDonante = donacionesDeMail.getMailDonante();
 
-        Donante donante = null;
-        Iterator<Donante> it = donanteRepository.findAll().iterator();
-        while (it.hasNext()) {
-            Donante actual = it.next();
-            if (actual.getMail().equalsIgnoreCase(mailDonante)) {
-                donante = actual;
-                it.remove();
-                break;
-            }
-        }
+        Donante donante = donanteRepository.findById(mailDonante)
+                .orElseGet(() -> new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false));
 
-        if (donante == null) {
-            donante = new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false);
-        }
+        // Si una donacion ya estaba guardada no se vuelve a evaluar, para no sumarla dos veces
+        Set<UUID> yaRecibidas = donante.getDonaciones().stream()
+                .map(DonacionIndependiente::getUuid)
+                .collect(Collectors.toSet());
+        List<DonacionIndependiente> nuevas = donacionesDeMail.getDonaciones().stream()
+                .filter(d -> !yaRecibidas.contains(d.getUuid()))
+                .toList();
 
-        donante.setDonaciones(donacionesDeMail.getDonaciones());
-
-        progresarEnCategoria(donante);
+        donante.agregarDonaciones(nuevas);
+        nuevas.forEach(donacion -> progresarEnCategoria(donante, donacion));
         donanteRepository.save(donante);
 
         System.out.println("-- ACTUALIZACIÓN FINALIZADA --");
@@ -110,17 +105,23 @@ public class GestorIncentivos {
         return new ArrayList<Categoria>(categoriaRepository.findAll());
     }
 
-    private void progresarEnCategoria(Donante donante) {
-        progresarEnMision(donante);
+    // Al completar una mision la siguiente arranca en 0 y se vuelve a evaluar con la misma donacion
+    private void progresarEnCategoria(Donante donante, DonacionIndependiente donacion) {
+        progresarEnMision(donante, donacion);
 
         if (!donante.cambiarCategoria()) return;
         NotificacionDispatcherService notif = new NotificacionDispatcherService();
         notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
-        progresarEnCategoria(donante);
+        progresarEnCategoria(donante, donacion);
     }
 
-    private void progresarEnMision(Donante donante) {
-        Insignia insignia = donante.getMisionActual() != null ? donante.getMisionActual().misionCumplida(donante) : null;
+    private void progresarEnMision(Donante donante, DonacionIndependiente donacion) {
+        if (!donante.tieneMisionActual()) return;
+
+        Mision mision = donante.getMisionActual();
+        donante.setProgresoActual(mision.calcularProgreso(donante, donacion));
+
+        Insignia insignia = mision.misionCumplida(donante);
         if (insignia == null) return;
 
         donante.agregarInsignia(insignia);
@@ -133,7 +134,7 @@ public class GestorIncentivos {
             donante.getCategoriaActual().getNombre(),
             "Ha conseguido la insignia " + insignia.getMision().getNombre()
         );
-        progresarEnMision(donante);
+        progresarEnMision(donante, donacion);
     }
 
     public ArrayList<DonanteDTO> rankingMensual() {
@@ -193,13 +194,18 @@ public class GestorIncentivos {
     }
 
     public Integer getMetrica(String mail) {
-        Donante donante = getDonante(mail);
-        return donante.getMisionActual().getProgresoActual(donante);
+        return getDonante(mail).getProgresoActual();
     }
 
     public void marcarEntregada(UUID uuid) {
         DonacionIndependiente di = this.donacionRepository.findById(uuid).orElseThrow(DonacionNotFoundException::new);
+        if (di.getEntregada()) return;
         di.setEntregada(true);
         donacionRepository.save(di);
+
+        donanteRepository.findById(di.getMailDonante()).ifPresent(donante -> {
+            progresarEnCategoria(donante, di);
+            donanteRepository.save(donante);
+        });
     }
 }

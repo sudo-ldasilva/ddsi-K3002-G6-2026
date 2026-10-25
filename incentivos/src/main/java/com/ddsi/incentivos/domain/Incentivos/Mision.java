@@ -1,5 +1,6 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
+import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
 import jakarta.persistence.Column;
@@ -30,7 +31,7 @@ public abstract class Mision {
     }
 
     public Insignia misionCumplida(Donante donante) {
-        if (getProgresoActual(donante) == cantidadNecesaria){
+        if (donante.getProgresoActual() >= cantidadNecesaria){
             return new Insignia(LocalDate.now(), this);
         }
         return null;
@@ -44,7 +45,8 @@ public abstract class Mision {
         return unidadDeMedida;
     }
 
-    public abstract int getProgresoActual(Donante donante);
+    // Progreso del donante luego de la donacion que disparo la evaluacion, a partir del progreso ya guardado
+    public abstract int calcularProgreso(Donante donante, DonacionIndependiente donacion);
 
     public String getNombre() {
         return this.nombre;

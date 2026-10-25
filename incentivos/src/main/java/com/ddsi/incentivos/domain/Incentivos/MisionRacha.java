@@ -1,43 +1,43 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
-import java.util.List;
-import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
+import jakarta.persistence.Entity;
+
+@Entity
 public class MisionRacha extends Mision {
+
+    public MisionRacha() { super(); }
 
     public MisionRacha(String nombre, int cantidadNecesaria, String unidadDeMedida) {
         super(nombre, cantidadNecesaria, unidadDeMedida);
     }
 
+    // A diferencia del resto, la racha no se acumula sobre el progreso guardado:
+    // se recalcula con todas las donaciones persistidas del donante (que ya incluyen la nueva),
+    // contando meses consecutivos con al menos una donacion.
+    // La racha se pierde recien cuando pasa un mes completo sin donar, asi que si todavia no se dono
+    // en el mes actual se cuenta desde el anterior.
     @Override
-    public int getProgresoActual(Donante donante) {
+    public int calcularProgreso(Donante donante, DonacionIndependiente donacion) {
+        Set<YearMonth> mesesConDonaciones = donante.getDonaciones().stream()
+                .filter(d -> d.getFecha() != null)
+                .map(d -> YearMonth.from(d.getFecha()))
+                .collect(Collectors.toSet());
+
+        YearMonth mes = YearMonth.now();
+        if (!mesesConDonaciones.contains(mes)) mes = mes.minusMonths(1);
+
         int progreso = 0;
-        int mesActual = LocalDate.now().getMonthValue();
-        for (int i = 0; i < this.getCantidadNecesaria(); i++){
-            int a = this.esteMes(donante.getDonaciones(), mesActual);
-            if (a == 0) {
-                return progreso;
-            }
-            progreso += a;
-            mesActual--;
-            if (mesActual == -1) {
-                mesActual = 11;
-            }
+        while (progreso < this.getCantidadNecesaria() && mesesConDonaciones.contains(mes)) {
+            progreso++;
+            mes = mes.minusMonths(1);
         }
         return progreso;
     }
-
-    int esteMes(List<DonacionIndependiente> donaciones, int mes){
-        for (int i = 0; i<donaciones.size(); i++){
-            DonacionIndependiente donacion = donaciones.get(i);
-            if(donacion.getFecha().getMonthValue()==mes) {
-                return 1;
-            }
-        }
-        return 0;
-    }
-
 }

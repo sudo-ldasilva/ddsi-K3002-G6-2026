@@ -29,6 +29,7 @@ public class DonacionIndependiente {
     @Column
     private LocalDate fecha;
 
+    public DonacionIndependiente() { }
     public DonacionIndependiente(UUID uuid, String categoriaBien, String mailDonante, int cantidadBienes, boolean entregada, LocalDate fecha) {
         this.uuid = uuid;
         this.categoriaBien = categoriaBien;
