@@ -12,6 +12,7 @@ import java.util.UUID;
 public class NecesidadBase {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne
@@ -29,7 +30,6 @@ public class NecesidadBase {
     public NecesidadBase(Subcategoria subcategoria, int cantidadNecesaria) {
         if(subcategoria==null) throw new UnprocessableEntityException();
         if(cantidadNecesaria<=0) throw new UnprocessableEntityException();
-        this.id=UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
     }

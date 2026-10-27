@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-public class DonacionDTO {
+public class DonacionResponseDTO {
     private final UUID uuid;
     private final DireccionDTO direccionDeposito;
     private final String donante; // mail
@@ -13,7 +13,7 @@ public class DonacionDTO {
     private final boolean fueSegmentada;
     private final LocalDate fecha;
 
-    public DonacionDTO(UUID uuid ,DireccionDTO direccionDeposito, String donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha){
+    public DonacionResponseDTO(UUID uuid, DireccionDTO direccionDeposito, String donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha){
         this.uuid = uuid;
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;

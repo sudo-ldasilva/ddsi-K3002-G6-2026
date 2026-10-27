@@ -5,20 +5,13 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
-import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
+import com.ddsi.donaciones.dto.DonacionRequestDTO;
 import com.ddsi.donaciones.service.GestorDonaciones;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
-import com.ddsi.donaciones.dto.DonacionDTO;
+import com.ddsi.donaciones.dto.DonacionResponseDTO;
 
 @RestController
 @RequestMapping("/donaciones")
@@ -31,29 +24,29 @@ public class DonacionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DonacionDTO>> getDonaciones() {
+    public ResponseEntity<List<DonacionResponseDTO>> getDonaciones() {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonaciones());
     }
 
     @PostMapping
-    public ResponseEntity<DonacionDTO> donar(@RequestBody DonacionDTO dto) {
+    public ResponseEntity<DonacionResponseDTO> donar(@RequestBody DonacionRequestDTO dto) {
         return ResponseEntity.status(201).body(gestorDonaciones.donar(dto));
     }
 
     @PutMapping("/{uuid}")
-    public ResponseEntity<DonacionDTO> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionDTO dto) {
+    public ResponseEntity<DonacionResponseDTO> actualizarDonacion(@PathVariable UUID uuid, @RequestBody DonacionRequestDTO dto) {
         return ResponseEntity.status(200).body(gestorDonaciones.actualizarDonacion(uuid, dto));
     }
 
     @DeleteMapping("/{uuid}")
-    public ResponseEntity<DonacionDTO> eliminarDonacion(@PathVariable UUID uuid) {
-        DonacionDTO donacion = gestorDonaciones.eliminarDonacionByUUID(uuid);
+    public ResponseEntity<DonacionResponseDTO> eliminarDonacion(@PathVariable UUID uuid) {
+        DonacionResponseDTO donacion = gestorDonaciones.eliminarDonacionByUUID(uuid);
         return ResponseEntity.status(200).body(donacion);
     }
 
     @GetMapping("/independientes")
-    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes() {
-        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes());
+    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes(@RequestParam Boolean asignadas) {
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes(asignadas));
     }
 
     @GetMapping("/independientes/{uuid}")

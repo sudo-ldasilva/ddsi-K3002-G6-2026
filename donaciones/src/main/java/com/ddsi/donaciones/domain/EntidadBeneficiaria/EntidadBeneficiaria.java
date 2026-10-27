@@ -18,6 +18,7 @@ import jakarta.validation.constraints.NotBlank;
 public class EntidadBeneficiaria {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uuid;
 
     @Column(length = 30, nullable = false)
@@ -49,6 +50,9 @@ public class EntidadBeneficiaria {
     @OneToMany(mappedBy = "entidadBeneficiaria")
     private List<CampaniaNecesidadRecurrente> campaniasRecurrentes = new ArrayList<>();
 
+    @Column
+    private boolean activo;
+
     //Constructor
     public EntidadBeneficiaria() {
     }
@@ -59,7 +63,6 @@ public class EntidadBeneficiaria {
         if(telefono==null) throw new UnprocessableEntityException();
         if(direccion==null) throw new UnprocessableEntityException();
         if(representantes.isEmpty()) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;
@@ -68,6 +71,7 @@ public class EntidadBeneficiaria {
         this.necesidades = new ArrayList<>();
         this.campaniasRecurrentes = new ArrayList<>();
         this.cantidadDeDonacionesDelCuatrimestre = 0;
+        this.activo = true;
     }
 
     //Getters
@@ -105,6 +109,10 @@ public class EntidadBeneficiaria {
         return campaniasRecurrentes;
     }
 
+    public boolean getActivo() {
+        return activo;
+    }
+
     //Setters
     public void setUuid(UUID uuid) {
         this.uuid = uuid;
@@ -138,6 +146,10 @@ public class EntidadBeneficiaria {
 
     public void setCampaniasRecurrentes(List<CampaniaNecesidadRecurrente> campaniasRecurrentes) {
         this.campaniasRecurrentes = campaniasRecurrentes;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
     //CRUD de Necesidades

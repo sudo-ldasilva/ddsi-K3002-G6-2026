@@ -8,18 +8,18 @@ import java.util.UUID;
 
 public class DonacionIndependienteDTO {
     private final UUID uuid;
-    private final SubcategoriaResponseDTO subcategoria;
+    private final Long subcategoria;
     private final String mailDonante;
     private final int cantidadBienes;
     private final EstadoDeDonacion estadoActual;
     private final LocalDate fecha;
     private final ComprobanteRecepcion comprobante;
     private final UUID necesidad;
-    private final DonacionDTO donacion;
+    private final UUID donacion;
 
-    public DonacionIndependienteDTO(UUID uuid, SubcategoriaResponseDTO categoriaBien, String mailDonante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, DonacionDTO donacion) {
+    public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, String mailDonante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion) {
         this.uuid = uuid;
-        this.subcategoria = categoriaBien;
+        this.subcategoria = subcategoriaBien;
         this.mailDonante = mailDonante;
         this.cantidadBienes = cantidadBienes;
         this.estadoActual = estadoActual;
@@ -33,7 +33,7 @@ public class DonacionIndependienteDTO {
         return uuid;
     }
 
-    public SubcategoriaResponseDTO getSubcategoria() {
+    public Long getSubcategoria() {
         return subcategoria;
     }
 
@@ -61,7 +61,7 @@ public class DonacionIndependienteDTO {
         return necesidad;
     }
 
-    public DonacionDTO getDonacion() {
+    public UUID getDonacion() {
         return donacion;
     }
 }

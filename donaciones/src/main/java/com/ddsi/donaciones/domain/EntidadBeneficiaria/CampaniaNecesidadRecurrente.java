@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 public class CampaniaNecesidadRecurrente {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uuid;
 
     @Enumerated(EnumType.STRING)
@@ -48,7 +49,6 @@ public class CampaniaNecesidadRecurrente {
         if(periodo==null) throw new UnprocessableEntityException();
         if(descripcion==null) throw new UnprocessableEntityException();
         if(entidadBeneficiaria==null) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.periodo = periodo;
         this.campanias = new ArrayList<>();
         this.descripcion = descripcion;

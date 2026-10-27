@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.controller;
 
-import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
+import com.ddsi.donaciones.dto.CampaniaNecesidadResponseDTO;
 import com.ddsi.donaciones.service.GestorCampaniasNecesidad;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +20,12 @@ public class CampaniaNecesidadController {
     }
 
     @GetMapping("/{uuid}")
-    public ResponseEntity<CampaniaNecesidadDTO> getCampaniaNecesidadEnParticular(@PathVariable UUID uuid) {
+    public ResponseEntity<CampaniaNecesidadResponseDTO> getCampaniaNecesidadEnParticular(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorCampaniasNecesidad.getCampaniaNecesidadDTO(uuid));
     }
 
     @DeleteMapping("/{uuid}")
-    public ResponseEntity<CampaniaNecesidadDTO> eliminarCampania(@PathVariable UUID uuid) {
+    public ResponseEntity<CampaniaNecesidadResponseDTO> eliminarCampania(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorCampaniasNecesidad.eliminarCampania(uuid));
     }
 

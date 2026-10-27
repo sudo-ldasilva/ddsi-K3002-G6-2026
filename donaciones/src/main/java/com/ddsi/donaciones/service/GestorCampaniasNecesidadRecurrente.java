@@ -2,7 +2,7 @@ package com.ddsi.donaciones.service;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadRecurrente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadBase;
-import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteDTO;
+import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteResponseDTO;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
@@ -28,7 +28,7 @@ public class GestorCampaniasNecesidadRecurrente {
         this.subcategoriaRepository = subcategoriaRepository;
     }
 
-    public CampaniaNecesidadRecurrenteDTO getCampaniaRecurrenteDTO(UUID uuid) {
+    public CampaniaNecesidadRecurrenteResponseDTO getCampaniaRecurrenteDTO(UUID uuid) {
         return mapper.toDTO(this.getCampaniaRecurrente(uuid));
     }
 
@@ -36,7 +36,7 @@ public class GestorCampaniasNecesidadRecurrente {
         return campaniaNecesidadRecurrenteRepository.findById(uuid).orElseThrow(NecesidadNotFoundException::new);
     }
 
-    public CampaniaNecesidadRecurrenteDTO actualizarNecesidadRecurrente(UUID uuid, CampaniaNecesidadRecurrenteDTO cnrdto) {
+    public CampaniaNecesidadRecurrenteResponseDTO actualizarNecesidadRecurrente(UUID uuid, CampaniaNecesidadRecurrenteResponseDTO cnrdto) {
         CampaniaNecesidadRecurrente cnr = this.getCampaniaRecurrente(uuid);
 
         cnr.setActivo(cnrdto.getActivo());

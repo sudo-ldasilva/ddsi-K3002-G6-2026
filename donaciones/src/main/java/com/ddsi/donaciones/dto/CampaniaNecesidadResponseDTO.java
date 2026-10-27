@@ -4,27 +4,25 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-public class CampaniaNecesidadDTO {
+public class CampaniaNecesidadResponseDTO {
     private final UUID uuid;
     private final String tipo;
-    private final List<NecesidadIndividualDTO> necesidades;
+    private final List<NecesidadIndividualResponseDTO> necesidades;
     private final String descripcion;
     private final LocalDate fechaInicio;
     private final String situacionExcepcional;
-    private final String telefonoEntidadBeneficiaria;
+    private final UUID entidadBeneficiaria;
     private final UUID campaniaRecurrente;
-    private final Boolean activo;
 
-    public CampaniaNecesidadDTO(UUID uuid, String tipo, List<NecesidadIndividualDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, String telefonoEntidadBeneficiaria, UUID campaniaRecurrente, Boolean activo) {
+    public CampaniaNecesidadResponseDTO(UUID uuid, String tipo, List<NecesidadIndividualResponseDTO> necesidades, String descripcion, LocalDate fechaInicio, String situacionExcepcional, UUID entidadBeneficiaria, UUID campaniaRecurrente) {
         this.uuid = uuid;
         this.tipo = tipo;
         this.necesidades = necesidades;
         this.descripcion = descripcion;
         this.fechaInicio = fechaInicio;
         this.situacionExcepcional = situacionExcepcional;
-        this.telefonoEntidadBeneficiaria = telefonoEntidadBeneficiaria;
+        this.entidadBeneficiaria = entidadBeneficiaria;
         this.campaniaRecurrente = campaniaRecurrente;
-        this.activo = activo;
     }
 
     public UUID getUuid() {
@@ -33,7 +31,7 @@ public class CampaniaNecesidadDTO {
     public String getTipo() {
         return tipo;
     }
-    public List<NecesidadIndividualDTO> getNecesidades() {
+    public List<NecesidadIndividualResponseDTO> getNecesidades() {
         return necesidades;
     }
     public String getDescripcion() {
@@ -45,13 +43,10 @@ public class CampaniaNecesidadDTO {
     public String getSituacionExcepcional() {
         return situacionExcepcional;
     }
-    public String getTelefonoEntidadBeneficiaria() {
-        return telefonoEntidadBeneficiaria;
+    public UUID getEntidadBeneficiaria() {
+        return entidadBeneficiaria;
     }
     public UUID getCampaniaRecurrente() {
         return campaniaRecurrente;
-    }
-    public Boolean isActivo() {
-        return activo;
     }
 }

@@ -2,7 +2,7 @@ package com.ddsi.donaciones.controller;
 
 import java.util.UUID;
 
-import com.ddsi.donaciones.dto.NecesidadIndividualDTO;
+import com.ddsi.donaciones.dto.NecesidadIndividualResponseDTO;
 import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
 
 import org.springframework.http.ResponseEntity;
@@ -23,7 +23,7 @@ public class NecesidadController {
     }
 
     @GetMapping("/{uuid}")
-    public ResponseEntity<NecesidadIndividualDTO> getNecesidades(@PathVariable UUID uuid){
+    public ResponseEntity<NecesidadIndividualResponseDTO> getNecesidades(@PathVariable UUID uuid){
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadIndividualDTO(uuid));
     }
 }

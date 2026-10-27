@@ -6,7 +6,7 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidad;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
-import com.ddsi.donaciones.dto.CampaniaNecesidadDTO;
+import com.ddsi.donaciones.dto.CampaniaNecesidadResponseDTO;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
 import com.ddsi.donaciones.mapper.Mapper;
@@ -32,7 +32,7 @@ public class GestorCampaniasNecesidad {
         this.gestorDonaciones = gestorDonaciones;
     }
 
-    public CampaniaNecesidadDTO getCampaniaNecesidadDTO(UUID id) {
+    public CampaniaNecesidadResponseDTO getCampaniaNecesidadDTO(UUID id) {
         return mapper.toDTO(this.getCampaniaNecesidad(id));
     }
 
@@ -40,7 +40,7 @@ public class GestorCampaniasNecesidad {
         return campaniaNecesidadRepository.findById(id).orElseThrow(NecesidadNotFoundException::new);
     }
 
-    public CampaniaNecesidadDTO eliminarCampania(UUID id) {
+    public CampaniaNecesidadResponseDTO eliminarCampania(UUID id) {
         CampaniaNecesidad cn = campaniaNecesidadRepository.findById(id).orElseThrow(NecesidadNotFoundException::new);
         cn.setActivo(false);
         return mapper.toDTO(cn);

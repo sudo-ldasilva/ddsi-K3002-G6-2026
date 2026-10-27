@@ -11,9 +11,7 @@ import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
-import com.ddsi.donaciones.service.IncentivosService;
 import com.ddsi.donaciones.repository.BienRepository;
-import com.ddsi.donaciones.repository.DireccionRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
 import jakarta.transaction.Transactional;
@@ -56,7 +54,7 @@ public class GestorDonaciones {
     }
 
     //CRUD Donacion
-    public DonacionDTO donar(DonacionDTO dto) {
+    public DonacionResponseDTO donar(DonacionRequestDTO dto) {
         ArrayList<BienDonado> bienes = new ArrayList<>();
 
         for (BienDonadoDTO bienDonadodto : dto.getBienes()) {
@@ -81,7 +79,7 @@ public class GestorDonaciones {
         return mapper.toDTO(donacionRepository.save(donacion));
     }
 
-    public List<DonacionDTO> getDonaciones() {
+    public List<DonacionResponseDTO> getDonaciones() {
         return donacionRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -93,7 +91,7 @@ public class GestorDonaciones {
         return donacionRepository.findByDonante(donante);
     }
 
-    public DonacionDTO actualizarDonacion(UUID uuid, DonacionDTO dto) {
+    public DonacionResponseDTO actualizarDonacion(UUID uuid, DonacionRequestDTO dto) {
         Donacion donacion = this.getDonacionByUUID(uuid);
 
         if (donacion.getFueSegmentada()) throw new DonacionYaSegmentadaException();
@@ -119,16 +117,16 @@ public class GestorDonaciones {
         return mapper.toDTO(donacionRepository.save(donacion));
     }
 
-    public DonacionDTO eliminarDonacionByUUID(UUID uuid) {
-        DonacionDTO d = mapper.toDTO(donacionRepository.findById(uuid).orElse(null));
+    public DonacionResponseDTO eliminarDonacionByUUID(UUID uuid) {
+        DonacionResponseDTO d = mapper.toDTO(donacionRepository.findById(uuid).orElse(null));
         if (d.yaFueSegmentada()) throw new DonacionYaSegmentadaException();
         donacionRepository.deleteById(uuid);
         return d;
     }
 
     //GET/PUT Donacion Independiente
-    public List<DonacionIndependienteDTO> getDonacionesIndependientes() {
-        return donacionIndependienteRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    public List<DonacionIndependienteDTO> getDonacionesIndependientes(Boolean asignadas) {
+        return donacionIndependienteRepository.findByAsignada(asignadas).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public DonacionIndependienteDTO getDonacionIndependienteByUUIDDTO(UUID uuid) {
@@ -139,6 +137,8 @@ public class GestorDonaciones {
         return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
     }
 
+    //TODO Revisar como se integra con la segmentacion de las donaciones
+    /*
     public DonacionesPorMailDTO getDonacionesIndependientesPorMail(String mail) {
         List<DonacionIndependienteDTO> donaciones = this.getDonacionesIndependientes();
 
@@ -148,6 +148,7 @@ public class GestorDonaciones {
 
         return new DonacionesPorMailDTO(mail, donacionesFiltradas);
     }
+     */
 
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid, ComprobanteRecepcion comprobanteRecepcion) {
         DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
@@ -212,9 +213,9 @@ public class GestorDonaciones {
 
         // una vez creadas las donaciones independientes a partir de la donacion de un donante,
         // se actualiza el progreso con incentivos
-
-        DonacionesPorMailDTO donacionesPorMail = this.getDonacionesIndependientesPorMail(donacion.getDonante().getMail());
-        incentivosService.enviarDonaciones(donacionesPorMail);
+        //TODO Revisar que pasa cuando se hacen varias donaciones en poco tiempo (ahora el metodo envia TODAS las donaciones independientes cargadas hasta el momento)
+        //DonacionesPorMailDTO donacionesPorMail = this.getDonacionesIndependientesPorMail(donacion.getDonante().getMail());
+        //incentivosService.enviarDonaciones(donacionesPorMail);
     }
 
     //SCHEDULERS
@@ -234,7 +235,7 @@ public class GestorDonaciones {
 
     @Scheduled(cron = "0 0 3 * * *")
     public void enviarDonacionesAsignadas(){
-        ArrayList<DonacionIndependiente> donacionesAsignadas = new ArrayList<>(donacionIndependienteRepository.findDonacionesAsignadas());
+        ArrayList<DonacionIndependiente> donacionesAsignadas = new ArrayList<>(donacionIndependienteRepository.findDonacionesEnEstadoAsignada());
 
         if (donacionesAsignadas.isEmpty()) return;
 

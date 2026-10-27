@@ -3,16 +3,15 @@ package com.ddsi.donaciones.dto;
 import com.ddsi.donaciones.domain.Representante.Representante;
 
 import java.util.List;
-import java.util.UUID;
 
-public class EntidadBeneficiariaDTO {
+public class EntidadBeneficiariaRequestDTO {
     private final String razonSocial;
     private final String tipo;
     private final String telefono;
     private final DireccionDTO direccion;
     private final List<Representante> representantes;
 
-    public EntidadBeneficiariaDTO(String razonSocial, String tipo, String telefono, DireccionDTO direccion,  List<Representante> representantes) {
+    public EntidadBeneficiariaRequestDTO(String razonSocial, String tipo, String telefono, DireccionDTO direccion, List<Representante> representantes) {
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;

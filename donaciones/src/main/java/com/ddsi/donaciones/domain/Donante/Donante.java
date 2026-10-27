@@ -17,30 +17,33 @@ import java.util.UUID;
 public abstract class Donante {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     protected UUID uuid;
 
     @Column(unique = true, length = 100, nullable = false)
     @NotBlank
     protected String mail;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "ID_Donante")
     protected List<Contacto> mediosDeContacto = new ArrayList<>();
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ID_Documento",  nullable = false)
     protected Documento documento;
 
+    @Column
+    protected boolean activo;
 
     protected Donante() { }
 
     protected Donante(String mail, Documento documento, List<Contacto> mediosDeContacto) {
         if(mail==null || !mediosDeContacto.contains(new Contacto(mail, "mail"))) throw new UnprocessableEntityException();
         if(documento==null) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.mail = mail;
         this.documento = documento;
         this.mediosDeContacto = mediosDeContacto;
+        this.activo = true;
     }
 
 
@@ -60,6 +63,9 @@ public abstract class Donante {
         return this.documento;
     }
 
+    public boolean isActivo() {
+        return activo;
+    }
 
     public void setUuid(UUID uuid) {
         this.uuid = uuid;
@@ -82,6 +88,9 @@ public abstract class Donante {
         this.documento = documento;
     }
 
+    public void setActivo(boolean activo) {
+        this.activo = activo;
+    }
 
     public void agregarContacto(Contacto contacto) {
         if (!this.mediosDeContacto.contains(contacto)) {

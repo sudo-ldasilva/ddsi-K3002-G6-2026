@@ -17,6 +17,7 @@ import jakarta.validation.constraints.Min;
 public class NecesidadIndividual {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uuid;
 
     @ManyToOne
@@ -41,7 +42,6 @@ public class NecesidadIndividual {
     public NecesidadIndividual(Subcategoria subcategoria, int cantidadNecesaria, CampaniaNecesidad campania) {
         if(subcategoria==null) throw new UnprocessableEntityException();
         if(cantidadNecesaria<=0) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.cantidadNecesaria = cantidadNecesaria;
         this.campania = campania;

@@ -14,6 +14,20 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(ContactoNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Contacto no encontrado")
+    public ResponseEntity<ErrorResponse> handleContactoNotFoundException(ContactoNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+                404,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
     @ExceptionHandler(DireccionNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Direccion no encontrada")
     public ResponseEntity<ErrorResponse> handleDireccionNotFoundException(DireccionNotFoundException e) {

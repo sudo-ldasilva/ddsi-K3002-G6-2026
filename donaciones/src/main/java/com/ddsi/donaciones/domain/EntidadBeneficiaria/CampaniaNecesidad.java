@@ -19,9 +19,10 @@ import jakarta.validation.constraints.Size;
 public abstract class CampaniaNecesidad {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uuid;
 
-    @OneToMany(mappedBy = "campania", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "campania", cascade = CascadeType.PERSIST)
     @Size(min = 1)
     List<NecesidadIndividual> necesidades = new ArrayList<>();
 
@@ -44,7 +45,6 @@ public abstract class CampaniaNecesidad {
 
     protected CampaniaNecesidad(EntidadBeneficiaria entidadBeneficiaria, String descripcion, List<NecesidadIndividual> necesidades, LocalDate fechaInicio, Boolean activo) {
         if(descripcion==null) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.necesidades = necesidades;
         this.entidadBeneficiaria = entidadBeneficiaria;
         this.descripcion = descripcion;

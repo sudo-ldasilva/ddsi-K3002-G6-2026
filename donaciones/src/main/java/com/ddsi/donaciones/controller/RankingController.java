@@ -13,9 +13,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.dto.RankingDTO;
-import com.ddsi.donaciones.service.AlgoritmoPrioridadSubatendidos;
 import com.ddsi.donaciones.service.Rankeador;
-import com.ddsi.donaciones.service.AlgoritmoSeleccion;
 
 @RestController
 @RequestMapping("/rankingNecesidades")

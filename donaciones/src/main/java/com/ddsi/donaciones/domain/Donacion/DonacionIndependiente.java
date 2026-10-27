@@ -16,6 +16,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 public class DonacionIndependiente {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uuid;
 
     @ManyToOne
@@ -53,7 +54,6 @@ public class DonacionIndependiente {
     public DonacionIndependiente(Subcategoria subcategoria, NecesidadIndividual necesidad, Donacion donacion) {
         if(subcategoria==null) throw new UnprocessableEntityException();
         if(donacion==null) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.subcategoria = subcategoria;
         this.necesidad = necesidad;
         this.donacion = donacion;

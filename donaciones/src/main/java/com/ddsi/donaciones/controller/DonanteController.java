@@ -1,11 +1,10 @@
 package com.ddsi.donaciones.controller;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
-import com.ddsi.donaciones.dto.DonanteDTO;
-import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
-import com.ddsi.donaciones.dto.PersonaHumanaDTO;
+import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.service.GestorDonantes;
 
 import org.springframework.http.ResponseEntity;
@@ -30,40 +29,44 @@ public class DonanteController {
     }
 
     @GetMapping
-    public ResponseEntity<List<DonanteDTO>> getDonantes() {
+    public ResponseEntity<List<DonanteResponseDTO>> getDonantes() {
         return ResponseEntity.status(200).body(gestorDonantes.getDonantes());
     }
 
     @PostMapping("/humanos")
-    public ResponseEntity<PersonaHumanaDTO> crearHumano(@RequestBody PersonaHumanaDTO donante) {
+    public ResponseEntity<PersonaHumanaResponseDTO> crearHumano(@RequestBody PersonaHumanaRequestDTO donante) {
         // TODO gestorDonantes.registrarDonante(donante);
-        return ResponseEntity.status(201).body((PersonaHumanaDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
+        return ResponseEntity.status(201).body((PersonaHumanaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
     }
 
     @PostMapping("/juridicos")
-    public ResponseEntity<PersonaJuridicaDTO> crearJuridico(@RequestBody PersonaJuridicaDTO donante) {
+    public ResponseEntity<PersonaJuridicaResponseDTO> crearJuridico(@RequestBody PersonaJuridicaRequestDTO donante) {
         // TODO gestorDonantes.registrarDonante(pj);
-        return ResponseEntity.status(201).body((PersonaJuridicaDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
+        return ResponseEntity.status(201).body((PersonaJuridicaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
     }
 
-    @PutMapping("/humanos/{mail}")
-    public ResponseEntity<PersonaHumanaDTO> modificarHumano(@PathVariable String mail, @RequestBody PersonaHumanaDTO cambios) {
-        return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaHumana(mail, cambios));
+    @PutMapping("/humanos/{uuid}")
+    public ResponseEntity<PersonaHumanaResponseDTO> modificarHumano(@PathVariable UUID uuid, @RequestBody PersonaHumanaRequestDTO cambios) {
+        return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaHumana(uuid, cambios));
     }
 
-    @PutMapping("/juridicos/{mail}")
-    public ResponseEntity<PersonaJuridicaDTO> modificarJuridico(@PathVariable String mail, @RequestBody PersonaJuridicaDTO cambios) {
-        return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaJuridica(mail, cambios));
+    @PutMapping("/juridicos/{uuid}")
+    public ResponseEntity<PersonaJuridicaResponseDTO> modificarJuridico(@PathVariable UUID uuid, @RequestBody PersonaJuridicaRequestDTO cambios) {
+        return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaJuridica(uuid, cambios));
     }
 
-    @DeleteMapping("/{mail}")
-    public ResponseEntity<DonanteDTO> deleteDonante(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorDonantes.eliminarDonante(mail));
+    @DeleteMapping("/{uuid}")
+    public ResponseEntity<DonanteResponseDTO> deleteDonante(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorDonantes.eliminarDonante(uuid));
     }
 
-    @GetMapping("/{mail}/contactos")
-    public ResponseEntity<List<Contacto>> getContactos(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorDonantes.getContactosDonante(mail));
+    @GetMapping("/{uuid}/contactos")
+    public ResponseEntity<List<ContactoResponseDTO>> getContactos(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorDonantes.getContactosDonante(uuid));
     }
 
+    @PostMapping("/{uuid}/contactos")
+    public ResponseEntity<ContactoResponseDTO> crearContacto(@PathVariable UUID uuid, @RequestBody ContactoRequestDTO contacto) {
+        return ResponseEntity.status(201).body(gestorDonantes.agregarContactoADonante(uuid, contacto));
+    }
 }

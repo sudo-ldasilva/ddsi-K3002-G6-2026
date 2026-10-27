@@ -3,6 +3,7 @@ package com.ddsi.donaciones.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,5 +28,13 @@ public interface DonacionIndependienteRepository extends JpaRepository<DonacionI
         WHERE e.fechaInicio = (SELECT MAX(e2.fechaInicio) FROM EstadoDonacion e2 WHERE e2 MEMBER OF di.historialEstados) AND
             e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.ASIGNACION_REALIZADA
     """)
-    List<DonacionIndependiente> findDonacionesAsignadas();
+    List<DonacionIndependiente> findDonacionesEnEstadoAsignada();
+
+    @Query("""
+        SELECT di
+        FROM DonacionIndependiente di
+        WHERE (:asignada = true AND di.necesidad IS NULL)
+        OR (:asignada = false AND di.necesidad IS NOT NULL)
+    """)
+    List<DonacionIndependiente> findByAsignada(@Param("asignada") boolean asignada);
 }

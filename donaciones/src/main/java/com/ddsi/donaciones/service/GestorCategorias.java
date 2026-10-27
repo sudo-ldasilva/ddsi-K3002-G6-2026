@@ -43,7 +43,8 @@ public class GestorCategorias {
     public CategoriaResponseDTO eliminarCategoria(Long id) {
         Categoria c = this.buscarCategoria(id);
         c.setActivo(false);
-        return mapper.toDTO(c);
+        Categoria eliminada = categoriaRepository.save(c);
+        return mapper.toDTO(eliminada);
     }
 
     public CategoriaResponseDTO reemplazarCategoria(Long id, CategoriaRequestDTO dto) {

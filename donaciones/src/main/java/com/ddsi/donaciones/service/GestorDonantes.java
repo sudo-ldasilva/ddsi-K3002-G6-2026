@@ -3,6 +3,7 @@ package com.ddsi.donaciones.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
@@ -10,57 +11,59 @@ import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Representante.Representante;
-import com.ddsi.donaciones.dto.DonanteDTO;
-import com.ddsi.donaciones.dto.PersonaHumanaDTO;
-import com.ddsi.donaciones.dto.PersonaJuridicaDTO;
+import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
 import com.ddsi.donaciones.mapper.Mapper;
-import com.ddsi.donaciones.repository.DireccionRepository;
+import com.ddsi.donaciones.repository.ContactoRepository;
 import com.ddsi.donaciones.repository.DonanteRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GestorDonantes {
     private final DonanteRepository donanteRepository;
+    private final ContactoRepository contactoRepository;
     private final Mapper mapper;
     private final NotificacionDispatcherService notificacionDispatcherService;
     private final GestorDirecciones gestorDirecciones;
 
-    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, NotificacionDispatcherService notificacionDispatcherService, GestorDirecciones gestorDirecciones) {
+    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, ContactoRepository contactoRepository, NotificacionDispatcherService notificacionDispatcherService, GestorDirecciones gestorDirecciones) {
         this.mapper = mapper;
         this.donanteRepository = donanteRepository;
+        this.contactoRepository = contactoRepository;
         this.notificacionDispatcherService = notificacionDispatcherService;
         this.gestorDirecciones = gestorDirecciones;
     }
 
     //GET
-    public List<DonanteDTO> getDonantes() {
+    public List<DonanteResponseDTO> getDonantes() {
         return this.obtenerDonantes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public List<Donante> obtenerDonantes() {
-        return new ArrayList<>(donanteRepository.findAll());
+        return new ArrayList<>(donanteRepository.findByActivo(true));
     }
 
     //GET
-    public DonanteDTO getDonante(String mail) {
-        return mapper.toDTO(this.obtenerDonante(mail));
+    public DonanteResponseDTO getDonante(UUID uuid) {
+        return mapper.toDTO(this.obtenerDonante(uuid));
     }
 
-    public Donante obtenerDonante(String mail) {
-        return donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
+    public Donante obtenerDonante(UUID uuid) {
+        return donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
     }
 
     //DELETE
-    public DonanteDTO eliminarDonante(String mail) {
-        DonanteDTO d = mapper.toDTO(donanteRepository.findByMail(mail).orElse(null));
-        donanteRepository.deleteByMail(mail);
-        return d;
+    public DonanteResponseDTO eliminarDonante(UUID uuid) {
+        Donante d = this.obtenerDonante(uuid);
+        d.setActivo(false);
+        Donante eliminado = donanteRepository.save(d);
+        return mapper.toDTO(eliminado);
     }
 
     //POST
-    public void registrarDonante(DonanteDTO donante) {
+    public void registrarDonante(DonanteRequestDTO donante) {
         this.registrarDonanteSinNotificar(donante);
         ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto());
         contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
@@ -68,47 +71,37 @@ public class GestorDonantes {
 
     }
 
-    public DonanteDTO registrarDonanteSinNotificar(DonanteDTO dto) {
+    public DonanteResponseDTO registrarDonanteSinNotificar(DonanteRequestDTO dto) {
         if(donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
         Donante donante;
         if(dto.getTipo().equals("Humana")) {
-            donante = this.registrarPersonaHumana((PersonaHumanaDTO) dto);
+            donante = this.toPersonaHumana((PersonaHumanaRequestDTO) dto);
         } else if(dto.getTipo().equals("Juridica")) {
-            donante = this.registrarPersonaJuridica((PersonaJuridicaDTO) dto);
+            donante = this.toPersonaJuridica((PersonaJuridicaRequestDTO) dto);
         } else {
             throw new UnprocessableEntityException();
         }
         return mapper.toDTO(donanteRepository.save(donante));
     }
 
-    public PersonaHumana registrarPersonaHumana(PersonaHumanaDTO dto) {
+    public PersonaHumana toPersonaHumana(PersonaHumanaRequestDTO dto) {
         return new PersonaHumana(dto.getMail(), dto.getDocumento(), dto.getNombreYApellido(), dto.getEdad(), dto.getGenero(),
                 gestorDirecciones.registrarDireccion(dto.getDireccion()), dto.getMediosDeContacto().stream().
                 filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new),
                 dto.getMediosDeContacto());
     }
 
-    public PersonaJuridica registrarPersonaJuridica(PersonaJuridicaDTO dto) {
+    public PersonaJuridica toPersonaJuridica(PersonaJuridicaRequestDTO dto) {
         return new PersonaJuridica(dto.getMail(), dto.getDocumento(), dto.getRazonSocial(), dto.getTipoPersonaJuridica(), dto.getRubro(),
                 dto.getRepresentantes(), dto.getMediosDeContacto());
     }
 
     //PUT
-    public PersonaHumanaDTO actualizarPersonaHumana(String mail ,PersonaHumanaDTO dto) {
-        Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
+    public PersonaHumanaResponseDTO actualizarPersonaHumana(UUID id, PersonaHumanaRequestDTO dto) {
+        Donante donante = donanteRepository.findById(id).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
 
-        //Eliminos los contactos que ya no pertenecen al donante
-        humana.getMediosDeContacto().removeIf(c ->!dto.getMediosDeContacto().contains(c));
-
-        //Agrego los contactos del DTO
-        for(Contacto contacto : dto.getMediosDeContacto()) {
-            if(!humana.getMediosDeContacto().contains(contacto)) {
-                humana.agregarContacto(contacto);
-            }
-        }
-
-        if(dto.getMail() != null) humana.setMail(dto.getMail());
+        humana.setMail(dto.getMail());
         humana.getDocumento().setNumeroDocumento(dto.getDocumento().getNumeroDocumento());
         humana.getDocumento().setTipoDocumento(dto.getDocumento().getTipoDocumento());
         humana.setNombreYApellido(dto.getNombreYApellido());
@@ -119,20 +112,9 @@ public class GestorDonantes {
         return mapper.toDTO(donanteRepository.save(humana));
     }
 
-    public PersonaJuridicaDTO actualizarPersonaJuridica(String mail, PersonaJuridicaDTO dto) {
-        Donante donante = donanteRepository.findByMail(mail).orElseThrow(DonanteNotFoundException::new);
+    public PersonaJuridicaResponseDTO actualizarPersonaJuridica(UUID id, PersonaJuridicaRequestDTO dto) {
+        Donante donante = donanteRepository.findById(id).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaJuridica juridica))  throw new DonanteNoEsPersonaJuridicaException();
-
-
-        //Elimino los contactos que ya no pertenecen al donante
-        juridica.getMediosDeContacto().removeIf(c -> !dto.getMediosDeContacto().contains(c));
-
-        //Agrego los contactos del DTO
-        for(Contacto contacto : dto.getMediosDeContacto()) {
-            if(!juridica.getMediosDeContacto().contains(contacto)) {
-                juridica.agregarContacto(contacto);
-            }
-        }
 
         //Elimino los representantes que ya no pertenecen al donante
         juridica.getRepresentantes().removeIf(r -> !dto.getRepresentantes().contains(r));
@@ -144,7 +126,7 @@ public class GestorDonantes {
             }
         }
 
-        if(dto.getMail() != null) juridica.setMail(dto.getMail());
+        juridica.setMail(dto.getMail());
         juridica.getDocumento().setNumeroDocumento(dto.getDocumento().getNumeroDocumento());
         juridica.getDocumento().setTipoDocumento(dto.getDocumento().getTipoDocumento());
         juridica.setRazonSocial(dto.getRazonSocial());
@@ -153,10 +135,37 @@ public class GestorDonantes {
         return mapper.toDTO(donanteRepository.save(juridica));
     }
 
-    //OTROS
-    public List<Contacto> getContactosDonante(String mail){
-        return this.getDonante(mail).getMediosDeContacto();
+    //CRUD Contactos
+    public List<ContactoResponseDTO> getContactosDonante(UUID uuid){
+        return this.getDonante(uuid).getMediosDeContacto().stream().map(mapper::toDTO).toList();
     }
+
+    public Contacto getContacto(Long id){
+        return contactoRepository.findById(id).orElseThrow(ContactoNotFoundException::new);
+    }
+
+    @Transactional
+    public ContactoResponseDTO agregarContactoADonante(UUID id, ContactoRequestDTO dto) {
+        Donante d = this.obtenerDonante(id);
+        Contacto contacto = new Contacto(dto.getDireccion(), dto.getTipoContacto());
+        Contacto guardado = contactoRepository.save(contacto);
+        d.agregarContacto(guardado);
+        return mapper.toDTO(guardado);
+    }
+
+    public ContactoResponseDTO actualizarContacto(Long id, ContactoRequestDTO dto) {
+        Contacto guardado =  this.getContacto(id);
+        guardado.setDireccion(dto.getDireccion());
+        guardado.setTipoContacto(dto.getTipoContacto());
+        return mapper.toDTO(contactoRepository.save(guardado));
+    }
+
+    public ContactoResponseDTO eliminarContacto(Long id) {
+        Contacto guardado =  this.getContacto(id);
+        contactoRepository.deleteById(id);
+        return mapper.toDTO(guardado);
+    }
+
 
     //SCHEDULER
     @Scheduled(cron = "0 0 8 * * *")

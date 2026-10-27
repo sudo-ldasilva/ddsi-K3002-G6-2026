@@ -1,21 +1,20 @@
 package com.ddsi.donaciones.dto;
 
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Donante.Documento;
 import com.ddsi.donaciones.domain.Donante.Genero;
+import com.ddsi.donaciones.domain.Locacion.Contacto;
 
 import java.util.List;
-import java.util.UUID;
 
-public class PersonaHumanaDTO extends DonanteDTO{
+public class PersonaHumanaRequestDTO extends DonanteRequestDTO {
     private final String nombreYApellido;
     private final Integer edad;
     private final Genero genero;
     private final DireccionDTO direccion;
     private final Contacto medioPredeterminado;
 
-    public PersonaHumanaDTO(UUID uuid, String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
-        super(uuid ,mail, mediosDeContacto, documento, "Humana");
+    public PersonaHumanaRequestDTO(String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, Contacto medioPredeterminado) {
+        super(mail, mediosDeContacto, documento, tipo);
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
         this.genero = genero;

@@ -1,7 +1,6 @@
 package com.ddsi.donaciones.controller;
 
 import com.ddsi.donaciones.dto.SubcategoriaResponseDTO;
-import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import com.ddsi.donaciones.service.GestorSubcategorias;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

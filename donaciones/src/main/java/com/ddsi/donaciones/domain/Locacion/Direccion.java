@@ -19,6 +19,7 @@ import jakarta.validation.constraints.NotBlank;
 public class Direccion {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     UUID uuid;
 
     @Column(length=25)
@@ -48,7 +49,6 @@ public class Direccion {
         if(callePrincipal==null) throw new UnprocessableEntityException();
         if(altura==null) throw new UnprocessableEntityException();
         if(ciudad==null) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.callePrincipal = callePrincipal;
         this.calleEntre1 = calleEntre1;
         this.calleEntre2 = calleEntre2;

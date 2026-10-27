@@ -18,6 +18,7 @@ import jakarta.validation.constraints.NotBlank;
 public class Donacion {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID uuid;
 
     @ManyToOne
@@ -50,7 +51,6 @@ public class Donacion {
         if(descripcion==null) throw new UnprocessableEntityException();
         if(bienesDonados.isEmpty()) throw new UnprocessableEntityException();
         if(fecha==null) throw new UnprocessableEntityException();
-        this.uuid = UUID.randomUUID();
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;
         this.descripcion = descripcion;

@@ -6,14 +6,14 @@ import com.ddsi.donaciones.domain.Donante.Documento;
 import java.util.List;
 import java.util.UUID;
 
-public class DonanteDTO {
+public class DonanteResponseDTO {
     private final UUID uuid;
     protected final String mail;
     protected final List<Contacto> mediosDeContacto;
     protected final Documento documento;
     protected final String tipo;
 
-    public DonanteDTO(UUID uuid, String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo) {
+    public DonanteResponseDTO(UUID uuid, String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo) {
         this.uuid = uuid;
         this.mail = mail;
         this.mediosDeContacto = mediosDeContacto;
