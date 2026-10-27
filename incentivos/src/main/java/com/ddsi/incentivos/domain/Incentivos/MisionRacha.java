@@ -25,6 +25,10 @@ public class MisionRacha extends Mision {
     // en el mes actual se cuenta desde el anterior.
     @Override
     public int calcularProgreso(Donante donante, DonacionIndependiente donacion) {
+        // TODO: Esto trae todas las donaciones de la base de datos para luego
+        // filtrarlas localmente. Esto es muy ineficiente en los casos donde se tengan
+        // muchas donaciones. Lo mejor sería que la base de datos haga el filtro del
+        // "ultimo mes".
         Set<YearMonth> mesesConDonaciones = donante.getDonaciones().stream()
                 .filter(d -> d.getFecha() != null)
                 .map(d -> YearMonth.from(d.getFecha()))

@@ -6,10 +6,10 @@ import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.dto.DonanteDTO;
+import com.ddsi.incentivos.errors.DonacionIndependienteYaEntregadaException;
 import com.ddsi.incentivos.errors.DonacionNotFoundException;
 import com.ddsi.incentivos.repository.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
@@ -83,6 +83,9 @@ public class GestorIncentivos {
 
         String mailDonante = donacionesDeMail.getMailDonante();
 
+        // TODO: Hay que crear un end-point de donantes para poder cargarlos antes de
+        // actualizar el progreso. Además ahora los donantes se identifican por UUID, no
+        // por mail.
         Donante donante = donanteRepository.findById(mailDonante)
                 .orElseGet(() -> new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false));
 
@@ -134,6 +137,8 @@ public class GestorIncentivos {
             donante.getCategoriaActual().getNombre(),
             "Ha conseguido la insignia " + insignia.getMision().getNombre()
         );
+
+        // TODO: Reemplazar la recursividad por un while para que no se nos llene el stack
         progresarEnMision(donante, donacion);
     }
 
@@ -176,9 +181,7 @@ public class GestorIncentivos {
     }
 
     public Donante getDonante(String mail) {
-        Donante donante = donanteRepository.findById(mail).orElse(null);
-        if (donante == null) throw new DonanteNotFoundException();
-        return donante;
+        return donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new);
     }
 
     public void agregarDonante(Donante donante) {
@@ -193,19 +196,14 @@ public class GestorIncentivos {
         return this.getDonante(mail).getMisionActual();
     }
 
-    public Integer getMetrica(String mail) {
-        return getDonante(mail).getProgresoActual();
-    }
-
     public void marcarEntregada(UUID uuid) {
         DonacionIndependiente di = this.donacionRepository.findById(uuid).orElseThrow(DonacionNotFoundException::new);
-        if (di.getEntregada()) return;
+        if (di.getEntregada()) throw new DonacionIndependienteYaEntregadaException();
         di.setEntregada(true);
         donacionRepository.save(di);
 
-        donanteRepository.findById(di.getMailDonante()).ifPresent(donante -> {
-            progresarEnCategoria(donante, di);
-            donanteRepository.save(donante);
-        });
+        Donante donante = getDonante(di.getMailDonante());
+        progresarEnCategoria(donante, di);
+        donanteRepository.save(donante);
     }
 }

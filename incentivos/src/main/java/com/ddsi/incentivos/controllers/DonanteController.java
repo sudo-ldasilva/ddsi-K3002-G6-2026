@@ -37,7 +37,7 @@ public class DonanteController {
 
     @GetMapping("/donantes/{mail}/metricas")
     public ResponseEntity<Integer> getMetricas(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorIncentivos.getMetrica(mail));
+        return ResponseEntity.status(200).body(gestorIncentivos.getDonante(mail).getProgresoActual());
     }
 
     @PostMapping("/donaciones")
