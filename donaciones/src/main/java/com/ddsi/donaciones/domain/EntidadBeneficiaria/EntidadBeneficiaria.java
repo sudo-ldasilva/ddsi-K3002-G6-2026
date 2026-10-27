@@ -3,6 +3,7 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
@@ -100,13 +101,13 @@ public class EntidadBeneficiaria {
     }
 
     public List<CampaniaNecesidad> getNecesidades() {
-        return necesidades;
+        return necesidades.stream().filter(CampaniaNecesidad::isActivo).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public int getCantidadDeDonacionesDelCuatrimestre() {return cantidadDeDonacionesDelCuatrimestre;}
 
     public List<CampaniaNecesidadRecurrente> getCampaniasRecurrentes() {
-        return campaniasRecurrentes;
+        return campaniasRecurrentes.stream().filter(CampaniaNecesidadRecurrente::getActivo).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public boolean getActivo() {

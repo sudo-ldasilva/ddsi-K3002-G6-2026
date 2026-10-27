@@ -5,12 +5,12 @@ import com.ddsi.donaciones.domain.Donacion.Categoria;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
+import java.util.List;
 
 @Transactional
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
-    Optional<Categoria> findByNombre(String nombre);
+    Boolean existsByNombre(String nombre);
 
-    void deleteByNombre(String nombre);
+    List<Categoria> findByActivo(Boolean activo);
 }

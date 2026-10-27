@@ -26,7 +26,7 @@ public class GestorCategorias {
 
 
     public CategoriaResponseDTO agregarCategoria(CategoriaRequestDTO req) {
-        if (categoriaRepository.findByNombre(req.getNombre()).isPresent()) throw new CategoriaYaExistenteException();
+        if (categoriaRepository.existsByNombre(req.getNombre())) throw new CategoriaYaExistenteException();
         Categoria categoria = new Categoria(req.getNombre(), null, req.getEsPerecedero(), req.getEsUsable());
         categoriaRepository.save(categoria);
         return mapper.toDTO(categoria);
@@ -37,7 +37,7 @@ public class GestorCategorias {
     }
 
     public List<CategoriaResponseDTO> buscarCategorias() {
-        return this.categoriaRepository.findAll().stream().map(mapper::toDTO).toList();
+        return this.categoriaRepository.findByActivo(true).stream().map(mapper::toDTO).toList();
     }
 
     public CategoriaResponseDTO eliminarCategoria(Long id) {

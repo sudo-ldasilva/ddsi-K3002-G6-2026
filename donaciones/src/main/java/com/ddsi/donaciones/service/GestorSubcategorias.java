@@ -7,7 +7,6 @@ import com.ddsi.donaciones.dto.SubcategoriaResponseDTO;
 import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.errors.SubcategoriaYaExistenteException;
 import com.ddsi.donaciones.mapper.Mapper;
-import com.ddsi.donaciones.repository.CategoriaRepository;
 import com.ddsi.donaciones.repository.SubcategoriaRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
