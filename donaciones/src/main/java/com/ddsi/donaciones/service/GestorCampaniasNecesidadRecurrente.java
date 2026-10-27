@@ -44,7 +44,7 @@ public class GestorCampaniasNecesidadRecurrente {
         cnr.setDescripcion(cnrdto.getDescripcion());
         cnr.getNecesidadesBase().clear();
         cnr.getNecesidadesBase().addAll(cnrdto.getNecesidadesBase().stream().map(dto ->
-                new NecesidadBase(subcategoriaRepository.findByNombre(dto.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new),
+                new NecesidadBase(subcategoriaRepository.findById(dto.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new),
                         dto.getCantidadNecesaria())).collect(Collectors.toCollection(ArrayList::new)));
         return mapper.toDTO(campaniaNecesidadRecurrenteRepository.save(cnr));
     }

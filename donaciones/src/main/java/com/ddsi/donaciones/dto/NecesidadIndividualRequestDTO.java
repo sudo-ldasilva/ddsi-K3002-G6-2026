@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.UUID;
-
 public class NecesidadIndividualRequestDTO {
     private final Long subcategoria;//que se necesita,ej)sillas,ropa,comida
     private final int cantidadNecesaria;//cuanto se necesita

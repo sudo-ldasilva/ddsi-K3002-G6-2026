@@ -102,7 +102,7 @@ public class Mapper {
         return new DonacionResponseDTO(
             donacion.getUUID(),
             this.toDTO(donacion.getDireccionDeposito()),
-            donacion.getDonante().getMail(),
+            donacion.getDonante().getId(),
             donacion.getDescripcion(),
             donacion.getBienes().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
             donacion.getFecha()
@@ -119,7 +119,7 @@ public class Mapper {
             ni = donacionIndependiente.getNecesidad().getUuid();
         }
         return new DonacionIndependienteDTO(donacionIndependiente.getUUID(),
-                donacionIndependiente.getSubcategoria().getId(), donacionIndependiente.getDonacion().getDonante().getMail(),
+                donacionIndependiente.getSubcategoria().getId(), donacionIndependiente.getDonacion().getDonante().getId(),
                 donacionIndependiente.getBienes().size(), donacionIndependiente.getEstadoActual().getEstado(),
                 donacionIndependiente.getFechaCreacion(), donacionIndependiente.getComprobante(), ni, donacionIndependiente.getDonacion().getUUID());
     }
@@ -149,7 +149,7 @@ public class Mapper {
     //NecesidadBase
     public NecesidadBaseDTO toDTO(NecesidadBase necesidadBase) {
         if(necesidadBase == null) return null;
-        return new NecesidadBaseDTO(necesidadBase.getSubcategoria().getNombre(), necesidadBase.getCantidadNecesaria());
+        return new NecesidadBaseDTO(necesidadBase.getSubcategoria().getId(), necesidadBase.getCantidadNecesaria());
     }
 
 
