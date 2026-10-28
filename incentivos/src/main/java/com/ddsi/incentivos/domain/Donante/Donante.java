@@ -1,6 +1,7 @@
 package com.ddsi.incentivos.domain.Donante;
 
 import com.ddsi.incentivos.domain.Incentivos.Mision;
+import com.ddsi.incentivos.errors.ContactoNotFoundException;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 
@@ -22,9 +23,6 @@ public class Donante {
     @Id
     private UUID uuid;
 
-    @Column
-    private String mail;
-
     @ManyToOne
     private Categoria categoriaActual;
 
@@ -43,22 +41,30 @@ public class Donante {
     @OneToMany(cascade = CascadeType.ALL)
     private List<DonacionIndependiente> donaciones;
 
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Contacto> contactos;
+
     public Donante() { }
-    public Donante(String mail, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
-        this.mail = mail;
+    public Donante(UUID uuid, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
+        this.uuid = uuid;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
         this.insignias = insignias;
         this.mostrarInsignias = mostrarInsignias;
         this.donaciones = new ArrayList<>();
+        this.contactos = new ArrayList<>();
     }
 
     public UUID getUUID() {
         return this.uuid;
     }
 
-    public String getMail() {
-        return this.mail;
+    public void agregarcontacto(Contacto contacto) {
+        contactos.add(contacto);
+    }
+
+    public void eliminarContacto(Long id) {
+        if (!this.contactos.removeIf(c -> c.getId().equals(id))) throw new ContactoNotFoundException();
     }
 
     public Mision getMisionActual() {
@@ -125,5 +131,9 @@ public class Donante {
 
     public void setMostrarInsignias() {
         this.mostrarInsignias = true;
+    }
+
+    public List<Contacto> getContactos() {
+        return this.contactos;
     }
 }

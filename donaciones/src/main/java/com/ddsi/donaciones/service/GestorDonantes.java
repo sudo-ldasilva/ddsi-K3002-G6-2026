@@ -189,7 +189,7 @@ public class GestorDonantes {
     }
 
     public ContactoResponseDTO eliminarContacto(Long id) {
-        Contacto guardado =  this.getContacto(id);
+        Contacto guardado = this.getContacto(id);
         contactoRepository.deleteById(id);
         return mapper.toDTO(guardado);
     }

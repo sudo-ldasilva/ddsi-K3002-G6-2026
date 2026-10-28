@@ -6,7 +6,10 @@ import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
@@ -16,6 +19,10 @@ import jakarta.persistence.Table;
 @Table
 public class Categoria {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @Column
     private String nombre;
 
     @ManyToMany(cascade = CascadeType.ALL)
@@ -29,6 +36,10 @@ public class Categoria {
         this.nombre = nombre;
         this.misionesACompletar = misionesACompletar;
         this.categoriaSiguiente = categoriaSiguiente;
+    }
+
+    public Long getID() {
+        return this.id;
     }
 
     // Las misiones se completan en orden, asi que se puede pasar de categoria una vez completada la ultima

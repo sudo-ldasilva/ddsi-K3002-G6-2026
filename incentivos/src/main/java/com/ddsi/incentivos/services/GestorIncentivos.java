@@ -5,11 +5,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
+import com.ddsi.incentivos.dto.ContactoRequestDTO;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
-import com.ddsi.incentivos.dto.DonanteDTO;
+import com.ddsi.incentivos.dto.DonanteRequestDTO;
+import com.ddsi.incentivos.dto.DonanteResponseDTO;
+import com.ddsi.incentivos.errors.CategoriaNotFoundException;
+import com.ddsi.incentivos.errors.ContactoNotFoundException;
 import com.ddsi.incentivos.errors.DonacionIndependienteYaEntregadaException;
 import com.ddsi.incentivos.errors.DonacionNotFoundException;
 import com.ddsi.incentivos.repository.*;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 
@@ -20,6 +27,7 @@ import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
+import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
 import com.ddsi.incentivos.dto.DonacionesPorUUIDDTO;
 
 @Service
@@ -29,20 +37,23 @@ public class GestorIncentivos {
     private final CategoriaRepository categoriaRepository;
     private final MisionRepository misionRepository;
     private final DonacionRepository donacionRepository;
+    private final ContactoRepository contactoRepository;
+    private final InsigniaRepository insigniaRepository;
 
-
-    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository) {
+    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository, ContactoRepository contactoRepository, InsigniaRepository insigniaRepository) {
         this.donanteRepository = donanteRepository;
         this.categoriaRepository = categoriaRepository;
         this.misionRepository = misionRepository;
         this.rankingRepository = rankingRepository;
         this.donacionRepository = donacionRepository;
+        this.contactoRepository = contactoRepository;
+        this.insigniaRepository = insigniaRepository;
     }
 
-    //@PostConstruct
-    //@Transactional
+    @PostConstruct
+    @Transactional
     // PARA TESTS
-    /*
+    // /*
     public void inicializar() {
         ArrayList<Mision> misiones = new ArrayList<>();
         misiones.add(new MisionCompletitud("Tremendo", 1, "unidades"));
@@ -60,7 +71,7 @@ public class GestorIncentivos {
         this.insigniaRepository.save(in);
 
         Donante d = new Donante(
-            "mail@empresa.com",
+            UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa3"),
             cat,
             0,
             Arrays.asList(in),
@@ -68,8 +79,7 @@ public class GestorIncentivos {
         );
         this.donanteRepository.save(d);
     }
-
-     */
+     // */
 
     public void agregarMision(Mision mision) {
         misionRepository.save(mision);
@@ -128,7 +138,7 @@ public class GestorIncentivos {
 
         if (!donante.cambiarCategoria()) return;
         NotificacionDispatcherService notif = new NotificacionDispatcherService();
-        notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+        notif.notificar(new ArrayList<Contacto>(donante.getContactos()), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
         progresarEnCategoria(donante, donacion);
     }
 
@@ -144,10 +154,10 @@ public class GestorIncentivos {
         donante.agregarInsignia(insignia);
         donante.siguienteMision();
         NotificacionDispatcherService notif = new NotificacionDispatcherService();
-        notif.notificar(new ArrayList<Contacto>(List.of(new Contacto(donante.getMail(), "mail"))), "Has conseguido la insignia " + insignia.getMision().getNombre());
+        notif.notificar(new ArrayList<Contacto>(donante.getContactos()), "Has conseguido la insignia " + insignia.getMision().getNombre());
         N8nService n8n = new N8nService();
         n8n.notificar(
-            donante.getMail(),
+            donante.getContactos().getFirst().getDireccion(),
             donante.getCategoriaActual().getNombre(),
             "Ha conseguido la insignia " + insignia.getMision().getNombre()
         );
@@ -156,7 +166,7 @@ public class GestorIncentivos {
         progresarEnMision(donante, donacion);
     }
 
-    public ArrayList<DonanteDTO> rankingMensual() {
+    public ArrayList<DonanteResponseDTO> rankingMensual() {
         LocalDate hoy = LocalDate.now();
         int mesActual = hoy.getMonthValue();
         int añoActual = hoy.getYear();
@@ -179,7 +189,7 @@ public class GestorIncentivos {
         }
 
         return ranking.getDonantes().stream()
-                .map(d -> new DonanteDTO(d))
+                .map(d -> new DonanteResponseDTO(d))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -198,8 +208,15 @@ public class GestorIncentivos {
         return donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new);
     }
 
-    public void agregarDonante(Donante donante) {
-        donanteRepository.save(donante);
+    public DonanteResponseDTO crearDonante(DonanteRequestDTO dto) {
+        Donante donante = new Donante(
+            dto.getUuid(),
+            categoriaRepository.findById(1l).orElseThrow(CategoriaNotFoundException::new),
+            0,
+            new ArrayList<>(),
+            dto.getMostrarInsignias()
+        );
+        return new DonanteResponseDTO(donanteRepository.save(donante));
     }
 
     public List<Insignia> getInsigniasDonante(UUID mail) {
@@ -218,5 +235,20 @@ public class GestorIncentivos {
 
         progresarEnCategoria(di.getDonante(), di);
         donanteRepository.save(di.getDonante());
+    }
+
+    public Contacto agregarContacto(UUID uuid, ContactoRequestDTO dto) {
+        Donante donante = donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
+        Contacto contacto = new Contacto(dto.getDireccion(), dto.getTipoContacto());
+        donante.agregarcontacto(contacto);
+        contactoRepository.save(contacto);
+        donanteRepository.save(donante);
+        return contacto;
+    }
+
+    public Contacto eliminarContacto(Long id) {
+        Contacto contacto = contactoRepository.findById(id).orElseThrow(ContactoNotFoundException::new);
+        contactoRepository.deleteById(id);
+        return contacto;
     }
 }

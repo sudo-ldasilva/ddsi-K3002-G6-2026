@@ -5,6 +5,8 @@ import com.ddsi.incentivos.domain.Donante.Donante;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -14,6 +16,10 @@ import java.time.LocalDate;
 @Table
 public abstract class Mision {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column
     private String nombre;
 
     @Column
@@ -28,6 +34,10 @@ public abstract class Mision {
         this.nombre = nombre;
         this.cantidadNecesaria = cantidadNecesaria;
         this.unidadDeMedida = unidadDeMedida;
+    }
+
+    public Long getId() {
+        return this.id;
     }
 
     public Insignia misionCumplida(Donante donante) {

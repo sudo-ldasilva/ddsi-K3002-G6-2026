@@ -14,6 +14,48 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(DonacionIndependienteYaEntregadaException.class)
+    @ApiResponse(responseCode = "404", description = "Donacion independiente ya entregada")
+    public ResponseEntity<ErrorResponse> handleDonacionIndependienteYaEntregadaException(DonacionIndependienteYaEntregadaException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(ContactoNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Contacto no encontrado")
+    public ResponseEntity<ErrorResponse> handleContactoNotFoundException(ContactoNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(CategoriaNotFoundException.class)
+    @ApiResponse(responseCode = "404", description = "Categoria no encontrada")
+    public ResponseEntity<ErrorResponse> handleCategoriaNotFoundException(CategoriaNotFoundException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(DonanteNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Donante no encontrado")
     public ResponseEntity<ErrorResponse> handleDonanteNotFoundException(DonanteNotFoundException e) {

@@ -1,0 +1,22 @@
+info:
+  name: Donante POST Contacto
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8082/donantes/3fa85f64-5717-4562-b3fc-2c963f66afa6/contactos
+  body:
+    type: json
+    data: |-
+      {
+        "direccion": "string",
+        "tipoContacto": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
