@@ -1,6 +1,5 @@
 package com.ddsi.donaciones.dto;
 
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Donante.Documento;
 import com.ddsi.donaciones.domain.Donante.Genero;
 
@@ -11,10 +10,10 @@ public class PersonaHumanaResponseDTO extends DonanteResponseDTO {
     private final String nombreYApellido;
     private final Integer edad;
     private final Genero genero;
-    private final DireccionDTO direccion;
+    private final UUID direccion;
     private final ContactoResponseDTO medioPredeterminado;
 
-    public PersonaHumanaResponseDTO(UUID uuid, String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, ContactoResponseDTO medioPredeterminado, List<ContactoResponseDTO> mediosDeContacto) {
+    public PersonaHumanaResponseDTO(UUID uuid, String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, UUID direccion, ContactoResponseDTO medioPredeterminado, List<ContactoResponseDTO> mediosDeContacto) {
         super(uuid ,mail, mediosDeContacto, documento, "Humana");
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
@@ -35,7 +34,7 @@ public class PersonaHumanaResponseDTO extends DonanteResponseDTO {
         return genero;
     }
 
-    public DireccionDTO getDireccion() {
+    public UUID getDireccion() {
         return direccion;
     }
 

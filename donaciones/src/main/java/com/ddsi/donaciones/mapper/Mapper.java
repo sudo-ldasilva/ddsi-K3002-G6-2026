@@ -29,9 +29,9 @@ public class Mapper {
     }
 
     //Bien
-    public BienDTO toDTO(Bien bien) {
+    public BienResponseDTO toDTO(Bien bien) {
         if(bien == null) return null;
-        return new BienDTO(bien.getId(), bien.getDescripcion(), bien.getFoto(), bien.getSubcategoria().getId(), bien.getPeso(), bien.getVolumen(), bien.getActivo());
+        return new BienResponseDTO(bien.getId(), bien.getDescripcion(), bien.getFoto(), bien.getSubcategoria().getId(), bien.getPeso(), bien.getVolumen());
     }
 
 
@@ -83,9 +83,9 @@ public class Mapper {
     }
 
     //Direccion
-    public DireccionDTO toDTO(Direccion direccion) {
+    public DireccionResponseDTO toDTO(Direccion direccion) {
         if(direccion == null) return null;
-        return new DireccionDTO(
+        return new DireccionResponseDTO(
             direccion.getUUID(),
             direccion.getCallePrincipal(),
             direccion.getCalleEntre1(),
@@ -101,7 +101,7 @@ public class Mapper {
         if(donacion == null) return null;
         return new DonacionResponseDTO(
             donacion.getUUID(),
-            this.toDTO(donacion.getDireccionDeposito()),
+            donacion.getDireccionDeposito().getUUID(),
             donacion.getDonante().getId(),
             donacion.getDescripcion(),
             donacion.getBienes().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
@@ -141,7 +141,7 @@ public class Mapper {
             entidadBeneficiaria.getRazonSocial(),
             entidadBeneficiaria.getTipo(),
             entidadBeneficiaria.getTelefono(),
-            this.toDTO(entidadBeneficiaria.getDireccion()),
+            entidadBeneficiaria.getDireccion().getUUID(),
             entidadBeneficiaria.getRepresentantes()
         );
     }
@@ -172,7 +172,7 @@ public class Mapper {
             personaHumana.getNombreYApellido(),
             personaHumana.getEdad(),
             personaHumana.getGenero(),
-            this.toDTO(personaHumana.getDireccion()),
+            personaHumana.getDireccion().getUUID(),
             this.toDTO(personaHumana.getMedioPredeterminado()),
             personaHumana.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new))
         );

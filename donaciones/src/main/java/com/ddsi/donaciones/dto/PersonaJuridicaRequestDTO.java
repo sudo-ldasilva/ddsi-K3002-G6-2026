@@ -2,7 +2,6 @@ package com.ddsi.donaciones.dto;
 
 import com.ddsi.donaciones.domain.Donante.Documento;
 import com.ddsi.donaciones.domain.Donante.TipoPersonaJuridica;
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Representante.Representante;
 
 import java.util.List;

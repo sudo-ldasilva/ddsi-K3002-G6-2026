@@ -54,6 +54,7 @@ public class GestorDonaciones {
     }
 
     //CRUD Donacion
+    @Transactional
     public DonacionResponseDTO donar(DonacionRequestDTO dto) {
         ArrayList<BienDonado> bienes = new ArrayList<>();
 
@@ -91,6 +92,7 @@ public class GestorDonaciones {
         return donacionRepository.findByDonante(donante);
     }
 
+    @Transactional
     public DonacionResponseDTO actualizarDonacion(UUID uuid, DonacionRequestDTO dto) {
         Donacion donacion = this.getDonacionByUUID(uuid);
 

@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.controller;
 
-import com.ddsi.donaciones.dto.BienDTO;
+import com.ddsi.donaciones.dto.BienRequestDTO;
+import com.ddsi.donaciones.dto.BienResponseDTO;
 import com.ddsi.donaciones.service.GestorBienes;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,32 +21,32 @@ public class BienController {
     }
 
     @GetMapping
-    public ResponseEntity<List<BienDTO>> getBienes() {
+    public ResponseEntity<List<BienResponseDTO>> getBienes() {
         return ResponseEntity.status(200).body(gestorBienes.getBienesDTO());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BienDTO> getBien(@PathVariable Long id) {
+    public ResponseEntity<BienResponseDTO> getBien(@PathVariable Long id) {
         return ResponseEntity.status(200).body(gestorBienes.getBienDTO(id));
     }
 
     @GetMapping(params = "subcategoriaId")
-    public ResponseEntity<List<BienDTO>> getBienesSubcategoria(@RequestParam Long subcategoriaId) {
+    public ResponseEntity<List<BienResponseDTO>> getBienesSubcategoria(@RequestParam Long subcategoriaId) {
         return ResponseEntity.status(200).body(gestorBienes.getBienesSubcategoria(subcategoriaId));
     }
 
     @PostMapping
-    public ResponseEntity<BienDTO> crearBien(@RequestBody BienDTO bienDTO) {
+    public ResponseEntity<BienResponseDTO> crearBien(@RequestBody BienRequestDTO bienDTO) {
         return ResponseEntity.status(201).body(gestorBienes.agregarBien(bienDTO));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BienDTO> actualizarBien(@PathVariable Long id, @RequestBody BienDTO bienDTO) {
+    public ResponseEntity<BienResponseDTO> actualizarBien(@PathVariable Long id, @RequestBody BienRequestDTO bienDTO) {
         return ResponseEntity.status(200).body(gestorBienes.modificarBien(id,  bienDTO));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<BienDTO> eliminarBien(@PathVariable Long id) {
+    public ResponseEntity<BienResponseDTO> eliminarBien(@PathVariable Long id) {
         return ResponseEntity.status(200).body(gestorBienes.eliminarBien(id));
     }
 }

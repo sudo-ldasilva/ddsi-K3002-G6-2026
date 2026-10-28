@@ -1,7 +1,8 @@
 package com.ddsi.donaciones.service;
 
 import com.ddsi.donaciones.domain.Donacion.Bien;
-import com.ddsi.donaciones.dto.BienDTO;
+import com.ddsi.donaciones.dto.BienRequestDTO;
+import com.ddsi.donaciones.dto.BienResponseDTO;
 import com.ddsi.donaciones.errors.BienNotFoundException;
 import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
@@ -29,25 +30,25 @@ public class GestorBienes {
         return bienRepository.findById(id).orElseThrow(BienNotFoundException::new);
     }
 
-    public BienDTO getBienDTO(Long id) {
+    public BienResponseDTO getBienDTO(Long id) {
         return mapper.toDTO(this.getBien(id));
     }
 
-    public List<BienDTO> getBienesDTO() {
+    public List<BienResponseDTO> getBienesDTO() {
         return bienRepository.findByActivo(true).stream().map(mapper::toDTO).toList();
     }
 
-    public List<BienDTO> getBienesSubcategoria(Long subcategoria) {
+    public List<BienResponseDTO> getBienesSubcategoria(Long subcategoria) {
         return bienRepository.findByActivoAndSubcategoria_Id(true, subcategoria).stream().map(mapper::toDTO).toList();
     }
 
-    public BienDTO agregarBien(BienDTO bienDTO) {
+    public BienResponseDTO agregarBien(BienRequestDTO bienDTO) {
         Bien bien = new Bien(bienDTO.getDescripcion(), bienDTO.getFoto(), subcategoriaRepository.findById(bienDTO.getSubcategoria()).
                 orElseThrow(SubcategoriaNotFoundException::new), bienDTO.getPeso(), bienDTO.getVolumen(), true);
         return mapper.toDTO(bienRepository.save(bien));
     }
 
-    public BienDTO modificarBien(Long id, BienDTO bienDTO) {
+    public BienResponseDTO modificarBien(Long id, BienRequestDTO bienDTO) {
         Bien guardado = bienRepository.findById(id).orElseThrow(BienNotFoundException::new);
         guardado.setDescripcion(bienDTO.getDescripcion());
         guardado.setFoto(bienDTO.getFoto());
@@ -57,7 +58,7 @@ public class GestorBienes {
         return mapper.toDTO(bienRepository.save(guardado));
     }
 
-    public BienDTO eliminarBien(Long id) {
+    public BienResponseDTO eliminarBien(Long id) {
         Bien guardado = bienRepository.findById(id).orElse(null);
         if(guardado != null){
             guardado.setActivo(false);

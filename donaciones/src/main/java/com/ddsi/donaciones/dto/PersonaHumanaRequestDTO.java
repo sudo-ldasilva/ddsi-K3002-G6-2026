@@ -2,7 +2,6 @@ package com.ddsi.donaciones.dto;
 
 import com.ddsi.donaciones.domain.Donante.Documento;
 import com.ddsi.donaciones.domain.Donante.Genero;
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 
 import java.util.List;
 
@@ -10,10 +9,10 @@ public class PersonaHumanaRequestDTO extends DonanteRequestDTO {
     private final String nombreYApellido;
     private final Integer edad;
     private final Genero genero;
-    private final DireccionDTO direccion;
+    private final DireccionRequestDTO direccion;
     private final ContactoRequestDTO medioPredeterminado;
 
-    public PersonaHumanaRequestDTO(String mail, List<ContactoRequestDTO> mediosDeContacto, Documento documento, String tipo, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, ContactoRequestDTO medioPredeterminado) {
+    public PersonaHumanaRequestDTO(String mail, List<ContactoRequestDTO> mediosDeContacto, Documento documento, String tipo, String nombreYApellido, Integer edad, Genero genero, DireccionRequestDTO direccion, ContactoRequestDTO medioPredeterminado) {
         super(mail, mediosDeContacto, documento, tipo);
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
@@ -34,7 +33,7 @@ public class PersonaHumanaRequestDTO extends DonanteRequestDTO {
         return genero;
     }
 
-    public DireccionDTO getDireccion() {
+    public DireccionRequestDTO getDireccion() {
         return direccion;
     }
 

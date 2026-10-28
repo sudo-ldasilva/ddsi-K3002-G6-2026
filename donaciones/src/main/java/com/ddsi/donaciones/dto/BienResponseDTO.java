@@ -1,22 +1,20 @@
 package com.ddsi.donaciones.dto;
 
-public class BienDTO {
+public class BienResponseDTO {
     private final Long id;
     private final String descripcion;
     private final String foto;
     private final Long subcategoria;
     private final double peso;
     private final double volumen;
-    private final Boolean activo;
 
-    public BienDTO(Long id, String descripcion, String foto, Long subcategoria, double peso, double volumen, Boolean activo) {
+    public BienResponseDTO(Long id, String descripcion, String foto, Long subcategoria, double peso, double volumen) {
         this.id = id;
         this.descripcion = descripcion;
         this.foto = foto;
         this.subcategoria = subcategoria;
         this.peso = peso;
         this.volumen = volumen;
-        this.activo = activo;
     }
 
     public Long getId() {
@@ -41,8 +39,5 @@ public class BienDTO {
         return volumen;
     }
 
-    public Boolean getActivo() {
-        return activo;
-    }
 }
 

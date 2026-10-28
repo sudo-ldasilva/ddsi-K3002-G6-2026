@@ -67,6 +67,7 @@ public class GestorEntidadesBeneficiarias {
         return mapper.toDTO(eb);
     }
 
+    @Transactional
     public EntidadBeneficiariaResponseDTO agregarEntidadBeneficiaria(EntidadBeneficiariaRequestDTO ebDto) {
         // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
         if (entidadBeneficiariaRepository.existsByTelefono(ebDto.getTelefono())) {
@@ -76,6 +77,7 @@ public class GestorEntidadesBeneficiarias {
         return mapper.toDTO(entidadBeneficiariaRepository.save(eb));
     }
 
+    @Transactional
     public EntidadBeneficiariaResponseDTO actualizarEntidadBeneficiaria(UUID uuid, EntidadBeneficiariaRequestDTO ebDto) {
         EntidadBeneficiaria entidadRegistrada = this.getEntidad(uuid);
 

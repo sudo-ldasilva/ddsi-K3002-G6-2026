@@ -8,10 +8,10 @@ public class EntidadBeneficiariaRequestDTO {
     private final String razonSocial;
     private final String tipo;
     private final String telefono;
-    private final DireccionDTO direccion;
+    private final DireccionRequestDTO direccion;
     private final List<Representante> representantes;
 
-    public EntidadBeneficiariaRequestDTO(String razonSocial, String tipo, String telefono, DireccionDTO direccion, List<Representante> representantes) {
+    public EntidadBeneficiariaRequestDTO(String razonSocial, String tipo, String telefono, DireccionRequestDTO direccion, List<Representante> representantes) {
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.telefono = telefono;
@@ -31,7 +31,7 @@ public class EntidadBeneficiariaRequestDTO {
         return telefono;
     }
 
-    public DireccionDTO getDireccion() {
+    public DireccionRequestDTO getDireccion() {
         return direccion;
     }
 

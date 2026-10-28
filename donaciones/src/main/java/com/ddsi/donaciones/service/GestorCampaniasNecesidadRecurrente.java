@@ -2,6 +2,7 @@ package com.ddsi.donaciones.service;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.CampaniaNecesidadRecurrente;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadBase;
+import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteRequestDTO;
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteResponseDTO;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
@@ -36,7 +37,7 @@ public class GestorCampaniasNecesidadRecurrente {
         return campaniaNecesidadRecurrenteRepository.findById(uuid).orElseThrow(NecesidadNotFoundException::new);
     }
 
-    public CampaniaNecesidadRecurrenteResponseDTO actualizarNecesidadRecurrente(UUID uuid, CampaniaNecesidadRecurrenteResponseDTO cnrdto) {
+    public CampaniaNecesidadRecurrenteResponseDTO actualizarNecesidadRecurrente(UUID uuid, CampaniaNecesidadRecurrenteRequestDTO cnrdto) {
         CampaniaNecesidadRecurrente cnr = this.getCampaniaRecurrente(uuid);
 
         cnr.setActivo(cnrdto.getActivo());

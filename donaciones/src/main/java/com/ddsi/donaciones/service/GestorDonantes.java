@@ -71,6 +71,7 @@ public class GestorDonantes {
 
     }
 
+    @Transactional
     public DonanteResponseDTO registrarDonanteSinNotificar(DonanteRequestDTO dto) {
         if(donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
         Donante donante;
@@ -101,6 +102,7 @@ public class GestorDonantes {
     }
 
     //PUT
+    @Transactional
     public PersonaHumanaResponseDTO actualizarPersonaHumana(UUID id, PersonaHumanaRequestDTO dto) {
         Donante donante = donanteRepository.findById(id).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();

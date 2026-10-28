@@ -3,14 +3,12 @@ package com.ddsi.donaciones.controller;
 import com.ddsi.donaciones.domain.Locacion.Ciudad;
 import com.ddsi.donaciones.domain.Locacion.Pais;
 import com.ddsi.donaciones.domain.Locacion.Provincia;
-import com.ddsi.donaciones.dto.DireccionDTO;
+import com.ddsi.donaciones.dto.DireccionResponseDTO;
 import com.ddsi.donaciones.service.GestorDirecciones;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -47,7 +45,7 @@ public class DireccionController {
     }
 
     @GetMapping("/direcciones/{uuid}")
-    public ResponseEntity<DireccionDTO> obtenerDireccion(@PathVariable String uuid) {
+    public ResponseEntity<DireccionResponseDTO> obtenerDireccion(@PathVariable String uuid) {
         return ResponseEntity.status(200).body(gestorDirecciones.obtenerDireccion(UUID.fromString(uuid)));
     }
 }

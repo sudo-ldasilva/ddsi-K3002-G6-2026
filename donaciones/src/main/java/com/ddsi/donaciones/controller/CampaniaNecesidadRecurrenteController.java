@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.controller;
 
+import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteRequestDTO;
 import com.ddsi.donaciones.dto.CampaniaNecesidadRecurrenteResponseDTO;
 import com.ddsi.donaciones.service.GestorCampaniasNecesidadRecurrente;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,7 @@ public class CampaniaNecesidadRecurrenteController {
     }
 
     @PutMapping("/{uuid}")
-    public ResponseEntity<CampaniaNecesidadRecurrenteResponseDTO> actualizarCampaniaNecesidadRecurrente(@PathVariable UUID uuid, @RequestBody CampaniaNecesidadRecurrenteResponseDTO campania) {
+    public ResponseEntity<CampaniaNecesidadRecurrenteResponseDTO> actualizarCampaniaNecesidadRecurrente(@PathVariable UUID uuid, @RequestBody CampaniaNecesidadRecurrenteRequestDTO campania) {
         return ResponseEntity.status(200).body(gestorCampaniasNecesidadRecurrente.actualizarNecesidadRecurrente(uuid, campania));
     }
 }

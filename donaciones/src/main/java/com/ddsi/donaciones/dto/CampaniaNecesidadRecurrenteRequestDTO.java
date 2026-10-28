@@ -8,11 +8,13 @@ public class CampaniaNecesidadRecurrenteRequestDTO {
     private final Periodo periodo;
     private final String descripcion;
     private final List<NecesidadBaseDTO> necesidadesBase;
+    private final Boolean activo;
 
-    public CampaniaNecesidadRecurrenteRequestDTO(Periodo periodo, String descripcion, List<NecesidadBaseDTO> necesidadesBase) {
+    public CampaniaNecesidadRecurrenteRequestDTO(Periodo periodo, String descripcion, List<NecesidadBaseDTO> necesidadesBase,  Boolean activo) {
         this.periodo = periodo;
         this.descripcion = descripcion;
         this.necesidadesBase = necesidadesBase;
+        this.activo = activo;
     }
 
     public Periodo getPeriodo() {
@@ -25,5 +27,9 @@ public class CampaniaNecesidadRecurrenteRequestDTO {
 
     public List<NecesidadBaseDTO> getNecesidadesBase() {
         return necesidadesBase;
+    }
+
+    public Boolean getActivo() {
+        return activo;
     }
 }

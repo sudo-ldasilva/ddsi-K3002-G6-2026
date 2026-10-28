@@ -4,7 +4,8 @@ import com.ddsi.donaciones.domain.Locacion.Ciudad;
 import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Locacion.Pais;
 import com.ddsi.donaciones.domain.Locacion.Provincia;
-import com.ddsi.donaciones.dto.DireccionDTO;
+import com.ddsi.donaciones.dto.DireccionRequestDTO;
+import com.ddsi.donaciones.dto.DireccionResponseDTO;
 import com.ddsi.donaciones.errors.CiudadNotFoundException;
 import com.ddsi.donaciones.errors.DireccionNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
@@ -49,29 +50,29 @@ public class GestorDirecciones {
         return ciudadRepository.findByProvincia_Id(id);
     }
 
-    public Direccion registrarDireccion(DireccionDTO direccionDTO) {
+    public Direccion registrarDireccion(DireccionRequestDTO dto) {
         Optional<Direccion> existente = direccionRepository.findByCallePrincipalAndAlturaAndNroDepartamentoAndCiudad(
-            direccionDTO.getCallePrincipal(),
-            direccionDTO.getAltura(),
-            direccionDTO.getNroDepartamento(),
-            ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(CiudadNotFoundException::new)
+            dto.getCallePrincipal(),
+            dto.getAltura(),
+            dto.getNroDepartamento(),
+            ciudadRepository.findById(dto.getCiudadId()).orElseThrow(CiudadNotFoundException::new)
         );
 
-        if (!existente.isEmpty()) return existente.get();
+        if (existente.isPresent()) return existente.get();
 
-        Direccion direccion = new Direccion(direccionDTO.getCallePrincipal(), direccionDTO.getCalleEntre1(), direccionDTO.getCalleEntre2(), direccionDTO.getAltura(), direccionDTO.getNroDepartamento(),
-                ciudadRepository.findById(direccionDTO.getCiudad_id()).orElseThrow(CiudadNotFoundException::new));
+        Direccion direccion = new Direccion(dto.getCallePrincipal(), dto.getCalleEntre1(), dto.getCalleEntre2(), dto.getAltura(), dto.getNroDepartamento(),
+                ciudadRepository.findById(dto.getCiudadId()).orElseThrow(CiudadNotFoundException::new));
         direccionRepository.save(direccion);
 
         return direccion;
     }
 
-    public DireccionDTO obtenerDireccion(UUID direccionUUID) {
-        return mapper.toDTO(direccionRepository.findById(direccionUUID).orElseThrow( () -> new DireccionNotFoundException() ));
+    public DireccionResponseDTO obtenerDireccion(UUID direccionUUID) {
+        return mapper.toDTO(direccionRepository.findById(direccionUUID).orElseThrow(DireccionNotFoundException::new));
     }
 
     public Ciudad obtenerCiudad(Long ciudad) {
-        return ciudadRepository.findById(ciudad).orElseThrow(() -> new CiudadNotFoundException());
+        return ciudadRepository.findById(ciudad).orElseThrow(CiudadNotFoundException::new);
     }
 
 }
