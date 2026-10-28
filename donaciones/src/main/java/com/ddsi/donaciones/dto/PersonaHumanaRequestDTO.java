@@ -11,9 +11,9 @@ public class PersonaHumanaRequestDTO extends DonanteRequestDTO {
     private final Integer edad;
     private final Genero genero;
     private final DireccionDTO direccion;
-    private final Contacto medioPredeterminado;
+    private final ContactoRequestDTO medioPredeterminado;
 
-    public PersonaHumanaRequestDTO(String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, Contacto medioPredeterminado) {
+    public PersonaHumanaRequestDTO(String mail, List<ContactoRequestDTO> mediosDeContacto, Documento documento, String tipo, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, ContactoRequestDTO medioPredeterminado) {
         super(mail, mediosDeContacto, documento, tipo);
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
@@ -38,7 +38,7 @@ public class PersonaHumanaRequestDTO extends DonanteRequestDTO {
         return direccion;
     }
 
-    public Contacto getMedioPredeterminado() {
+    public ContactoRequestDTO getMedioPredeterminado() {
         return medioPredeterminado;
     }
 }

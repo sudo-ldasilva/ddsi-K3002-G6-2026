@@ -9,11 +9,11 @@ import java.util.UUID;
 public class DonanteResponseDTO {
     private final UUID uuid;
     protected final String mail;
-    protected final List<Contacto> mediosDeContacto;
+    protected final List<ContactoResponseDTO> mediosDeContacto;
     protected final Documento documento;
     protected final String tipo;
 
-    public DonanteResponseDTO(UUID uuid, String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo) {
+    public DonanteResponseDTO(UUID uuid, String mail, List<ContactoResponseDTO> mediosDeContacto, Documento documento, String tipo) {
         this.uuid = uuid;
         this.mail = mail;
         this.mediosDeContacto = mediosDeContacto;
@@ -29,7 +29,7 @@ public class DonanteResponseDTO {
         return mail;
     }
 
-    public List<Contacto> getMediosDeContacto() {
+    public List<ContactoResponseDTO> getMediosDeContacto() {
         return mediosDeContacto;
     }
 

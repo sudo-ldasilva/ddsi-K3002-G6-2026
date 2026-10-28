@@ -173,8 +173,8 @@ public class Mapper {
             personaHumana.getEdad(),
             personaHumana.getGenero(),
             this.toDTO(personaHumana.getDireccion()),
-            personaHumana.getMedioPredeterminado(),
-            personaHumana.getMediosDeContacto()
+            this.toDTO(personaHumana.getMedioPredeterminado()),
+            personaHumana.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new))
         );
     }
 
@@ -182,7 +182,7 @@ public class Mapper {
     public PersonaJuridicaResponseDTO toDTO(PersonaJuridica personaJuridica) {
         if(personaJuridica == null) return null;
         return new PersonaJuridicaResponseDTO(personaJuridica.getId(), personaJuridica.getMail(), personaJuridica.getDocumento(), personaJuridica.getRazonSocial(),
-                personaJuridica.getTipo(), personaJuridica.getRubro(), personaJuridica.getMediosDeContacto(),
+                personaJuridica.getTipo(), personaJuridica.getRubro(), personaJuridica.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
                 personaJuridica.getRepresentantes());
     }
 

@@ -12,9 +12,9 @@ public class PersonaHumanaResponseDTO extends DonanteResponseDTO {
     private final Integer edad;
     private final Genero genero;
     private final DireccionDTO direccion;
-    private final Contacto medioPredeterminado;
+    private final ContactoResponseDTO medioPredeterminado;
 
-    public PersonaHumanaResponseDTO(UUID uuid, String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
+    public PersonaHumanaResponseDTO(UUID uuid, String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, DireccionDTO direccion, ContactoResponseDTO medioPredeterminado, List<ContactoResponseDTO> mediosDeContacto) {
         super(uuid ,mail, mediosDeContacto, documento, "Humana");
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
@@ -39,7 +39,7 @@ public class PersonaHumanaResponseDTO extends DonanteResponseDTO {
         return direccion;
     }
 
-    public Contacto getMedioPredeterminado() {
+    public ContactoResponseDTO getMedioPredeterminado() {
         return medioPredeterminado;
     }
 }

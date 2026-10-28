@@ -14,7 +14,7 @@ public class PersonaJuridicaResponseDTO extends DonanteResponseDTO {
     private final String rubro;
     private final List<Representante> representantes;
 
-    public PersonaJuridicaResponseDTO(UUID uuid, String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<Contacto> mediosDeContacto, List<Representante> representantes) {
+    public PersonaJuridicaResponseDTO(UUID uuid, String mail, Documento documento, String razonSocial, TipoPersonaJuridica tipo, String rubro, List<ContactoResponseDTO> mediosDeContacto, List<Representante> representantes) {
         super(uuid, mail, mediosDeContacto, documento, "Juridica");
         this.razonSocial = razonSocial;
         this.tipoPersonaJuridica = tipo;

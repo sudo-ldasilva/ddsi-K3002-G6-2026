@@ -7,11 +7,11 @@ import java.util.List;
 
 public class DonanteRequestDTO {
     protected final String mail;
-    protected final List<Contacto> mediosDeContacto;
+    protected final List<ContactoRequestDTO> mediosDeContacto;
     protected final Documento documento;
     protected final String tipo;
 
-    public DonanteRequestDTO(String mail, List<Contacto> mediosDeContacto, Documento documento, String tipo) {
+    public DonanteRequestDTO(String mail, List<ContactoRequestDTO> mediosDeContacto, Documento documento, String tipo) {
         this.mail = mail;
         this.mediosDeContacto = mediosDeContacto;
         this.documento = documento;
@@ -22,7 +22,7 @@ public class DonanteRequestDTO {
         return mail;
     }
 
-    public List<Contacto> getMediosDeContacto() {
+    public List<ContactoRequestDTO> getMediosDeContacto() {
         return mediosDeContacto;
     }
 

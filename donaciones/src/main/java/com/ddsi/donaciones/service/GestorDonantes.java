@@ -65,7 +65,7 @@ public class GestorDonantes {
     //POST
     public void registrarDonante(DonanteRequestDTO donante) {
         this.registrarDonanteSinNotificar(donante);
-        ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto());
+        ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto().stream().map(c -> new Contacto(c.getDireccion(), c.getTipoContacto())).toList());
         contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenida: Gracias por unirte a la iniciativa");
 
@@ -85,15 +85,19 @@ public class GestorDonantes {
     }
 
     public PersonaHumana toPersonaHumana(PersonaHumanaRequestDTO dto) {
+        ArrayList<Contacto> contactosHumana = new ArrayList<>(dto.getMediosDeContacto().stream().
+                map(c -> new Contacto(c.getDireccion(), c.getTipoContacto())).toList());
+        Contacto contactoPredeterminado = contactosHumana.stream().filter(c -> c.equals(
+                new Contacto(dto.getMedioPredeterminado().getDireccion(), dto.getMedioPredeterminado().getTipoContacto()))).findFirst().
+                orElseThrow(UnprocessableEntityException::new);
+
         return new PersonaHumana(dto.getMail(), dto.getDocumento(), dto.getNombreYApellido(), dto.getEdad(), dto.getGenero(),
-                gestorDirecciones.registrarDireccion(dto.getDireccion()), dto.getMediosDeContacto().stream().
-                filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new),
-                dto.getMediosDeContacto());
+                gestorDirecciones.registrarDireccion(dto.getDireccion()), contactoPredeterminado, contactosHumana);
     }
 
     public PersonaJuridica toPersonaJuridica(PersonaJuridicaRequestDTO dto) {
         return new PersonaJuridica(dto.getMail(), dto.getDocumento(), dto.getRazonSocial(), dto.getTipoPersonaJuridica(), dto.getRubro(),
-                dto.getRepresentantes(), dto.getMediosDeContacto());
+                dto.getRepresentantes(), dto.getMediosDeContacto().stream().map(c -> new Contacto(c.getDireccion(), c.getTipoContacto())).collect(Collectors.toCollection(ArrayList::new)));
     }
 
     //PUT
@@ -108,7 +112,7 @@ public class GestorDonantes {
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
         humana.setDireccion(gestorDirecciones.registrarDireccion(dto.getDireccion()));
-        humana.setMedioPredeterminado(humana.getMediosDeContacto().stream().filter(c -> c.equals(dto.getMedioPredeterminado())).findFirst().orElseThrow(UnprocessableEntityException::new));
+        humana.setMedioPredeterminado(humana.getMediosDeContacto().stream().filter(c -> c.equals(new Contacto(dto.getMedioPredeterminado().getDireccion(), dto.getMedioPredeterminado().getTipoContacto()))).findFirst().orElseThrow(UnprocessableEntityException::new));
         return mapper.toDTO(donanteRepository.save(humana));
     }
 
@@ -137,7 +141,7 @@ public class GestorDonantes {
 
     //CRUD Contactos
     public List<ContactoResponseDTO> getContactosDonante(UUID uuid){
-        return this.getDonante(uuid).getMediosDeContacto().stream().map(mapper::toDTO).toList();
+        return this.obtenerDonante(uuid).getMediosDeContacto().stream().map(mapper::toDTO).toList();
     }
 
     public Contacto getContacto(Long id){
