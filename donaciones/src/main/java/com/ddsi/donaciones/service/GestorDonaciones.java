@@ -150,7 +150,7 @@ public class GestorDonaciones {
 
         return new DonacionesPorMailDTO(mail, donacionesFiltradas);
     }
-     */
+    */
 
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid, ComprobanteRecepcion comprobanteRecepcion) {
         DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
@@ -208,16 +208,17 @@ public class GestorDonaciones {
             donacionInd.agregarBien(bien);
         }
 
-        donacion.marcarSegmentada();
-        donacionRepository.save(donacion);
-
-        donacionesInd.forEach(donacionIndependienteRepository::save);
-
         // una vez creadas las donaciones independientes a partir de la donacion de un donante,
         // se actualiza el progreso con incentivos
-        //TODO Revisar que pasa cuando se hacen varias donaciones en poco tiempo (ahora el metodo envia TODAS las donaciones independientes cargadas hasta el momento)
-        //DonacionesPorMailDTO donacionesPorMail = this.getDonacionesIndependientesPorMail(donacion.getDonante().getMail());
-        //incentivosService.enviarDonaciones(donacionesPorMail);
+        DonacionesPorMailDTO donacionesPorMail = new DonacionesPorMailDTO(
+            donacion.getDonante().getMail(),
+            donacionesInd.stream().map(d -> mapper.toDTOIncentivos(d)).collect(Collectors.toCollection(ArrayList::new))
+        );
+        incentivosService.enviarDonaciones(donacionesPorMail);
+
+        donacion.marcarSegmentada();
+        donacionRepository.save(donacion);
+        donacionesInd.forEach(donacionIndependienteRepository::save);
     }
 
     //SCHEDULERS

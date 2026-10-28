@@ -1,6 +1,5 @@
 package com.ddsi.incentivos.services;
 
-import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
 import com.ddsi.incentivos.domain.Donante.Contacto;
 
 import org.springframework.stereotype.Service;

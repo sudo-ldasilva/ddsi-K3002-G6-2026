@@ -5,6 +5,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
+import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.errors.DonacionIndependienteYaEntregadaException;
 import com.ddsi.incentivos.errors.DonacionNotFoundException;
@@ -19,7 +20,7 @@ import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
-import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
+import com.ddsi.incentivos.dto.DonacionesPorUUIDDTO;
 
 @Service
 public class GestorIncentivos {
@@ -78,30 +79,43 @@ public class GestorIncentivos {
         return new ArrayList<Mision>(misionRepository.findAll());
     }
 
-    public void actualizarProgreso(DonacionesPorMailDTO donacionesDeMail) {
+    public void actualizarProgreso(DonacionesPorUUIDDTO donacionesDeUUID) {
         System.out.println("-- ACTUALIZANDO PROGRESO DE DONANTE CON EL SERVICIO DE DONACIONES --");
 
-        String mailDonante = donacionesDeMail.getMailDonante();
+        UUID donanteUUID = donacionesDeUUID.getDonante();
 
         // TODO: Hay que crear un end-point de donantes para poder cargarlos antes de
         // actualizar el progreso. Además ahora los donantes se identifican por UUID, no
         // por mail.
-        Donante donante = donanteRepository.findById(mailDonante)
-                .orElseGet(() -> new Donante(mailDonante, null, 0, new ArrayList<Insignia>(), false));
+        Donante donante = donanteRepository.findById(donanteUUID)
+                                           .orElseThrow(DonanteNotFoundException::new);
 
         // Si una donacion ya estaba guardada no se vuelve a evaluar, para no sumarla dos veces
         Set<UUID> yaRecibidas = donante.getDonaciones().stream()
                 .map(DonacionIndependiente::getUuid)
                 .collect(Collectors.toSet());
-        List<DonacionIndependiente> nuevas = donacionesDeMail.getDonaciones().stream()
-                .filter(d -> !yaRecibidas.contains(d.getUuid()))
-                .toList();
+        List<DonacionIndependiente> nuevas = donacionesDeUUID.getDonaciones()
+                                                             .stream()
+                                                             .filter(d -> !yaRecibidas.contains(d.getUuid()))
+                                                             .map(dto -> this.toEntity(dto))
+                                                             .toList();
 
         donante.agregarDonaciones(nuevas);
         nuevas.forEach(donacion -> progresarEnCategoria(donante, donacion));
         donanteRepository.save(donante);
 
         System.out.println("-- ACTUALIZACIÓN FINALIZADA --");
+    }
+
+    public DonacionIndependiente toEntity(DonacionIndependienteDTO dto) {
+        return new DonacionIndependiente(
+            dto.getUuid(),
+            dto.getCategoria(),
+            donanteRepository.findById(dto.getDonante()).orElseThrow(DonanteNotFoundException::new),
+            dto.getCantidadBienes(),
+            false,
+            dto.getFecha()
+        );
     }
 
     public ArrayList<Categoria> getCategorias() {
@@ -180,7 +194,7 @@ public class GestorIncentivos {
         return new ArrayList<Donante>(donanteRepository.findAll());
     }
 
-    public Donante getDonante(String mail) {
+    public Donante getDonante(UUID mail) {
         return donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new);
     }
 
@@ -188,11 +202,11 @@ public class GestorIncentivos {
         donanteRepository.save(donante);
     }
 
-    public List<Insignia> getInsigniasDonante(String mail) {
+    public List<Insignia> getInsigniasDonante(UUID mail) {
         return this.getDonante(mail).getInsignias();
     }
 
-    public Mision getMision(String mail) {
+    public Mision getMision(UUID mail) {
         return this.getDonante(mail).getMisionActual();
     }
 
@@ -202,8 +216,7 @@ public class GestorIncentivos {
         di.setEntregada(true);
         donacionRepository.save(di);
 
-        Donante donante = getDonante(di.getMailDonante());
-        progresarEnCategoria(donante, di);
-        donanteRepository.save(donante);
+        progresarEnCategoria(di.getDonante(), di);
+        donanteRepository.save(di.getDonante());
     }
 }

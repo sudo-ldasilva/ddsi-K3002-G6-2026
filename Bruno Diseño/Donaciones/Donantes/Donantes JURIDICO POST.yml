@@ -11,22 +11,13 @@ http:
     data: |-
       {
         "mail": "mail@empresa.com",
-        "mediosDeContacto": [
-          {
-            "direccion": "mail@empresa.com",
-            "tipoContacto": "mail"
-          },
-          {
-            "direccion": "sobornos@empresa.com",
-            "tipoContacto": "mail"
-          }
-        ],
         "documento": {
           "tipoDocumento": "CUIT",
           "numeroDocumento": "string"
         },
         "razonSocial": "CompuMundoHiperMegaRed",
-        "tipo": "GUBERNAMENTAL",
+        "tipoPersonaJuridica": "GUBERNAMENTAL",
+        "tipo": "Juridica",
         "rubro": "string",
         "representantes": [
           {

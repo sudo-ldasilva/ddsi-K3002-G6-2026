@@ -14,11 +14,15 @@ import jakarta.persistence.Table;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table
 public class Donante {
     @Id
+    private UUID uuid;
+
+    @Column
     private String mail;
 
     @ManyToOne
@@ -47,6 +51,10 @@ public class Donante {
         this.insignias = insignias;
         this.mostrarInsignias = mostrarInsignias;
         this.donaciones = new ArrayList<>();
+    }
+
+    public UUID getUUID() {
+        return this.uuid;
     }
 
     public String getMail() {

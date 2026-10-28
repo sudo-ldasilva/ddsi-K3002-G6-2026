@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/donaciones/90a895df-8336-413b-bcfd-c4beb6cd9846
+  url: http://localhost:8080/donaciones/c7c969e4-6805-4828-9286-bf0ea2e18504
   body:
     type: json
     data: |-
@@ -16,9 +16,9 @@ http:
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad_id": 1
+          "ciudadId": 1
         },
-        "donante": "mail@mail.com",
+        "donante": "f16de09b-7cb6-4750-a825-ccbed8a5a2b4",
         "descripcion": "string2",
         "bienes": [
           {
@@ -34,4 +34,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

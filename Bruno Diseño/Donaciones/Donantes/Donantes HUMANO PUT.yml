@@ -5,24 +5,14 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/donantes/humanos/mail@mail.com
+  url: http://localhost:8080/donantes/humanos/e07c8c90-0c44-41ef-9bc4-224ea239b7be
   body:
     type: json
     data: |-
       {
         "mail": "mail@mail.com",
-        "mediosDeContacto": [
-          {
-            "direccion": "mail@mail.com",
-            "tipoContacto": "mail"
-          },
-          {
-            "direccion": "mail2@mail.com",
-            "tipoContacto": "mail"
-          }
-        ],
         "documento": {
-          "tipoDocumento": "CUIT",
+          "tipoDocumento": "CUIL",
           "numeroDocumento": "string1"
         },
         "nombreYApellido": "string",
@@ -34,12 +24,9 @@ http:
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad_id": 1
+          "ciudadId": 1
         },
-        "medioPredeterminado": {
-          "direccion": "mail2@mail.com",
-          "tipoContacto": "mail"
-        }
+        "medioPredeterminado": 3
       }
   auth: inherit
 
@@ -48,4 +35,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

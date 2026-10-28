@@ -12,8 +12,8 @@ public class PersonaJuridicaRequestDTO extends DonanteRequestDTO {
     private final String rubro;
     private final List<Representante> representantes;
 
-    public PersonaJuridicaRequestDTO(String mail, List<ContactoRequestDTO> mediosDeContacto, Documento documento, String tipo, String razonSocial, TipoPersonaJuridica tipoPersonaJuridica, String rubro, List<Representante> representantes) {
-        super(mail, mediosDeContacto, documento, tipo);
+    public PersonaJuridicaRequestDTO(String mail, Documento documento, String tipo, String razonSocial, TipoPersonaJuridica tipoPersonaJuridica, String rubro, List<Representante> representantes) {
+        super(mail, documento, tipo);
         this.razonSocial = razonSocial;
         this.tipoPersonaJuridica = tipoPersonaJuridica;
         this.rubro = rubro;

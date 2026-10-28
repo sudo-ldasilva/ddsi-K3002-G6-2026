@@ -38,7 +38,7 @@ public abstract class Donante {
     protected Donante() { }
 
     protected Donante(String mail, Documento documento, List<Contacto> mediosDeContacto) {
-        if(mail==null || !mediosDeContacto.contains(new Contacto(mail, "mail"))) throw new UnprocessableEntityException();
+        if(mail==null || mediosDeContacto.isEmpty()) throw new UnprocessableEntityException();
         if(documento==null) throw new UnprocessableEntityException();
         this.mail = mail;
         this.documento = documento;

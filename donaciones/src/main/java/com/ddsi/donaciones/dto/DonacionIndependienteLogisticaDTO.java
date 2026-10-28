@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.dto;
 
-import com.ddsi.donaciones.domain.Locacion.Direccion;
-
 import java.util.UUID;
 
 public class DonacionIndependienteLogisticaDTO {

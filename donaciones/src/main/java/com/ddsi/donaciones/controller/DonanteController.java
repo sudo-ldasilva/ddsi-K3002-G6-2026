@@ -3,7 +3,6 @@ package com.ddsi.donaciones.controller;
 import java.util.List;
 import java.util.UUID;
 
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.service.GestorDonantes;
 
@@ -34,7 +33,7 @@ public class DonanteController {
     }
 
     @PostMapping("/humanos")
-    public ResponseEntity<PersonaHumanaResponseDTO> crearHumano(@RequestBody PersonaHumanaRequestDTO donante) {
+    public ResponseEntity<PersonaHumanaResponseDTO> crearHumano(@RequestBody PersonaHumanaRequestPostDTO donante) {
         // TODO gestorDonantes.registrarDonante(donante);
         return ResponseEntity.status(201).body((PersonaHumanaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
     }
@@ -46,7 +45,7 @@ public class DonanteController {
     }
 
     @PutMapping("/humanos/{uuid}")
-    public ResponseEntity<PersonaHumanaResponseDTO> modificarHumano(@PathVariable UUID uuid, @RequestBody PersonaHumanaRequestDTO cambios) {
+    public ResponseEntity<PersonaHumanaResponseDTO> modificarHumano(@PathVariable UUID uuid, @RequestBody PersonaHumanaRequestPutDTO cambios) {
         return ResponseEntity.status(201).body(gestorDonantes.actualizarPersonaHumana(uuid, cambios));
     }
 

@@ -6,8 +6,6 @@ import com.ddsi.donaciones.service.GestorDonantes;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.UUID;
-
 @RestController
 @RequestMapping("/contactos")
 public class ContactoController {

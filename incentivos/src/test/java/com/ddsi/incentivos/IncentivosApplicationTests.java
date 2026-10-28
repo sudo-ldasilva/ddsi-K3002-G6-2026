@@ -1,17 +1,17 @@
 package com.ddsi.incentivos;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+// import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.ddsi.incentivos.services.GestorIncentivos;
+// import com.ddsi.incentivos.services.GestorIncentivos;
 
-import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class IncentivosApplicationTests {
 
-    @Autowired
-    private GestorIncentivos gestorIncentivos;
+    // @Autowired
+    // private GestorIncentivos gestorIncentivos;
 	/*
 	//El test corre simulando tener donaciones sin conectar con donaciones
 	@Test

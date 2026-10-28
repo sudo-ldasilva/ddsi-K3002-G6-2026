@@ -8,14 +8,12 @@ import java.util.UUID;
 public class DonanteResponseDTO {
     private final UUID uuid;
     protected final String mail;
-    protected final List<ContactoResponseDTO> mediosDeContacto;
     protected final Documento documento;
     protected final String tipo;
 
     public DonanteResponseDTO(UUID uuid, String mail, List<ContactoResponseDTO> mediosDeContacto, Documento documento, String tipo) {
         this.uuid = uuid;
         this.mail = mail;
-        this.mediosDeContacto = mediosDeContacto;
         this.documento = documento;
         this.tipo = tipo;
     }
@@ -26,10 +24,6 @@ public class DonanteResponseDTO {
 
     public String getMail() {
         return mail;
-    }
-
-    public List<ContactoResponseDTO> getMediosDeContacto() {
-        return mediosDeContacto;
     }
 
     public Documento getDocumento() {

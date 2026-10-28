@@ -330,6 +330,8 @@ public class ErrorHandler {
                 LocalDateTime.now()
         );
 
+        e.printStackTrace();
+
         return ResponseEntity
                 .status(response.getStatus())
                 .body(response);

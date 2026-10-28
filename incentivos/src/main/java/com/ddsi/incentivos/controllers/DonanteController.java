@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import com.ddsi.incentivos.dto.DonacionesPorMailDTO;
+import com.ddsi.incentivos.dto.DonacionesPorUUIDDTO;
 import com.ddsi.incentivos.dto.DonanteDTO;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
@@ -25,23 +25,23 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());
     }
 
-    @GetMapping("/donantes/{mail}/insignias")
-    public ResponseEntity<List<Insignia>> getInsignias(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorIncentivos.getInsigniasDonante(mail));
+    @GetMapping("/donantes/{uuid}/insignias")
+    public ResponseEntity<List<Insignia>> getInsignias(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getInsigniasDonante(uuid));
     }
 
-    @GetMapping("/donantes/{mail}/mision")
-    public ResponseEntity<Mision> getMision(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorIncentivos.getMision(mail));
+    @GetMapping("/donantes/{uuid}/mision")
+    public ResponseEntity<Mision> getMision(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getMision(uuid));
     }
 
-    @GetMapping("/donantes/{mail}/metricas")
-    public ResponseEntity<Integer> getMetricas(@PathVariable String mail) {
-        return ResponseEntity.status(200).body(gestorIncentivos.getDonante(mail).getProgresoActual());
+    @GetMapping("/donantes/{uuid}/metricas")
+    public ResponseEntity<Integer> getMetricas(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getDonante(uuid).getProgresoActual());
     }
 
     @PostMapping("/donaciones")
-    public ResponseEntity<Void> agregarDonaciones(@RequestBody DonacionesPorMailDTO dto) {
+    public ResponseEntity<Void> agregarDonaciones(@RequestBody DonacionesPorUUIDDTO dto) {
         gestorIncentivos.actualizarProgreso(dto);
         return ResponseEntity.status(200).build();
     }

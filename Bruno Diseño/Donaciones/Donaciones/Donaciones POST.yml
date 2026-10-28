@@ -16,9 +16,9 @@ http:
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad_id": 1
+          "ciudadId": 1
         },
-        "donante": "mail@mail.com",
+        "donante": "7615f29f-603a-4035-8a5b-319d1a544b7c",
         "descripcion": "string",
         "bienes": [
           {
@@ -34,4 +34,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

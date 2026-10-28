@@ -65,18 +65,18 @@ public class GestorDonantes {
     //POST
     public void registrarDonante(DonanteRequestDTO donante) {
         this.registrarDonanteSinNotificar(donante);
-        ArrayList<Contacto> contactosDonante = new ArrayList<>(donante.getMediosDeContacto().stream().map(c -> new Contacto(c.getDireccion(), c.getTipoContacto())).toList());
-        contactosDonante.addFirst(new Contacto(donante.getMail(), "mail"));
-        notificacionDispatcherService.notificar(contactosDonante, "Bienvenida: Gracias por unirte a la iniciativa");
-
+        ArrayList<Contacto> contactosDonante = new ArrayList<>();
+        contactosDonante.add(new Contacto(donante.getMail(), "MAIL"));
+        notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa :-)");
     }
 
     @Transactional
     public DonanteResponseDTO registrarDonanteSinNotificar(DonanteRequestDTO dto) {
-        if(donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
+        if (donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
+
         Donante donante;
-        if(dto.getTipo().equals("Humana")) {
-            donante = this.toPersonaHumana((PersonaHumanaRequestDTO) dto);
+        if (dto.getTipo().equals("Humana")) {
+            donante = this.toPersonaHumana((PersonaHumanaRequestPostDTO) dto);
         } else if(dto.getTipo().equals("Juridica")) {
             donante = this.toPersonaJuridica((PersonaJuridicaRequestDTO) dto);
         } else {
@@ -85,25 +85,41 @@ public class GestorDonantes {
         return mapper.toDTO(donanteRepository.save(donante));
     }
 
-    public PersonaHumana toPersonaHumana(PersonaHumanaRequestDTO dto) {
-        ArrayList<Contacto> contactosHumana = new ArrayList<>(dto.getMediosDeContacto().stream().
-                map(c -> new Contacto(c.getDireccion(), c.getTipoContacto())).toList());
-        Contacto contactoPredeterminado = contactosHumana.stream().filter(c -> c.equals(
-                new Contacto(dto.getMedioPredeterminado().getDireccion(), dto.getMedioPredeterminado().getTipoContacto()))).findFirst().
-                orElseThrow(UnprocessableEntityException::new);
+    public PersonaHumana toPersonaHumana(PersonaHumanaRequestPostDTO dto) {
+        ArrayList<Contacto> contactosHumana = new ArrayList<>();
+        contactosHumana.add(new Contacto(dto.getMail(), "MAIL"));
+        Contacto contactoPredeterminado = contactosHumana.getFirst();
 
-        return new PersonaHumana(dto.getMail(), dto.getDocumento(), dto.getNombreYApellido(), dto.getEdad(), dto.getGenero(),
-                gestorDirecciones.registrarDireccion(dto.getDireccion()), contactoPredeterminado, contactosHumana);
+        return new PersonaHumana(
+            dto.getMail(),
+            dto.getDocumento(),
+            dto.getNombreYApellido(),
+            dto.getEdad(),
+            dto.getGenero(),
+            gestorDirecciones.registrarDireccion(dto.getDireccion()),
+            contactoPredeterminado,
+            contactosHumana
+        );
     }
 
     public PersonaJuridica toPersonaJuridica(PersonaJuridicaRequestDTO dto) {
-        return new PersonaJuridica(dto.getMail(), dto.getDocumento(), dto.getRazonSocial(), dto.getTipoPersonaJuridica(), dto.getRubro(),
-                dto.getRepresentantes(), dto.getMediosDeContacto().stream().map(c -> new Contacto(c.getDireccion(), c.getTipoContacto())).collect(Collectors.toCollection(ArrayList::new)));
+        ArrayList<Contacto> contactosJuridica = new ArrayList<>();
+        contactosJuridica.add(new Contacto(dto.getMail(), "MAIL"));
+
+        return new PersonaJuridica(
+            dto.getMail(),
+            dto.getDocumento(),
+            dto.getRazonSocial(),
+            dto.getTipoPersonaJuridica(),
+            dto.getRubro(),
+            dto.getRepresentantes(),
+            contactosJuridica
+        );
     }
 
     //PUT
     @Transactional
-    public PersonaHumanaResponseDTO actualizarPersonaHumana(UUID id, PersonaHumanaRequestDTO dto) {
+    public PersonaHumanaResponseDTO actualizarPersonaHumana(UUID id, PersonaHumanaRequestPutDTO dto) {
         Donante donante = donanteRepository.findById(id).orElseThrow(DonanteNotFoundException::new);
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
 
@@ -114,7 +130,13 @@ public class GestorDonantes {
         humana.setEdad(dto.getEdad());
         humana.setGenero(dto.getGenero());
         humana.setDireccion(gestorDirecciones.registrarDireccion(dto.getDireccion()));
-        humana.setMedioPredeterminado(humana.getMediosDeContacto().stream().filter(c -> c.equals(new Contacto(dto.getMedioPredeterminado().getDireccion(), dto.getMedioPredeterminado().getTipoContacto()))).findFirst().orElseThrow(UnprocessableEntityException::new));
+        humana.setMedioPredeterminado(
+            humana.getMediosDeContacto()
+                  .stream()
+                  .filter(d -> d.getId() == dto.getMedioPredeterminado())
+                  .findFirst()
+                  .orElseThrow(ContactoNotFoundException::new)
+        );
         return mapper.toDTO(donanteRepository.save(humana));
     }
 

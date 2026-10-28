@@ -5,24 +5,18 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/donantes/juridicos/mail@empresa.com
+  url: http://localhost:8080/donantes/juridicos/7e5b4dec-2b65-40e9-a8c8-5e7624d6702a
   body:
     type: json
     data: |-
       {
         "mail": "mail@empresa.com",
-        "mediosDeContacto": [
-          {
-            "direccion": "mail@empresa.com",
-            "tipoContacto": "mail"
-          }
-        ],
         "documento": {
           "tipoDocumento": "CUIT",
           "numeroDocumento": "string2"
         },
         "razonSocial": "string2",
-        "tipo": "GUBERNAMENTAL",
+        "tipoPersonaJuridica": "GUBERNAMENTAL",
         "rubro": "string2",
         "representantes": [
           {
@@ -46,4 +40,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

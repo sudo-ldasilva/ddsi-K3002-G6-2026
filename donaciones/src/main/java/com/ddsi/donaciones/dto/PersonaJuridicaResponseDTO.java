@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Donante.TipoPersonaJuridica;
 import com.ddsi.donaciones.domain.Representante.Representante;
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Donante.Documento;
 
 public class PersonaJuridicaResponseDTO extends DonanteResponseDTO {

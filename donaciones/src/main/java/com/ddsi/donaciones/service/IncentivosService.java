@@ -1,6 +1,5 @@
 package com.ddsi.donaciones.service;
 
-import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.DonacionesPorMailDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -21,9 +20,10 @@ public class IncentivosService {
     }
 
     public void enviarDonaciones(DonacionesPorMailDTO dto) {
-        String endpoint = this.direccionBase + "donantes/actualizarProgreso";
+        String endpoint = this.direccionBase + "/donaciones";
+        System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
 
-        restClient.put()
+        restClient.post()
                 .uri(endpoint)
                 .body(dto)
                 .retrieve()

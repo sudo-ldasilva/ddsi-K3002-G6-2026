@@ -6,6 +6,7 @@ import java.util.UUID;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -14,11 +15,11 @@ public class DonacionIndependiente {
     @Id
     private UUID uuid;
 
-    @Column
-    private String categoriaBien;
+    @ManyToOne
+    private Donante donante;
 
     @Column
-    private String mailDonante;
+    private Long categoriaBien;
 
     @Column
     private int cantidadBienes;
@@ -30,10 +31,10 @@ public class DonacionIndependiente {
     private LocalDate fecha;
 
     public DonacionIndependiente() { }
-    public DonacionIndependiente(UUID uuid, String categoriaBien, String mailDonante, int cantidadBienes, boolean entregada, LocalDate fecha) {
+    public DonacionIndependiente(UUID uuid, Long categoriaBien, Donante donante, int cantidadBienes, boolean entregada, LocalDate fecha) {
         this.uuid = uuid;
         this.categoriaBien = categoriaBien;
-        this.mailDonante = mailDonante;
+        this.donante = donante;
         this.cantidadBienes = cantidadBienes;
         this.entregada = entregada;
         this.fecha = fecha;
@@ -43,20 +44,20 @@ public class DonacionIndependiente {
         return uuid;
     }
 
-    public String getCategoriaBien() {
+    public Long getCategoriaBien() {
         return categoriaBien;
     }
 
-    public void setCategoriaBien(String categoriaBien) {
+    public void setCategoriaBien(Long categoriaBien) {
         this.categoriaBien = categoriaBien;
     }
 
-    public String getMailDonante() {
-        return mailDonante;
+    public Donante getDonante() {
+        return donante;
     }
 
-    public void setMailDonante(String mailDonante) {
-        this.mailDonante = mailDonante;
+    public void setDonante(Donante donante) {
+        this.donante = donante;
     }
 
     public int getCantidadBienes() {

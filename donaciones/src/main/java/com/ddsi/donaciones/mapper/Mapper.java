@@ -110,6 +110,17 @@ public class Mapper {
     }
 
     //DonacionIndependiente
+    public DonacionIndependienteIncentivosDTO toDTOIncentivos(DonacionIndependiente donacionIndependiente) {
+        if(donacionIndependiente == null) return null;
+        return new DonacionIndependienteIncentivosDTO(
+            donacionIndependiente.getUUID(),
+            donacionIndependiente.getSubcategoria().getId(),
+            donacionIndependiente.getDonacion().getDonante().getId(),
+            donacionIndependiente.getBienes().size(),
+            donacionIndependiente.getFechaCreacion()
+        );
+    }
+
     public DonacionIndependienteDTO toDTO(DonacionIndependiente donacionIndependiente) {
         if(donacionIndependiente == null) return null;
         UUID ni;

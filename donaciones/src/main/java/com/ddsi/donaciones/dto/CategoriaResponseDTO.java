@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.dto;
 
-import java.util.List;
-
 //GET categorias -> cat1/cat2
 //GET categorias/cat2/subcategorias
 
