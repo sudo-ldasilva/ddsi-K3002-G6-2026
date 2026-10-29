@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class NotificacionDispatcherService {
@@ -24,7 +25,7 @@ public class NotificacionDispatcherService {
         this.direccion = direccionBase + "/notificaciones";
     }
 
-    public void notificar(ArrayList<Contacto> contactos, String mensaje) {
+    public void notificar(List<Contacto> contactos, String mensaje) {
         NotificacionRequestDTO request = new NotificacionRequestDTO(
                 contactos,
                 mensaje

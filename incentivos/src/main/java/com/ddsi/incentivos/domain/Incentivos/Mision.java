@@ -3,16 +3,13 @@ package com.ddsi.incentivos.domain.Incentivos;
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipoMision", discriminatorType = DiscriminatorType.STRING, length = 20)
 @Table
 public abstract class Mision {
     @Id
@@ -60,5 +57,21 @@ public abstract class Mision {
 
     public String getNombre() {
         return this.nombre;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setCantidadNecesaria(int cantidadNecesaria) {
+        this.cantidadNecesaria = cantidadNecesaria;
+    }
+
+    public void setUnidadDeMedida(String unidadDeMedida) {
+        this.unidadDeMedida = unidadDeMedida;
     }
 }

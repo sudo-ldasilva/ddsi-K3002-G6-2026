@@ -1,6 +1,5 @@
 package com.ddsi.incentivos.controllers;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,7 +11,6 @@ import com.ddsi.incentivos.domain.Donante.Contacto;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.services.GestorIncentivos;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,8 +18,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/donantes")
 public class DonanteController {
 
-    @Autowired
-    private GestorIncentivos gestorIncentivos;
+    private final GestorIncentivos gestorIncentivos;
+
+    public DonanteController(GestorIncentivos gestorIncentivos) {
+        this.gestorIncentivos = gestorIncentivos;
+    }
 
     @PostMapping
     public ResponseEntity<DonanteResponseDTO> crearDonante(@RequestBody DonanteRequestDTO donante) {
@@ -29,7 +30,7 @@ public class DonanteController {
     }
 
     @GetMapping("/ranking")
-    public ResponseEntity<ArrayList<DonanteResponseDTO>> getRanking() {
+    public ResponseEntity<List<DonanteResponseDTO>> getRanking() {
         return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());
     }
 

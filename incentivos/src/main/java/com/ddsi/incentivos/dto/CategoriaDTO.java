@@ -7,20 +7,14 @@ import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
 
 public class CategoriaDTO {
-    private Long id;
-    private String nombre;
-    private List<Mision> misionesACompletar;
-    private Long categoriaSiguiente;
+    private final String nombre;
+    private final List<Mision> misionesACompletar;
+    private final Long categoriaSiguiente;
 
-    public CategoriaDTO() { }
     public CategoriaDTO(String nombre, List<Mision> misionesACompletar, Long categoriaSiguiente) {
         this.nombre = nombre;
         this.misionesACompletar = misionesACompletar;
         this.categoriaSiguiente = categoriaSiguiente;
-    }
-
-    public Long getID() {
-        return this.id;
     }
 
     // Las misiones se completan en orden, asi que se puede pasar de categoria una vez completada la ultima

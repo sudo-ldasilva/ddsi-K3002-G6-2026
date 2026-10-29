@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.UUID;
 
 public class DonanteResponseDTO {
-    private UUID uuid;
-    private Categoria categoriaActual;
-    private int indiceMisionActual;
-    private List<Insignia> insignias;
-    private boolean mostrarInsignias;
+    private final UUID uuid;
+    private final Categoria categoriaActual;
+    private final int indiceMisionActual;
+    private final List<Insignia> insignias;
+    private final boolean mostrarInsignias;
 
     public DonanteResponseDTO(UUID uuid, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
         this.uuid = uuid;
@@ -54,7 +54,4 @@ public class DonanteResponseDTO {
         return this.mostrarInsignias;
     }
 
-    public void setMostrarInsignias() {
-        this.mostrarInsignias = true;
-    }
 }

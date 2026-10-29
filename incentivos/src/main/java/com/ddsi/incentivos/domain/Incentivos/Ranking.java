@@ -11,7 +11,8 @@ import jakarta.persistence.*;
 @Table
 public class Ranking {
     @Id
-    UUID uuid;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    UUID id;
 
     @Column
     private int anio;
@@ -23,24 +24,23 @@ public class Ranking {
     @JoinTable(
             name = "ranking_donante",
             joinColumns = @JoinColumn(name = "ranking_uuid"),
-            inverseJoinColumns = @JoinColumn(name = "donante_mail")
+            inverseJoinColumns = @JoinColumn(name = "donante_id")
     )
     @OrderColumn(name = "posicion")
     private List<Donante> donantes;
 
     public Ranking() { }
-    public Ranking(int año, int mes, List<Donante> donantes) {
-        this.uuid = UUID.randomUUID();
-        this.anio = año;
+    public Ranking(int anio, int mes, List<Donante> donantes) {
+        this.anio = anio;
         this.mes = mes;
         this.donantes = donantes;
     }
 
     public UUID getUUID() {
-        return this.uuid;
+        return this.id;
     }
 
-    public int getAño() {
+    public int getAnio() {
         return this.anio;
     }
 
@@ -50,5 +50,21 @@ public class Ranking {
 
     public List<Donante> getDonantes() {
         return this.donantes;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public void setAnio(int anio) {
+        this.anio = anio;
+    }
+
+    public void setMes(int mes) {
+        this.mes = mes;
+    }
+
+    public void setDonantes(List<Donante> donantes) {
+        this.donantes = donantes;
     }
 }

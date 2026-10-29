@@ -5,13 +5,7 @@ import com.ddsi.incentivos.errors.ContactoNotFoundException;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +18,7 @@ public class Donante {
     private UUID uuid;
 
     @ManyToOne
+    @JoinColumn(name = "id_categoria")
     private Categoria categoriaActual;
 
     @Column
@@ -33,15 +28,18 @@ public class Donante {
     private int progresoActual;
 
     @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_donante")
     private List<Insignia> insignias;
 
     @Column
     private boolean mostrarInsignias;
 
     @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_donante")
     private List<DonacionIndependiente> donaciones;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "id_donante")
     private List<Contacto> contactos;
 
     public Donante() { }

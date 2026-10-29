@@ -1,11 +1,9 @@
 package com.ddsi.incentivos.dto;
 
 public class N8nDto {
-    private String user;
-    private String badge;
-    private String description;
-
-    public N8nDto() {}
+    private final String user;
+    private final String badge;
+    private final String description;
 
     public N8nDto(String user, String badge, String description) {
         this.user = user;

@@ -3,11 +3,7 @@ package com.ddsi.incentivos.domain.Donante;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table
@@ -16,6 +12,7 @@ public class DonacionIndependiente {
     private UUID uuid;
 
     @ManyToOne
+    @JoinColumn(name = "id_donante")
     private Donante donante;
 
     @Column

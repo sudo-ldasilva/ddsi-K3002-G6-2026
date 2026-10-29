@@ -3,9 +3,11 @@ package com.ddsi.incentivos.domain.Incentivos;
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
+@DiscriminatorValue("DonacionExitosa")
 public class MisionDonacionExitosa extends Mision {
 
     public MisionDonacionExitosa() { super(); }

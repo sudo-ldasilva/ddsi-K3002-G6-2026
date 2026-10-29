@@ -7,9 +7,11 @@ import java.util.stream.Collectors;
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
+@DiscriminatorValue("Racha")
 public class MisionRacha extends Mision {
 
     public MisionRacha() { super(); }

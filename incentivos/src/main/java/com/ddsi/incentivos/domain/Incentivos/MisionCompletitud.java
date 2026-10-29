@@ -7,9 +7,11 @@ import java.util.Objects;
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Donante.Donante;
 
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
+@DiscriminatorValue("Completitud")
 public class MisionCompletitud extends Mision {
 
     public MisionCompletitud() { super(); }

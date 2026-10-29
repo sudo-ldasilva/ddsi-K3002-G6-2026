@@ -5,15 +5,7 @@ import java.util.List;
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table
@@ -25,7 +17,10 @@ public class Categoria {
     @Column
     private String nombre;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany
+    @JoinTable(
+            name = "categoria_misiones"
+    )
     private List<Mision> misionesACompletar;
 
     @OneToOne
@@ -38,7 +33,7 @@ public class Categoria {
         this.categoriaSiguiente = categoriaSiguiente;
     }
 
-    public Long getID() {
+    public Long getId() {
         return this.id;
     }
 
@@ -62,5 +57,21 @@ public class Categoria {
 
     public String getNombre() {
         return this.nombre;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setMisionesACompletar(List<Mision> misionesACompletar) {
+        this.misionesACompletar = misionesACompletar;
+    }
+
+    public void setCategoriaSiguiente(Categoria categoriaSiguiente) {
+        this.categoriaSiguiente = categoriaSiguiente;
     }
 }

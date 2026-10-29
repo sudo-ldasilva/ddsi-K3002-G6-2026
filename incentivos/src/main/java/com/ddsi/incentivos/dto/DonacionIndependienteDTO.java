@@ -4,14 +4,13 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public class DonacionIndependienteDTO {
-    private UUID uuid;
-    private Long categoria;
-    private UUID donante;
-    private int cantidadBienes;
-    private LocalDate fecha;
+    private final UUID uuid;
+    private final Long categoria;
+    private final UUID donante;
+    private final int cantidadBienes;
+    private final LocalDate fecha;
 
-    public DonacionIndependienteDTO() { }
-    public DonacionIndependienteDTO(UUID uuid, String categoriaBien, UUID donante, int cantidadBienes, LocalDate fecha, Long categoria) {
+    public DonacionIndependienteDTO(UUID uuid, UUID donante, int cantidadBienes, LocalDate fecha, Long categoria) {
         this.uuid = uuid;
         this.categoria = categoria;
         this.donante = donante;

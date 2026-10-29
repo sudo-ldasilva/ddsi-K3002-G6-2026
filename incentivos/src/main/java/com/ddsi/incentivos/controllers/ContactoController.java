@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/contactos")
 public class ContactoController {
 
-    @Autowired
-    private GestorIncentivos gestorIncentivos;
+    private final GestorIncentivos gestorIncentivos;
 
-    // TODO: Si elimino un contacto, la BD se queja diciendo que todavía existe un
-    // Donante con el contacto. Hay que solucionar eso. Pero Estoy cansado jefe. Lo
-    // vemos después
+    public ContactoController(GestorIncentivos gestorIncentivos) {
+        this.gestorIncentivos = gestorIncentivos;
+    }
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<Contacto> eliminarContacto(@PathVariable Long id) {
         return ResponseEntity.status(200).body(gestorIncentivos.eliminarContacto(id));

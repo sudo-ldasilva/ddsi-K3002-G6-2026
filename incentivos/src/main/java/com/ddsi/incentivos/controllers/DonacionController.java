@@ -18,8 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/donaciones")
 public class DonacionController {
 
-    @Autowired
-    private GestorIncentivos gestorIncentivos;
+    private final GestorIncentivos gestorIncentivos;
+
+    public DonacionController(GestorIncentivos gestorIncentivos) {
+        this.gestorIncentivos = gestorIncentivos;
+    }
 
     @PostMapping
     public ResponseEntity<Void> agregarDonaciones(@RequestBody DonacionesPorUUIDDTO dto) {

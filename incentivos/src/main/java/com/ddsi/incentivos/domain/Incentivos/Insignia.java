@@ -3,27 +3,24 @@ package com.ddsi.incentivos.domain.Incentivos;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table
 public class Insignia {
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     UUID uuid;
 
     @Column
     private LocalDate fechaCompletada;
 
     @ManyToOne
+    @JoinColumn(name = "id_mision")
     private Mision mision;
 
     public Insignia() { }
     public Insignia(LocalDate fechaCompletada, Mision mision) {
-        this.uuid = UUID.randomUUID();
         this.fechaCompletada = fechaCompletada;
         this.mision = mision;
     }
@@ -38,5 +35,17 @@ public class Insignia {
 
     public Mision getMision() {
         return this.mision;
+    }
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
+
+    public void setFechaCompletada(LocalDate fechaCompletada) {
+        this.fechaCompletada = fechaCompletada;
+    }
+
+    public void setMision(Mision mision) {
+        this.mision = mision;
     }
 }

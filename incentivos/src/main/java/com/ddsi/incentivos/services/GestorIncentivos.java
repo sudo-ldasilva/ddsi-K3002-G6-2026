@@ -39,8 +39,10 @@ public class GestorIncentivos {
     private final DonacionRepository donacionRepository;
     private final ContactoRepository contactoRepository;
     private final InsigniaRepository insigniaRepository;
+    private final NotificacionDispatcherService notificacionDispatcherService;
+    private final N8nService n8nService;
 
-    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository, ContactoRepository contactoRepository, InsigniaRepository insigniaRepository) {
+    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository, ContactoRepository contactoRepository, InsigniaRepository insigniaRepository, NotificacionDispatcherService notificacionDispatcherService, N8nService n8nService) {
         this.donanteRepository = donanteRepository;
         this.categoriaRepository = categoriaRepository;
         this.misionRepository = misionRepository;
@@ -48,6 +50,8 @@ public class GestorIncentivos {
         this.donacionRepository = donacionRepository;
         this.contactoRepository = contactoRepository;
         this.insigniaRepository = insigniaRepository;
+        this.notificacionDispatcherService = notificacionDispatcherService;
+        this.n8nService = n8nService;
     }
 
     @PostConstruct
@@ -64,7 +68,8 @@ public class GestorIncentivos {
         misiones.add(new MisionCompletitud("QUE HAGO CON TANTAS DONACIONES AYUDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 55, "unidades"));
         misiones.add(new MisionCompletitud("Tacaño", 5, "cat1"));
 
-        Categoria cat = new Categoria("Cat", misiones, null);
+
+        Categoria cat = new Categoria("Cat", misiones.stream().map(misionRepository::save).toList(), null);
         this.categoriaRepository.save(cat);
 
         Insignia in = new Insignia(LocalDate.now(), null);
@@ -85,8 +90,8 @@ public class GestorIncentivos {
         misionRepository.save(mision);
     }
 
-    public ArrayList<Mision> getMisiones() {
-        return new ArrayList<Mision>(misionRepository.findAll());
+    public List<Mision> getMisiones() {
+        return misionRepository.findAll();
     }
 
     public void actualizarProgreso(DonacionesPorUUIDDTO donacionesDeUUID) {
@@ -107,7 +112,7 @@ public class GestorIncentivos {
         List<DonacionIndependiente> nuevas = donacionesDeUUID.getDonaciones()
                                                              .stream()
                                                              .filter(d -> !yaRecibidas.contains(d.getUuid()))
-                                                             .map(dto -> this.toEntity(dto))
+                                                             .map(this::toEntity)
                                                              .toList();
 
         donante.agregarDonaciones(nuevas);
@@ -128,8 +133,8 @@ public class GestorIncentivos {
         );
     }
 
-    public ArrayList<Categoria> getCategorias() {
-        return new ArrayList<Categoria>(categoriaRepository.findAll());
+    public List<Categoria> getCategorias() {
+        return categoriaRepository.findAll();
     }
 
     // Al completar una mision la siguiente arranca en 0 y se vuelve a evaluar con la misma donacion
@@ -137,8 +142,7 @@ public class GestorIncentivos {
         progresarEnMision(donante, donacion);
 
         if (!donante.cambiarCategoria()) return;
-        NotificacionDispatcherService notif = new NotificacionDispatcherService();
-        notif.notificar(new ArrayList<Contacto>(donante.getContactos()), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+        notificacionDispatcherService.notificar(donante.getContactos(), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
         progresarEnCategoria(donante, donacion);
     }
 
@@ -153,10 +157,8 @@ public class GestorIncentivos {
 
         donante.agregarInsignia(insignia);
         donante.siguienteMision();
-        NotificacionDispatcherService notif = new NotificacionDispatcherService();
-        notif.notificar(new ArrayList<Contacto>(donante.getContactos()), "Has conseguido la insignia " + insignia.getMision().getNombre());
-        N8nService n8n = new N8nService();
-        n8n.notificar(
+        notificacionDispatcherService.notificar(donante.getContactos(), "Has conseguido la insignia " + insignia.getMision().getNombre());
+        n8nService.notificar(
             donante.getContactos().getFirst().getDireccion(),
             donante.getCategoriaActual().getNombre(),
             "Ha conseguido la insignia " + insignia.getMision().getNombre()
@@ -166,42 +168,22 @@ public class GestorIncentivos {
         progresarEnMision(donante, donacion);
     }
 
-    public ArrayList<DonanteResponseDTO> rankingMensual() {
+    public List<DonanteResponseDTO> rankingMensual() {
         LocalDate hoy = LocalDate.now();
         int mesActual = hoy.getMonthValue();
-        int añoActual = hoy.getYear();
+        int anioActual = hoy.getYear();
 
-        Ranking ranking = rankingRepository.findByAnioAndMes(mesActual, añoActual);
+        Ranking ranking = rankingRepository.findByAnioAndMes(mesActual, anioActual);
         if (ranking == null) {
-            // TODO Mejorar esto con la magia de SQL
-            ArrayList<Donante> donantesRanking =
-                donanteRepository
-                .findAll()
-                .stream()
-                .map(d -> new AbstractMap.SimpleEntry<>(d, this.contarInsigniasDelMes(d, mesActual, añoActual)))
-                .filter(entry -> entry.getValue() > 0)
-                .sorted(Comparator.comparingLong((Map.Entry<Donante, Long> e) -> e.getValue()).reversed())
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toCollection(ArrayList::new));
+            List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1));
 
-            ranking = new Ranking(añoActual, mesActual, donantesRanking);
+            ranking = new Ranking(anioActual, mesActual, donantesRanking);
             rankingRepository.save(ranking);
         }
 
         return ranking.getDonantes().stream()
-                .map(d -> new DonanteResponseDTO(d))
+                .map(DonanteResponseDTO::new)
                 .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public long contarInsigniasDelMes(Donante donante, int mes, int anio) {
-        return donante.getInsignias().stream()
-                .filter(i -> i.getFechaCompletada().getMonthValue() == mes
-                        && i.getFechaCompletada().getYear() == anio)
-                .count();
-    }
-
-    public ArrayList<Donante> getDonantes() {
-        return new ArrayList<Donante>(donanteRepository.findAll());
     }
 
     public Donante getDonante(UUID mail) {
@@ -211,7 +193,7 @@ public class GestorIncentivos {
     public DonanteResponseDTO crearDonante(DonanteRequestDTO dto) {
         Donante donante = new Donante(
             dto.getUuid(),
-            categoriaRepository.findById(1l).orElseThrow(CategoriaNotFoundException::new),
+            categoriaRepository.findById(1L).orElseThrow(CategoriaNotFoundException::new),
             0,
             new ArrayList<>(),
             dto.getMostrarInsignias()

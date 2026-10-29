@@ -38,4 +38,16 @@ public class Contacto {
     public String getTipoContacto() {
         return tipoContacto;
     }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
+    public void setTipoContacto(String tipoContacto) {
+        this.tipoContacto = tipoContacto;
+    }
 }
