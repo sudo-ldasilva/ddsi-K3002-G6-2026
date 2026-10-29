@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidadesRecurrentes
+  url: http://localhost:8080/entidadesBeneficiarias/9564c013-aaa6-470a-9c0b-de68bd8ac787/necesidadesRecurrentes
   body:
     type: json
     data: |
@@ -14,7 +14,7 @@ http:
         "descripcion": "Ayudaaaaa",
         "necesidadesBase": [
           {
-            "subcategoria": "subcat1",
+            "subcategoria": 1,
             "cantidadNecesaria": 2
           }
         ],

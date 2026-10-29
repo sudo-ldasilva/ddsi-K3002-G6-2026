@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8080/campaniasNecesidad/794b8720-771d-4d28-8179-56aa0d95957b
+  url: http://localhost:8080/campaniasNecesidad/c3fda56b-e212-4c3a-b35b-4c55aca7a292
   auth: inherit
 
 settings:

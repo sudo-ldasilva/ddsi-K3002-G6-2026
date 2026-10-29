@@ -43,7 +43,7 @@ public class GestorCampaniasNecesidad {
     public CampaniaNecesidadResponseDTO eliminarCampania(UUID id) {
         CampaniaNecesidad cn = campaniaNecesidadRepository.findById(id).orElseThrow(NecesidadNotFoundException::new);
         cn.setActivo(false);
-        return mapper.toDTO(cn);
+        return mapper.toDTO(campaniaNecesidadRepository.save(cn));
     }
 
     @Transactional

@@ -11,18 +11,6 @@ http:
     data: |-
       {
         "nombre": "cat1",
-        "subcategorias": [
-          {
-            "nombre": "subcat1",
-            "unidadDeConteo": "string3",
-            "categoria": "string4"
-          },
-          {
-            "nombre": "subcat2",
-            "unidadDeConteo": "string3",
-            "categoria": "string4"
-          }
-        ],
         "esPerecedero": false,
         "esUsable": false
       }

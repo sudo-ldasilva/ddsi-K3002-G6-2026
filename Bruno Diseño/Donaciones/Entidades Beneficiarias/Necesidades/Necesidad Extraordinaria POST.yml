@@ -5,15 +5,14 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/entidadesBeneficiarias/123456789/necesidadesExtraordinarias
+  url: http://localhost:8080/entidadesBeneficiarias/9564c013-aaa6-470a-9c0b-de68bd8ac787/necesidadesExtraordinarias
   body:
     type: json
     data: |
       {
-        "tipo": "Extraordinaria",
         "necesidades": [ 
           {
-            "subcategoria": "subcat2",
+            "subcategoria": 1,
             "cantidadNecesaria": 10
           }     
         ],

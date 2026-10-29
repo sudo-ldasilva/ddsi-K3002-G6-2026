@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/entidadesBeneficiarias/123456789
+  url: http://localhost:8080/entidadesBeneficiarias/f4890385-5165-42bd-b819-c8e1f0e632cd
   body:
     type: json
     data: |-
@@ -19,7 +19,7 @@ http:
           "calleEntre2": "string",
           "altura": "string",
           "nroDepartamento": "string",
-          "ciudad_id": 1
+          "ciudadId": 1
         },
         "representantes": [
           {

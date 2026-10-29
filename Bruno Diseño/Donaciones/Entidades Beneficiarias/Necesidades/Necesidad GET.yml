@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/campaniasNecesidad/3f74f858-1626-4164-af7b-b8fa2c42adfa
+  url: http://localhost:8080/campaniasNecesidad/2a5b1344-a633-48ac-b564-5f40c2e46567
   auth: inherit
 
 settings:

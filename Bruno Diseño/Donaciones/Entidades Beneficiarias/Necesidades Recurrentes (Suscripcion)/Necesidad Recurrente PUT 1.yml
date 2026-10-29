@@ -14,11 +14,11 @@ http:
         "descripcion": ".-.",
         "necesidadesBase": [
           {
-            "subcategoria": "subcat1",
+            "subcategoria": 1,
             "cantidadNecesaria": 4
           },
           {
-            "subcategoria": "subcat2",
+            "subcategoria": 2,
             "cantidadNecesaria": 5
           }
         ],
