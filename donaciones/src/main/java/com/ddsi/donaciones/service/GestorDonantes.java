@@ -61,6 +61,7 @@ public class GestorDonantes {
         Donante d = this.obtenerDonante(uuid);
         d.setActivo(false);
         Donante eliminado = donanteRepository.save(d);
+        incentivosService.eliminarDonante(eliminado.getId());
         return mapper.toDTO(eliminado);
     }
 
@@ -193,19 +194,14 @@ public class GestorDonantes {
         Contacto contacto = new Contacto(dto.getDireccion(), dto.getTipoContacto());
         Contacto guardado = contactoRepository.save(contacto);
         d.agregarContacto(guardado);
+        incentivosService.enviarContacto(id, new ContactoIncentivosDTO(guardado.getId(), guardado.getDireccion(), guardado.getTipoContacto()));
         return mapper.toDTO(guardado);
-    }
-
-    public ContactoResponseDTO actualizarContacto(Long id, ContactoRequestDTO dto) {
-        Contacto guardado =  this.getContacto(id);
-        guardado.setDireccion(dto.getDireccion());
-        guardado.setTipoContacto(dto.getTipoContacto());
-        return mapper.toDTO(contactoRepository.save(guardado));
     }
 
     public ContactoResponseDTO eliminarContacto(Long id) {
         Contacto guardado = this.getContacto(id);
         contactoRepository.deleteById(id);
+        incentivosService.eliminarContacto(id);
         return mapper.toDTO(guardado);
     }
 

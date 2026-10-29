@@ -33,6 +33,12 @@ public class IncentivosService {
                 .toBodilessEntity();
     }
 
+    public void eliminarContacto(Long uuidContacto){
+        String endpoint = this.direccionBase + "/contactos/" + uuidContacto.toString();
+
+        restClient.delete().uri(endpoint).retrieve().toBodilessEntity();
+    }
+
     public void enviarDonante(DonanteIncentivosDTO donante) {
         String endpoint = this.direccionBase + "/donantes";
         System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
@@ -43,6 +49,12 @@ public class IncentivosService {
                 .body(donante)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    public void eliminarDonante(UUID uuidDonante){
+        String endpoint = this.direccionBase + "/donantes/" + uuidDonante.toString();
+
+        restClient.delete().uri(endpoint).retrieve().toBodilessEntity();
     }
 
     public void enviarDonaciones(DonacionesPorUUIDDTO dto) {
