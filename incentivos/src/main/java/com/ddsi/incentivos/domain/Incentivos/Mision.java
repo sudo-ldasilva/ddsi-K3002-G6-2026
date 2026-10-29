@@ -14,16 +14,16 @@ import java.time.LocalDate;
 public abstract class Mision {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    protected Long id;
 
     @Column
-    private String nombre;
+    protected String nombre;
 
     @Column
-    private int cantidadNecesaria;
+    protected int cantidadNecesaria;
 
     @Column
-    private String unidadDeMedida;
+    protected String unidadDeMedida;
 
     protected Mision() { }
 

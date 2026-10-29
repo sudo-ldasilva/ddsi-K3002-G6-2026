@@ -99,9 +99,6 @@ public class GestorIncentivos {
 
         UUID donanteUUID = donacionesDeUUID.getDonante();
 
-        // TODO: Hay que crear un end-point de donantes para poder cargarlos antes de
-        // actualizar el progreso. Además ahora los donantes se identifican por UUID, no
-        // por mail.
         Donante donante = donanteRepository.findById(donanteUUID)
                                            .orElseThrow(DonanteNotFoundException::new);
 
