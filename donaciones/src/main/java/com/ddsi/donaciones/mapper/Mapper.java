@@ -114,7 +114,7 @@ public class Mapper {
         if(donacionIndependiente == null) return null;
         return new DonacionIndependienteIncentivosDTO(
             donacionIndependiente.getUUID(),
-            donacionIndependiente.getSubcategoria().getId(),
+            donacionIndependiente.getSubcategoria().getCategoria().getId(),
             donacionIndependiente.getDonacion().getDonante().getId(),
             donacionIndependiente.getBienes().size(),
             donacionIndependiente.getFechaCreacion()

@@ -5,14 +5,14 @@ import java.util.UUID;
 
 public class DonacionIndependienteIncentivosDTO {
     private final UUID uuid;
-    private final Long subcategoria;
+    private final Long categoria;
     private final UUID donante;
     private final int cantidadBienes;
     private final LocalDate fecha;
 
-    public DonacionIndependienteIncentivosDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, LocalDate fecha) {
+    public DonacionIndependienteIncentivosDTO(UUID uuid, Long categoriaBien, UUID donante, int cantidadBienes, LocalDate fecha) {
         this.uuid = uuid;
-        this.subcategoria = subcategoriaBien;
+        this.categoria = categoriaBien;
         this.donante = donante;
         this.cantidadBienes = cantidadBienes;
         this.fecha = fecha;
@@ -22,8 +22,8 @@ public class DonacionIndependienteIncentivosDTO {
         return uuid;
     }
 
-    public Long getSubcategoria() {
-        return subcategoria;
+    public Long getCategoria() {
+        return categoria;
     }
 
     public UUID getDonante() {
