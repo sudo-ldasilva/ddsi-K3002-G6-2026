@@ -32,10 +32,6 @@ public class RutasListener {
     public void solicitarRutas(List<DonacionIndependienteDTO> donacionesDTO) {
         System.out.println("[rutas] "+ instanciaId +": pedido de rutas recibido del broker con "+ donacionesDTO.size() +" donaciones");
 
-        ArrayList<DonacionIndependiente> donaciones = donacionesDTO.stream()
-                .map(d -> mapper.toEntity(d))
-                .collect(Collectors.toCollection(ArrayList::new));
-
-        gestorRuta.crearRutas(donaciones);
+        gestorRuta.crearRutas(donacionesDTO);
     }
 }

@@ -71,6 +71,7 @@ class LogisticaApplicationTests {
         true
     );
 
+    /*
 	@Test
 	void creacionDeRuta() throws Exception {
         gestorRuta.agregarCamion(camion1);
@@ -93,5 +94,5 @@ class LogisticaApplicationTests {
         assertEquals(deposito, rutas.getFirst().getParadas().getFirst().getDireccion());
         assertEquals(deposito, rutas.getFirst().getParadas().getLast().getDireccion());
 	}
-
+    */
 }

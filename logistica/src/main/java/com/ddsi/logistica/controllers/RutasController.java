@@ -1,6 +1,7 @@
 package com.ddsi.logistica.controllers;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -28,27 +29,14 @@ public class RutasController {
     @Autowired
     private GestorRuta gestorRuta;
 
-    // TODO Moverlo al gestor, no corresponde al controller
-    @Autowired
-    private Mapper mapper;
-
     @PostMapping
-    public ResponseEntity<ArrayList<RutaDTO>> generarRutas(@RequestBody ArrayList<DonacionIndependienteDTO> donacionesDTO) {
-        ArrayList<DonacionIndependiente> donaciones = donacionesDTO.stream().map(d -> mapper.toEntity(d)).collect(Collectors.toCollection(ArrayList::new));
-
-        ArrayList<Ruta> rutas = gestorRuta.crearRutas(donaciones);
-        ArrayList<RutaDTO> rutasDTO = rutas.stream()
-                                           .map(r -> mapper.toDTO(r))
-                                           .collect(Collectors.toCollection(ArrayList::new));
-        return ResponseEntity.status(201).body(rutasDTO);
+    public ResponseEntity<ArrayList<RutaDTO>> generarRutas(@RequestBody List<DonacionIndependienteDTO> donacionesDTO) {
+        return ResponseEntity.status(201).body(gestorRuta.crearRutas(donacionesDTO));
     }
 
     @GetMapping("/{uuid}/mapa")
     public ResponseEntity<String> getMapa(@PathVariable UUID uuid) {
-        Ruta ruta = gestorRuta.buscarRuta(uuid);
-        if (ruta == null) return ResponseEntity.status(404).body(null);
-
-        return ResponseEntity.status(200).body(ruta.crearMapa(new ArmadoDeMapaGoogleMaps()));
+        return ResponseEntity.status(200).body(gestorRuta.getMapa(uuid));
     }
 
 }

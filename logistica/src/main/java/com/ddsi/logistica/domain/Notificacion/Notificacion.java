@@ -1,7 +1,7 @@
 package com.ddsi.logistica.domain.Notificacion;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -21,14 +21,14 @@ public class Notificacion {
     @Column
     private TipoNotificacion tipoNotificacion;
 
-    private ArrayList<UUID> donacionesIndependientes;
-    private ArrayList<String> entidadBeneficiaria;
+    private List<UUID> donacionesIndependientes;
+    private List<String> entidadBeneficiaria;
     private String mapa;
     private String camion;
     private LocalDateTime fechaHora;
     private String justificacion;
 
-    public Notificacion(TipoNotificacion tipoNotificacion, ArrayList<UUID> donacionesIndependientes, ArrayList<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion) {
+    public Notificacion(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion) {
         this.uuid = UUID.randomUUID();
         this.tipoNotificacion = tipoNotificacion;
         this.donacionesIndependientes = donacionesIndependientes;
@@ -51,19 +51,19 @@ public class Notificacion {
         this.tipoNotificacion = tipoNotificacion;
     }
 
-    public ArrayList<UUID> getDonacionesIndependientes() {
+    public List<UUID> getDonacionesIndependientes() {
         return donacionesIndependientes;
     }
 
-    public void setDonacionesIndependientes(ArrayList<UUID> donacionesIndependientes) {
+    public void setDonacionesIndependientes(List<UUID> donacionesIndependientes) {
         this.donacionesIndependientes = donacionesIndependientes;
     }
 
-    public ArrayList<String> getEntidadBeneficiaria() {
+    public List<String> getEntidadBeneficiaria() {
         return entidadBeneficiaria;
     }
 
-    public void setEntidadBeneficiaria(ArrayList<String> entidadBeneficiaria) {
+    public void setEntidadBeneficiaria(List<String> entidadBeneficiaria) {
         this.entidadBeneficiaria = entidadBeneficiaria;
     }
 
@@ -93,5 +93,9 @@ public class Notificacion {
 
     public String getJustificacion() {
         return justificacion;
+    }
+
+    public void setJustificacion(String justificacion) {
+        this.justificacion = justificacion;
     }
 }

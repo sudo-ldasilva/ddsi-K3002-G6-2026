@@ -2,6 +2,9 @@ package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.dto.DonacionIndependienteDTO;
+import com.ddsi.logistica.dto.RutaDTO;
+import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.*;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
@@ -26,18 +29,20 @@ public class GestorRuta {
     private EntregaRepository entregaRepository;
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
+    private Mapper mapper;
 
-    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository) {
+    public GestorRuta(CamionRepository camionRepository, DireccionRepository direccionRepository, DonacionIndependienteRepository donacionIndependienteRepository, EntregaRepository entregaRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, Mapper mapper) {
         this.camionRepository = camionRepository;
         // this.direccionRepository = direccionRepository;
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.entregaRepository = entregaRepository;
         this.notificacionesRepository = notificacionesRepository;
         this.rutaRepository = rutaRepository;
+        this.mapper = mapper;
     }
 
-    public Entrega buscarEntrega(UUID uuid) throws EntregaNotFoundException {
-        return entregaRepository.findById(uuid).orElseThrow(() -> new EntregaNotFoundException());
+    public Entrega buscarEntrega(UUID uuid) {
+        return entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
     }
 
     public ArrayList<Camion> getCamiones() {
@@ -48,18 +53,24 @@ public class GestorRuta {
         camionRepository.save(camion);
     }
 
-    public Camion buscarCamion(String patente) throws CamionNotFoundException {
-        return camionRepository.findById(patente).orElseThrow(() -> new CamionNotFoundException());
+    public Camion buscarCamion(String patente)  {
+        return camionRepository.findById(patente).orElseThrow(CamionNotFoundException::new);
     }
 
-    public Camion eliminarCamion(String patente) throws CamionNotFoundException {
+    public Camion eliminarCamion(String patente) {
         Camion camion = this.buscarCamion(patente);
         camion.setDadoDeBaja(true);
         camionRepository.save(camion);
         return camion;
     }
 
-    public ArrayList<Ruta> crearRutas(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
+    public String getMapa(UUID uuid) {
+        return this.buscarRuta(uuid).crearMapa(new ArmadoDeMapaGoogleMaps());
+    }
+
+    public ArrayList<RutaDTO> crearRutas(List<DonacionIndependienteDTO> donacionesdto) {
+        ArrayList<DonacionIndependiente> donaciones = donacionesdto.stream().map(d -> mapper.toEntity(d)).collect(Collectors.toCollection(ArrayList::new));
+
         ArrayList<Camion> camionesDisponibles = camionRepository.findAll().stream()
                                                                           .filter(c -> c.getDisponible() && !c.getDadoDeBaja())
                                                                           .collect(Collectors.toCollection(ArrayList::new));
@@ -68,12 +79,12 @@ public class GestorRuta {
         GeolocalizadorService geolocalizador = new GeolocalizadorService();
         geolocalizador.geolocalizarDirecciones(
             donaciones.stream()
-                  .map(d->d.getDireccionEntidad())
+                  .map(DonacionIndependiente::getDireccionEntidad)
                   .collect(Collectors.toCollection(ArrayList::new))
         );
         geolocalizador.geolocalizarDirecciones(
             donaciones.stream()
-                  .map(d->d.getDireccionDeposito())
+                  .map(DonacionIndependiente::getDireccionDeposito)
                   .collect(Collectors.toCollection(ArrayList::new))
         );
 
@@ -86,7 +97,7 @@ public class GestorRuta {
         ArrayList<Ruta> rutasNuevas = algoritmo.crearRuta(obtenerEntregasPendientes(), camionesDisponibles);
 
         rutaRepository.saveAll(rutasNuevas);
-        return rutasNuevas;
+        return rutasNuevas.stream().map(r -> mapper.toDTO(r)).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public ArrayList<Entrega> obtenerEntregasPendientes() {
@@ -94,10 +105,10 @@ public class GestorRuta {
     }
 
     public Ruta buscarRuta(UUID uuid) throws RutaNotFoundException {
-        return rutaRepository.findById(uuid).orElseThrow(() -> new RutaNotFoundException());
+        return rutaRepository.findById(uuid).orElseThrow(RutaNotFoundException::new);
     }
 
-    private ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
+    private ArrayList<Entrega> armarEntregas(ArrayList<DonacionIndependiente> donaciones) {
         HashMap<Direccion, ArrayList<DonacionIndependiente>> grupos = new HashMap<>();
         ArrayList<Entrega> entregas = new ArrayList<>();
 
@@ -140,7 +151,7 @@ public class GestorRuta {
         return entregas;
     }
 
-    private ArrayList<ArrayList<DonacionIndependiente>> separarEntrega(ArrayList<DonacionIndependiente> donaciones) throws NoHayCamionesQuePuedanLlevarLasDonaciones {
+    private ArrayList<ArrayList<DonacionIndependiente>> separarEntrega(ArrayList<DonacionIndependiente> donaciones) {
         ArrayList<ArrayList<DonacionIndependiente>> listasDonaciones = new ArrayList<>(); //Lista con las listas de donaciones que forman parte de cada entrega
         listasDonaciones.add(donaciones);
 
@@ -150,7 +161,7 @@ public class GestorRuta {
             }
 
             ArrayList<ArrayList<DonacionIndependiente>> entran = listasDonaciones.stream()
-                                                                                 .filter(ld -> this.entraEnAlgunCamion(ld))
+                                                                                 .filter(this::entraEnAlgunCamion)
                                                                                  .collect(Collectors.toCollection(ArrayList::new));
 
             ArrayList<ArrayList<DonacionIndependiente>> noEntran = listasDonaciones.stream()
@@ -194,7 +205,7 @@ public class GestorRuta {
                 .stream()
                 .flatMap(p -> p.getEntregas().stream())
                 .flatMap(e -> e.getDonaciones().stream())
-                .map(di -> di.getUUID())
+                .map(DonacionIndependiente::getUUID)
                 .collect(Collectors.toCollection(ArrayList::new)),
 
             ruta.getParadas()
@@ -220,9 +231,9 @@ public class GestorRuta {
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_EXITOSA,
 
-            entrega.getDonaciones().stream().map(d -> d.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
+            entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
 
-            new ArrayList<String>(List.of(entrega.getRazonSocial())),
+            new ArrayList<>(List.of(entrega.getRazonSocial())),
 
             entrega.getParada().getRuta().crearMapa(new ArmadoDeMapaGoogleMaps()),
 
@@ -241,9 +252,9 @@ public class GestorRuta {
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_FALLIDA,
 
-            entrega.getDonaciones().stream().map(d -> d.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
+            entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
 
-            new ArrayList<String>(List.of(entrega.getRazonSocial())),
+            new ArrayList<>(List.of(entrega.getRazonSocial())),
 
             entrega.getParada().getRuta().crearMapa(new ArmadoDeMapaGoogleMaps()),
 
@@ -258,7 +269,7 @@ public class GestorRuta {
     }
 
     public ArrayList<Notificacion> leerNotificaciones() {
-        ArrayList<Notificacion> notificaciones = new ArrayList<Notificacion>(notificacionesRepository.findAll());
+        ArrayList<Notificacion> notificaciones = new ArrayList<>(notificacionesRepository.findAll());
         notificacionesRepository.deleteAll();
         return notificaciones;
     }
