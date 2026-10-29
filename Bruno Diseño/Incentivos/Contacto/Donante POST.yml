@@ -1,7 +1,7 @@
 info:
   name: Donante POST
   type: http
-  seq: 1
+  seq: 2
 
 http:
   method: POST
@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "uuid": "2d20aeb3-f131-467f-b637-6a8b7fad726e",
         "mostrarInsignias": true
       }
   auth: inherit

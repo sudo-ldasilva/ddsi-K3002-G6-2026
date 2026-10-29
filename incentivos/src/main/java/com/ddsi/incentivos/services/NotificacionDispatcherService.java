@@ -7,7 +7,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -18,11 +17,8 @@ public class NotificacionDispatcherService {
     @Value("${servicios.notificaciones.direccion}")
     private String direccionBase;
 
-    private String direccion;
-
     public NotificacionDispatcherService() {
         this.restClient = RestClient.builder().build();
-        this.direccion = direccionBase + "/notificaciones";
     }
 
     public void notificar(List<Contacto> contactos, String mensaje) {
@@ -33,7 +29,7 @@ public class NotificacionDispatcherService {
 
         restClient
                 .post()
-                .uri(direccion)
+                .uri(direccionBase + "/notificaciones")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()

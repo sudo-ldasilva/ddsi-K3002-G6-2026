@@ -44,6 +44,7 @@ public class Donante {
 
     public Donante() { }
     public Donante(UUID uuid, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
+        if (uuid == null) throw new RuntimeException();
         this.uuid = uuid;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
@@ -57,7 +58,7 @@ public class Donante {
         return this.uuid;
     }
 
-    public void agregarcontacto(Contacto contacto) {
+    public void agregarContacto(Contacto contacto) {
         contactos.add(contacto);
     }
 

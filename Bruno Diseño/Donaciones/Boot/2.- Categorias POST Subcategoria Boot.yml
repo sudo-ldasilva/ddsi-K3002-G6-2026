@@ -1,0 +1,22 @@
+info:
+  name: 2.- Categorias POST Subcategoria Boot
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8080/categorias/1/subcategorias
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "subcat1",
+        "unidadDeConteo": "string"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,6 +1,13 @@
 package com.ddsi.donaciones.controller;
 
+import com.ddsi.donaciones.domain.Donacion.Donacion;
+import com.ddsi.donaciones.dto.DonacionResponseDTO;
+import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.GestorDonaciones;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -13,16 +20,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class DebuggingController {
 
     private GestorDonaciones gestorDonaciones;
+    private Mapper mapper;
 
     @Autowired
-    public DebuggingController(GestorDonaciones gestorDonaciones) {
+    public DebuggingController(GestorDonaciones gestorDonaciones, Mapper mapper) {
         this.gestorDonaciones = gestorDonaciones;
+        this.mapper = mapper;
     }
 
     @PostMapping("/donaciones/segmentar")
-    public ResponseEntity<Void> segmentate() {
-        gestorDonaciones.segmentarDonaciones();
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<List<DonacionResponseDTO>> segmentate() {
+        List<Donacion> donacionesSegmentadas = gestorDonaciones.segmentarDonaciones();
+        List<DonacionResponseDTO> donacionesSegmentadasDTO = new ArrayList<>();
+        if (!donacionesSegmentadas.isEmpty()) {
+            donacionesSegmentadasDTO = donacionesSegmentadas.stream()
+                                                            .map(mapper::toDTO)
+                                                            .collect(Collectors.toCollection(ArrayList::new));
+        }
+        return ResponseEntity.status(200).body(donacionesSegmentadasDTO);
     }
 
 }

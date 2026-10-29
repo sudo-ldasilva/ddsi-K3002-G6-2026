@@ -1,7 +1,7 @@
 info:
   name: Entidades Beneficiarias POST
   type: http
-  seq: 4
+  seq: 3
 
 http:
   method: POST
@@ -37,4 +37,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

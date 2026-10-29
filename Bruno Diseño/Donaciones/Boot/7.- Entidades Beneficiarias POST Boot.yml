@@ -1,0 +1,39 @@
+info:
+  name: 7.- Entidades Beneficiarias POST Boot
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:8080/entidadesBeneficiarias
+  body:
+    type: json
+    data: |-
+      {
+        "razonSocial": "string",
+        "tipo": "string",
+        "telefono": "123456789",
+        "direccion": {
+          "callePrincipal": "string",
+          "calleEntre1": "string",
+          "calleEntre2": "string",
+          "altura": "string",
+          "nroDepartamento": "string",
+          "ciudadId": 1
+        },
+        "representantes": [
+          {
+            "contacto" : {
+              "direccion": "fulano@entidad.com",
+              "tipoContacto": "mail"
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

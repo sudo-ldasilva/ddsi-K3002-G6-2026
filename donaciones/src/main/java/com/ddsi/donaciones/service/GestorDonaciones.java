@@ -141,14 +141,14 @@ public class GestorDonaciones {
 
     //TODO Revisar como se integra con la segmentacion de las donaciones
     /*
-    public DonacionesPorMailDTO getDonacionesIndependientesPorMail(String mail) {
+    public DonacionesPorUUIDDTO getDonacionesIndependientesPorUUID(String mail) {
         List<DonacionIndependienteDTO> donaciones = this.getDonacionesIndependientes();
 
         ArrayList<DonacionIndependienteDTO> donacionesFiltradas = donaciones.stream()
-                .filter(d -> mail.equals(d.getMailDonante()))
+                .filter(d -> mail.equals(d.getUUIDDonante()))
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        return new DonacionesPorMailDTO(mail, donacionesFiltradas);
+        return new DonacionesPorUUIDDTO(mail, donacionesFiltradas);
     }
     */
 
@@ -208,23 +208,25 @@ public class GestorDonaciones {
             donacionInd.agregarBien(bien);
         }
 
+        donacion.marcarSegmentada();
+        donacionesInd.forEach(donacionIndependienteRepository::save);
+        donacionRepository.save(donacion);
+
         // una vez creadas las donaciones independientes a partir de la donacion de un donante,
         // se actualiza el progreso con incentivos
-        DonacionesPorMailDTO donacionesPorMail = new DonacionesPorMailDTO(
-            donacion.getDonante().getMail(),
-            donacionesInd.stream().map(d -> mapper.toDTOIncentivos(d)).collect(Collectors.toCollection(ArrayList::new))
+        DonacionesPorUUIDDTO donacionesPorUUID = new DonacionesPorUUIDDTO(
+            donacion.getDonante().getId(),
+            donacionesInd.stream().map(d -> mapper.toDTOIncentivos(d)).toList()
         );
-        incentivosService.enviarDonaciones(donacionesPorMail);
-
-        donacion.marcarSegmentada();
-        donacionRepository.save(donacion);
-        donacionesInd.forEach(donacionIndependienteRepository::save);
+        incentivosService.enviarDonaciones(donacionesPorUUID);
     }
 
     //SCHEDULERS
     @Scheduled(cron="0 0 0 * * *")
-    public void segmentarDonaciones() {
-        donacionRepository.findByFueSegmentada(false).forEach(this::generarDonacionesIndependientes);
+    public List<Donacion> segmentarDonaciones() {
+        List<Donacion> donaciones = donacionRepository.findByFueSegmentada(false);
+        donaciones.forEach(this::generarDonacionesIndependientes);
+        return donaciones;
     }
 
     @Scheduled(cron = "0 0 0 * * *")

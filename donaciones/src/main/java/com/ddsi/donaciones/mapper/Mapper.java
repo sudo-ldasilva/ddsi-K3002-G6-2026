@@ -207,7 +207,7 @@ public class Mapper {
     // Subcategoria
     public SubcategoriaResponseDTO toDTO(Subcategoria subcategoria) {
         if(subcategoria == null) return null;
-        return new SubcategoriaResponseDTO(subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getId());
+        return new SubcategoriaResponseDTO(subcategoria.getId(), subcategoria.getNombre(), subcategoria.getUnidadDeConteo(), subcategoria.getCategoria().getId());
     }
 
 }

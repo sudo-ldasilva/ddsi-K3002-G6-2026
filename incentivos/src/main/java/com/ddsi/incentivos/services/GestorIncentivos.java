@@ -54,10 +54,10 @@ public class GestorIncentivos {
         this.n8nService = n8nService;
     }
 
+    /*
     @PostConstruct
     @Transactional
     // PARA TESTS
-    // /*
     public void inicializar() {
         ArrayList<Mision> misiones = new ArrayList<>();
         misiones.add(new MisionCompletitud("Tremendo", 1, "unidades"));
@@ -84,7 +84,7 @@ public class GestorIncentivos {
         );
         this.donanteRepository.save(d);
     }
-     // */
+     */
 
     public void agregarMision(Mision mision) {
         misionRepository.save(mision);
@@ -99,21 +99,24 @@ public class GestorIncentivos {
 
         UUID donanteUUID = donacionesDeUUID.getDonante();
 
+        System.out.println("UUID: " + donanteUUID);
         Donante donante = donanteRepository.findById(donanteUUID)
                                            .orElseThrow(DonanteNotFoundException::new);
 
         // Si una donacion ya estaba guardada no se vuelve a evaluar, para no sumarla dos veces
-        Set<UUID> yaRecibidas = donante.getDonaciones().stream()
-                .map(DonacionIndependiente::getUuid)
-                .collect(Collectors.toSet());
-        List<DonacionIndependiente> nuevas = donacionesDeUUID.getDonaciones()
-                                                             .stream()
-                                                             .filter(d -> !yaRecibidas.contains(d.getUuid()))
-                                                             .map(this::toEntity)
-                                                             .toList();
+        // Set<UUID> yaRecibidas = donante.getDonaciones().stream()
+        //         .map(DonacionIndependiente::getUuid)
+        //         .collect(Collectors.toSet());
+        // List<DonacionIndependiente> nuevas = donacionesDeUUID.getDonaciones()
+        //                                                      .stream()
+        //                                                      .filter(d -> !yaRecibidas.contains(d.getUuid()))
+        //                                                      .map(this::toEntity)
+        //                                                      .toList();
+        List<DonacionIndependiente> donaciones = donacionesDeUUID.getDonaciones().stream().map(this::toEntity).toList();
 
-        donante.agregarDonaciones(nuevas);
-        nuevas.forEach(donacion -> progresarEnCategoria(donante, donacion));
+        donante.agregarDonaciones(donaciones);
+        donaciones.forEach(donacion -> progresarEnCategoria(donante, donacion));
+
         donanteRepository.save(donante);
 
         System.out.println("-- ACTUALIZACIÓN FINALIZADA --");
@@ -128,6 +131,13 @@ public class GestorIncentivos {
             false,
             dto.getFecha()
         );
+    }
+
+    public List<DonanteResponseDTO> getDonantes() {
+        return donanteRepository.findAll().stream()
+                                          .map(DonanteResponseDTO::new)
+                                          .toList();
+
     }
 
     public List<Categoria> getCategorias() {
@@ -218,9 +228,8 @@ public class GestorIncentivos {
 
     public Contacto agregarContacto(UUID uuid, ContactoRequestDTO dto) {
         Donante donante = donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
-        Contacto contacto = new Contacto(dto.getDireccion(), dto.getTipoContacto());
-        donante.agregarcontacto(contacto);
-        contactoRepository.save(contacto);
+        Contacto contacto = new Contacto(dto.getId(), dto.getDireccion(), dto.getTipoContacto());
+        donante.agregarContacto(contacto);
         donanteRepository.save(donante);
         return contacto;
     }

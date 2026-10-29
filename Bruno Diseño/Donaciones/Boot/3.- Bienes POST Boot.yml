@@ -1,0 +1,25 @@
+info:
+  name: 3.- Bienes POST Boot
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:8080/bienes
+  body:
+    type: json
+    data: |-
+      {
+        "descripcion": "string",
+        "foto": "string",
+        "subcategoria": 1,
+        "peso": 5,
+        "volumen": 10
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -27,13 +27,15 @@ public class GestorDonantes {
     private final Mapper mapper;
     private final NotificacionDispatcherService notificacionDispatcherService;
     private final GestorDirecciones gestorDirecciones;
+    private final IncentivosService incentivosService;
 
-    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, ContactoRepository contactoRepository, NotificacionDispatcherService notificacionDispatcherService, GestorDirecciones gestorDirecciones) {
+    public GestorDonantes(Mapper mapper, DonanteRepository donanteRepository, ContactoRepository contactoRepository, NotificacionDispatcherService notificacionDispatcherService, GestorDirecciones gestorDirecciones, IncentivosService incentivosService) {
         this.mapper = mapper;
         this.donanteRepository = donanteRepository;
         this.contactoRepository = contactoRepository;
         this.notificacionDispatcherService = notificacionDispatcherService;
         this.gestorDirecciones = gestorDirecciones;
+        this.incentivosService = incentivosService;
     }
 
     //GET
@@ -64,7 +66,6 @@ public class GestorDonantes {
 
     //POST
     public void registrarDonante(DonanteRequestDTO donante) {
-        this.registrarDonanteSinNotificar(donante);
         ArrayList<Contacto> contactosDonante = new ArrayList<>();
         contactosDonante.add(new Contacto(donante.getMail(), "MAIL"));
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa :-)");
@@ -74,15 +75,29 @@ public class GestorDonantes {
     public DonanteResponseDTO registrarDonanteSinNotificar(DonanteRequestDTO dto) {
         if (donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
 
-        Donante donante;
+        final Donante donante;
         if (dto.getTipo().equals("Humana")) {
-            donante = this.toPersonaHumana((PersonaHumanaRequestPostDTO) dto);
+            donante = donanteRepository.save(this.toPersonaHumana((PersonaHumanaRequestPostDTO) dto));
         } else if(dto.getTipo().equals("Juridica")) {
-            donante = this.toPersonaJuridica((PersonaJuridicaRequestDTO) dto);
+            donante = donanteRepository.save(this.toPersonaJuridica((PersonaJuridicaRequestDTO) dto));
         } else {
             throw new UnprocessableEntityException();
         }
-        return mapper.toDTO(donanteRepository.save(donante));
+
+        incentivosService.enviarDonante(new DonanteIncentivosDTO(
+            donante.getId(),
+            true // TODO Persistir este atributo. Por ahora hardcodeo :(
+        ));
+
+        donante.getMediosDeContacto().forEach(c ->
+            incentivosService.enviarContacto(donante.getId(), new ContactoIncentivosDTO(
+                c.getId(),
+                c.getDireccion(),
+                c.getTipoContacto()
+            ))
+        );
+
+        return mapper.toDTO(donante);
     }
 
     public PersonaHumana toPersonaHumana(PersonaHumanaRequestPostDTO dto) {

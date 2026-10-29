@@ -29,6 +29,12 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.crearDonante(donante));
     }
 
+    // TODO Testing
+    @GetMapping
+    public ResponseEntity<List<DonanteResponseDTO>> verDonantes() {
+        return ResponseEntity.status(200).body(gestorIncentivos.getDonantes());
+    }
+
     @GetMapping("/ranking")
     public ResponseEntity<List<DonanteResponseDTO>> getRanking() {
         return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());

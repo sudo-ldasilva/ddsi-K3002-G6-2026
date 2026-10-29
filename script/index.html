@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Script</title>
+        <link href="css/style.css" rel="stylesheet">
+    </head>
+    <body>
+        <img width="50px" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJqOgUlqnROYZuWqDiJfUTAWyLYF71V8MQduGorM6siQ&s=10" />
+        <h1>Donaciones</h1>
+
+        <button id="donaciones_categoria" type="action">Crear categoria</button>
+        <p id="donaciones_categoria_res"></p>
+        <hr>
+
+        <button id="donaciones_subcategoria" type="action">Crear subcategoria</button>
+        <p id="donaciones_subcategoria_res"></p>
+        <hr>
+
+        <button id="donaciones_bien" type="action">Crear bien</button>
+        <p id="donaciones_bien_res"></p>
+        <hr>
+
+        <button id="donaciones_donante" type="action">Crear donante</button>
+        <p id="donaciones_donante_res"></p>
+        <hr>
+
+        <button id="donaciones_donacion" type="action">Crear donacion</button>
+        <p id="donaciones_donacion_res"></p>
+        <hr>
+
+        <button id="donaciones_segmentacion" type="action">Crear segmentacion</button>
+        <p id="donaciones_segmentacion_res"></p>
+        <hr>
+
+        <script>
+            var categoria = -1, subcategoria = -1, bien = -1, donante = -1, donacionesIndependientes=-1, segmentada = -1
+
+            donaciones_categoria.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/categorias';
+                const options = {
+                  method: 'POST',
+                  headers: {'content-type': 'application/json'},
+                  body: '{"nombre":"cat1","esPerecedero":false,"esUsable":false}'
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                    if ("id" in data) {
+                        donaciones_categoria_res.innerHTML = "ID: " + data.id
+                        categoria = data.id
+                    } else {
+                        donaciones_categoria_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_categoria_res.innerHTML = error
+                }
+            })
+
+
+            donaciones_subcategoria.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/categorias/1/subcategorias';
+                const options = {
+                  method: 'POST',
+                  headers: {'content-type': 'application/json'},
+                  body: '{"nombre":"subcat1","unidadDeConteo":"string"}'
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                    if ("id" in data) {
+                        donaciones_subcategoria_res.innerHTML = "ID: " + data.id
+                        subcategoria = data.id
+                    } else {
+                        donaciones_subcategoria_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_subcategoria_res.innerHTML = error
+                }
+            })
+
+            donaciones_bien.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/bienes';
+                const options = {
+                  method: 'POST',
+                  headers: {'content-type': 'application/json'},
+                  body: '{"descripcion":"string","foto":"string","subcategoria":1,"peso":5,"volumen":10}'
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                    if ("id" in data) {
+                        donaciones_bien_res.innerHTML = "ID: " + data.id
+                        bien = data.id
+                    } else {
+                        donaciones_bien_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_bien_res.innerHTML = error
+                }
+            })
+
+            donaciones_donante.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/donantes/juridicos';
+                const options = {
+                  method: 'POST',
+                  headers: {'content-type': 'application/json'},
+                  body: '{"mail":"mail@empresa.com","documento":{"tipoDocumento":"CUIT","numeroDocumento":"string"},"razonSocial":"CompuMundoHiperMegaRed","tipoPersonaJuridica":"GUBERNAMENTAL","tipo":"Juridica","rubro":"string","representantes":[{"contacto":{"direccion":"fulano@empresa.com","tipoContacto":"mail"}}]}'
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                    if ("uuid" in data) {
+                        donaciones_donante_res.innerHTML = "UUID: " + data.uuid
+                        donante = data.uuid
+                    } else {
+                        donaciones_donante_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_donante_res.innerHTML = error
+                }
+            })
+
+            donaciones_donacion.addEventListener("click", async () => {
+                if (donante == -1) {
+                    alert("Falta cargar el donante!")
+                    return
+                }
+
+                const url = 'http://localhost:8080/donaciones';
+                const options = {
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: `{"direccionDeposito":{"callePrincipal":"string","calleEntre1":"string","calleEntre2":"string","altura":"string","nroDepartamento":"string","ciudadId":1},"donante": "${donante}","descripcion":"string","bienes":[{"cantidad":10,"bien":1}]}`
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                    if ("UUID" in data) {
+                        donaciones_donacion_res.innerHTML = "UUID: " + data.UUID
+                        donacion = data.UUID
+                    } else {
+                        donaciones_donacion_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_donacion_res.innerHTML = error
+                }
+            })
+
+            donaciones_segmentacion.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/donaciones/segmentar';
+                const options = {method: 'POST'};
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                    segmentada = data
+                    if (Array.isArray(data)) {
+                        donacionesIndependientes = []
+                        donaciones_segmentacion_res.innerHTML = ""
+                        data.forEach((s) => {
+                            donaciones_segmentacion_res.innerText += "DonacionIndependiente UUID: " + s.UUID + "\n"
+                            donacionesIndependientes += s.UUID
+                        })
+                    } else {
+                        donaciones_segmentacion_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_segmentacion_res.innerHTML = error
+                }
+            })
+        </script>
+    </body>
+</html>

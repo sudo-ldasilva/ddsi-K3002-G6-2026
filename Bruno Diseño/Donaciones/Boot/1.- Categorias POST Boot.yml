@@ -1,0 +1,23 @@
+info:
+  name: 1.- Categorias POST Boot
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/categorias
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "cat1",
+        "esPerecedero": false,
+        "esUsable": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

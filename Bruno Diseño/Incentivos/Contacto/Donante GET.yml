@@ -1,0 +1,22 @@
+info:
+  name: Donante GET
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8082/donantes
+  body:
+    type: json
+    data: |-
+      {
+        "uuid": "2d20aeb3-f131-467f-b637-6a8b7fad726e",
+        "mostrarInsignias": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

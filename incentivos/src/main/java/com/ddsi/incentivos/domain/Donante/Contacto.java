@@ -2,8 +2,6 @@ package com.ddsi.incentivos.domain.Donante;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -11,7 +9,6 @@ import jakarta.persistence.Table;
 @Entity
 public class Contacto {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column
@@ -21,11 +18,11 @@ public class Contacto {
     private String tipoContacto;
 
     public Contacto() { }
-    public Contacto(String direccion, String tipoContacto) {
+    public Contacto(Long id, String direccion, String tipoContacto) {
+        this.id = id;
         this.direccion = direccion;
         this.tipoContacto = tipoContacto;
     }
-
 
     public Long getId() {
         return this.id;
