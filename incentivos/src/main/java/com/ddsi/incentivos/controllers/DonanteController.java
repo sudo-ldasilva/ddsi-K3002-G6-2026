@@ -26,13 +26,18 @@ public class DonanteController {
 
     @PostMapping
     public ResponseEntity<DonanteResponseDTO> crearDonante(@RequestBody DonanteRequestDTO donante) {
-        return ResponseEntity.status(200).body(gestorIncentivos.crearDonante(donante));
+        return ResponseEntity.status(201).body(gestorIncentivos.crearDonante(donante));
     }
 
     // TODO Testing
     @GetMapping
     public ResponseEntity<List<DonanteResponseDTO>> verDonantes() {
         return ResponseEntity.status(200).body(gestorIncentivos.getDonantes());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<DonanteResponseDTO> eliminarDonante(@PathVariable UUID id) {
+        return ResponseEntity.status(200).body(gestorIncentivos.eliminarDonante(id));
     }
 
     @GetMapping("/ranking")
@@ -58,6 +63,11 @@ public class DonanteController {
     @PostMapping("/{uuid}/contactos")
     public ResponseEntity<Contacto> agregarContacto(@PathVariable UUID uuid, @RequestBody ContactoRequestDTO contacto) {
         System.out.println("ENTRAAAAAAAAAAAAAAAA " + contacto.getDireccion() + "     -   " + contacto.getTipoContacto());
-        return ResponseEntity.status(200).body(gestorIncentivos.agregarContacto(uuid, contacto));
+        return ResponseEntity.status(201).body(gestorIncentivos.agregarContacto(uuid, contacto));
+    }
+
+    @PatchMapping("/{uuid}/mostrarInsignias")
+    public ResponseEntity<DonanteResponseDTO> cambiarInsignia(@PathVariable UUID uuid, @RequestBody Boolean mostrarInsignia) {
+        return ResponseEntity.status(200).body(gestorIncentivos.cambiarMostrarInsignia(uuid, mostrarInsignia));
     }
 }

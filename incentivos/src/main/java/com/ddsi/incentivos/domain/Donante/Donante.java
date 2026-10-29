@@ -42,6 +42,9 @@ public class Donante {
     @JoinColumn(name = "id_donante")
     private List<Contacto> contactos;
 
+    @Column
+    private boolean activo;
+
     public Donante() { }
     public Donante(UUID uuid, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
         if (uuid == null) throw new RuntimeException();
@@ -52,6 +55,7 @@ public class Donante {
         this.mostrarInsignias = mostrarInsignias;
         this.donaciones = new ArrayList<>();
         this.contactos = new ArrayList<>();
+        this.activo = true;
     }
 
     public UUID getUUID() {
@@ -128,11 +132,19 @@ public class Donante {
         return this.mostrarInsignias;
     }
 
-    public void setMostrarInsignias() {
-        this.mostrarInsignias = true;
+    public void setMostrarInsignias(boolean  mostrarInsignias) {
+        this.mostrarInsignias = mostrarInsignias;
     }
 
     public List<Contacto> getContactos() {
         return this.contactos;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 }

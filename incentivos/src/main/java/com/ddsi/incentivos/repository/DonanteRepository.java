@@ -21,7 +21,7 @@ public interface DonanteRepository extends JpaRepository<Donante, UUID> {
         WHERE i MEMBER OF d.insignias
           AND i.fechaCompletada >= :inicioMes
           AND i.fechaCompletada < :inicioMesSiguiente
-    ) > 0
+    ) > 0 AND d.activo=true
     ORDER BY (
         SELECT COUNT(i)
         FROM Insignia i
@@ -31,4 +31,6 @@ public interface DonanteRepository extends JpaRepository<Donante, UUID> {
     ) DESC
     """)
     List<Donante> obtenerRankingDonantesMes(@Param("inicioMes")LocalDate inicioMes, @Param("inicioMesSiguiente")LocalDate inicioMesSiguiente);
+
+    List<Donante> findByActivo(Boolean activo);
 }

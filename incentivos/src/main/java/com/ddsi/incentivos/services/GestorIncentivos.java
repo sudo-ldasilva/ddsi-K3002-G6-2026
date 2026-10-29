@@ -134,10 +134,9 @@ public class GestorIncentivos {
     }
 
     public List<DonanteResponseDTO> getDonantes() {
-        return donanteRepository.findAll().stream()
+        return donanteRepository.findByActivo(true).stream()
                                           .map(DonanteResponseDTO::new)
                                           .toList();
-
     }
 
     public List<Categoria> getCategorias() {
@@ -206,6 +205,20 @@ public class GestorIncentivos {
             dto.getMostrarInsignias()
         );
         return new DonanteResponseDTO(donanteRepository.save(donante));
+    }
+
+    public DonanteResponseDTO eliminarDonante(UUID uuid) {
+        Donante donante = getDonante(uuid);
+        donante.setActivo(false);
+        donanteRepository.save(donante);
+        return new DonanteResponseDTO(donante);
+    }
+
+    public DonanteResponseDTO cambiarMostrarInsignia(UUID uuid, boolean mostrarInsignia) {
+        Donante donante = getDonante(uuid);
+        donante.setMostrarInsignias(mostrarInsignia);
+        donanteRepository.save(donante);
+        return new DonanteResponseDTO(donante);
     }
 
     public List<Insignia> getInsigniasDonante(UUID mail) {

@@ -26,7 +26,7 @@ public class DonacionController {
     @PostMapping
     public ResponseEntity<Void> agregarDonaciones(@RequestBody DonacionesPorUUIDDTO dto) {
         gestorIncentivos.actualizarProgreso(dto);
-        return ResponseEntity.status(200).build();
+        return ResponseEntity.status(201).build();
     }
 
     @PatchMapping("/entregada/{uuid}")
