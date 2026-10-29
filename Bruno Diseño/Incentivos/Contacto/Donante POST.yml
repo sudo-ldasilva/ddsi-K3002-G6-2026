@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "uuid": "2d20aeb3-f131-467f-b637-6a8b7fad726e",
+        "uuid": "96e15c5e-bd56-46a0-9328-138fd9ecdeed",
         "mostrarInsignias": true
       }
   auth: inherit
