@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8080/donantes/7e5b4dec-2b65-40e9-a8c8-5e7624d6702a
+  url: http://localhost:8080/donantes/35455146-1e93-4d40-8adb-6df2e9c96e59
   body:
     type: json
     data: |-
@@ -20,3 +20,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

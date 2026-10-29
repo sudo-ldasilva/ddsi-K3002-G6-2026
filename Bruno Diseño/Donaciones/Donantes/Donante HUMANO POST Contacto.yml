@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/donantes/e07c8c90-0c44-41ef-9bc4-224ea239b7be/contactos
+  url: http://localhost:8080/donantes/35455146-1e93-4d40-8adb-6df2e9c96e59/contactos
   body:
     type: json
     data: |-
@@ -20,3 +20,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
