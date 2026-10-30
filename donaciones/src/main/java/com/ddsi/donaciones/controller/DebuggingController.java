@@ -2,6 +2,8 @@ package com.ddsi.donaciones.controller;
 
 import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.dto.DonacionResponseDTO;
+import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
+import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.service.GestorDonaciones;
 
@@ -29,9 +31,9 @@ public class DebuggingController {
     }
 
     @PostMapping("/donaciones/segmentar")
-    public ResponseEntity<List<DonacionResponseDTO>> segmentate() {
-        List<Donacion> donacionesSegmentadas = gestorDonaciones.segmentarDonaciones();
-        List<DonacionResponseDTO> donacionesSegmentadasDTO = new ArrayList<>();
+    public ResponseEntity<List<DonacionIndependienteDTO>> segmentate() {
+        List<DonacionIndependiente> donacionesSegmentadas = gestorDonaciones.segmentarDonaciones();
+        List<DonacionIndependienteDTO> donacionesSegmentadasDTO = new ArrayList<>();
         if (!donacionesSegmentadas.isEmpty()) {
             donacionesSegmentadasDTO = donacionesSegmentadas.stream()
                                                             .map(mapper::toDTO)

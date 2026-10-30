@@ -33,8 +33,8 @@ public interface DonacionIndependienteRepository extends JpaRepository<DonacionI
     @Query("""
         SELECT di
         FROM DonacionIndependiente di
-        WHERE (:asignada = true AND di.necesidad IS NULL)
-        OR (:asignada = false AND di.necesidad IS NOT NULL)
+        WHERE (:asignada = true AND di.necesidad IS NOT NULL)
+        OR (:asignada = false AND di.necesidad IS NULL)
     """)
     List<DonacionIndependiente> findByAsignada(@Param("asignada") boolean asignada);
 }

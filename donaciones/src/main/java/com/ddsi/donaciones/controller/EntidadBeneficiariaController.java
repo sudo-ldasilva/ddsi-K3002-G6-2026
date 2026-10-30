@@ -25,7 +25,7 @@ public class EntidadBeneficiariaController {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidadesBeneficiariasDTO());
     }
 
-    @GetMapping("/{telefono}")
+    @GetMapping("/{uuid}")
     public ResponseEntity<EntidadBeneficiariaResponseDTO> getEntidadBeneficiaria(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getEntidadDTO(uuid));
     }

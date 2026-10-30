@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/entidadesBeneficiarias/9564c013-aaa6-470a-9c0b-de68bd8ac787/necesidades
+  url: http://localhost:8080/entidadesBeneficiarias/b1285967-b8d0-40c4-9e48-f829f44d72d5/necesidades
   auth: inherit
 
 settings:
@@ -13,4 +13,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/donaciones/independientes/e97b51dc-a429-47f7-add8-490bb8b71e97
+  url: http://localhost:8080/donaciones/independientes/b46fd903-86dd-4443-a9cb-1af3adc51001
   auth: inherit
 
 settings:
@@ -13,4 +13,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

@@ -136,6 +136,7 @@ public class GestorDonaciones {
     }
 
     public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) {
+        System.out.println("UUID Donacion: " + uuid);
         return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
     }
 
@@ -176,7 +177,7 @@ public class GestorDonaciones {
     }
 
     @Transactional
-    public void generarDonacionesIndependientes(Donacion donacion) {
+    public List<DonacionIndependiente> generarDonacionesIndependientes(Donacion donacion) {
         ArrayList<DonacionIndependiente> donacionesInd = new ArrayList<>();
 
         for (BienDonado bien : donacion.getBienes()) {//para vencidos
@@ -219,14 +220,15 @@ public class GestorDonaciones {
             donacionesInd.stream().map(d -> mapper.toDTOIncentivos(d)).toList()
         );
         incentivosService.enviarDonaciones(donacionesPorUUID);
+
+        return donacionesInd;
     }
 
     //SCHEDULERS
     @Scheduled(cron="0 0 0 * * *")
-    public List<Donacion> segmentarDonaciones() {
+    public List<DonacionIndependiente> segmentarDonaciones() {
         List<Donacion> donaciones = donacionRepository.findByFueSegmentada(false);
-        donaciones.forEach(this::generarDonacionesIndependientes);
-        return donaciones;
+        return donaciones.stream().flatMap(d -> this.generarDonacionesIndependientes(d).stream()).toList();
     }
 
     @Scheduled(cron = "0 0 0 * * *")
@@ -261,6 +263,7 @@ public class GestorDonaciones {
                 d.getDonacion().getDireccionDeposito().getCiudad().getProvincia().getPais().getNombre()
             )
         )).collect(Collectors.toCollection(ArrayList::new));
+        System.out.println("----------------- Manda: " + request.size() + " donaciones a calcular ruta");
 
         // restClient
         //         .post()

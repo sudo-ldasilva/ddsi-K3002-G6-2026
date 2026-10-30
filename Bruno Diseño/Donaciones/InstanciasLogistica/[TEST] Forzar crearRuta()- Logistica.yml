@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: https://localhost:8080/test/enviarDonacionesAsignadas
+  url: http://localhost:8080/test/enviarDonacionesAsignadas
   auth: inherit
 
 settings:

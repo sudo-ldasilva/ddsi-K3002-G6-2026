@@ -45,7 +45,7 @@ public class DonacionController {
     }
 
     @GetMapping("/independientes")
-    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes(@RequestParam Boolean asignadas) {
+    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes(@RequestParam boolean asignadas) {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes(asignadas));
     }
 

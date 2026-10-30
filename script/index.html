@@ -34,8 +34,20 @@
         <p id="donaciones_segmentacion_res"></p>
         <hr>
 
+        <button id="donaciones_entidad" type="action">Crear entidad beneficiaria</button>
+        <p id="donaciones_entidad_res"></p>
+        <hr>
+
+        <button id="donaciones_necesidad" type="action">Crear necesidad</button>
+        <p id="donaciones_necesidad_res"></p>
+        <hr>
+
+        <button id="donaciones_asignacion" type="action">Crear asignacion</button>
+        <p id="donaciones_asignacion_res"></p>
+        <hr>
+
         <script>
-            var categoria = -1, subcategoria = -1, bien = -1, donante = -1, donacionesIndependientes=-1, segmentada = -1
+            var categoria = -1, subcategoria = -1, bien = -1, donante = -1, donacionesIndependientes=-1, entidad=-1, necesidad=-1, last=-1
 
             donaciones_categoria.addEventListener("click", async () => {
                 const url = 'http://localhost:8080/categorias';
@@ -48,6 +60,7 @@
                 try {
                   const response = await fetch(url, options);
                   const data = await response.json();
+                last=data
                     if ("id" in data) {
                         donaciones_categoria_res.innerHTML = "ID: " + data.id
                         categoria = data.id
@@ -61,7 +74,8 @@
 
 
             donaciones_subcategoria.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/categorias/1/subcategorias';
+                // TODO Force categoria
+                const url = `http://localhost:8080/categorias/${categoria}/subcategorias`;
                 const options = {
                   method: 'POST',
                   headers: {'content-type': 'application/json'},
@@ -71,6 +85,7 @@
                 try {
                   const response = await fetch(url, options);
                   const data = await response.json();
+                last=data
                     if ("id" in data) {
                         donaciones_subcategoria_res.innerHTML = "ID: " + data.id
                         subcategoria = data.id
@@ -83,16 +98,18 @@
             })
 
             donaciones_bien.addEventListener("click", async () => {
+                // TODO Force categoria, subcategoria
                 const url = 'http://localhost:8080/bienes';
                 const options = {
                   method: 'POST',
                   headers: {'content-type': 'application/json'},
-                  body: '{"descripcion":"string","foto":"string","subcategoria":1,"peso":5,"volumen":10}'
+                    body: `{"descripcion":"string","foto":"string","subcategoria":${subcategoria},"peso":5,"volumen":10}`
                 };
 
                 try {
                   const response = await fetch(url, options);
                   const data = await response.json();
+                last=data
                     if ("id" in data) {
                         donaciones_bien_res.innerHTML = "ID: " + data.id
                         bien = data.id
@@ -116,7 +133,8 @@
                   const response = await fetch(url, options);
                   const data = await response.json();
                     if ("uuid" in data) {
-                        donaciones_donante_res.innerHTML = "UUID: " + data.uuid
+                last=data
+                        donaciones_donante_res.innerHTML = "UUID Donante: " + data.uuid
                         donante = data.uuid
                     } else {
                         donaciones_donante_res.innerHTML = JSON.stringify(data)
@@ -142,8 +160,9 @@
                 try {
                   const response = await fetch(url, options);
                   const data = await response.json();
+                    last=data
                     if ("UUID" in data) {
-                        donaciones_donacion_res.innerHTML = "UUID: " + data.UUID
+                        donaciones_donacion_res.innerHTML = "UUID Donacion: " + data.UUID
                         donacion = data.UUID
                     } else {
                         donaciones_donacion_res.innerHTML = JSON.stringify(data)
@@ -160,19 +179,88 @@
                 try {
                   const response = await fetch(url, options);
                   const data = await response.json();
-                    segmentada = data
+                    last=data
                     if (Array.isArray(data)) {
                         donacionesIndependientes = []
                         donaciones_segmentacion_res.innerHTML = ""
                         data.forEach((s) => {
-                            donaciones_segmentacion_res.innerText += "DonacionIndependiente UUID: " + s.UUID + "\n"
-                            donacionesIndependientes += s.UUID
+                            donaciones_segmentacion_res.innerText += "UUID DonacionIndependiente: " + s.uuid + "\n"
+                            donacionesIndependientes.push(s.uuid)
                         })
                     } else {
                         donaciones_segmentacion_res.innerHTML = JSON.stringify(data)
                     }
                 } catch (error) {
                     donaciones_segmentacion_res.innerHTML = error
+                }
+            })
+
+            donaciones_entidad.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/entidadesBeneficiarias';
+                const options = {
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: '{"razonSocial":"string","tipo":"string","telefono":"123456789","direccion":{"callePrincipal":"string","calleEntre1":"string","calleEntre2":"string","altura":"string","nroDepartamento":"string","ciudadId":1},"representantes":[{"contacto":{"direccion":"fulano@entidad.com","tipoContacto":"mail"}}]}'
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                last=data
+                    if ("id" in data) {
+                        donaciones_entidad_res.innerHTML = "UUID Entidad: " + data.id
+                        entidad = data.id
+                    } else {
+                        donaciones_entidad_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_entidad_res.innerHTML = error
+                }
+            })
+
+            donaciones_necesidad.addEventListener("click", async () => {
+                // TODO Forzar subcategoria, entidad
+                if (entidad == -1) return;
+                const url = `http://localhost:8080/entidadesBeneficiarias/${entidad}/necesidadesExtraordinarias`;
+                const options = {
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: `{"necesidades":[{"subcategoria":${subcategoria},"cantidadNecesaria":10}],"descripcion":"string","situacionExcepcional":"string"}`
+                };
+
+                try {
+                  const response = await fetch(url, options);
+                  const data = await response.json();
+                last=data
+                    if ("uuid" in data) {
+                        donaciones_necesidad_res.innerHTML = "UUID Necesidad: " + data.uuid
+                        necesidad = data.uuid
+                    } else {
+                        donaciones_necesidad_res.innerHTML = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_necesidad_res.innerHTML = error
+                }
+            })
+
+            donaciones_asignacion.addEventListener("click", async () => {
+                // TODO Force necesidad, donacionesIndependientes[0]
+                const url = `http://localhost:8080/campaniasNecesidad/${necesidad}/asignaciones/${donacionesIndependientes[0]}`;
+                const options = {method: 'POST'};
+
+                try {
+                  const response = await fetch(url, options);
+                    console.log(response)
+                    if (response.status === 204 || response.headers.get("content-length") === "0") {
+                      donaciones_asignacion_res.innerHTML = "Ok"
+                      return;
+                    }
+
+                  const data = await response.json();
+                  last=data
+                  donaciones_asignacion_res.innerHTML = JSON.stringify(data)
+                } catch (error) {
+                    donaciones_asignacion_res.innerHTML = error
                 }
             })
         </script>

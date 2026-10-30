@@ -143,6 +143,7 @@ public class ErrorHandler {
     @ExceptionHandler(DonacionIndependienteNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Donación independiente no existe")
     public ResponseEntity<ErrorResponse> handleDonacionIndependienteNotFoundException(DonacionIndependienteNotFoundException e) {
+        e.printStackTrace();
         ErrorResponse response = new ErrorResponse(
             404,
             e.getClass().getSimpleName(),
