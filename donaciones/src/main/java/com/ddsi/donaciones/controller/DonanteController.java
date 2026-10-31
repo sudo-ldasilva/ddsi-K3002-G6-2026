@@ -68,4 +68,9 @@ public class DonanteController {
     public ResponseEntity<ContactoResponseDTO> crearContacto(@PathVariable UUID uuid, @RequestBody ContactoRequestDTO contacto) {
         return ResponseEntity.status(201).body(gestorDonantes.agregarContactoADonante(uuid, contacto));
     }
+
+    @DeleteMapping("{uuid}/contactos/{id}")
+    public ResponseEntity<ContactoResponseDTO> eliminarContacto(@PathVariable UUID uuid, @PathVariable Long id) {
+        return ResponseEntity.status(200).body(gestorDonantes.eliminarContacto(uuid, id));
+    }
 }

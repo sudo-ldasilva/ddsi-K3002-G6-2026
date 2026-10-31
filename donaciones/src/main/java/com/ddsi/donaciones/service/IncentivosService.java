@@ -3,6 +3,7 @@ package com.ddsi.donaciones.service;
 import com.ddsi.donaciones.dto.ContactoIncentivosDTO;
 import com.ddsi.donaciones.dto.DonacionesPorUUIDDTO;
 import com.ddsi.donaciones.dto.DonanteIncentivosDTO;
+import com.ddsi.donaciones.errors.ErrorConexionConIncentivosException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -26,17 +27,25 @@ public class IncentivosService {
         String endpoint = this.direccionBase + "/donantes/" + uuidDonante.toString() + "/contactos";
         System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
 
-        restClient.post()
-                .uri(endpoint)
-                .body(contacto)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.post()
+                    .uri(endpoint)
+                    .body(contacto)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
     }
 
     public void eliminarContacto(Long uuidContacto){
         String endpoint = this.direccionBase + "/contactos/" + uuidContacto.toString();
 
-        restClient.delete().uri(endpoint).retrieve().toBodilessEntity();
+        try {
+            restClient.delete().uri(endpoint).retrieve().toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
     }
 
     public void enviarDonante(DonanteIncentivosDTO donante) {
@@ -44,32 +53,48 @@ public class IncentivosService {
         System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
         System.out.println("Envia donante: " + donante.getUuid());
 
-        restClient.post()
-                .uri(endpoint)
-                .body(donante)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.post()
+                    .uri(endpoint)
+                    .body(donante)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
     }
 
     public void eliminarDonante(UUID uuidDonante){
         String endpoint = this.direccionBase + "/donantes/" + uuidDonante.toString();
 
-        restClient.delete().uri(endpoint).retrieve().toBodilessEntity();
+        try {
+            restClient.delete().uri(endpoint).retrieve().toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
     }
 
     public void enviarDonaciones(DonacionesPorUUIDDTO dto) {
         String endpoint = this.direccionBase + "/donaciones";
 
-        restClient.post()
+        try {
+            restClient.post()
                 .uri(endpoint)
                 .body(dto)
                 .retrieve()
                 .toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
     }
 
     public void marcarEntregada(UUID uuid) {
-        String endpoint = this.direccionBase + "donaciones/entregada/" + uuid;
+        String endpoint = this.direccionBase + "/donaciones/entregada/" + uuid;
 
-        restClient.patch().uri(endpoint).retrieve().toBodilessEntity();
+        try {
+            restClient.patch().uri(endpoint).retrieve().toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
     }
 }

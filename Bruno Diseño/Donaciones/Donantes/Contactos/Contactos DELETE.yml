@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8080/contactos/3
+  url: http://localhost:8080/donantes/fe0f68d8-ae57-422c-bd69-a9c29c09fc93/contactos/5
   auth: inherit
 
 settings:
@@ -13,4 +13,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: false

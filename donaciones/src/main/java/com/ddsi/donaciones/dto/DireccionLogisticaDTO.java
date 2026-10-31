@@ -11,15 +11,15 @@ public class DireccionLogisticaDTO {
         this.pais = pais;
     }
 
-    public String getCallePrincipal() {
+    public String getDireccion() {
         return direccion;
     }
 
-    public String getCalleEntre1() {
+    public String getCiudad() {
         return ciudad;
     }
 
-    public String getCalleEntre2() {
+    public String getPais() {
         return pais;
     }
 }

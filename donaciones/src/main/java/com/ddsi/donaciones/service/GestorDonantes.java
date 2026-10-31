@@ -57,6 +57,7 @@ public class GestorDonantes {
     }
 
     //DELETE
+    @Transactional
     public DonanteResponseDTO eliminarDonante(UUID uuid) {
         Donante d = this.obtenerDonante(uuid);
         d.setActivo(false);
@@ -198,11 +199,16 @@ public class GestorDonantes {
         return mapper.toDTO(guardado);
     }
 
-    public ContactoResponseDTO eliminarContacto(Long id) {
-        Contacto guardado = this.getContacto(id);
+    @Transactional
+    public ContactoResponseDTO eliminarContacto(UUID uuid, Long id) {
+        Contacto contacto = this.getContacto(id);
         contactoRepository.deleteById(id);
+
+        Donante donante = donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
+        donante.eliminarContacto(contacto);
+
         incentivosService.eliminarContacto(id);
-        return mapper.toDTO(guardado);
+        return mapper.toDTO(contacto);
     }
 
 

@@ -14,6 +14,22 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(ErrorConexionConIncentivosException.class)
+    @ApiResponse(responseCode = "424", description = "Error en la conexión con incentivos")
+    public ResponseEntity<ErrorResponse> handleErrorConexionConIncentivosException(ErrorConexionConIncentivosException e) {
+        e.printStackTrace();
+
+        ErrorResponse response = new ErrorResponse(
+                424,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
     @ExceptionHandler(ContactoNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Contacto no encontrado")
     public ResponseEntity<ErrorResponse> handleContactoNotFoundException(ContactoNotFoundException e) {

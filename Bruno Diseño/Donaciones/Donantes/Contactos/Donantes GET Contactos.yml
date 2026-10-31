@@ -1,11 +1,11 @@
 info:
   name: Donantes GET Contactos
   type: http
-  seq: 7
+  seq: 6
 
 http:
   method: GET
-  url: http://localhost:8080/donantes/e07c8c90-0c44-41ef-9bc4-224ea239b7be/contactos
+  url: http://localhost:8080/donantes/8ee53cb0-aa56-49d7-919a-eccb0e6cdf14/contactos
   auth: inherit
 
 settings:

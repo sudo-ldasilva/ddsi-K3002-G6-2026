@@ -1,7 +1,7 @@
 info:
   name: Donantes JURIDICO PUT
   type: http
-  seq: 6
+  seq: 5
 
 http:
   method: PUT
