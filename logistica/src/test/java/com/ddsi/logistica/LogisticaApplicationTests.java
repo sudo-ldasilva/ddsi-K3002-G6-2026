@@ -16,6 +16,7 @@ class LogisticaApplicationTests {
     // private GestorRuta gestorRuta;
 
     Direccion deposito = new Direccion(
+        UUID.fromString("d0e49af6-9b89-4555-b3c7-47c50d2909b0"),
         "Mercedes 1951",
         "CABA",
         "Argentina"
@@ -26,6 +27,7 @@ class LogisticaApplicationTests {
         UUID.randomUUID(),
         "Hospital Garrahan",
         new Direccion(
+            UUID.fromString("a0e49af6-9b89-4555-b3c7-47c50d2909b0"),
             "Av. Medrano 951", // Capital
             "CABA",
             "Argentina"
@@ -38,6 +40,7 @@ class LogisticaApplicationTests {
         UUID.randomUUID(),
         "Club Social y Deportivo Saavedra",
         new Direccion(
+            UUID.fromString("b0e49af6-9b89-4555-b3c7-47c50d2909b0"),
             "Dr. Guillermo Rawson 783",
             "Provincia de Buenos Aires",
             "Argentina"
@@ -50,6 +53,7 @@ class LogisticaApplicationTests {
         UUID.randomUUID(),
         "Rick and Morty SRL.",
         new Direccion(
+            UUID.fromString("z0e49af6-9b89-4555-b3c7-47c50d2909b0"),
             "Av. Jacinto Peralta Ramos 1434", // Mar del plata
             "Provincia de Buenos Aires",
             "Argentina"

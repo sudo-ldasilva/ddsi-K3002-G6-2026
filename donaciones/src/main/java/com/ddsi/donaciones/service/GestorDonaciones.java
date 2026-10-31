@@ -253,11 +253,13 @@ public class GestorDonaciones {
             d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
             d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
             new DireccionLogisticaDTO(
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getUUID(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCallePrincipal() + " " + d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getAltura(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getNombre(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getProvincia().getPais().getNombre()
             ),
             new DireccionLogisticaDTO(
+                d.getDonacion().getDireccionDeposito().getUUID(),
                 d.getDonacion().getDireccionDeposito().getCallePrincipal() + " " + d.getDonacion().getDireccionDeposito().getAltura(),
                 d.getDonacion().getDireccionDeposito().getCiudad().getNombre(),
                 d.getDonacion().getDireccionDeposito().getCiudad().getProvincia().getPais().getNombre()

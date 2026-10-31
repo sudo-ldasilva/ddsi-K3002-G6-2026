@@ -19,11 +19,12 @@ public class Direccion {
 
     public Direccion() { }
 
-    public Direccion(String direccion, String ciudad, String pais) {
-        this(direccion, ciudad, pais , 0, 0);
+    public Direccion(UUID uuid, String direccion, String ciudad, String pais) {
+        this(uuid, direccion, ciudad, pais , 0, 0);
     }
 
-    public Direccion(String direccion, String ciudad, String pais, float latitud, float longitud) {
+    public Direccion(UUID uuid, String direccion, String ciudad, String pais, float latitud, float longitud) {
+        this.uuid = uuid;
         this.direccion = direccion;
         this.ciudad = ciudad;
         this.pais = pais;

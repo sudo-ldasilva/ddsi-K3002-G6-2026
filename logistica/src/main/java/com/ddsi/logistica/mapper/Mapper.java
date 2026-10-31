@@ -35,11 +35,6 @@ public class Mapper {
         );
     }
 
-    // public Parada toEntity(ParadaDTO dto) {
-    //     if(dto == null) return null;
-    //     return new Parada();
-    // }
-
     // Ruta
     public RutaDTO toDTO(Ruta r) {
         return new RutaDTO(
@@ -50,11 +45,6 @@ public class Mapper {
             r.getCamion()
         );
     }
-
-    // public Ruta toEntity(RutaDTO dto) {
-    //     if(dto == null) return null;
-    //     return new Ruta();
-    // }
 
     // Entrega
     public EntregaDTO toDTO(Entrega e) {
@@ -70,11 +60,6 @@ public class Mapper {
         );
     }
 
-    // public Entrega toEntity(EntregaDTO dto) {
-    //     if(dto == null) return null;
-    //     return new Entrega();
-    // }
-
     // DonacionIndependiente
     public DonacionIndependienteDTO toDTO(DonacionIndependiente e) {
         return new DonacionIndependienteDTO(
@@ -83,8 +68,8 @@ public class Mapper {
             e.getVolumen(),
             e.getUuidEntidad(),
             e.getRazonSocial(),
-            e.getDireccionEntidad().getUuid(),
-            e.getDireccionDeposito().getUuid()
+            this.toDTO(e.getDireccionEntidad()),
+            this.toDTO(e.getDireccionDeposito())
         );
     }
 
@@ -97,21 +82,4 @@ public class Mapper {
             e.getPais()
         );
     }
-
-    public Direccion toEntity(DireccionDTO dto) {
-        if(dto == null) return null;
-
-        return direccionRepository
-            .findByDireccionAndCiudadAndPais(
-                dto.getDireccion(),
-                dto.getCiudad(),
-                dto.getPais()
-            )
-            .orElseGet(() -> direccionRepository.save(new Direccion(
-                dto.getDireccion(),
-                dto.getCiudad(),
-                dto.getPais()
-            )));
-    }
-
 }

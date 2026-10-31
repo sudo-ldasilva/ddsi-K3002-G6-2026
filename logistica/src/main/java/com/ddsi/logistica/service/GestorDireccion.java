@@ -2,9 +2,7 @@ package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.repository.*;
 import com.ddsi.logistica.domain.Entregas.Direccion;
-import com.ddsi.logistica.errors.*;
-
-import java.util.*;
+import com.ddsi.logistica.dto.DireccionDTO;
 
 import org.springframework.stereotype.Service;
 
@@ -17,19 +15,17 @@ public class GestorDireccion {
         this.direccionRepository = direccionRepository;
     }
 
-    public Direccion getDireccion(UUID uuid) {
-        return direccionRepository.findById(uuid).orElseThrow(DireccionNotFoundException::new);
-    }
-
-    public Direccion agregarDireccion(Direccion direccion) {
-        GeolocalizadorService geolocalizador = new GeolocalizadorService();
-        geolocalizador.geolocalizarDireccion(direccion);
-        return direccionRepository.save(direccion);
-    }
-
-    public Direccion eliminarDireccion(UUID uuid) {
-        Direccion direccion = direccionRepository.findById(uuid).orElseThrow(DireccionNotFoundException::new);
-        direccionRepository.deleteById(uuid);
-        return direccion;
+    public Direccion getDireccion(DireccionDTO dto) {
+        return direccionRepository.findById(dto.getUuid()).orElseGet(() -> {
+            Direccion d = new Direccion(
+                dto.getUuid(),
+                dto.getDireccion(),
+                dto.getCiudad(),
+                dto.getPais()
+            );
+            GeolocalizadorService geolocalizador = new GeolocalizadorService();
+            geolocalizador.geolocalizarDireccion(d);
+            return direccionRepository.save(d);
+        });
     }
 }

@@ -14,15 +14,35 @@ http:
           "peso": 30,
           "volumen": 20,
           "razonSocial": "Howards",
-          "direccionEntidad": "8ee53cb0-aa56-49d7-919a-eccb0e6cdf14",
-          "direccionDeposito": "8ee53cb0-aa56-49d7-919a-eccb0e6cdf14"
+          "direccionEntidad": {
+            "uuid": "a407a028-ff65-42bc-a7e2-04162dc00e95",
+            "direccion": "Mario Bravo 1050",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          },
+          "direccionDeposito": {
+            "uuid": "8407a028-ff65-42bc-a7e2-04162dc00e96",
+            "direccion": "Mercedes 1951",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          }
         },
         {
           "peso": 10,
           "volumen": 10,
           "razonSocial": "Pepito",
-          "direccionEntidad": "8ee53cb0-aa56-49d7-919a-eccb0e6cdf14",
-          "direccionDeposito": "8ee53cb0-aa56-49d7-919a-eccb0e6cdf14"
+          "direccionEntidad": {
+            "uuid": "7407a028-ff65-42bc-a7e2-04162dc00e97",
+            "direccion": "Saraza 1002",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          },
+          "direccionDeposito": {
+            "uuid": "8407a028-ff65-42bc-a7e2-04162dc00e96",
+            "direccion": "Mercedes 1951",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "pais": "Argentina"
+          }
         }
       ]
   auth: inherit

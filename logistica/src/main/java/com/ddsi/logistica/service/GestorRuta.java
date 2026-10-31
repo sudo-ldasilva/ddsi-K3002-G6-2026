@@ -1,7 +1,6 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
-import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
 import com.ddsi.logistica.dto.RutaDTO;
