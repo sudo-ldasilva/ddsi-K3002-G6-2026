@@ -1,8 +1,16 @@
 package com.ddsi.logistica.repository;
 
+import java.util.List;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
+
 import com.ddsi.logistica.domain.Camion.Camion;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-
-public interface CamionRepository extends JpaRepository<Camion, String>  {
+public interface CamionRepository extends MongoRepository<Camion, String>  {
+    List<Camion> findByDisponibleTrueAndActivoTrue();
+    boolean existsByDisponibleTrueAndActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(
+        double peso,
+        double volumen
+    );
+    List<Camion> findByActivoFalse();
 }

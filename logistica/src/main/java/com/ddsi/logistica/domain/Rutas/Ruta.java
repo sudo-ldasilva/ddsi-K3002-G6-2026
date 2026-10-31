@@ -4,30 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 
-import jakarta.persistence.*;
-
-@Entity
-@Table
 public class Ruta {
     @Id
     private UUID uuid;
 
-    @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL)
-    @OrderBy("nroOrden ASC")
     private List<Parada> paradas;
 
-    @ManyToOne
+    @DBRef
     private Camion camion;
-
-    // TODO
-    // Implementar
-    // - tiempoInicio
-    // - tiempoFin
-    // - kilometros
-    // - minutosDuracion
 
     public Ruta() { }
 
@@ -54,7 +44,7 @@ public class Ruta {
     }
     public String crearMapa(ArmadoDeMapaStrategy algoritmo) {
         List<String> direcciones = paradas.stream()
-                .sorted((p1, p2) -> Integer.compare(p1.getNroOrden(), p2.getNroOrden()))
+                // .sorted((p1, p2) -> Integer.compare(p1.getNroOrden(), p2.getNroOrden()))
                 .map(Parada::getDireccion)
                 .map(Direccion::getDireccion)
                 .toList();

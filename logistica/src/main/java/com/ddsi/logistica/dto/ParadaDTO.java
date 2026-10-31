@@ -5,17 +5,15 @@ import java.util.UUID;
 
 public class ParadaDTO {
     private UUID uuid;
-    private int nroOrden;
     private ArrayList<UUID> entregas;
-    private DireccionDTO direccion;
+    private UUID direccion;
     private boolean visitada;
     private UUID ruta;
 
     public ParadaDTO() { }
 
-    public ParadaDTO(UUID uuid, int nroOrden, ArrayList<UUID> entregas, DireccionDTO direccion, boolean visitada, UUID ruta) {
+    public ParadaDTO(UUID uuid, ArrayList<UUID> entregas, UUID direccion, boolean visitada, UUID ruta) {
         this.uuid = uuid;
-        this.nroOrden = nroOrden;
         this.entregas = entregas;
         this.direccion = direccion;
         this.visitada = visitada;
@@ -34,19 +32,15 @@ public class ParadaDTO {
         return this.ruta;
     }
 
-    public int getNroOrden() {
-        return nroOrden;
-    }
-
     public ArrayList<UUID> getEntregas() {
         return entregas;
     }
 
-    public DireccionDTO getDireccion() {
+    public UUID getDireccion() {
         return direccion;
     }
 
-    public void setDireccion(DireccionDTO direccion) {
+    public void setDireccion(UUID direccion) {
         this.direccion = direccion;
     }
 

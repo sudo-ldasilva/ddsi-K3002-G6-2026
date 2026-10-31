@@ -6,10 +6,6 @@ import java.util.UUID;
 
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-
 import org.springframework.data.annotation.Id;
 
 @Document(collection = "notificaciones")
@@ -17,10 +13,7 @@ public class Notificacion {
     @Id
     private UUID uuid;
 
-    @Enumerated(EnumType.STRING)
-    @Column
     private TipoNotificacion tipoNotificacion;
-
     private List<UUID> donacionesIndependientes;
     private List<String> entidadBeneficiaria;
     private String mapa;

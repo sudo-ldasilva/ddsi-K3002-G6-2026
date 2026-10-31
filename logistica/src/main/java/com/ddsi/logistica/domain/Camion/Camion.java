@@ -1,30 +1,18 @@
 package com.ddsi.logistica.domain.Camion;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table
+@Document(collection = "camiones")
 public class Camion {
     @Id
     private String patente;
 
-    @Column
     private float capacidadVolumen;
-
-    @Column
     private float capacidadCarga;
-
-    @Column
     private float altura;
-
-    @Column
     private boolean disponible;
-
-    @Column
-    private boolean dadoDeBaja; // Camion eliminado (eliminado lógico)
+    private boolean activo; // Camion eliminado (eliminado lógico)
 
     public Camion() { }
 
@@ -34,7 +22,7 @@ public class Camion {
         this.capacidadCarga = capacidadCarga;
         this.altura = altura;
         this.disponible = disponible;
-        this.dadoDeBaja = false;
+        this.activo = true;
     }
 
     public String getPatente() {
@@ -93,11 +81,11 @@ public class Camion {
         return this.soportaPeso(pesoEntrega) && this.soportaVolumen(volumenEntrega);
     }
 
-    public boolean getDadoDeBaja() {
-        return this.dadoDeBaja;
+    public boolean getActivo() {
+        return this.activo;
     }
 
-    public void setDadoDeBaja(boolean b) {
-        this.dadoDeBaja = b;
+    public void setActivo(boolean b) {
+        this.activo = b;
     }
 }

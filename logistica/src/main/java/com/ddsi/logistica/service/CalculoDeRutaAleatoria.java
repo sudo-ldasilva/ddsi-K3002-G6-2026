@@ -9,17 +9,18 @@ import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Primary
 @Service
 public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
     @Override
-    public ArrayList<Ruta> crearRuta(ArrayList<Entrega> entregasPendientes, ArrayList<Camion> camiones) {
+    public List<Ruta> crearRuta(List<Entrega> entregasPendientes, List<Camion> camiones) {
         ArrayList<Ruta> rutas = new ArrayList<>();
 
+        System.out.println("Entregas: " + entregasPendientes.size());
         for (Camion camion : camiones) {
             ArrayList<Entrega> entregasDelCamion = new ArrayList<>();
 
@@ -35,11 +36,14 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
 
                     entregasDelCamion.add(entrega);
                 }
+                System.out.println("SOPORTA P: " + pesoTotal + " ; V: " + volumenTotal);
             }
 
             for (Entrega entregaCamion : entregasDelCamion) {
                 entregasPendientes.remove(entregaCamion);
             }
+
+            System.out.println("ENVIANDO: " + entregasDelCamion.size());
 
             if(!entregasDelCamion.isEmpty()) {
                 OptimizadorRutaService optimizador = new OptimizadorRutaService();
@@ -52,7 +56,6 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
                                          .collect(Collectors.toCollection(ArrayList::new))
                 );
 
-                AtomicInteger index = new AtomicInteger(0);
                 ArrayList<Parada> paradas = direccionesOptimas.stream()
                     // .skip(1) // Elimina la primera dirección que sería el depósito
                     // .limit(direccionesOptimas.size()-2) // Elimina la ultima dirección que sería el depósito
@@ -61,13 +64,13 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
                                                                                  .filter(e -> e.getDireccionEntidad().equals(d))
                                                                                  .collect(Collectors.toCollection(ArrayList::new));
                         Parada parada = new Parada(
-                            index.getAndIncrement(),
                             entregasDeLaParada,
                             d,
                             null
                         );
 
                         for (Entrega e : entregasDeLaParada) {
+                            System.out.println("Entrega " + e.getUUID() + " se le setea la parada " + parada.getUUID());
                             e.setParada(parada);
                         }
 
@@ -83,7 +86,6 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
 
                 rutas.add(ruta);
             }
-
         }
 
         return rutas;

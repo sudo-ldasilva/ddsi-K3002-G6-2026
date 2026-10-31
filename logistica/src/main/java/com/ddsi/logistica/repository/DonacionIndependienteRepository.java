@@ -4,7 +4,7 @@ import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface DonacionIndependienteRepository extends JpaRepository<DonacionIndependiente, UUID>  {
+public interface DonacionIndependienteRepository extends MongoRepository<DonacionIndependiente, UUID>  {
 }

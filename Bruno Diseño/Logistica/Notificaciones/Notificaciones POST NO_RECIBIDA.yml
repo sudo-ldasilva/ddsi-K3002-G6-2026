@@ -5,14 +5,10 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8083/notificaciones/entrega_NO_RECIBIDA
+  url: http://localhost:8083/entregas/4f317f8d-39b3-4955-8dd0-ac9a79aa130e/estado/no_entregada
   body:
     type: json
-    data: |-
-      {
-        "uuidEntrega": "7e13942f-c36f-4d03-a499-b868c0645bdb",
-        "justificacion": "Se me cayó del camión en el camino... Sorry. Atte. el camionero"
-      }
+    data: '"La perdi. Sorry ~ Atte. el camionero"'
   auth: inherit
 
 settings:

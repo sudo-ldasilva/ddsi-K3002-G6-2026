@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8083/notificaciones/entrega_EN_TRASLADO
+  url: http://localhost:8083/rutas/a63e9d8a-5c0f-44e9-aa34-d01b60cf58a3
   body:
     type: json
     data: '"8407a028-ff65-42bc-a7e2-04162dc00e95"'

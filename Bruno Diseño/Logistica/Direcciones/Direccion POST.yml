@@ -1,0 +1,24 @@
+info:
+  name: Direccion POST
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8083/direcciones
+  body:
+    type: json
+    data: |
+      {
+          "uuid": "8ee53cb0-aa56-49d7-919a-eccb0e6cdf14",
+          "direccion": "Medrano 951",
+          "ciudad": "Ciudad Autónoma de Buenos Aires",
+          "pais": "Argentina"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

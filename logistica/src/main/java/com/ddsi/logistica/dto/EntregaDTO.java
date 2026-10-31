@@ -10,15 +10,15 @@ public class EntregaDTO {
     private UUID uuid;
     private List<DonacionIndependiente> donaciones;
     private String razonSocial;
-    private DireccionDTO direccionEntidad;
-    private DireccionDTO direccionDeposito;
+    private UUID direccionEntidad;
+    private UUID direccionDeposito;
     private float peso;
     private float volumen;
     private String fotoConfirmacion;
     private Estado estado;
     private ParadaDTO parada;
 
-    public EntregaDTO(List<DonacionIndependiente> donaciones, String razonSocial, DireccionDTO direccionEntidad, DireccionDTO direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
+    public EntregaDTO(List<DonacionIndependiente> donaciones, String razonSocial, UUID direccionEntidad, UUID direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
         this.uuid = UUID.randomUUID();
         this.donaciones = donaciones;
         this.razonSocial = razonSocial;
@@ -70,11 +70,11 @@ public class EntregaDTO {
         return parada;
     }
 
-    public DireccionDTO getDireccionEntidad() {
+    public UUID getDireccionEntidad() {
         return direccionEntidad;
     }
 
-    public DireccionDTO getDireccionDeposito() {
+    public UUID getDireccionDeposito() {
         return direccionDeposito;
     }
 

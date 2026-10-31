@@ -2,9 +2,9 @@ package com.ddsi.logistica.repository;
 
 import java.util.UUID;
 
+import org.springframework.data.mongodb.repository.MongoRepository;
+
 import com.ddsi.logistica.domain.Rutas.Ruta;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-
-public interface RutaRepository extends JpaRepository<Ruta, UUID>  {
+public interface RutaRepository extends MongoRepository<Ruta, UUID>  {
 }

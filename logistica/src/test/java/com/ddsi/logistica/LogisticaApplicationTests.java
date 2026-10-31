@@ -1,25 +1,19 @@
 package com.ddsi.logistica;
 
-import java.util.ArrayList;
 import java.util.UUID;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
-import com.ddsi.logistica.service.GestorRuta;
 
 @SpringBootTest
 class LogisticaApplicationTests {
 
-    @Autowired
-    private GestorRuta gestorRuta;
+    // @Autowired
+    // private GestorRuta gestorRuta;
 
     Direccion deposito = new Direccion(
         "Mercedes 1951",

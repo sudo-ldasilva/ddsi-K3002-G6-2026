@@ -1,16 +1,24 @@
 package com.ddsi.logistica.dto;
 
+import java.util.UUID;
+
 public class DireccionDTO {
+    private UUID uuid;
     private String direccion;
     private String ciudad;
     private String pais;
 
     public DireccionDTO() { }
 
-    public DireccionDTO(String direccion, String ciudad, String pais) {
+    public DireccionDTO(UUID uuid, String direccion, String ciudad, String pais) {
+        this.uuid = uuid;
         this.direccion = direccion;
         this.ciudad = ciudad;
         this.pais = pais;
+    }
+
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     public String getDireccion() {

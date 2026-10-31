@@ -2,6 +2,8 @@ package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.dto.PosicionDTO;
+import com.ddsi.logistica.errors.DireccionNoUbicadaException;
+
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.RestClient;
 
@@ -17,17 +19,22 @@ public class GeolocalizadorService {
 
     public void geolocalizarDirecciones(ArrayList<Direccion> direcciones) {
         for (Direccion direccion : direcciones) {
-            ArrayList<PosicionDTO> res = restClient.get().
-                    uri(uriBuilder -> uriBuilder
-                            .path("/search")
-                            .queryParam("q", direccion.getDireccionCompleta())
-                            .queryParam("format", "jsonv2")
-                            .queryParam("limit", 1)
-                            .build())
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<ArrayList<PosicionDTO>>() {});
-            direccion.setLongitud(res.getFirst().getLon());
-            direccion.setLatitud(res.getFirst().getLat());
+            this.geolocalizarDireccion(direccion);
         }
+    }
+
+    public void geolocalizarDireccion(Direccion direccion) {
+        ArrayList<PosicionDTO> res = restClient.get().
+                uri(uriBuilder -> uriBuilder
+                        .path("/search")
+                        .queryParam("q", direccion.getDireccionCompleta())
+                        .queryParam("format", "jsonv2")
+                        .queryParam("limit", 1)
+                        .build())
+                .retrieve()
+                .body(new ParameterizedTypeReference<ArrayList<PosicionDTO>>() {});
+        if (res.size() == 0) throw new DireccionNoUbicadaException();
+        direccion.setLongitud(res.getFirst().getLon());
+        direccion.setLatitud(res.getFirst().getLat());
     }
 }

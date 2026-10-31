@@ -5,10 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8083/notificaciones/entrega_ENTREGADA
-  body:
-    type: json
-    data: '"7e13942f-c36f-4d03-a499-b868c0645bdb"'
+  url: http://localhost:8083/entregas/864d9d0c-1684-4e0e-be84-f92a28450c3c/estado/entregada
   auth: inherit
 
 settings:

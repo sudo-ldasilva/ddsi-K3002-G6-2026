@@ -5,42 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8083/rutas/3defe0db-7502-43d9-af1e-d363b041dd3a/mapa
-  body:
-    type: json
-    data: |-
-      [
-        {
-          "peso": 30,
-          "volumen": 20,
-          "razonSocial": "Howards",
-          "direccionEntidad": {
-            "direccion": "Av. España 740",
-            "ciudad": "San Pedro",
-            "pais": "Argentina"
-          },
-          "direccionDeposito": {
-            "direccion": "Mercedes 1951",
-            "ciudad": "Ciudad Autónoma de Buenos Aires",
-            "pais": "Argentina"
-          }
-        },
-        {
-          "peso": 10,
-          "volumen": 10,
-          "razonSocial": "Pepito",
-          "direccionEntidad": {
-            "direccion": "Saraza 1002",
-            "ciudad": "Ciudad Autónoma de Buenos Aires",
-            "pais": "Argentina"
-          },
-          "direccionDeposito": {
-            "direccion": "Mercedes 1951",
-            "ciudad": "Ciudad Autónoma de Buenos Aires",
-            "pais": "Argentina"
-          }
-        }
-      ]
+  url: http://localhost:8083/rutas/afcb2db8-db54-4d0b-ac16-e4875557060f/mapa
   auth: inherit
 
 settings:

@@ -8,12 +8,12 @@ public class DonacionIndependienteDTO {
     private float volumen;
     private UUID uuidEntidad;
     private String razonSocial;
-    private DireccionDTO direccionEntidad;
-    private DireccionDTO direccionDeposito;
+    private UUID direccionEntidad;
+    private UUID direccionDeposito;
 
     public DonacionIndependienteDTO() { }
 
-    public DonacionIndependienteDTO(UUID uuid, float peso, float volumen, UUID uuidEntidad, String entidad, DireccionDTO direccionEntidad, DireccionDTO direccionDeposito) {
+    public DonacionIndependienteDTO(UUID uuid, float peso, float volumen, UUID uuidEntidad, String entidad, UUID direccionEntidad, UUID direccionDeposito) {
         this.uuid = uuid;
         this.peso = peso;
         this.volumen = volumen;
@@ -47,11 +47,11 @@ public class DonacionIndependienteDTO {
         return razonSocial;
     }
 
-    public DireccionDTO getDireccionEntidad() {
+    public UUID getDireccionEntidad() {
         return direccionEntidad;
     }
 
-    public DireccionDTO getDireccionDeposito() {
+    public UUID getDireccionDeposito() {
         return direccionDeposito;
     }
 }

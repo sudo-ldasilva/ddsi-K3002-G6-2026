@@ -3,50 +3,32 @@ package com.ddsi.logistica.domain.Entregas;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import com.ddsi.logistica.domain.Rutas.Parada;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
-
-@Entity
-@Table
+@Document(collection = "entregas")
 public class Entrega {
     @Id
     private UUID uuid;
 
-    @OneToMany
+    private float peso;
+    private float volumen;
+    private String fotoConfirmacion;
     private List<DonacionIndependiente> donaciones;
-
-    @Column
     private String razonSocial;
 
-    @ManyToOne
-    private Direccion direccionEntidad;
-
-    @ManyToOne
-    private Direccion direccionDeposito;
-
-    @Column
-    private float peso;
-
-    @Column
-    private float volumen;
-
-    @Column
-    private String fotoConfirmacion;
-
-    @Enumerated(EnumType.STRING)
-    @Column
     private Estado estado;
 
-    @ManyToOne
+    @DBRef
+    private Direccion direccionEntidad;
+
+    @DBRef
+    private Direccion direccionDeposito;
+
+    @DBRef
     private Parada parada;
 
     public Entrega() { }

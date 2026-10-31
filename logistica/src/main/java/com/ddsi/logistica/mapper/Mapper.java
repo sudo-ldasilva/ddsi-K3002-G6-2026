@@ -28,9 +28,8 @@ public class Mapper {
         if(p == null) return null;
         return new ParadaDTO(
             p.getUUID(),
-            p.getNroOrden(),
             p.getEntregas().stream().map(e -> e.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
-            this.toDTO(p.getDireccion()),
+            p.getDireccion().getUuid(),
             p.getVisitada(),
             p.getRuta().getUUID()
         );
@@ -62,8 +61,8 @@ public class Mapper {
         return new EntregaDTO(
             e.getDonaciones(),
             e.getRazonSocial(),
-            this.toDTO(e.getDireccionEntidad()),
-            this.toDTO(e.getDireccionDeposito()),
+            e.getDireccionEntidad().getUuid(),
+            e.getDireccionDeposito().getUuid(),
             e.getPeso(),
             e.getVolumen(),
             e.getEstado(),
@@ -84,26 +83,15 @@ public class Mapper {
             e.getVolumen(),
             e.getUuidEntidad(),
             e.getRazonSocial(),
-            this.toDTO(e.getDireccionEntidad()),
-            this.toDTO(e.getDireccionDeposito())
-        );
-    }
-
-    public DonacionIndependiente toEntity(DonacionIndependienteDTO dto) {
-        if(dto == null) return null;
-        return new DonacionIndependiente(
-            dto.getPeso(),
-            dto.getVolumen(),
-            dto.getUuidEntidad(),
-            dto.getRazonSocial(),
-            this.toEntity(dto.getDireccionEntidad()),
-            this.toEntity(dto.getDireccionDeposito())
+            e.getDireccionEntidad().getUuid(),
+            e.getDireccionDeposito().getUuid()
         );
     }
 
     // Direccion
     public DireccionDTO toDTO(Direccion e) {
         return new DireccionDTO(
+            e.getUuid(),
             e.getDireccion(),
             e.getCiudad(),
             e.getPais()

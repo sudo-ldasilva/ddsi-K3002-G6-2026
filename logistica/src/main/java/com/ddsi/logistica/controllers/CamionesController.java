@@ -20,43 +20,38 @@ import com.ddsi.logistica.service.*;
 @RequestMapping("/camiones")
 public class CamionesController {
 
-    //TODO ver si deberia ser gestor ruta o si deberiamos de hacer un gestor camiones
     @Autowired
-    private GestorRuta gestorRuta;
+    private GestorCamion gestorCamion;
+
+    // TODO Hacer CamionRequestDTO y CamionResponseDTO porque sino podría modificar
+    // en el DTO de request el atributo de "activo" y esto no tendría efecto
 
     @GetMapping
     public ResponseEntity<ArrayList<Camion>> getCamiones() {
-        return ResponseEntity.status(200).body(gestorRuta.getCamiones());
+        return ResponseEntity.status(200).body(gestorCamion.getCamiones());
     }
 
     @PostMapping
     public ResponseEntity<Camion> postCamiones(@RequestBody Camion camion) {
-        gestorRuta.agregarCamion(camion);
+        gestorCamion.agregarCamion(camion);
         return ResponseEntity.status(201).body(camion);
     }
 
     @GetMapping("/{patente}")
     public ResponseEntity<Camion> getCamiones(@PathVariable String patente) {
-        Camion camion = gestorRuta.buscarCamion(patente);
-        return ResponseEntity.status( (camion == null) ? 200 : 404).body(camion);
+        Camion camion = gestorCamion.buscarCamion(patente);
+        return ResponseEntity.status(200).body(camion);
     }
 
     @DeleteMapping("/{patente}")
     public ResponseEntity<Camion> deleteCamiones(@PathVariable String patente) {
-        Camion camion = gestorRuta.eliminarCamion(patente);
-        return ResponseEntity.status( (camion == null) ? 200 : 404).body(camion);
+        Camion camion = gestorCamion.eliminarCamion(patente);
+        return ResponseEntity.status(200).body(camion);
     }
 
     @PutMapping("/{patente}")
     public ResponseEntity<Camion> putCamiones(@PathVariable String patente, @RequestBody Camion camionNuevo) {
-        Camion camion = gestorRuta.buscarCamion(patente);
-        if (camion == null) return ResponseEntity.status(404).body(null);
-
-        camion.setCapacidadVolumen(camionNuevo.getCapacidadVolumen());
-        camion.setCapacidadCarga(camionNuevo.getCapacidadCarga());
-        camion.setAltura(camionNuevo.getAltura());
-        camion.setDisponible(camionNuevo.getDisponible());
-
+        Camion camion = gestorCamion.actualizarCamion(patente, camionNuevo);
         return ResponseEntity.status(200).body(camion);
     }
 }

@@ -3,7 +3,6 @@ package com.ddsi.logistica.controllers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,12 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
-import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
-import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.RutaDTO;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
-import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.service.GestorRuta;
 
 @RestController
@@ -37,6 +32,12 @@ public class RutasController {
     @GetMapping("/{uuid}/mapa")
     public ResponseEntity<String> getMapa(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorRuta.getMapa(uuid));
+    }
+
+    @PostMapping("/{uuid}/iniciar")
+    public ResponseEntity<RutaDTO> cambiarEstadoEnTraslado(@PathVariable UUID uuid) {
+        RutaDTO ruta = gestorRuta.registrarInicioDeRuta(uuid);
+        return ResponseEntity.status(200).body(ruta);
     }
 
 }

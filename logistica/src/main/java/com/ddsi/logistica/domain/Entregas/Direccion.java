@@ -1,40 +1,20 @@
 package com.ddsi.logistica.domain.Entregas;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import java.util.UUID;
 
-// TODO Falta hacerle el save previo a guardar DonacionIndependiente, Parada y Entrega
-@Entity
-@Table(
-    name = "direccion",
-    uniqueConstraints = @UniqueConstraint(
-        columnNames = {"direccion", "ciudad", "pais"}
-    )
-)
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Document(collection = "direcciones")
 public class Direccion {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID uuid;
 
-    @Column
     private String direccion;
-
-    @Column
     private String ciudad;
-
-    @Column
     private String pais;
-
-    @Column
     private float latitud;
-
-    @Column
     private float longitud;
 
     public Direccion() { }
@@ -51,6 +31,9 @@ public class Direccion {
         this.longitud = longitud;
     }
 
+    public UUID getUuid() {
+        return this.uuid;
+    }
     public String getDireccion() {
         return direccion;
     }

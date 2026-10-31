@@ -1,17 +1,13 @@
 package com.ddsi.logistica.listeners;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.ddsi.logistica.config.RabbitMQConfig;
-import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
-import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.service.GestorRuta;
 
 
@@ -19,12 +15,10 @@ import com.ddsi.logistica.service.GestorRuta;
 public class RutasListener {
 
     private final GestorRuta gestorRuta;
-    private final Mapper mapper;
     private final String instanciaId;
 
-    public RutasListener(GestorRuta gestorRuta, Mapper mapper, @Value("${logistica.instancia.id}") String instanciaId) {
+    public RutasListener(GestorRuta gestorRuta, @Value("${logistica.instancia.id}") String instanciaId) {
         this.gestorRuta = gestorRuta;
-        this.mapper = mapper;
         this.instanciaId = instanciaId;
     }
 
