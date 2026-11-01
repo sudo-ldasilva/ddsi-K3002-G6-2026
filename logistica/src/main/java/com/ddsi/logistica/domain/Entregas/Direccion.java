@@ -74,8 +74,4 @@ public class Direccion {
     public void setLongitud(float longitud) {
         this.longitud = longitud;
     }
-
-    public String getDireccionCompleta() {
-        return (direccion + ", " + ciudad + ", " + pais);
-    }
 }

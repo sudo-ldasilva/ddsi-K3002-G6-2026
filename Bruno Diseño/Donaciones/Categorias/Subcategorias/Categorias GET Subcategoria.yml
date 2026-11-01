@@ -1,0 +1,15 @@
+info:
+  name: Categorias GET Subcategoria
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:8080/categorias/1/subcategorias
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

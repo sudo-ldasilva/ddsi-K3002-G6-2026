@@ -4,6 +4,7 @@ import com.ddsi.donaciones.domain.Donacion.Categoria;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.dto.SubcategoriaRequestDTO;
 import com.ddsi.donaciones.dto.SubcategoriaResponseDTO;
+import com.ddsi.donaciones.errors.CategoriaNotFoundException;
 import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.errors.SubcategoriaYaExistenteException;
 import com.ddsi.donaciones.mapper.Mapper;
@@ -27,8 +28,9 @@ public class GestorSubcategorias {
 
     @Transactional
     public SubcategoriaResponseDTO crearSubcategoria(Long id, SubcategoriaRequestDTO req) {
-        if(subcategoriaRepository.existsByNombre(req.getNombre())) throw new SubcategoriaYaExistenteException();
         Categoria categoria = gestorCategorias.buscarCategoria(id);
+        if (!categoria.getActivo()) throw new CategoriaNotFoundException();
+        if(subcategoriaRepository.existsByNombre(req.getNombre())) throw new SubcategoriaYaExistenteException();
         Subcategoria subcategoria = new Subcategoria(req.getNombre(), req.getUnidadDeConteo(), categoria);
         subcategoriaRepository.save(subcategoria);
         categoria.agregarSubcategoria(subcategoria);
@@ -42,6 +44,7 @@ public class GestorSubcategorias {
     }
 
     public List<SubcategoriaResponseDTO> getSubcategorias(Long id) {
+        if (!gestorCategorias.categoriaEstaActiva(id)) throw new CategoriaNotFoundException();
         return subcategoriaRepository.findByActivoAndCategoria_Id(true, id).stream().map(s -> mapper.toDTO(s)).toList();
     }
 }

@@ -1,4 +1,4 @@
-package com.ddsi.logistica.errors;
+package com.ddsi.donaciones.errors;
 
 public class DireccionNoUbicadaException extends RuntimeException {
     // Default no-argument constructor

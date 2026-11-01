@@ -4,6 +4,7 @@ import com.ddsi.donaciones.domain.Donacion.Bien;
 import com.ddsi.donaciones.dto.BienRequestDTO;
 import com.ddsi.donaciones.dto.BienResponseDTO;
 import com.ddsi.donaciones.errors.BienNotFoundException;
+import com.ddsi.donaciones.errors.BienYaExistenteException;
 import com.ddsi.donaciones.errors.SubcategoriaNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
@@ -43,13 +44,22 @@ public class GestorBienes {
     }
 
     public BienResponseDTO agregarBien(BienRequestDTO bienDTO) {
-        Bien bien = new Bien(bienDTO.getDescripcion(), bienDTO.getFoto(), subcategoriaRepository.findById(bienDTO.getSubcategoria()).
-                orElseThrow(SubcategoriaNotFoundException::new), bienDTO.getPeso(), bienDTO.getVolumen(), true);
+        if (bienRepository.existsByDescripcionAndActivoTrue(bienDTO.getDescripcion())) throw new BienYaExistenteException();
+
+        Bien bien = new Bien(
+            bienDTO.getDescripcion(),
+            bienDTO.getFoto(),
+            subcategoriaRepository.findById(bienDTO.getSubcategoria()).orElseThrow(SubcategoriaNotFoundException::new),
+            bienDTO.getPeso(),
+            bienDTO.getVolumen(),
+            true
+        );
         return mapper.toDTO(bienRepository.save(bien));
     }
 
     public BienResponseDTO modificarBien(Long id, BienRequestDTO bienDTO) {
-        Bien guardado = bienRepository.findById(id).orElseThrow(BienNotFoundException::new);
+        Bien guardado = this.getBien(id);
+        if (!guardado.getActivo()) throw new BienNotFoundException();
         guardado.setDescripcion(bienDTO.getDescripcion());
         guardado.setFoto(bienDTO.getFoto());
         //No se puede modificar la subcategoria xq puede llevar a errores con las donaciones y necesidades
@@ -59,12 +69,10 @@ public class GestorBienes {
     }
 
     public BienResponseDTO eliminarBien(Long id) {
-        Bien guardado = bienRepository.findById(id).orElse(null);
-        if(guardado != null){
-            guardado.setActivo(false);
-            bienRepository.save(guardado);
-        }
-        return mapper.toDTO(guardado);
+        Bien guardado = this.getBien(id);
+        if (!guardado.getActivo()) throw new BienNotFoundException();
+        guardado.setActivo(false);
+        return mapper.toDTO(bienRepository.save(guardado));
     }
 
 }

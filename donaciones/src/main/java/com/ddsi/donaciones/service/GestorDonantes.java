@@ -45,12 +45,7 @@ public class GestorDonantes {
     }
 
     public List<Donante> obtenerDonantes() {
-        return new ArrayList<>(donanteRepository.findByActivo(true));
-    }
-
-    //GET
-    public DonanteResponseDTO getDonante(UUID uuid) {
-        return mapper.toDTO(this.obtenerDonante(uuid));
+        return donanteRepository.findByActivo(true);
     }
 
     public Donante obtenerDonante(UUID uuid) {
@@ -61,6 +56,7 @@ public class GestorDonantes {
     @Transactional
     public DonanteResponseDTO eliminarDonante(UUID uuid) {
         Donante d = this.obtenerDonante(uuid);
+        if (!d.getActivo()) throw new DonanteNotFoundException();
         d.setActivo(false);
         Donante eliminado = donanteRepository.save(d);
         incentivosService.eliminarDonante(eliminado.getId());
@@ -69,6 +65,7 @@ public class GestorDonantes {
 
     //POST
     public void registrarDonante(DonanteRequestDTO donante) {
+        if (donanteRepository.existsByMailAndActivoTrue(donante.getMail())) throw new DonanteYaExistenteException();
         ArrayList<Contacto> contactosDonante = new ArrayList<>();
         contactosDonante.add(new Contacto(donante.getMail(), TipoContacto.MAIL));
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa :-)");
@@ -76,7 +73,7 @@ public class GestorDonantes {
 
     @Transactional
     public DonanteResponseDTO registrarDonanteSinNotificar(DonanteRequestDTO dto) {
-        if (donanteRepository.existsByMail(dto.getMail())) throw new  DonanteYaExistenteException();
+        if (donanteRepository.existsByMailAndActivoTrue(dto.getMail())) throw new  DonanteYaExistenteException();
 
         final Donante donante;
         if (dto.getTipo().equals("Humana")) {
@@ -138,7 +135,8 @@ public class GestorDonantes {
     //PUT
     @Transactional
     public PersonaHumanaResponseDTO actualizarPersonaHumana(UUID id, PersonaHumanaRequestPutDTO dto) {
-        Donante donante = donanteRepository.findById(id).orElseThrow(DonanteNotFoundException::new);
+        Donante donante = this.obtenerDonante(id);
+        if (!donante.getActivo()) throw new DonanteNotFoundException();
         if(!(donante instanceof PersonaHumana humana)) throw new DonanteNoEsPersonaHumanaException();
 
         humana.setMail(dto.getMail());
@@ -159,7 +157,8 @@ public class GestorDonantes {
     }
 
     public PersonaJuridicaResponseDTO actualizarPersonaJuridica(UUID id, PersonaJuridicaRequestDTO dto) {
-        Donante donante = donanteRepository.findById(id).orElseThrow(DonanteNotFoundException::new);
+        Donante donante = this.obtenerDonante(id);
+        if (!donante.getActivo()) throw new DonanteNotFoundException();
         if(!(donante instanceof PersonaJuridica juridica))  throw new DonanteNoEsPersonaJuridicaException();
 
         //Elimino los representantes que ya no pertenecen al donante
@@ -193,6 +192,7 @@ public class GestorDonantes {
     @Transactional
     public ContactoResponseDTO agregarContactoADonante(UUID id, ContactoRequestDTO dto) {
         Donante d = this.obtenerDonante(id);
+        if (!d.getActivo()) throw new DonanteNotFoundException();
         Contacto contacto = new Contacto(dto.getDireccion(), TipoContacto.valueOf(dto.getTipoContacto()));
         Contacto guardado = contactoRepository.save(contacto);
         d.agregarContacto(guardado);

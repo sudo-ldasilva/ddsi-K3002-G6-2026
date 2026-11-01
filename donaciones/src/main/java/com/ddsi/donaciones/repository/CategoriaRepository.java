@@ -11,6 +11,10 @@ import java.util.List;
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
     Boolean existsByNombre(String nombre);
+    Boolean existsByNombreAndActivoTrue(String nombre);
+    List<Categoria> findByNombre(String nombre);
 
     List<Categoria> findByActivo(Boolean activo);
+    // Optional<Categoria> findByIdAndActivoTrue(Long id);
+    boolean existsByIdAndActivoTrue(Long id);
 }

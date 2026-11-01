@@ -24,12 +24,10 @@ public class GestorCategorias {
         this.categoriaRepository = categoriaRepository;
     }
 
-
     public CategoriaResponseDTO agregarCategoria(CategoriaRequestDTO req) {
-        if (categoriaRepository.existsByNombre(req.getNombre())) throw new CategoriaYaExistenteException();
+        if (categoriaRepository.existsByNombreAndActivoTrue(req.getNombre())) throw new CategoriaYaExistenteException();
         Categoria categoria = new Categoria(req.getNombre(), null, req.getEsPerecedero(), req.getEsUsable());
-        categoriaRepository.save(categoria);
-        return mapper.toDTO(categoria);
+        return mapper.toDTO(categoriaRepository.save(categoria));
     }
 
     public Categoria buscarCategoria(Long id) {
@@ -42,6 +40,7 @@ public class GestorCategorias {
 
     public CategoriaResponseDTO eliminarCategoria(Long id) {
         Categoria c = this.buscarCategoria(id);
+        if (!c.getActivo()) throw new CategoriaNotFoundException();
         c.setActivo(false);
         Categoria eliminada = categoriaRepository.save(c);
         return mapper.toDTO(eliminada);
@@ -49,6 +48,7 @@ public class GestorCategorias {
 
     public CategoriaResponseDTO reemplazarCategoria(Long id, CategoriaRequestDTO dto) {
         Categoria cat = this.buscarCategoria(id);
+        if (!cat.getActivo()) throw new CategoriaNotFoundException();
 
         cat.setNombre(dto.getNombre());
         cat.setEsPerecedero(dto.getEsPerecedero());
@@ -57,5 +57,9 @@ public class GestorCategorias {
         Categoria guardada = categoriaRepository.save(cat);
 
         return mapper.toDTO(guardada);
+    }
+
+    public boolean categoriaEstaActiva(Long id) {
+        return categoriaRepository.existsByIdAndActivoTrue(id);
     }
 }

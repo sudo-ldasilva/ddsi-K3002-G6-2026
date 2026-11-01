@@ -2,18 +2,20 @@ package com.ddsi.logistica.dto;
 
 import java.util.UUID;
 
+import com.ddsi.logistica.domain.Entregas.Direccion;
+
 public class DonacionIndependienteDTO {
     private UUID uuid;
     private float peso;
     private float volumen;
     private UUID uuidEntidad;
     private String razonSocial;
-    private DireccionDTO direccionEntidad;
-    private DireccionDTO direccionDeposito;
+    private Direccion direccionEntidad;
+    private Direccion direccionDeposito;
 
     public DonacionIndependienteDTO() { }
 
-    public DonacionIndependienteDTO(UUID uuid, float peso, float volumen, UUID uuidEntidad, String entidad, DireccionDTO direccionEntidad, DireccionDTO direccionDeposito) {
+    public DonacionIndependienteDTO(UUID uuid, float peso, float volumen, UUID uuidEntidad, String entidad, Direccion direccionEntidad, Direccion direccionDeposito) {
         this.uuid = uuid;
         this.peso = peso;
         this.volumen = volumen;
@@ -47,11 +49,11 @@ public class DonacionIndependienteDTO {
         return razonSocial;
     }
 
-    public DireccionDTO getDireccionEntidad() {
+    public Direccion getDireccionEntidad() {
         return direccionEntidad;
     }
 
-    public DireccionDTO getDireccionDeposito() {
+    public Direccion getDireccionDeposito() {
         return direccionDeposito;
     }
 }

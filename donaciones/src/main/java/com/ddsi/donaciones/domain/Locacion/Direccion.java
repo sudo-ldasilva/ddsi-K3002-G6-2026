@@ -38,6 +38,12 @@ public class Direccion {
     @Column(length=10)
     private String nroDepartamento;
 
+    @Column
+    private float latitud;
+
+    @Column
+    private float longitud;
+
     @ManyToOne
     @JoinColumn(name = "ID_Ciudad")
     private Ciudad ciudad;
@@ -111,23 +117,43 @@ public class Direccion {
         this.ciudad = ciudad;
     }
 
-    //OTROS
-    public String direccion(){
-        String direccion = this.callePrincipal;
-
-        if (altura != null)
-            direccion += " " + this.altura;
-        else
-            direccion += " (Entre " + this.calleEntre1 + " y " + this.calleEntre2 + ")";
-
-        if (nroDepartamento != null)
-            direccion += " (Departamento " + nroDepartamento + ")";
-
-        return direccion;
+    public void setLatitud(float latitud) {
+        this.latitud = latitud;
     }
 
-    public String direccionCompleta(){
-        return this.direccion() + ", " + this.ciudad.ubicacionCompleta();
+    public void setLongitud(float longitud) {
+        this.longitud = longitud;
+    }
+
+    public float getLatitud() {
+        return latitud;
+    }
+
+    public float getLongitud() {
+        return longitud;
+    }
+
+    //OTROS
+    // public String direccion(){
+    //     String direccion = this.callePrincipal;
+    //
+    //     if (altura != null)
+    //         direccion += " " + this.altura;
+    //     else
+    //         direccion += " (Entre " + this.calleEntre1 + " y " + this.calleEntre2 + ")";
+    //
+    //     if (nroDepartamento != null)
+    //         direccion += " (Departamento " + nroDepartamento + ")";
+    //
+    //     return direccion;
+    // }
+
+    // public String direccionCompleta(){
+    //     return this.direccion() + ", " + this.ciudad.ubicacionCompleta();
+    // }
+
+    public String getDireccionCompleta() {
+        return callePrincipal + " " + altura + ", " + ciudad.getNombre() + ", " + ciudad.getProvincia().getPais().getNombre();
     }
 
 }

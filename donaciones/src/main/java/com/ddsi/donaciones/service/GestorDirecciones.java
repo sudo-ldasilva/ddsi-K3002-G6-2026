@@ -60,11 +60,19 @@ public class GestorDirecciones {
 
         if (existente.isPresent()) return existente.get();
 
-        Direccion direccion = new Direccion(dto.getCallePrincipal(), dto.getCalleEntre1(), dto.getCalleEntre2(), dto.getAltura(), dto.getNroDepartamento(),
-                ciudadRepository.findById(dto.getCiudadId()).orElseThrow(CiudadNotFoundException::new));
-        direccionRepository.save(direccion);
+        Direccion direccion = new Direccion(
+            dto.getCallePrincipal(),
+            dto.getCalleEntre1(),
+            dto.getCalleEntre2(),
+            dto.getAltura(),
+            dto.getNroDepartamento(),
+            ciudadRepository.findById(dto.getCiudadId()).orElseThrow(CiudadNotFoundException::new)
+        );
 
-        return direccion;
+        GeolocalizadorService geolocalizador = new GeolocalizadorService();
+        geolocalizador.geolocalizarDireccion(direccion);
+
+        return direccionRepository.save(direccion);
     }
 
     public DireccionResponseDTO obtenerDireccion(UUID direccionUUID) {

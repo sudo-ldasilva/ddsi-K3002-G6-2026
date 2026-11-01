@@ -5,7 +5,7 @@ info:
 
 http:
   method: DELETE
-  url: http://localhost:8080/entidadesBeneficiarias/f4890385-5165-42bd-b819-c8e1f0e632cd
+  url: http://localhost:8080/entidadesBeneficiarias/a059fe4d-d95e-44bf-9c03-67b95b7be920
   auth: inherit
 
 settings:
@@ -13,4 +13,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

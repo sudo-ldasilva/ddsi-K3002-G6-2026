@@ -14,6 +14,34 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(DireccionNoUbicadaException.class)
+    @ApiResponse(responseCode = "404", description = "Direccion no ubicada")
+    public ResponseEntity<ErrorResponse> handleDireccionNoUbicadaException(DireccionNoUbicadaException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(BienYaExistenteException.class)
+    @ApiResponse(responseCode = "409", description = "Bien ya existente")
+    public ResponseEntity<ErrorResponse> handleBienYaExistenteException(BienYaExistenteException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(ErrorConexionConIncentivosException.class)
     @ApiResponse(responseCode = "424", description = "Error en la conexión con incentivos")
     public ResponseEntity<ErrorResponse> handleErrorConexionConIncentivosException(ErrorConexionConIncentivosException e) {
@@ -87,10 +115,10 @@ public class ErrorHandler {
     }
 
     @ExceptionHandler(BienNotFoundException.class)
-    @ApiResponse(responseCode = "400", description = "Bien no encontrado")
+    @ApiResponse(responseCode = "404", description = "Bien no encontrado")
     public ResponseEntity<ErrorResponse> handleBienNotFoundException(BienNotFoundException e) {
         ErrorResponse response = new ErrorResponse(
-            400,
+            404,
             e.getClass().getSimpleName(),
             LocalDateTime.now()
         );

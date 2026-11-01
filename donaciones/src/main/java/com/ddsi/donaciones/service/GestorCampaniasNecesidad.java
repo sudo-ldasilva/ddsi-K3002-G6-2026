@@ -9,6 +9,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 import com.ddsi.donaciones.dto.CampaniaNecesidadResponseDTO;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
+import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
 import jakarta.transaction.Transactional;
@@ -52,6 +53,7 @@ public class GestorCampaniasNecesidad {
 
         CampaniaNecesidad campania = this.getCampaniaNecesidad(campaniaUUID);
         EntidadBeneficiaria entidadBeneficiaria = campania.getEntidadBeneficiaria();
+        if (!entidadBeneficiaria.getActivo()) throw new EntidadBeneficiariaNotFoundException();
 
         NecesidadIndividual necesidadAsignada = campania.getNecesidades().stream().filter(n -> n.getSubcategoria().getId().equals(donacionIndependiente.getSubcategoria().getId())).findFirst().orElse(null);
         if (necesidadAsignada == null){

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donacion.*;
 import com.ddsi.donaciones.domain.Donante.Donante;
+import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.broker.BrokerLogistica;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
@@ -136,22 +137,8 @@ public class GestorDonaciones {
     }
 
     public DonacionIndependiente getDonacionIndependienteByUUID(UUID uuid) {
-        System.out.println("UUID Donacion: " + uuid);
         return donacionIndependienteRepository.findById(uuid).orElseThrow(DonacionIndependienteNotFoundException::new);
     }
-
-    //TODO Revisar como se integra con la segmentacion de las donaciones
-    /*
-    public DonacionesPorUUIDDTO getDonacionesIndependientesPorUUID(String mail) {
-        List<DonacionIndependienteDTO> donaciones = this.getDonacionesIndependientes();
-
-        ArrayList<DonacionIndependienteDTO> donacionesFiltradas = donaciones.stream()
-                .filter(d -> mail.equals(d.getUUIDDonante()))
-                .collect(Collectors.toCollection(ArrayList::new));
-
-        return new DonacionesPorUUIDDTO(mail, donacionesFiltradas);
-    }
-    */
 
     public DonacionIndependienteDTO reemplazarComprobanteDonacion(UUID uuid, ComprobanteRecepcion comprobanteRecepcion) {
         DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
@@ -246,25 +233,34 @@ public class GestorDonaciones {
 
         if (donacionesAsignadas.isEmpty()) return;
 
-        ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> new DonacionIndependienteLogisticaDTO(
-            d.getUUID(),
-            d.pesoTotal(),
-            d.volumenTotal(),
-            d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
-            d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
-            new DireccionLogisticaDTO(
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getUUID(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCallePrincipal() + " " + d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getAltura(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getNombre(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion().getCiudad().getProvincia().getPais().getNombre()
-            ),
-            new DireccionLogisticaDTO(
-                d.getDonacion().getDireccionDeposito().getUUID(),
-                d.getDonacion().getDireccionDeposito().getCallePrincipal() + " " + d.getDonacion().getDireccionDeposito().getAltura(),
-                d.getDonacion().getDireccionDeposito().getCiudad().getNombre(),
-                d.getDonacion().getDireccionDeposito().getCiudad().getProvincia().getPais().getNombre()
-            )
-        )).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> {
+            Direccion direccionEB = d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion();
+            Direccion direccionDeposito = d.getDonacion().getDireccionDeposito();
+
+            return new DonacionIndependienteLogisticaDTO(
+                d.getUUID(),
+                d.pesoTotal(),
+                d.volumenTotal(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
+                d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
+                new DireccionLogisticaDTO(
+                    direccionEB.getUUID(),
+                    direccionEB.getCallePrincipal() + " " + direccionEB.getAltura(),
+                    direccionEB.getCiudad().getNombre(),
+                    direccionEB.getCiudad().getProvincia().getPais().getNombre(),
+                    direccionEB.getLatitud(),
+                    direccionEB.getLongitud()
+                ),
+                new DireccionLogisticaDTO(
+                    direccionDeposito.getUUID(),
+                    direccionDeposito.getCallePrincipal() + " " + direccionDeposito.getAltura(),
+                    direccionDeposito.getCiudad().getNombre(),
+                    direccionDeposito.getCiudad().getProvincia().getPais().getNombre(),
+                    direccionDeposito.getLatitud(),
+                    direccionDeposito.getLongitud()
+                )
+            );
+        }).collect(Collectors.toCollection(ArrayList::new));
         System.out.println("----------------- Manda: " + request.size() + " donaciones a calcular ruta");
 
         // restClient

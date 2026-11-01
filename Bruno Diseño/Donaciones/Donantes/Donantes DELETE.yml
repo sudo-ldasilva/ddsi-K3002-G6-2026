@@ -6,13 +6,6 @@ info:
 http:
   method: DELETE
   url: http://localhost:8080/donantes/35455146-1e93-4d40-8adb-6df2e9c96e59
-  body:
-    type: json
-    data: |-
-      {
-        "direccion": "asuntoLicitos@empresa.com",
-        "tipoContacto": "mail"
-      }
   auth: inherit
 
 settings:

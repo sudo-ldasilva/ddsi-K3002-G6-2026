@@ -14,10 +14,10 @@ http:
         "tipo": "string",
         "telefono": "123456789",
         "direccion": {
-          "callePrincipal": "string",
+          "callePrincipal": "Av. Medrano",
           "calleEntre1": "string",
           "calleEntre2": "string",
-          "altura": "string",
+          "altura": "951",
           "nroDepartamento": "string",
           "ciudadId": 1
         },

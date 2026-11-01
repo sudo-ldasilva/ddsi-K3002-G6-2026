@@ -56,6 +56,10 @@ public abstract class Donante {
         return this.mail;
     }
 
+    public boolean getActivo() {
+        return this.activo;
+    }
+
     public List<Contacto> getMediosDeContacto() {
         return mediosDeContacto;
     }

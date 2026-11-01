@@ -14,20 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
-    @ExceptionHandler(DireccionNoUbicadaException.class)
-    @ApiResponse(responseCode = "404", description = "Dirección no ubicada")
-    public ResponseEntity<ErrorResponse> handleDireccionNoUbicadaException(DireccionNoUbicadaException e) {
-        ErrorResponse response = new ErrorResponse(
-            404,
-            e.getClass().getSimpleName(),
-            LocalDateTime.now()
-        );
-
-        return ResponseEntity
-            .status(response.getStatus())
-            .body(response);
-    }
-
     @ExceptionHandler(DireccionNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Direccion no encontrada")
     public ResponseEntity<ErrorResponse> handleDireccionNotFoundException(DireccionNotFoundException e) {

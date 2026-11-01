@@ -5,40 +5,58 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Script</title>
         <link href="css/style.css" rel="stylesheet">
+        <style>
+.item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.item input {
+    width: -moz-available;
+    width: -webkit-fill-available;
+}
+
+.item p {
+    margin: 0;
+    text-wrap: nowrap;
+}
+        </style>
     </head>
     <body>
         <h1>Donaciones</h1>
 
         <button id="donaciones_categoria" type="action">Crear categoria</button>
-        <p id="donaciones_categoria_res"></p>
+        <div class="item"><p>ID Categoria: </p><input type="text" id="donaciones_categoria_res"></input></div>
         <hr>
 
         <button id="donaciones_subcategoria" type="action">Crear subcategoria</button>
-        <p id="donaciones_subcategoria_res"></p>
+        <div class="item"><p>ID Subcategoria: </p><input type="text" id="donaciones_subcategoria_res"></input></div>
         <hr>
 
         <button id="donaciones_bien" type="action">Crear bien</button>
-        <p id="donaciones_bien_res"></p>
+        <div class="item"><p>UUID Bien: </p><input type="text" id="donaciones_bien_res"></input></div>
         <hr>
 
         <button id="donaciones_donante" type="action">Crear donante</button>
-        <p id="donaciones_donante_res"></p>
+        <div class="item"><p>UUID Donante: </p><input type="text" id="donaciones_donante_res"></input></div>
         <hr>
 
         <button id="donaciones_donacion" type="action">Crear donacion</button>
-        <p id="donaciones_donacion_res"></p>
+        <div class="item"><p>UUID Donacion: </p><input type="text" id="donaciones_donacion_res"></input></div>
         <hr>
 
         <button id="donaciones_segmentacion" type="action">Crear segmentacion</button>
-        <p id="donaciones_segmentacion_res"></p>
+        <div id="donaciones_segmentacion_res"> // TODO
+        </div>
         <hr>
 
         <button id="donaciones_entidad" type="action">Crear entidad beneficiaria</button>
-        <p id="donaciones_entidad_res"></p>
+        <div class="item"><p>UUID Entidad Beneficia: </p><input type="text" id="donaciones_entidad_res"></input></div>
         <hr>
 
         <button id="donaciones_necesidad" type="action">Crear necesidad</button>
-        <p id="donaciones_necesidad_res"></p>
+        <div class="item"><p>UUID Necesidad: </p><input type="text" id="donaciones_necesidad_res"></input></div>
         <hr>
 
         <button id="donaciones_asignacion" type="action">Crear asignacion</button>
@@ -61,13 +79,13 @@
                   const data = await response.json();
                 last=data
                     if ("id" in data) {
-                        donaciones_categoria_res.innerHTML = "ID: " + data.id
+                        donaciones_categoria_res.value = data.id
                         categoria = data.id
                     } else {
-                        donaciones_categoria_res.innerHTML = JSON.stringify(data)
+                        donaciones_categoria_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_categoria_res.innerHTML = error
+                    donaciones_categoria_res.value = error
                 }
             })
 
@@ -86,13 +104,13 @@
                   const data = await response.json();
                 last=data
                     if ("id" in data) {
-                        donaciones_subcategoria_res.innerHTML = "ID: " + data.id
+                        donaciones_subcategoria_res.value = data.id
                         subcategoria = data.id
                     } else {
-                        donaciones_subcategoria_res.innerHTML = JSON.stringify(data)
+                        donaciones_subcategoria_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_subcategoria_res.innerHTML = error
+                    donaciones_subcategoria_res.value = error
                 }
             })
 
@@ -110,13 +128,13 @@
                   const data = await response.json();
                 last=data
                     if ("id" in data) {
-                        donaciones_bien_res.innerHTML = "ID: " + data.id
+                        donaciones_bien_res.value = data.id
                         bien = data.id
                     } else {
-                        donaciones_bien_res.innerHTML = JSON.stringify(data)
+                        donaciones_bien_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_bien_res.innerHTML = error
+                    donaciones_bien_res.value = error
                 }
             })
 
@@ -133,13 +151,13 @@
                   const data = await response.json();
                     if ("uuid" in data) {
                 last=data
-                        donaciones_donante_res.innerHTML = "UUID Donante: " + data.uuid
+                        donaciones_donante_res.value = data.uuid
                         donante = data.uuid
                     } else {
-                        donaciones_donante_res.innerHTML = JSON.stringify(data)
+                        donaciones_donante_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_donante_res.innerHTML = error
+                    donaciones_donante_res.value = error
                 }
             })
 
@@ -161,13 +179,13 @@
                   const data = await response.json();
                     last=data
                     if ("UUID" in data) {
-                        donaciones_donacion_res.innerHTML = "UUID Donacion: " + data.UUID
+                        donaciones_donacion_res.value = data.UUID
                         donacion = data.UUID
                     } else {
-                        donaciones_donacion_res.innerHTML = JSON.stringify(data)
+                        donaciones_donacion_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_donacion_res.innerHTML = error
+                    donaciones_donacion_res.value = error
                 }
             })
 
@@ -183,7 +201,7 @@
                         donacionesIndependientes = []
                         donaciones_segmentacion_res.innerHTML = ""
                         data.forEach((s) => {
-                            donaciones_segmentacion_res.innerText += "UUID DonacionIndependiente: " + s.uuid + "\n"
+                            donaciones_segmentacion_res.innerText += "UUID DonacionIndependiente: " + s.uuid + "\n" // TODO
                             donacionesIndependientes.push(s.uuid)
                         })
                     } else {
@@ -207,13 +225,13 @@
                   const data = await response.json();
                 last=data
                     if ("id" in data) {
-                        donaciones_entidad_res.innerHTML = "UUID Entidad: " + data.id
+                        donaciones_entidad_res.value = data.id
                         entidad = data.id
                     } else {
-                        donaciones_entidad_res.innerHTML = JSON.stringify(data)
+                        donaciones_entidad_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_entidad_res.innerHTML = error
+                    donaciones_entidad_res.value = error
                 }
             })
 
@@ -232,13 +250,13 @@
                   const data = await response.json();
                 last=data
                     if ("uuid" in data) {
-                        donaciones_necesidad_res.innerHTML = "UUID Necesidad: " + data.uuid
+                        donaciones_necesidad_res.value = data.uuid
                         necesidad = data.uuid
                     } else {
-                        donaciones_necesidad_res.innerHTML = JSON.stringify(data)
+                        donaciones_necesidad_res.value = JSON.stringify(data)
                     }
                 } catch (error) {
-                    donaciones_necesidad_res.innerHTML = error
+                    donaciones_necesidad_res.value = error
                 }
             })
 

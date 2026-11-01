@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/entidadesBeneficiarias/9564c013-aaa6-470a-9c0b-de68bd8ac787/necesidadesExtraordinarias
+  url: http://localhost:8080/entidadesBeneficiarias/a059fe4d-d95e-44bf-9c03-67b95b7be920/necesidadesExtraordinarias
   body:
     type: json
     data: |
@@ -26,4 +26,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

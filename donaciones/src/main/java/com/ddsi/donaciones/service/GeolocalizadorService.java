@@ -1,11 +1,11 @@
-package com.ddsi.logistica.service;
-
-import com.ddsi.logistica.domain.Entregas.Direccion;
-import com.ddsi.logistica.dto.PosicionDTO;
-import com.ddsi.logistica.errors.DireccionNoUbicadaException;
+package com.ddsi.donaciones.service;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.RestClient;
+
+import com.ddsi.donaciones.errors.DireccionNoUbicadaException;
+import com.ddsi.donaciones.domain.Locacion.Direccion;
+import com.ddsi.donaciones.dto.PosicionDTO;
 
 import java.util.ArrayList;
 

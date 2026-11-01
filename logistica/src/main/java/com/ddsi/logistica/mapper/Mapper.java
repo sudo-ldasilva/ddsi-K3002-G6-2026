@@ -4,7 +4,6 @@ import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
-import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.dto.*;
 import com.ddsi.logistica.repository.DireccionRepository;
 
@@ -68,18 +67,9 @@ public class Mapper {
             e.getVolumen(),
             e.getUuidEntidad(),
             e.getRazonSocial(),
-            this.toDTO(e.getDireccionEntidad()),
-            this.toDTO(e.getDireccionDeposito())
+            e.getDireccionEntidad(),
+            e.getDireccionDeposito()
         );
     }
 
-    // Direccion
-    public DireccionDTO toDTO(Direccion e) {
-        return new DireccionDTO(
-            e.getUuid(),
-            e.getDireccion(),
-            e.getCiudad(),
-            e.getPais()
-        );
-    }
 }

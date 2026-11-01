@@ -14,7 +14,7 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, length = 20, nullable = false)
+    @Column(length = 20, nullable = false)
     @NotBlank
     private String nombre;
 

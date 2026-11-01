@@ -49,7 +49,7 @@ public class GestorEntidadesBeneficiarias {
     }
 
     public List<EntidadBeneficiaria> getEntidadesBeneficiarias() {
-        return new ArrayList<>(entidadBeneficiariaRepository.findByActivo(true));
+        return entidadBeneficiariaRepository.findByActivo(true);
     }
 
     public EntidadBeneficiariaResponseDTO getEntidadDTO(UUID uuid) {
@@ -62,6 +62,7 @@ public class GestorEntidadesBeneficiarias {
 
     public EntidadBeneficiariaResponseDTO eliminarEntidad(UUID uuid) {
         EntidadBeneficiaria eb = this.getEntidad(uuid);
+        if (!eb.getActivo()) throw new EntidadBeneficiariaNotFoundException();
         eb.setActivo(false);
         entidadBeneficiariaRepository.save(eb);
         return mapper.toDTO(eb);
@@ -69,24 +70,28 @@ public class GestorEntidadesBeneficiarias {
 
     @Transactional
     public EntidadBeneficiariaResponseDTO agregarEntidadBeneficiaria(EntidadBeneficiariaRequestDTO ebDto) {
-        // Verificar que no haya otra Entidad Beneficiaria con el mismo telefono
-        if (entidadBeneficiariaRepository.existsByTelefono(ebDto.getTelefono())) {
-            throw new EntidadBeneficiariaYaExisteException();
-        }
-        EntidadBeneficiaria eb = new EntidadBeneficiaria(ebDto.getRazonSocial(), ebDto.getTipo(), ebDto.getTelefono(), gestorDirecciones.registrarDireccion(ebDto.getDireccion()), ebDto.getRepresentantes());
+        if (entidadBeneficiariaRepository.existsByTelefonoAndActivoTrue(ebDto.getTelefono())) throw new EntidadBeneficiariaYaExisteException();
+        EntidadBeneficiaria eb = new EntidadBeneficiaria(
+            ebDto.getRazonSocial(),
+            ebDto.getTipo(),
+            ebDto.getTelefono(),
+            gestorDirecciones.registrarDireccion(ebDto.getDireccion()),
+            ebDto.getRepresentantes()
+        );
         return mapper.toDTO(entidadBeneficiariaRepository.save(eb));
     }
 
     @Transactional
     public EntidadBeneficiariaResponseDTO actualizarEntidadBeneficiaria(UUID uuid, EntidadBeneficiariaRequestDTO ebDto) {
         EntidadBeneficiaria entidadRegistrada = this.getEntidad(uuid);
+        if (!entidadRegistrada.getActivo()) throw new EntidadBeneficiariaNotFoundException();
 
         //Elimino los representantes que no estan en el DTO
         entidadRegistrada.getRepresentantes().removeIf(r -> !ebDto.getRepresentantes().contains(r));
 
         //Agrego los representantes nuevos del DTO
-        for(Representante representante : ebDto.getRepresentantes()) {
-            if(!entidadRegistrada.getRepresentantes().contains(representante)) {
+        for (Representante representante : ebDto.getRepresentantes()) {
+            if (!entidadRegistrada.getRepresentantes().contains(representante)) {
                 entidadRegistrada.agregarRepresentante(representante);
             }
         }
@@ -106,11 +111,26 @@ public class GestorEntidadesBeneficiarias {
     @Transactional
     public CampaniaNecesidadResponseDTO crearCampaniaNecesidadExtraordinaria(UUID uuid, CampaniaNecesidadRequestDTO cndto) {
         EntidadBeneficiaria eb = this.getEntidad(uuid);
-        CampaniaNecesidadExtraordinaria cn = new CampaniaNecesidadExtraordinaria(eb, cndto.getDescripcion(), null ,
-                cndto.getSituacionExcepcional(), LocalDate.now(), true);
-        cn.setNecesidades(cndto.getNecesidades().stream().map(n -> new NecesidadIndividual(subcategoriaRepository.
-                findById(n.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), n.getCantidadNecesaria(), cn)).
-                collect(Collectors.toCollection(ArrayList::new)));
+        if (!eb.getActivo()) throw new EntidadBeneficiariaNotFoundException();
+        CampaniaNecesidadExtraordinaria cn = new CampaniaNecesidadExtraordinaria(
+            eb,
+            cndto.getDescripcion(),
+            null,
+            cndto.getSituacionExcepcional(),
+            LocalDate.now(),
+            true
+        );
+        cn.setNecesidades(
+                cndto.getNecesidades()
+                     .stream()
+                     .map(n ->
+                         new NecesidadIndividual(
+                             subcategoriaRepository.findById(n.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new),
+                             n.getCantidadNecesaria(),
+                             cn
+                         )
+                     ).collect(Collectors.toCollection(ArrayList::new))
+        );
         eb.crearCampaniaNecesidad(cn);
         return mapper.toDTO(campaniaNecesidadRepository.save(cn));
     }
@@ -123,14 +143,22 @@ public class GestorEntidadesBeneficiarias {
     @Transactional
     public CampaniaNecesidadRecurrenteResponseDTO agregarNecesidadRecurrente(UUID uuid, CampaniaNecesidadRecurrenteRequestDTO cnrdto) {
         EntidadBeneficiaria eb = this.getEntidad(uuid);
-        CampaniaNecesidadRecurrente cnr = new CampaniaNecesidadRecurrente(cnrdto.getPeriodo(), cnrdto.getDescripcion(), true,
-                cnrdto.getNecesidadesBase().stream().map(nb -> new NecesidadBase(subcategoriaRepository.
-                        findById(nb.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new), nb.getCantidadNecesaria())).
-                        collect(Collectors.toCollection(ArrayList::new)), eb);
+        if (!eb.getActivo()) throw new EntidadBeneficiariaNotFoundException();
+        CampaniaNecesidadRecurrente cnr = new CampaniaNecesidadRecurrente(
+            cnrdto.getPeriodo(),
+            cnrdto.getDescripcion(),
+            true,
+            cnrdto.getNecesidadesBase().stream().map(nb ->
+                new NecesidadBase(
+                    subcategoriaRepository.findById(nb.getSubcategoria()).orElseThrow(CategoriaNotFoundException::new),
+                    nb.getCantidadNecesaria()
+                )
+            ).collect(Collectors.toCollection(ArrayList::new)),
+            eb
+        );
         eb.agregarCampaniaRecurrente(cnr);
         return mapper.toDTO(campaniaNecesidadRecurrenteRepository.save(cnr));
     }
-
 
     public NecesidadIndividual getNecesidadIndividual(UUID uuid) {
         return necesidadIndividualRepository.findById(uuid).orElseThrow(NecesidadNotFoundException::new);
@@ -155,7 +183,7 @@ public class GestorEntidadesBeneficiarias {
 
     @Scheduled(cron = "0 0 0 1 1,5,9 *")
     public void reiniciarContadoresDeDonaciones(){
-        ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<>(entidadBeneficiariaRepository.findAll());
+        ArrayList<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<>(this.getEntidadesBeneficiarias());
         entidadesBeneficiarias.forEach(e-> {
             e.setCantidadDeDonacionesDelCuatrimestre(0);
             entidadBeneficiariaRepository.save(e);
