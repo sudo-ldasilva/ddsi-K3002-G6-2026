@@ -15,7 +15,7 @@ public interface DonacionIndependienteRepository extends JpaRepository<DonacionI
         JOIN di.historialEstados e
         JOIN TREAT(di.bienes AS BienDonadoPerecedero) bd
         WHERE bd.bien.subcategoria.categoria.esPerecedero = true AND
-            bd.fechaVencimiento > CURRENT_DATE AND
+            bd.fechaVencimiento <= CURRENT_DATE AND
             e.fechaInicio = (SELECT MAX(e2.fechaInicio) FROM EstadoDonacion e2 WHERE e2 MEMBER OF di.historialEstados) AND
             e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.EN_DEPOSITO
     """)
