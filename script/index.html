@@ -91,7 +91,11 @@
 
 
             donaciones_subcategoria.addEventListener("click", async () => {
-                // TODO Force categoria
+                if (categoria == -1) {
+                    alert("Falta cargar la categoria!")
+                    return
+                }
+
                 const url = `http://localhost:8080/categorias/${categoria}/subcategorias`;
                 const options = {
                   method: 'POST',
@@ -115,7 +119,15 @@
             })
 
             donaciones_bien.addEventListener("click", async () => {
-                // TODO Force categoria, subcategoria
+                if (categoria == -1) {
+                    alert("Falta cargar la categoria!")
+                    return
+                }
+                if (subcategoria == -1) {
+                    alert("Falta cargar la subcategoria!")
+                    return
+                }
+
                 const url = 'http://localhost:8080/bienes';
                 const options = {
                   method: 'POST',
@@ -236,7 +248,15 @@
             })
 
             donaciones_necesidad.addEventListener("click", async () => {
-                // TODO Forzar subcategoria, entidad
+                if (entidad == -1) {
+                    alert("Falta cargar la entidad!")
+                    return
+                }
+                if (subcategoria == -1) {
+                    alert("Falta cargar la subcategoria!")
+                    return
+                }
+
                 if (entidad == -1) return;
                 const url = `http://localhost:8080/entidadesBeneficiarias/${entidad}/necesidadesExtraordinarias`;
                 const options = {
@@ -261,7 +281,15 @@
             })
 
             donaciones_asignacion.addEventListener("click", async () => {
-                // TODO Force necesidad, donacionesIndependientes[0]
+                if (necesidad == -1 || donacionesIndependientes.length === 0) {
+                    alert("Falta cargar la necesidad!")
+                    return
+                }
+                if (donacionesIndependientes.length === 0) {
+                    alert("Falta cargar alguna donacion independiente (segmentada)!")
+                    return
+                }
+
                 const url = `http://localhost:8080/campaniasNecesidad/${necesidad}/asignaciones/${donacionesIndependientes[0]}`;
                 const options = {method: 'POST'};
 
