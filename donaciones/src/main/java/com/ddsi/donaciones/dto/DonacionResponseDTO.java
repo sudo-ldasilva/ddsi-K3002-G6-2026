@@ -27,7 +27,7 @@ public class DonacionResponseDTO {
         return this.fecha;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

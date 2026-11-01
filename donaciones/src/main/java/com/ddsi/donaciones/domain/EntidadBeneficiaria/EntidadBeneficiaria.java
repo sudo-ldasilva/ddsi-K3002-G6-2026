@@ -187,7 +187,7 @@ public class EntidadBeneficiaria {
     }
 
     public CampaniaNecesidadRecurrente getCampaniaRecurrente(UUID uuid) {
-        CampaniaNecesidadRecurrente cnr = campaniasRecurrentes.stream().filter(c -> c.getUUID().equals(uuid)).findFirst().orElse(null);
+        CampaniaNecesidadRecurrente cnr = campaniasRecurrentes.stream().filter(c -> c.getUuid().equals(uuid)).findFirst().orElse(null);
         if (cnr == null) throw new NecesidadNotFoundException();
         return cnr;
     }

@@ -60,7 +60,7 @@ public class Donacion {
     }
 
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

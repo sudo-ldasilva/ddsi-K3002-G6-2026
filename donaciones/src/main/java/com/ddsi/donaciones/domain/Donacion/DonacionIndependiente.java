@@ -65,7 +65,7 @@ public class DonacionIndependiente {
     }
 
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

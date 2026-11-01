@@ -64,7 +64,7 @@ public class Direccion {
     }
 
     //GETTERS
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

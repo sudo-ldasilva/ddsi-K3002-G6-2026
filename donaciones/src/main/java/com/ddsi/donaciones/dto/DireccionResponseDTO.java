@@ -21,7 +21,7 @@ public class DireccionResponseDTO {
         this.ciudadId = ciudadId;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

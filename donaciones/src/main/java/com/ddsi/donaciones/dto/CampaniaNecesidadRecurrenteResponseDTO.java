@@ -27,7 +27,7 @@ public class CampaniaNecesidadRecurrenteResponseDTO {
         return necesidadesBase;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

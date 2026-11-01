@@ -238,13 +238,13 @@ public class GestorDonaciones {
             Direccion direccionDeposito = d.getDonacion().getDireccionDeposito();
 
             return new DonacionIndependienteLogisticaDTO(
-                d.getUUID(),
+                d.getUuid(),
                 d.pesoTotal(),
                 d.volumenTotal(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
                 d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
                 new DireccionLogisticaDTO(
-                    direccionEB.getUUID(),
+                    direccionEB.getUuid(),
                     direccionEB.getCallePrincipal() + " " + direccionEB.getAltura(),
                     direccionEB.getCiudad().getNombre(),
                     direccionEB.getCiudad().getProvincia().getPais().getNombre(),
@@ -252,7 +252,7 @@ public class GestorDonaciones {
                     direccionEB.getLongitud()
                 ),
                 new DireccionLogisticaDTO(
-                    direccionDeposito.getUUID(),
+                    direccionDeposito.getUuid(),
                     direccionDeposito.getCallePrincipal() + " " + direccionDeposito.getAltura(),
                     direccionDeposito.getCiudad().getNombre(),
                     direccionDeposito.getCiudad().getProvincia().getPais().getNombre(),
