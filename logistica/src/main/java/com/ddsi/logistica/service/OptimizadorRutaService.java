@@ -54,19 +54,23 @@ public class OptimizadorRutaService {
                                                                  .collect(Collectors.toCollection(ArrayList::new)),
                                                       "auto");
 
-        ValhallaResponse response = restClient.post()
-                                              .uri("/optimized_route")
-                                              .body(request)
-                                              .retrieve()
-                                              .body(new ParameterizedTypeReference<ValhallaResponse>() {});
+        try {
+            ValhallaResponse response = restClient.post()
+                .uri("/optimized_route")
+                .body(request)
+                .retrieve()
+                .body(new ParameterizedTypeReference<ValhallaResponse>() {});
 
-        ArrayList<Direccion> direccionesOrdenadas = new ArrayList<>();
-        ArrayList<ValhallaLocation> locations = response.getTrip().getLocations();
-        for(ValhallaLocation location : locations){
-            Direccion dir = direcciones.get(location.getOriginal_index());
-            direccionesOrdenadas.add(dir);
+            ArrayList<Direccion> direccionesOrdenadas = new ArrayList<>();
+            ArrayList<ValhallaLocation> locations = response.getTrip().getLocations();
+            for(ValhallaLocation location : locations){
+                Direccion dir = direcciones.get(location.getOriginal_index());
+                direccionesOrdenadas.add(dir);
+            }
+            return direccionesOrdenadas;
+        } catch (Exception e) {
+            System.out.println("--- Error de Valhalla: " + e.getMessage());
+            return destinos;
         }
-
-        return direccionesOrdenadas;
     }
 }
