@@ -12,8 +12,6 @@ public class DonacionIndependiente {
     private float peso;
     private float volumen;
     private String razonSocial;
-
-    @DBRef
     private UUID uuidEntidad;
 
     @DBRef
@@ -24,8 +22,8 @@ public class DonacionIndependiente {
 
     public DonacionIndependiente() { }
 
-    public DonacionIndependiente(float peso, float volumen, UUID uuidEntidad, String razonSocialEntidad, Direccion direccionEntidad, Direccion direccionDeposito) {
-        this.uuid = UUID.randomUUID();
+    public DonacionIndependiente(UUID uuid, float peso, float volumen, UUID uuidEntidad, String razonSocialEntidad, Direccion direccionEntidad, Direccion direccionDeposito) {
+        this.uuid = uuid;
         this.peso = peso;
         this.volumen = volumen;
         this.uuidEntidad = uuidEntidad;

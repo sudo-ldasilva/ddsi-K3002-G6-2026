@@ -4,7 +4,11 @@ import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.EstadoDonacion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -26,6 +30,7 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
     }
 
     @Override
+    @Transactional
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for(UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()){
             gestorDonaciones.cambiarEstado(uuid, EstadoDeDonacion.ENTREGA_FALLIDA);
@@ -33,8 +38,8 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
 
             notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "whatsapp"));
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), "sms"));
+            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.WHATSAPP));
+            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.SMS));
             notificacionDispatcherService.notificar(contactosEntidad, "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
             // TODO Notificar al usuario Administrador también
 

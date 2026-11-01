@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.ArrayList;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.NotificacionDispatcherService;
 
@@ -29,7 +30,7 @@ public class TestController {
     @PostMapping("/notificacion")
     public ResponseEntity<String> getRanking() {
         ArrayList<Contacto> cs = new ArrayList<>();
-        cs.add(new Contacto("ldasilva@frba.utn.edu.ar", "MAIL"));
+        cs.add(new Contacto("ldasilva@frba.utn.edu.ar", TipoContacto.MAIL));
         notificacionDispatcherService.notificar(
             cs,
             "Bueeeeenas, te estoy mandando un mensaje desde Donaciones, mediante Notificaciones :). Voy a llorar si funciona"

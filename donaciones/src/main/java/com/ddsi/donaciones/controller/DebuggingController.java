@@ -1,7 +1,5 @@
 package com.ddsi.donaciones.controller;
 
-import com.ddsi.donaciones.domain.Donacion.Donacion;
-import com.ddsi.donaciones.dto.DonacionResponseDTO;
 import com.ddsi.donaciones.dto.DonacionIndependienteDTO;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.mapper.Mapper;

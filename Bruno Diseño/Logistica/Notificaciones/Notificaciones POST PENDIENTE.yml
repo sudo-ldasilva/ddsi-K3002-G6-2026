@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8083/entregas/864d9d0c-1684-4e0e-be84-f92a28450c3c/estado/pendiente
+  url: http://localhost:8083/entregas/d0e49af6-9b89-4555-b3c7-47c50d2909b0/estado/pendiente
   auth: inherit
 
 settings:

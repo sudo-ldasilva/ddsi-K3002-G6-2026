@@ -1,5 +1,5 @@
 package com.ddsi.notificaciones.domain;
 
 public enum TipoContacto {
-    MAIL,SMS,WHATSAPP;
+    MAIL,SMS,WHATSAPP,TELEFONO;
 }

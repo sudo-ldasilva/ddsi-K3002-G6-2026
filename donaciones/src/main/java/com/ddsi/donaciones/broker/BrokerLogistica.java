@@ -139,6 +139,7 @@ public class BrokerLogistica {
 
         NotificacionLogisticaDTO[] recibidas;
         try {
+            System.out.println("[broker-logistica] JSON crudo de " + instancia + ": " + new String(respuesta.getBody(), StandardCharsets.UTF_8));
             recibidas = mapper.readValue(respuesta.getBody(), NotificacionLogisticaDTO[].class);
         } catch (RuntimeException e) {
             throw new LogisticaNoDisponibleException("La respuesta de progreso de " + instancia + " no se pudo leer: " + e.getMessage(), e);

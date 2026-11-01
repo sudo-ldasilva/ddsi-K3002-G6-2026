@@ -10,6 +10,7 @@ import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.*;
@@ -69,7 +70,7 @@ public class GestorDonantes {
     //POST
     public void registrarDonante(DonanteRequestDTO donante) {
         ArrayList<Contacto> contactosDonante = new ArrayList<>();
-        contactosDonante.add(new Contacto(donante.getMail(), "MAIL"));
+        contactosDonante.add(new Contacto(donante.getMail(), TipoContacto.MAIL));
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa :-)");
     }
 
@@ -95,7 +96,7 @@ public class GestorDonantes {
             incentivosService.enviarContacto(donante.getId(), new ContactoIncentivosDTO(
                 c.getId(),
                 c.getDireccion(),
-                c.getTipoContacto()
+                c.getTipoContacto().toString()
             ))
         );
 
@@ -104,7 +105,7 @@ public class GestorDonantes {
 
     public PersonaHumana toPersonaHumana(PersonaHumanaRequestPostDTO dto) {
         ArrayList<Contacto> contactosHumana = new ArrayList<>();
-        contactosHumana.add(new Contacto(dto.getMail(), "MAIL"));
+        contactosHumana.add(new Contacto(dto.getMail(), TipoContacto.MAIL));
         Contacto contactoPredeterminado = contactosHumana.getFirst();
 
         return new PersonaHumana(
@@ -121,7 +122,7 @@ public class GestorDonantes {
 
     public PersonaJuridica toPersonaJuridica(PersonaJuridicaRequestDTO dto) {
         ArrayList<Contacto> contactosJuridica = new ArrayList<>();
-        contactosJuridica.add(new Contacto(dto.getMail(), "MAIL"));
+        contactosJuridica.add(new Contacto(dto.getMail(), TipoContacto.MAIL));
 
         return new PersonaJuridica(
             dto.getMail(),
@@ -192,10 +193,10 @@ public class GestorDonantes {
     @Transactional
     public ContactoResponseDTO agregarContactoADonante(UUID id, ContactoRequestDTO dto) {
         Donante d = this.obtenerDonante(id);
-        Contacto contacto = new Contacto(dto.getDireccion(), dto.getTipoContacto());
+        Contacto contacto = new Contacto(dto.getDireccion(), TipoContacto.valueOf(dto.getTipoContacto()));
         Contacto guardado = contactoRepository.save(contacto);
         d.agregarContacto(guardado);
-        incentivosService.enviarContacto(id, new ContactoIncentivosDTO(guardado.getId(), guardado.getDireccion(), guardado.getTipoContacto()));
+        incentivosService.enviarContacto(id, new ContactoIncentivosDTO(guardado.getId(), guardado.getDireccion(), guardado.getTipoContacto().toString()));
         return mapper.toDTO(guardado);
     }
 

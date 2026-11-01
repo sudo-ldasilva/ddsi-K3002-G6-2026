@@ -25,13 +25,13 @@ http:
           {
             "contacto" : {
               "direccion": "fulano@entidad.com",
-              "tipoContacto": "mail"
+              "tipoContacto": "MAIL"
             }
           },
           {
             "contacto" : {
               "direccion": "fulana@entidad.com",
-              "tipoContacto": "mail"
+              "tipoContacto": "MAIL"
             }
           }
         ]
@@ -43,4 +43,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

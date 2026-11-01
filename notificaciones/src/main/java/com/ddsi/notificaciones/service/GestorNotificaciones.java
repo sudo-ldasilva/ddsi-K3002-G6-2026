@@ -106,17 +106,27 @@ public class GestorNotificaciones {
         System.out.println("TERMINA PROCESAMIENTO");
     }
 
+    public ArrayList<ContactoDeNotificacion> crearContactosNotificacion(Contacto c) {
+        ArrayList<ContactoDeNotificacion> contactos = new ArrayList<>();
+
+        switch (c.getTipoContacto()) {
+            case TipoContacto.TELEFONO:
+                contactos.add(new ContactoDeNotificacion(new Contacto(TipoContacto.SMS, c.getDireccion())));
+                contactos.add(new ContactoDeNotificacion(new Contacto(TipoContacto.WHATSAPP, c.getDireccion())));
+                break;
+
+            default:
+                contactos.add(new ContactoDeNotificacion(c));
+                break;
+        }
+
+        return contactos;
+    }
+
     public void crearNotificacion(ArrayList<Contacto> contactosDTO, String mensaje) {
         ArrayList<ContactoDeNotificacion> contactos =
             contactosDTO.stream()
-                        .map(c ->
-                            new ContactoDeNotificacion(
-                                new Contacto(
-                                    c.getTipoContacto(),
-                                    c.getDireccion()
-                                )
-                            )
-                        )
+                        .flatMap(c -> crearContactosNotificacion(c).stream())
                         .collect(Collectors.toCollection(ArrayList::new));
 
         repository.save(new Notificacion(

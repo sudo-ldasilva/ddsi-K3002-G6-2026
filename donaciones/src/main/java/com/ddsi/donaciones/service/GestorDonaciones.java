@@ -171,7 +171,7 @@ public class GestorDonaciones {
     }
 
     public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
-        StrategyNotificacionLogistica st = strategies.get(notificacion.getTipoNotificacion());
+        StrategyNotificacionLogistica st = strategies.get(TipoNotificacion.valueOf(notificacion.getTipoNotificacion()));
         if (st == null) throw new StrategyNotificacionLogisticaNotFoundException();
         st.procesarNotificacionLogistica(notificacion);
     }

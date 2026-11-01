@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 
 public class CriterioMail implements CriterioDuplicado {
 
@@ -21,7 +22,7 @@ public class CriterioMail implements CriterioDuplicado {
 
     private List<String> extraerMails(List<Contacto> contactos) {
         return contactos.stream()
-                .filter(c -> "mail".equalsIgnoreCase(c.getTipoContacto()))
+                .filter(c -> c.getTipoContacto() == TipoContacto.MAIL)
                 .map(c -> c.getDireccion().trim().toLowerCase())
                 .collect(Collectors.toCollection(ArrayList::new));
     }

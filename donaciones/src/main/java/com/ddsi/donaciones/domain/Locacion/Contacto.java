@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain.Locacion;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
@@ -18,15 +19,13 @@ public class Contacto {
     @NotBlank
     private String direccion;
 
-    @Column(length=10, nullable = false)
-    @NotBlank
-    private String tipoContacto;
-
+    @Enumerated(EnumType.STRING)
+    private TipoContacto tipoContacto;
 
     public Contacto() {
     }
 
-    public Contacto(String direccion, String tipoContacto) {
+    public Contacto(String direccion, TipoContacto tipoContacto) {
         if(direccion==null) throw new UnprocessableEntityException();
         if(tipoContacto==null) throw new UnprocessableEntityException();
         this.direccion = direccion;
@@ -42,7 +41,7 @@ public class Contacto {
         return direccion;
     }
 
-    public String getTipoContacto() {
+    public TipoContacto getTipoContacto() {
         return tipoContacto;
     }
 
@@ -55,7 +54,7 @@ public class Contacto {
         this.direccion = direccion;
     }
 
-    public void setTipoContacto(String tipoContacto) {
+    public void setTipoContacto(TipoContacto tipoContacto) {
         this.tipoContacto = tipoContacto;
     }
 

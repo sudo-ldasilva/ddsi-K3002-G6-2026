@@ -37,7 +37,7 @@ public class ProgresoListener {
 
     private NotificacionLogisticaDTO toDTO(Notificacion n) {
         return new NotificacionLogisticaDTO(
-            n.getTipoNotificacion(),
+            n.getTipoNotificacion().toString(),
             n.getDonacionesIndependientes(),
             n.getEntidadBeneficiaria(),
             n.getMapa(),

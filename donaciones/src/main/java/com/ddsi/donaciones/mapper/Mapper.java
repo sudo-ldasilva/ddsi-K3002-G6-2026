@@ -79,7 +79,7 @@ public class Mapper {
     //Contacto
     public ContactoResponseDTO toDTO(Contacto contacto) {
         if(contacto == null) return null;
-        return new ContactoResponseDTO(contacto.getId(), contacto.getDireccion(), contacto.getTipoContacto());
+        return new ContactoResponseDTO(contacto.getId(), contacto.getDireccion(), contacto.getTipoContacto().toString());
     }
 
     //Direccion

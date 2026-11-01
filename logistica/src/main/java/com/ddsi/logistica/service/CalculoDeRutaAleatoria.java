@@ -20,7 +20,6 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
     public List<Ruta> crearRuta(List<Entrega> entregasPendientes, List<Camion> camiones) {
         ArrayList<Ruta> rutas = new ArrayList<>();
 
-        System.out.println("Entregas: " + entregasPendientes.size());
         for (Camion camion : camiones) {
             ArrayList<Entrega> entregasDelCamion = new ArrayList<>();
 
@@ -36,14 +35,11 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
 
                     entregasDelCamion.add(entrega);
                 }
-                System.out.println("SOPORTA P: " + pesoTotal + " ; V: " + volumenTotal);
             }
 
             for (Entrega entregaCamion : entregasDelCamion) {
                 entregasPendientes.remove(entregaCamion);
             }
-
-            System.out.println("ENVIANDO: " + entregasDelCamion.size());
 
             if(!entregasDelCamion.isEmpty()) {
                 OptimizadorRutaService optimizador = new OptimizadorRutaService();

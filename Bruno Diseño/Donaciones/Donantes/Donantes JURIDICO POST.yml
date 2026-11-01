@@ -23,7 +23,7 @@ http:
           {
             "contacto": {
               "direccion": "fulano@empresa.com",
-              "tipoContacto": "mail"
+              "tipoContacto": "MAIL"
             }
           }
         ]

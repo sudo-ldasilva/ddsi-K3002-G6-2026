@@ -5,7 +5,6 @@ public class ContactoDeNotificacion {
     private EstadoNotificacion estado;
     private Contacto contacto;
     private String idExternal;
-    // TODO Guardar el indice de contacto de la lista de Notificacion ya que en la persistencia se pierde
 
     public ContactoDeNotificacion(Contacto contacto) {
         this.contacto = contacto;

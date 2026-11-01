@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.domain.Donante;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
@@ -78,7 +79,7 @@ public abstract class Donante {
     public void setMediosDeContacto(List<Contacto> mediosDeContacto) {
         this.mediosDeContacto = mediosDeContacto;
 
-        Contacto mailContacto = new Contacto(mail, "mail");
+        Contacto mailContacto = new Contacto(mail, TipoContacto.MAIL);
         if (!this.mediosDeContacto.contains(mailContacto)) {
             mediosDeContacto.add(mailContacto);
         }
@@ -104,7 +105,7 @@ public abstract class Donante {
 
     public boolean tieneContacto(Contacto contacto) {
         return mediosDeContacto.stream()
-                .filter(c -> contacto.getTipoContacto().equalsIgnoreCase(c.getTipoContacto()))
+                .filter(c -> contacto.getTipoContacto() == c.getTipoContacto())
                 .anyMatch(c -> c.getDireccion().equalsIgnoreCase(contacto.getDireccion()));
     }
 

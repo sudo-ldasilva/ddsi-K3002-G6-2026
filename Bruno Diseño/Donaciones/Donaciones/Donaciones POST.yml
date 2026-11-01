@@ -11,11 +11,11 @@ http:
     data: |-
       {
         "direccionDeposito": {
-          "callePrincipal": "string",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "string",
-          "nroDepartamento": "string",
+          "callePrincipal": "Av. Medrano",
+          "calleEntre1": "Av. Cordoba",
+          "calleEntre2": "No se cual",
+          "altura": "951",
+          "nroDepartamento": "-",
           "ciudadId": 1
         },
         "donante": "7615f29f-603a-4035-8a5b-319d1a544b7c",

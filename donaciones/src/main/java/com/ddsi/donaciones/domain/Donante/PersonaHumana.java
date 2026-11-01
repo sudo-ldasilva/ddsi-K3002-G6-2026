@@ -9,6 +9,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
@@ -40,7 +41,7 @@ public class PersonaHumana extends Donante{
     public PersonaHumana(String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, Direccion direccion, Contacto medioPredeterminado, List<Contacto> mediosDeContacto) {
         if(nombreYApellido==null || (edad != null && edad <= 0) || genero==null || !mediosDeContacto.contains(medioPredeterminado)) throw new UnprocessableEntityException();
         if(medioPredeterminado==null) {
-            this.medioPredeterminado = new Contacto(mail, "mail");
+            this.medioPredeterminado = new Contacto(mail, TipoContacto.MAIL);
         }
         super(mail, documento, mediosDeContacto);
         this.nombreYApellido = nombreYApellido;

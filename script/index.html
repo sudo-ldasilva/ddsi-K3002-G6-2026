@@ -125,7 +125,7 @@
                 const options = {
                   method: 'POST',
                   headers: {'content-type': 'application/json'},
-                  body: '{"mail":"mail@empresa.com","documento":{"tipoDocumento":"CUIT","numeroDocumento":"string"},"razonSocial":"CompuMundoHiperMegaRed","tipoPersonaJuridica":"GUBERNAMENTAL","tipo":"Juridica","rubro":"string","representantes":[{"contacto":{"direccion":"fulano@empresa.com","tipoContacto":"mail"}}]}'
+                  body: '{"mail":"mail@empresa.com","documento":{"tipoDocumento":"CUIT","numeroDocumento":"string"},"razonSocial":"CompuMundoHiperMegaRed","tipoPersonaJuridica":"GUBERNAMENTAL","tipo":"Juridica","rubro":"string","representantes":[{"contacto":{"direccion":"fulano@empresa.com","tipoContacto":"MAIL"}}]}'
                 };
 
                 try {
@@ -153,7 +153,7 @@
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
-                    body: `{"direccionDeposito":{"callePrincipal":"string","calleEntre1":"string","calleEntre2":"string","altura":"string","nroDepartamento":"string","ciudadId":1},"donante": "${donante}","descripcion":"string","bienes":[{"cantidad":10,"bien":1}]}`
+                    body: `{"direccionDeposito":{"callePrincipal":"Av. Medrano","calleEntre1":"Av. Cordoba","calleEntre2":"No se cual","altura":"951","nroDepartamento":"-","ciudadId":1},"donante": "${donante}","descripcion":"string","bienes":[{"cantidad":10,"bien":1}]}`
                 };
 
                 try {
@@ -199,7 +199,7 @@
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
-                    body: '{"razonSocial":"string","tipo":"string","telefono":"123456789","direccion":{"callePrincipal":"string","calleEntre1":"string","calleEntre2":"string","altura":"string","nroDepartamento":"string","ciudadId":1},"representantes":[{"contacto":{"direccion":"fulano@entidad.com","tipoContacto":"mail"}}]}'
+                    body: '{"razonSocial":"string","tipo":"string","telefono":"123456789","direccion":{"callePrincipal":"Mario Bravo","calleEntre1":"string","calleEntre2":"string","altura":"1050","nroDepartamento":"-","ciudadId":1},"representantes":[{"contacto":{"direccion":"fulano@entidad.com","tipoContacto":"MAIL"}}]}'
                 };
 
                 try {

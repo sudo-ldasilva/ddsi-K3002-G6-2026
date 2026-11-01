@@ -51,6 +51,7 @@ public class GestorRuta {
     public ArrayList<RutaDTO> crearRutas(List<DonacionIndependienteDTO> donacionesdto) {
         ArrayList<DonacionIndependiente> donaciones = donacionesdto.stream()
                                                                    .map(d -> new DonacionIndependiente(
+                                                                        d.getUUID(),
                                                                         d.getPeso(),
                                                                         d.getVolumen(),
                                                                         d.getUuidEntidad(),

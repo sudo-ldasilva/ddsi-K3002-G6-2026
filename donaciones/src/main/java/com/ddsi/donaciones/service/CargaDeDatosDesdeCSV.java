@@ -25,6 +25,7 @@ import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -104,12 +105,12 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         }
 
         List<Contacto> telefonosNuevos = nuevo.getMediosDeContacto().stream()
-                .filter(c -> c.getTipoContacto().equalsIgnoreCase("telefono"))
+                .filter(c -> c.getTipoContacto() == TipoContacto.TELEFONO)
                 .toList();
 
         if (!telefonosNuevos.isEmpty()) { // si el CSV no trae teléfono, se conserva el que ya tenía
             existente.getMediosDeContacto().stream()
-                    .filter(c -> c.getTipoContacto().equalsIgnoreCase("telefono"))
+                    .filter(c -> c.getTipoContacto() == TipoContacto.TELEFONO)
                     .filter(c -> !telefonosNuevos.contains(c))
                     .filter(c -> !(existente instanceof PersonaHumana h && c.equals(h.getMedioPredeterminado())))
                     .toList()
@@ -134,9 +135,9 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         Documento documento = new Documento(parsearTipoDocumento(tipoDocStr), nroDoc);
 
         // Los constructores de dominio exigen que el contacto de mail ya esté en la lista
-        Contacto cMail = new Contacto(mail, "mail");
+        Contacto cMail = new Contacto(mail, TipoContacto.MAIL);
         List<Contacto> contactos = new ArrayList<>(List.of(cMail));
-        if (!telefono.isEmpty()) contactos.add(new Contacto(telefono, "telefono"));
+        if (!telefono.isEmpty()) contactos.add(new Contacto(telefono, TipoContacto.TELEFONO));
 
         return switch (tipoPersona) {
             case "HUMANA" -> new PersonaHumana(mail, documento, nombre, null , Genero.OTRO,
