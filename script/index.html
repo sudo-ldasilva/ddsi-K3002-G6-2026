@@ -45,6 +45,9 @@ body {
     <body>
         <h1>Donaciones</h1>
 
+        <button id="limpiar_campos" type="action">Limpiar campos</button>
+        <hr>
+
         <div class="item">
             <button id="donaciones_categoria_post" type="action">Crear categoría</button>
             <button id="donaciones_categoria_get" type="action">Obtener categoría</button>
@@ -521,6 +524,18 @@ body {
                 } catch (error) {
                     donaciones_asignacion_res.innerHTML = error
                 }
+            })
+
+            limpiar_campos.addEventListener("click", () => {
+                donaciones_categoria_res.value = ""
+                donaciones_subcategoria_res.value = ""
+                donaciones_bien_res.value = ""
+                donaciones_donante_res.value = ""
+                donaciones_donacion_res.value = ""
+                donaciones_segmentacion_res.innerHTML = ""
+                donaciones_entidad_res.value = ""
+                donaciones_necesidad_res.value = ""
+                donaciones_asignacion_res.innerHTML = ""
             })
         </script>
     </body>
