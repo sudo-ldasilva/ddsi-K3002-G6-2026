@@ -15,72 +15,114 @@
 .item input {
     width: -moz-available;
     width: -webkit-fill-available;
+    min-width: 400px;
 }
 
 .item p {
     margin: 0;
     text-wrap: nowrap;
 }
+
+button {
+    width: 120px;
+    height: 60px;
+    background: gray;
+    border: 2px solid white;
+    border-radius: 10px;
+    color: white;
+}
+
+p {
+    width: 250px;
+}
+
+body {
+    background: black;
+    color: white;
+}
         </style>
     </head>
     <body>
         <h1>Donaciones</h1>
 
-        <button id="donaciones_categoria" type="action">Crear categoria</button>
-        <div class="item"><p>ID Categoria: </p><input type="text" id="donaciones_categoria_res"></input></div>
-        <hr>
-
-        <button id="donaciones_subcategoria" type="action">Crear subcategoria</button>
-        <div class="item"><p>ID Subcategoria: </p><input type="text" id="donaciones_subcategoria_res"></input></div>
-        <hr>
-
-        <button id="donaciones_bien" type="action">Crear bien</button>
-        <div class="item"><p>UUID Bien: </p><input type="text" id="donaciones_bien_res"></input></div>
-        <hr>
-
-        <button id="donaciones_donante" type="action">Crear donante</button>
-        <div class="item"><p>UUID Donante: </p><input type="text" id="donaciones_donante_res"></input></div>
-        <hr>
-
-        <button id="donaciones_donacion" type="action">Crear donacion</button>
-        <div class="item"><p>UUID Donacion: </p><input type="text" id="donaciones_donacion_res"></input></div>
-        <hr>
-
-        <button id="donaciones_segmentacion" type="action">Crear segmentacion</button>
-        <div id="donaciones_segmentacion_res"> // TODO
+        <div class="item">
+            <button id="donaciones_categoria_post" type="action">Crear categoría</button>
+            <button id="donaciones_categoria_get" type="action">Obtener categoría</button>
+            <p>ID Categoria: </p><input type="text" id="donaciones_categoria_res"></input>
         </div>
         <hr>
 
-        <button id="donaciones_entidad" type="action">Crear entidad beneficiaria</button>
-        <div class="item"><p>UUID Entidad Beneficia: </p><input type="text" id="donaciones_entidad_res"></input></div>
+        <div class="item">
+            <button id="donaciones_subcategoria_post" type="action">Crear subcategoría</button>
+            <button id="donaciones_subcategoria_get" type="action">Obtener subcategoría</button>
+            <p>ID Subcategoria: </p><input type="text" id="donaciones_subcategoria_res"></input>
+        </div>
         <hr>
 
-        <button id="donaciones_necesidad" type="action">Crear necesidad</button>
-        <div class="item"><p>UUID Necesidad: </p><input type="text" id="donaciones_necesidad_res"></input></div>
+        <div class="item">
+            <button id="donaciones_bien_post" type="action">Crear bien</button>
+            <button id="donaciones_bien_get" type="action">Obtener bien</button>
+            <p>UUID Bien: </p><input type="text" id="donaciones_bien_res"></input>
+        </div>
         <hr>
 
-        <button id="donaciones_asignacion" type="action">Crear asignacion</button>
-        <p id="donaciones_asignacion_res"></p>
+        <div class="item">
+            <button id="donaciones_donante_post" type="action">Crear donante</button>
+            <button id="donaciones_donante_get" type="action">Obtener donante</button>
+            <p>UUID Donante: </p><input type="text" id="donaciones_donante_res"></input>
+        </div>
+        <hr>
+
+        <div class="item">
+            <button id="donaciones_donacion_post" type="action">Crear donación</button>
+            <button id="donaciones_donacion_get" type="action">Obtener donación</button>
+            <p>UUID Donacion: </p><input type="text" id="donaciones_donacion_res"></input>
+        </div>
+        <hr>
+
+        <div class="item">
+            <button id="donaciones_segmentacion" type="action">Crear segmentacion</button>
+            <div id="donaciones_segmentacion_res"></div>
+        </div>
+        <hr>
+
+        <div class="item">
+            <button id="donaciones_entidad_post" type="action">Crear entidad beneficiaria</button>
+            <button id="donaciones_entidad_get" type="action">Obtener entidad beneficiaria</button>
+            <p>UUID Entidad Beneficia: </p><input type="text" id="donaciones_entidad_res"></input>
+        </div>
+        <hr>
+
+        <div class="item">
+            <button id="donaciones_necesidad_post" type="action">Crear necesidad</button>
+            <button id="donaciones_necesidad_get" type="action">Obtener necesidad</button>
+            <p>UUID Necesidad: </p><input type="text" id="donaciones_necesidad_res"></input>
+        </div>
+        <hr>
+
+        <div class="item">
+            <button id="donaciones_asignacion" type="action">Crear asignacion</button>
+            <p id="donaciones_asignacion_res"></p>
+        </div>
         <hr>
 
         <script>
-            var categoria = -1, subcategoria = -1, bien = -1, donante = -1, donacionesIndependientes=-1, entidad=-1, necesidad=-1, last=-1
+            var donacionesIndependientes=-1, last=-1
 
-            donaciones_categoria.addEventListener("click", async () => {
+            donaciones_categoria_post.addEventListener("click", async () => {
                 const url = 'http://localhost:8080/categorias';
                 const options = {
-                  method: 'POST',
-                  headers: {'content-type': 'application/json'},
-                  body: '{"nombre":"cat1","esPerecedero":false,"esUsable":false}'
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: '{"nombre":"cat1","esPerecedero":false,"esUsable":false}'
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
-                last=data
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
                     if ("id" in data) {
                         donaciones_categoria_res.value = data.id
-                        categoria = data.id
                     } else {
                         donaciones_categoria_res.value = JSON.stringify(data)
                     }
@@ -89,27 +131,45 @@
                 }
             })
 
+            donaciones_categoria_get.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/categorias';
+                const options = { method: 'GET' };
 
-            donaciones_subcategoria.addEventListener("click", async () => {
-                if (categoria == -1) {
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+                    if (data.length == 0) {
+                        donaciones_categoria_res.value = "Ninguna categoría cargada"
+                    } else if ("id" in data[0]) {
+                        donaciones_categoria_res.value = data[0].id
+                    } else {
+                        donaciones_categoria_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_categoria_res.value = error
+                }
+            })
+
+            donaciones_subcategoria_post.addEventListener("click", async () => {
+                if (donaciones_categoria_res.value == "") {
                     alert("Falta cargar la categoria!")
                     return
                 }
 
-                const url = `http://localhost:8080/categorias/${categoria}/subcategorias`;
+                const url = `http://localhost:8080/categorias/${donaciones_categoria_res.value}/subcategorias`;
                 const options = {
-                  method: 'POST',
-                  headers: {'content-type': 'application/json'},
-                  body: '{"nombre":"subcat1","unidadDeConteo":"string"}'
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: '{"nombre":"subcat1","unidadDeConteo":"string"}'
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
-                last=data
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
                     if ("id" in data) {
                         donaciones_subcategoria_res.value = data.id
-                        subcategoria = data.id
                     } else {
                         donaciones_subcategoria_res.value = JSON.stringify(data)
                     }
@@ -118,30 +178,54 @@
                 }
             })
 
-            donaciones_bien.addEventListener("click", async () => {
-                if (categoria == -1) {
+            donaciones_subcategoria_get.addEventListener("click", async () => {
+                if (donaciones_categoria_res.value == "") {
                     alert("Falta cargar la categoria!")
                     return
                 }
-                if (subcategoria == -1) {
+
+                const url = `http://localhost:8080/categorias/${donaciones_categoria_res.value}/subcategorias`;
+                const options = { method: 'GET' };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+                    if (data.length == 0) {
+                        donaciones_subcategoria_res.value = "Ninguna subcategoría cargada"
+                    } else if ("id" in data[0]) {
+                        donaciones_subcategoria_res.value = data[0].id
+                    } else {
+                        donaciones_subcategoria_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_subcategoria_res.value = error
+                }
+            })
+
+            donaciones_bien_post.addEventListener("click", async () => {
+                if (donaciones_categoria_res.value == "") {
+                    alert("Falta cargar la categoria!")
+                    return
+                }
+                if (donaciones_subcategoria_res.value == "") {
                     alert("Falta cargar la subcategoria!")
                     return
                 }
 
                 const url = 'http://localhost:8080/bienes';
                 const options = {
-                  method: 'POST',
-                  headers: {'content-type': 'application/json'},
-                    body: `{"descripcion":"string","foto":"string","subcategoria":${subcategoria},"peso":5,"volumen":10}`
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: `{"descripcion":"string","foto":"string","subcategoria":${donaciones_subcategoria_res.value},"peso":5,"volumen":10}`
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
-                last=data
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
                     if ("id" in data) {
                         donaciones_bien_res.value = data.id
-                        bien = data.id
                     } else {
                         donaciones_bien_res.value = JSON.stringify(data)
                     }
@@ -150,21 +234,50 @@
                 }
             })
 
-            donaciones_donante.addEventListener("click", async () => {
+            donaciones_bien_get.addEventListener("click", async () => {
+                if (donaciones_categoria_res.value == "") {
+                    alert("Falta cargar la categoria!")
+                    return
+                }
+                if (donaciones_subcategoria_res.value == "") {
+                    alert("Falta cargar la subcategoria!")
+                    return
+                }
+
+                const url = 'http://localhost:8080/bienes';
+                const options = { method: 'GET' };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+
+                    if (data.length == 0) {
+                        donaciones_bien_res.value = "Ningun bien cargado"
+                    } else if ("id" in data[0]) {
+                        donaciones_bien_res.value = data[0].id
+                    } else {
+                        donaciones_bien_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_bien_res.value = error
+                }
+            })
+
+            donaciones_donante_post.addEventListener("click", async () => {
                 const url = 'http://localhost:8080/donantes/juridicos';
                 const options = {
-                  method: 'POST',
-                  headers: {'content-type': 'application/json'},
-                  body: '{"mail":"mail@empresa.com","documento":{"tipoDocumento":"CUIT","numeroDocumento":"string"},"razonSocial":"CompuMundoHiperMegaRed","tipoPersonaJuridica":"GUBERNAMENTAL","tipo":"Juridica","rubro":"string","representantes":[{"contacto":{"direccion":"fulano@empresa.com","tipoContacto":"MAIL"}}]}'
+                    method: 'POST',
+                    headers: {'content-type': 'application/json'},
+                    body: '{"mail":"mail@empresa.com","documento":{"tipoDocumento":"CUIT","numeroDocumento":"string"},"razonSocial":"CompuMundoHiperMegaRed","tipoPersonaJuridica":"GUBERNAMENTAL","tipo":"Juridica","rubro":"string","representantes":[{"contacto":{"direccion":"fulano@empresa.com","tipoContacto":"MAIL"}}]}'
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
                     if ("uuid" in data) {
-                last=data
                         donaciones_donante_res.value = data.uuid
-                        donante = data.uuid
                     } else {
                         donaciones_donante_res.value = JSON.stringify(data)
                     }
@@ -173,8 +286,29 @@
                 }
             })
 
-            donaciones_donacion.addEventListener("click", async () => {
-                if (donante == -1) {
+            donaciones_donante_get.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/donantes';
+                const options = { method: 'GET' };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+
+                    if (data.length == 0) {
+                        donaciones_donante_res.value = "Ningun donante cargado"
+                    } else if ("uuid" in data[0]) {
+                        donaciones_donante_res.value = data[0].uuid
+                    } else {
+                        donaciones_donante_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_donante_res.value = error
+                }
+            })
+
+            donaciones_donacion_post.addEventListener("click", async () => {
+                if (donaciones_donante_res.value == "") {
                     alert("Falta cargar el donante!")
                     return
                 }
@@ -183,16 +317,41 @@
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
-                    body: `{"direccionDeposito":{"callePrincipal":"Av. Medrano","calleEntre1":"Av. Cordoba","calleEntre2":"No se cual","altura":"951","nroDepartamento":"-","ciudadId":1},"donante": "${donante}","descripcion":"string","bienes":[{"cantidad":10,"bien":1}]}`
+                    body: `{"direccionDeposito":{"callePrincipal":"Av. Medrano","calleEntre1":"Av. Cordoba","calleEntre2":"No se cual","altura":"951","nroDepartamento":"-","ciudadId":1},"donante": "${donaciones_donante_res.value}","descripcion":"string","bienes":[{"cantidad":10,"bien":${donaciones_bien_res.value}}]}`
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
+                    const response = await fetch(url, options);
+                    const data = await response.json();
                     last=data
-                    if ("UUID" in data) {
-                        donaciones_donacion_res.value = data.UUID
-                        donacion = data.UUID
+                    if ("uuid" in data) {
+                        donaciones_donacion_res.value = data.uuid
+                    } else {
+                        donaciones_donacion_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_donacion_res.value = error
+                }
+            })
+
+            donaciones_donacion_get.addEventListener("click", async () => {
+                if (donaciones_donante_res.value == "") {
+                    alert("Falta cargar el donante!")
+                    return
+                }
+
+                const url = 'http://localhost:8080/donaciones';
+                const options = { method: 'GET' };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+
+                    if (data.length == 0) {
+                        donaciones_donacion_res.value = "Ninguna donacion cargada"
+                    } else if ("uuid" in data[0]) {
+                        donaciones_donacion_res.value = data[0].uuid
                     } else {
                         donaciones_donacion_res.value = JSON.stringify(data)
                     }
@@ -206,15 +365,24 @@
                 const options = {method: 'POST'};
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
+                    const response = await fetch(url, options);
+                    const data = await response.json();
                     last=data
                     if (Array.isArray(data)) {
-                        donacionesIndependientes = []
                         donaciones_segmentacion_res.innerHTML = ""
                         data.forEach((s) => {
-                            donaciones_segmentacion_res.innerText += "UUID DonacionIndependiente: " + s.uuid + "\n" // TODO
-                            donacionesIndependientes.push(s.uuid)
+                            let p = document.createElement("p")
+                            p.innerText = "UUID DonacionIndependiente: "
+
+                            let input = document.createElement("input")
+                            input.type = "text"
+                            input.value = s.uuid
+
+                            let item = document.createElement("div")
+                            item.appendChild(p)
+                            item.appendChild(input)
+                            item.classList.add("item")
+                            donaciones_segmentacion_res.appendChild(item)
                         })
                     } else {
                         donaciones_segmentacion_res.innerHTML = JSON.stringify(data)
@@ -224,7 +392,7 @@
                 }
             })
 
-            donaciones_entidad.addEventListener("click", async () => {
+            donaciones_entidad_post.addEventListener("click", async () => {
                 const url = 'http://localhost:8080/entidadesBeneficiarias';
                 const options = {
                     method: 'POST',
@@ -233,12 +401,11 @@
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
-                last=data
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
                     if ("id" in data) {
                         donaciones_entidad_res.value = data.id
-                        entidad = data.id
                     } else {
                         donaciones_entidad_res.value = JSON.stringify(data)
                     }
@@ -247,31 +414,78 @@
                 }
             })
 
-            donaciones_necesidad.addEventListener("click", async () => {
-                if (entidad == -1) {
+            donaciones_entidad_get.addEventListener("click", async () => {
+                const url = 'http://localhost:8080/entidadesBeneficiarias';
+                const options = { method: 'GET' };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+                    if (data.length == 0) {
+                        donaciones_entidad_res.value = "Ninguna entidad beneficiaria cargada"
+                    } else if ("id" in data[0]) {
+                        donaciones_entidad_res.value = data[0].id
+                    } else {
+                        donaciones_entidad_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_entidad_res.value = error
+                }
+            })
+
+            donaciones_necesidad_post.addEventListener("click", async () => {
+                if (donaciones_entidad_res.value == "") {
                     alert("Falta cargar la entidad!")
                     return
                 }
-                if (subcategoria == -1) {
+                if (donaciones_subcategoria_res.value == "") {
                     alert("Falta cargar la subcategoria!")
                     return
                 }
 
-                if (entidad == -1) return;
-                const url = `http://localhost:8080/entidadesBeneficiarias/${entidad}/necesidadesExtraordinarias`;
+                const url = `http://localhost:8080/entidadesBeneficiarias/${donaciones_entidad_res.value}/necesidadesExtraordinarias`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
-                    body: `{"necesidades":[{"subcategoria":${subcategoria},"cantidadNecesaria":10}],"descripcion":"string","situacionExcepcional":"string"}`
+                    body: `{"necesidades":[{"subcategoria":${donaciones_subcategoria_res.value},"cantidadNecesaria":10}],"descripcion":"string","situacionExcepcional":"string"}`
                 };
 
                 try {
-                  const response = await fetch(url, options);
-                  const data = await response.json();
-                last=data
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
                     if ("uuid" in data) {
                         donaciones_necesidad_res.value = data.uuid
-                        necesidad = data.uuid
+                    } else {
+                        donaciones_necesidad_res.value = JSON.stringify(data)
+                    }
+                } catch (error) {
+                    donaciones_necesidad_res.value = error
+                }
+            })
+
+            donaciones_necesidad_get.addEventListener("click", async () => {
+                if (donaciones_entidad_res.value == "") {
+                    alert("Falta cargar la entidad!")
+                    return
+                }
+                if (donaciones_subcategoria_res.value == "") {
+                    alert("Falta cargar la subcategoria!")
+                    return
+                }
+
+                const url = `http://localhost:8080/entidadesBeneficiarias/${donaciones_entidad_res.value}/necesidades`;
+                const options = { method: 'GET' };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+                    if (data.length == 0) {
+                        donaciones_necesidad_res.value = "Ninguna necesidad cargada"
+                    } else if ("uuid" in data[0]) {
+                        donaciones_necesidad_res.value = data[0].uuid
                     } else {
                         donaciones_necesidad_res.value = JSON.stringify(data)
                     }
@@ -281,7 +495,7 @@
             })
 
             donaciones_asignacion.addEventListener("click", async () => {
-                if (necesidad == -1 || donacionesIndependientes.length === 0) {
+                if (donaciones_necesidad_res.value == "" || donacionesIndependientes.length === 0) {
                     alert("Falta cargar la necesidad!")
                     return
                 }
@@ -290,20 +504,20 @@
                     return
                 }
 
-                const url = `http://localhost:8080/campaniasNecesidad/${necesidad}/asignaciones/${donacionesIndependientes[0]}`;
+                const url = `http://localhost:8080/campaniasNecesidad/${donaciones_necesidad_res.value}/asignaciones/${donacionesIndependientes[0]}`;
                 const options = {method: 'POST'};
 
                 try {
-                  const response = await fetch(url, options);
+                    const response = await fetch(url, options);
                     console.log(response)
                     if (response.status === 204 || response.headers.get("content-length") === "0") {
-                      donaciones_asignacion_res.innerHTML = "Ok"
-                      return;
+                        donaciones_asignacion_res.innerHTML = "Ok"
+                        return;
                     }
 
-                  const data = await response.json();
-                  last=data
-                  donaciones_asignacion_res.innerHTML = JSON.stringify(data)
+                    const data = await response.json();
+                    last=data
+                    donaciones_asignacion_res.innerHTML = JSON.stringify(data)
                 } catch (error) {
                     donaciones_asignacion_res.innerHTML = error
                 }
