@@ -3,8 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Script</title>
+        <title>Script test</title>
         <link href="css/style.css" rel="stylesheet">
+        <link rel="icon" type="image/x-icon" href="https://images.emojiterra.com/google/android-11/512px/1f92f.png">
         <style>
 .item {
     display: flex;
@@ -34,6 +35,14 @@ button {
 
 p {
     width: 250px;
+    text-align: right;
+}
+
+.botones {
+    width: 250px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
 }
 
 body {
@@ -49,63 +58,81 @@ body {
         <hr>
 
         <div class="item">
-            <button id="donaciones_categoria_post" type="action">Crear categoría</button>
-            <button id="donaciones_categoria_get" type="action">Obtener categoría</button>
+            <div class="botones">
+                <button id="donaciones_categoria_post" type="action">Crear categoría</button>
+                <button id="donaciones_categoria_get" type="action">Obtener categoría</button>
+            </div>
             <p>ID Categoria: </p><input type="text" id="donaciones_categoria_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_subcategoria_post" type="action">Crear subcategoría</button>
-            <button id="donaciones_subcategoria_get" type="action">Obtener subcategoría</button>
+            <div class="botones">
+                <button id="donaciones_subcategoria_post" type="action">Crear subcategoría</button>
+                <button id="donaciones_subcategoria_get" type="action">Obtener subcategoría</button>
+            </div>
             <p>ID Subcategoria: </p><input type="text" id="donaciones_subcategoria_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_bien_post" type="action">Crear bien</button>
-            <button id="donaciones_bien_get" type="action">Obtener bien</button>
+            <div class="botones">
+                <button id="donaciones_bien_post" type="action">Crear bien</button>
+                <button id="donaciones_bien_get" type="action">Obtener bien</button>
+            </div>
             <p>UUID Bien: </p><input type="text" id="donaciones_bien_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_donante_post" type="action">Crear donante</button>
-            <button id="donaciones_donante_get" type="action">Obtener donante</button>
+            <div class="botones">
+                <button id="donaciones_donante_post" type="action">Crear donante</button>
+                <button id="donaciones_donante_get" type="action">Obtener donante</button>
+            </div>
             <p>UUID Donante: </p><input type="text" id="donaciones_donante_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_donacion_post" type="action">Crear donación</button>
-            <button id="donaciones_donacion_get" type="action">Obtener donación</button>
+            <div class="botones">
+                <button id="donaciones_donacion_post" type="action">Crear donación</button>
+                <button id="donaciones_donacion_get" type="action">Obtener donación</button>
+            </div>
             <p>UUID Donacion: </p><input type="text" id="donaciones_donacion_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_segmentacion" type="action">Crear segmentacion</button>
-            <div id="donaciones_segmentacion_res"></div>
+            <div class="botones">
+                <button id="donaciones_segmentacion" type="action">Crear segmentacion</button>
+            </div>
+            <div id="donaciones_segmentacion_res" style="width: fit-content;"></div>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_entidad_post" type="action">Crear entidad beneficiaria</button>
-            <button id="donaciones_entidad_get" type="action">Obtener entidad beneficiaria</button>
+            <div class="botones">
+                <button id="donaciones_entidad_post" type="action">Crear entidad beneficiaria</button>
+                <button id="donaciones_entidad_get" type="action">Obtener entidad beneficiaria</button>
+            </div>
             <p>UUID Entidad Beneficia: </p><input type="text" id="donaciones_entidad_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_necesidad_post" type="action">Crear necesidad</button>
-            <button id="donaciones_necesidad_get" type="action">Obtener necesidad</button>
+            <div class="botones">
+                <button id="donaciones_necesidad_post" type="action">Crear necesidad</button>
+                <button id="donaciones_necesidad_get" type="action">Obtener necesidad</button>
+            </div>
             <p>UUID Necesidad: </p><input type="text" id="donaciones_necesidad_res"></input>
         </div>
         <hr>
 
         <div class="item">
-            <button id="donaciones_asignacion" type="action">Crear asignacion</button>
-            <p id="donaciones_asignacion_res"></p>
+            <div class="botones">
+                <button id="donaciones_asignacion" type="action">Crear asignacion</button>
+            </div>
+            <p id="donaciones_asignacion_res" style="width: fit-content;"></p>
         </div>
         <hr>
 
@@ -126,11 +153,17 @@ body {
                     last=data
                     if ("id" in data) {
                         donaciones_categoria_res.value = data.id
+                        donaciones_categoria_res.style.background = "green"
+                        donaciones_categoria_res.style.color = "white"
                     } else {
                         donaciones_categoria_res.value = JSON.stringify(data)
+                        donaciones_categoria_res.style.background = "orange"
+                        donaciones_categoria_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_categoria_res.value = error
+                    donaciones_categoria_res.style.background = "red"
+                    donaciones_categoria_res.style.color = "white"
                 }
             })
 
@@ -144,13 +177,21 @@ body {
                     last=data
                     if (data.length == 0) {
                         donaciones_categoria_res.value = "Ninguna categoría cargada"
+                        donaciones_categoria_res.style.background = "orange"
+                        donaciones_categoria_res.style.color = "black"
                     } else if ("id" in data[0]) {
                         donaciones_categoria_res.value = data[0].id
+                        donaciones_categoria_res.style.background = "green"
+                        donaciones_categoria_res.style.color = "white"
                     } else {
                         donaciones_categoria_res.value = JSON.stringify(data)
+                        donaciones_categoria_res.style.background = "orange"
+                        donaciones_categoria_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_categoria_res.value = error
+                    donaciones_categoria_res.style.background = "red"
+                    donaciones_categoria_res.style.color = "white"
                 }
             })
 
@@ -173,11 +214,17 @@ body {
                     last=data
                     if ("id" in data) {
                         donaciones_subcategoria_res.value = data.id
+                        donaciones_subcategoria_res.style.background = "green"
+                        donaciones_subcategoria_res.style.color = "white"
                     } else {
                         donaciones_subcategoria_res.value = JSON.stringify(data)
+                        donaciones_subcategoria_res.style.background = "orange"
+                        donaciones_subcategoria_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_subcategoria_res.value = error
+                    donaciones_subcategoria_res.style.background = "red"
+                    donaciones_subcategoria_res.style.color = "white"
                 }
             })
 
@@ -196,13 +243,21 @@ body {
                     last=data
                     if (data.length == 0) {
                         donaciones_subcategoria_res.value = "Ninguna subcategoría cargada"
+                        donaciones_subcategoria_res.style.background = "orange"
+                        donaciones_subcategoria_res.style.color = "black"
                     } else if ("id" in data[0]) {
                         donaciones_subcategoria_res.value = data[0].id
+                        donaciones_subcategoria_res.style.background = "green"
+                        donaciones_subcategoria_res.style.color = "white"
                     } else {
                         donaciones_subcategoria_res.value = JSON.stringify(data)
+                        donaciones_subcategoria_res.style.background = "orange"
+                        donaciones_subcategoria_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_subcategoria_res.value = error
+                    donaciones_subcategoria_res.style.background = "red"
+                    donaciones_subcategoria_res.style.color = "white"
                 }
             })
 
@@ -229,11 +284,17 @@ body {
                     last=data
                     if ("id" in data) {
                         donaciones_bien_res.value = data.id
+                        donaciones_bien_res.style.background = "green"
+                        donaciones_bien_res.style.color = "white"
                     } else {
                         donaciones_bien_res.value = JSON.stringify(data)
+                        donaciones_bien_res.style.background = "orange"
+                        donaciones_bien_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_bien_res.value = error
+                    donaciones_bien_res.style.background = "red"
+                    donaciones_bien_res.style.color = "white"
                 }
             })
 
@@ -257,13 +318,21 @@ body {
 
                     if (data.length == 0) {
                         donaciones_bien_res.value = "Ningun bien cargado"
+                        donaciones_bien_res.style.background = "orange"
+                        donaciones_bien_res.style.color = "black"
                     } else if ("id" in data[0]) {
                         donaciones_bien_res.value = data[0].id
+                        donaciones_bien_res.style.background = "green"
+                        donaciones_bien_res.style.color = "white"
                     } else {
                         donaciones_bien_res.value = JSON.stringify(data)
+                        donaciones_bien_res.style.background = "orange"
+                        donaciones_bien_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_bien_res.value = error
+                    donaciones_bien_res.style.background = "red"
+                    donaciones_bien_res.style.color = "white"
                 }
             })
 
@@ -281,11 +350,17 @@ body {
                     last=data
                     if ("uuid" in data) {
                         donaciones_donante_res.value = data.uuid
+                        donaciones_donante_res.style.background = "green"
+                        donaciones_donante_res.style.color = "white"
                     } else {
                         donaciones_donante_res.value = JSON.stringify(data)
+                        donaciones_donante_res.style.background = "orange"
+                        donaciones_donante_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_donante_res.value = error
+                    donaciones_donante_res.style.background = "red"
+                    donaciones_donante_res.style.color = "white"
                 }
             })
 
@@ -300,13 +375,21 @@ body {
 
                     if (data.length == 0) {
                         donaciones_donante_res.value = "Ningun donante cargado"
+                        donaciones_donante_res.style.background = "orange"
+                        donaciones_donante_res.style.color = "black"
                     } else if ("uuid" in data[0]) {
                         donaciones_donante_res.value = data[0].uuid
+                        donaciones_donante_res.style.background = "green"
+                        donaciones_donante_res.style.color = "white"
                     } else {
                         donaciones_donante_res.value = JSON.stringify(data)
+                        donaciones_donante_res.style.background = "orange"
+                        donaciones_donante_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_donante_res.value = error
+                    donaciones_donante_res.style.background = "red"
+                    donaciones_donante_res.style.color = "white"
                 }
             })
 
@@ -329,11 +412,17 @@ body {
                     last=data
                     if ("uuid" in data) {
                         donaciones_donacion_res.value = data.uuid
+                        donaciones_donacion_res.style.background = "green"
+                        donaciones_donacion_res.style.color = "white"
                     } else {
                         donaciones_donacion_res.value = JSON.stringify(data)
+                        donaciones_donacion_res.style.background = "orange"
+                        donaciones_donacion_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_donacion_res.value = error
+                    donaciones_donacion_res.style.background = "red"
+                    donaciones_donacion_res.style.color = "white"
                 }
             })
 
@@ -353,13 +442,21 @@ body {
 
                     if (data.length == 0) {
                         donaciones_donacion_res.value = "Ninguna donacion cargada"
+                        donaciones_donacion_res.style.background = "orange"
+                        donaciones_donacion_res.style.color = "black"
                     } else if ("uuid" in data[0]) {
                         donaciones_donacion_res.value = data[0].uuid
+                        donaciones_donacion_res.style.background = "green"
+                        donaciones_donacion_res.style.color = "white"
                     } else {
                         donaciones_donacion_res.value = JSON.stringify(data)
+                        donaciones_donacion_res.style.background = "orange"
+                        donaciones_donacion_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_donacion_res.value = error
+                    donaciones_donacion_res.style.background = "red"
+                    donaciones_donacion_res.style.color = "white"
                 }
             })
 
@@ -385,13 +482,19 @@ body {
                             item.appendChild(p)
                             item.appendChild(input)
                             item.classList.add("item")
+                            item.style.background = "green"
+                            item.style.color = "white"
                             donaciones_segmentacion_res.appendChild(item)
                         })
                     } else {
                         donaciones_segmentacion_res.innerHTML = JSON.stringify(data)
+                        donaciones_segmentacion_res.style.background = "orange"
+                        donaciones_segmentacion_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_segmentacion_res.innerHTML = error
+                    donaciones_segmentacion_res.style.background = "red"
+                    donaciones_segmentacion_res.style.color = "white"
                 }
             })
 
@@ -409,11 +512,17 @@ body {
                     last=data
                     if ("id" in data) {
                         donaciones_entidad_res.value = data.id
+                        donaciones_entidad_res.style.background = "green"
+                        donaciones_entidad_res.style.color = "white"
                     } else {
                         donaciones_entidad_res.value = JSON.stringify(data)
+                        donaciones_entidad_res.style.background = "orange"
+                        donaciones_entidad_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_entidad_res.value = error
+                    donaciones_entidad_res.style.background = "red"
+                    donaciones_entidad_res.style.color = "white"
                 }
             })
 
@@ -427,13 +536,21 @@ body {
                     last=data
                     if (data.length == 0) {
                         donaciones_entidad_res.value = "Ninguna entidad beneficiaria cargada"
+                        donaciones_entidad_res.style.background = "orange"
+                        donaciones_entidad_res.style.color = "black"
                     } else if ("id" in data[0]) {
                         donaciones_entidad_res.value = data[0].id
+                        donaciones_entidad_res.style.background = "green"
+                        donaciones_entidad_res.style.color = "white"
                     } else {
                         donaciones_entidad_res.value = JSON.stringify(data)
+                        donaciones_entidad_res.style.background = "orange"
+                        donaciones_entidad_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_entidad_res.value = error
+                    donaciones_entidad_res.style.background = "red"
+                    donaciones_entidad_res.style.color = "white"
                 }
             })
 
@@ -460,11 +577,17 @@ body {
                     last=data
                     if ("uuid" in data) {
                         donaciones_necesidad_res.value = data.uuid
+                        donaciones_necesidad_res.style.background = "green"
+                        donaciones_necesidad_res.style.color = "white"
                     } else {
                         donaciones_necesidad_res.value = JSON.stringify(data)
+                        donaciones_necesidad_res.style.background = "orange"
+                        donaciones_necesidad_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_necesidad_res.value = error
+                    donaciones_necesidad_res.style.background = "red"
+                    donaciones_necesidad_res.style.color = "white"
                 }
             })
 
@@ -487,13 +610,21 @@ body {
                     last=data
                     if (data.length == 0) {
                         donaciones_necesidad_res.value = "Ninguna necesidad cargada"
+                        donaciones_necesidad_res.style.background = "orange"
+                        donaciones_necesidad_res.style.color = "black"
                     } else if ("uuid" in data[0]) {
                         donaciones_necesidad_res.value = data[0].uuid
+                        donaciones_necesidad_res.style.background = "green"
+                        donaciones_necesidad_res.style.color = "white"
                     } else {
                         donaciones_necesidad_res.value = JSON.stringify(data)
+                        donaciones_necesidad_res.style.background = "orange"
+                        donaciones_necesidad_res.style.color = "black"
                     }
                 } catch (error) {
                     donaciones_necesidad_res.value = error
+                    donaciones_necesidad_res.style.background = "red"
+                    donaciones_necesidad_res.style.color = "white"
                 }
             })
 
@@ -512,30 +643,53 @@ body {
 
                 try {
                     const response = await fetch(url, options);
-                    console.log(response)
                     if (response.status === 204 || response.headers.get("content-length") === "0") {
                         donaciones_asignacion_res.innerHTML = "Ok"
+                        donaciones_asignacion_res.style.background = "green"
+                        donaciones_asignacion_res.style.color = "white"
                         return;
                     }
 
                     const data = await response.json();
                     last=data
                     donaciones_asignacion_res.innerHTML = JSON.stringify(data)
+                    donaciones_asignacion_res.style.background = "orange"
+                    donaciones_asignacion_res.style.color = "black"
                 } catch (error) {
                     donaciones_asignacion_res.innerHTML = error
+                    donaciones_asignacion_res.style.background = "red"
+                    donaciones_asignacion_res.style.color = "white"
                 }
             })
 
             limpiar_campos.addEventListener("click", () => {
                 donaciones_categoria_res.value = ""
+                donaciones_categoria_res.style.color = ""
+                donaciones_categoria_res.style.background = ""
                 donaciones_subcategoria_res.value = ""
+                donaciones_subcategoria_res.style.color = ""
+                donaciones_subcategoria_res.style.background = ""
                 donaciones_bien_res.value = ""
+                donaciones_bien_res.style.color = ""
+                donaciones_bien_res.style.background = ""
                 donaciones_donante_res.value = ""
+                donaciones_donante_res.style.color = ""
+                donaciones_donante_res.style.background = ""
                 donaciones_donacion_res.value = ""
+                donaciones_donacion_res.style.color = ""
+                donaciones_donacion_res.style.background = ""
                 donaciones_segmentacion_res.innerHTML = ""
+                donaciones_segmentacion_res.style.color = ""
+                donaciones_segmentacion_res.style.background = ""
                 donaciones_entidad_res.value = ""
+                donaciones_entidad_res.style.color = ""
+                donaciones_entidad_res.style.background = ""
                 donaciones_necesidad_res.value = ""
+                donaciones_necesidad_res.style.color = ""
+                donaciones_necesidad_res.style.background = ""
                 donaciones_asignacion_res.innerHTML = ""
+                donaciones_asignacion_res.style.color = ""
+                donaciones_asignacion_res.style.background = ""
             })
         </script>
     </body>
