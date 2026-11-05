@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Fragmentos compartidos de DonaTrack (diseño "Barra superior y footer DonaTrack" de Figma Make).
+  Uso en cada página:
+    <head th:replace="~{fragments/layout :: head('Título')}"></head>
+    <header th:replace="~{fragments/layout :: header}"></header>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+-->
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' | DonaTrack'">DonaTrack</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/donatrack.css}">
+    <script th:src="@{/js/header.js}" defer></script>
+</head>
+
+<body>
+
+<!-- ===================== Barra superior ===================== -->
+<header th:fragment="header" id="site-header" class="sticky top-0 z-[1000] border-b border-[#d8dedb] bg-[#fbfaf7]">
+    <div class="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-10">
+        <a th:href="@{/}" href="/"
+           class="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#087f75] focus-visible:ring-offset-4"
+           aria-label="DonaTrack, inicio">
+            <span class="relative flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#174e49]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none" stroke="currentColor">
+                    <path d="M12 19.2S4.7 15.3 4.7 9.4A3.8 3.8 0 0 1 12 7.8a3.8 3.8 0 0 1 7.3 1.6c0 5.9-7.3 9.8-7.3 9.8Z"
+                          class="fill-[#f7f4ed] stroke-[#f7f4ed]" stroke-width="1.5"/>
+                    <path d="M12 8v7M8.5 11.5h7" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="text-[21px] font-bold tracking-[-0.04em] text-[#123f3a]">Dona<span class="text-[#087f75]">Track</span></span>
+        </a>
+
+        <!-- Navegación de escritorio -->
+        <nav class="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
+            <div th:each="item, iter : ${@navegacion.items()}" class="relative" data-menu>
+                <button type="button" data-menu-toggle
+                        th:attr="aria-controls='menu-' + ${iter.index}"
+                        class="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-semibold text-[#355d58] transition-colors hover:bg-[#eff6f3] hover:text-[#087f75] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087f75]"
+                        aria-expanded="false" aria-haspopup="true">
+                    <span th:text="${item.etiqueta}">Entregas</span>
+                    <svg viewBox="0 0 16 16" class="chevron h-4 w-4" fill="none" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <div th:id="'menu-' + ${iter.index}" hidden data-menu-panel
+                     class="absolute left-0 top-[calc(100%+12px)] w-[310px] rounded-xl border border-[#d8dedb] bg-[#fbfaf7] p-2.5">
+                    <a th:each="link : ${item.links}" th:href="@{${link.href}}"
+                       class="group block rounded-xl px-4 py-3.5 transition-colors hover:bg-[#f1f7f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087f75]">
+                        <span class="block text-base font-bold text-[#173b38] group-hover:text-[#087f75]" th:text="${link.etiqueta}">Galería</span>
+                        <span class="mt-1 block text-xs leading-5 text-[#6d8581]" th:text="${link.descripcion}">Descripción</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="hidden items-center gap-3 lg:flex">
+            <a th:href="@{/iniciar-sesion}"
+               class="rounded-xl px-4 py-3 text-base font-bold text-[#25524d] transition-colors hover:bg-[#eff6f3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087f75]">
+                Iniciar sesión
+            </a>
+            <a th:href="@{/registro}"
+               class="rounded-lg border border-[#8f4212] bg-[#a94f16] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#8f4212] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a94f16] focus-visible:ring-offset-2">
+                Registrarme
+            </a>
+        </div>
+
+        <!-- Botón de menú móvil -->
+        <button type="button" id="mobile-toggle"
+                class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d8e5e1] text-[#173b38] transition-colors hover:bg-[#eff6f3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087f75] lg:hidden"
+                aria-expanded="false" aria-controls="mobile-navigation" aria-label="Abrir menú">
+            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true">
+                <path data-icon-open d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path data-icon-close hidden d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Navegación móvil -->
+    <nav id="mobile-navigation" hidden
+         class="max-h-[calc(100vh-76px)] overflow-y-auto border-t border-[#e2ece9] bg-[#fbfcfa] px-5 pb-7 pt-4 lg:hidden"
+         aria-label="Navegación móvil">
+        <div class="mx-auto max-w-2xl">
+            <div th:each="item, iter : ${@navegacion.items()}" class="border-b border-[#e2ece9]" data-menu>
+                <button type="button" data-menu-toggle
+                        th:attr="aria-controls='menu-movil-' + ${iter.index}"
+                        class="flex w-full items-center justify-between py-4 text-left text-[15px] font-bold text-[#254f4a]"
+                        aria-expanded="false">
+                    <span th:text="${item.etiqueta}">Entregas</span>
+                    <svg viewBox="0 0 16 16" class="chevron h-4 w-4" fill="none" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <div th:id="'menu-movil-' + ${iter.index}" hidden data-menu-panel class="space-y-1 pb-3">
+                    <a th:each="link : ${item.links}" th:href="@{${link.href}}" th:text="${link.etiqueta}"
+                       class="block rounded-xl bg-white px-4 py-3 text-base font-semibold text-[#426a65]">Link</a>
+                </div>
+            </div>
+            <div class="mt-6 grid gap-3 sm:grid-cols-2">
+                <a th:href="@{/iniciar-sesion}"
+                   class="rounded-xl border border-[#c9ddd8] px-5 py-3.5 text-center text-base font-bold text-[#25524d]">
+                    Iniciar sesión
+                </a>
+                <a th:href="@{/registro}"
+                   class="rounded-lg border border-[#8f4212] bg-[#a94f16] px-5 py-3.5 text-center text-base font-bold text-white">
+                    Registrarme
+                </a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- ===================== Footer ===================== -->
+<footer th:fragment="footer" class="bg-[#0f4540] text-white">
+    <div class="mx-auto max-w-[1280px] px-5 pb-8 pt-16 sm:px-8 lg:px-10 lg:pb-9 lg:pt-20">
+        <div class="grid gap-12 border-b border-[#4f746f] pb-14 lg:grid-cols-[1.35fr_2fr] lg:gap-20 lg:pb-16">
+            <div class="max-w-sm">
+                <a th:href="@{/}"
+                   class="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7f4ed]"
+                   aria-label="DonaTrack, inicio">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#7b9b96]" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none">
+                            <path d="M12 19.2S4.7 15.3 4.7 9.4A3.8 3.8 0 0 1 12 7.8a3.8 3.8 0 0 1 7.3 1.6c0 5.9-7.3 9.8-7.3 9.8Z" fill="#f7f4ed"/>
+                            <path d="M12 8v7M8.5 11.5h7" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="text-[21px] font-bold tracking-[-0.04em]">DonaTrack</span>
+                </a>
+                <p class="mt-6 text-[15px] leading-7 text-[#b9d3cf]">
+                    Registramos el ingreso, almacenamiento y entrega de cada donación para que todas las
+                    partes sepan dónde está.
+                </p>
+                <div class="mt-7 flex gap-2.5">
+                    <a href="#instagram" aria-label="Instagram"
+                       class="flex h-10 w-10 items-center justify-center rounded-full border border-[#7b9b96] text-[#e3ebe8] transition-colors hover:border-[#f7f4ed] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7f4ed]">
+                        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" aria-hidden="true">
+                            <rect x="4" y="4" width="16" height="16" rx="5" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="17.4" cy="6.8" r="1" fill="currentColor"/>
+                        </svg>
+                    </a>
+                    <a href="#linkedin" aria-label="Linkedin"
+                       class="flex h-10 w-10 items-center justify-center rounded-full border border-[#7b9b96] text-[#e3ebe8] transition-colors hover:border-[#f7f4ed] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7f4ed]">
+                        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+                            <path d="M6.4 8.2H3.2V19h3.2V8.2ZM4.8 3A1.9 1.9 0 1 0 4.8 6.8 1.9 1.9 0 0 0 4.8 3ZM12 8.2H8.9V19H12v-5.3c0-1.4.3-2.8 2-2.8 1.7 0 1.7 1.6 1.7 2.9V19H19v-5.9c0-2.9-.6-5.2-4.1-5.2-1.7 0-2.8.9-3.2 1.7H12V8.2Z"/>
+                        </svg>
+                    </a>
+                    <a href="#facebook" aria-label="Facebook"
+                       class="flex h-10 w-10 items-center justify-center rounded-full border border-[#7b9b96] text-[#e3ebe8] transition-colors hover:border-[#f7f4ed] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7f4ed]">
+                        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+                            <path d="M14 20v-7h2.5l.4-3H14V8.1c0-.9.3-1.5 1.5-1.5H17V4a20 20 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4V10H8.2v3h2.6v7H14Z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
+                <div th:each="grupo : ${@navegacion.gruposFooter()}">
+                    <h2 class="text-base font-bold tracking-wide text-white" th:text="${grupo.titulo}">Donar</h2>
+                    <ul class="mt-5 space-y-3.5">
+                        <li th:each="link : ${grupo.links}">
+                            <a th:href="@{${link.href}}" th:text="${link.etiqueta}"
+                               class="text-base text-[#b9d3cf] transition-colors hover:text-white focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7f4ed]">Link</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-5 pt-7 text-xs text-[#96b9b4] sm:flex-row sm:items-center sm:justify-between">
+            <p>© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> DonaTrack. Todos los derechos reservados.</p>
+            <div class="flex flex-wrap gap-x-6 gap-y-3">
+                <a class="transition-colors hover:text-white" th:href="@{/informacion-legal#privacidad}">Privacidad</a>
+                <a class="transition-colors hover:text-white" th:href="@{/informacion-legal#terminos}">Términos y condiciones</a>
+                <a class="transition-colors hover:text-white" th:href="@{/informacion-legal#datos-personales}">Datos personales</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ===================== Piezas reutilizables ===================== -->
+
+<!-- Badge de estado: recibe un EstadoDonacionVista -->
+<span th:fragment="estado(estado)" class="estado-badge"
+      th:classappend="'estado-' + ${estado.name()}" th:text="${estado.etiqueta}">Entregada</span>
+
+<!-- Placeholder de foto (o la foto real si hay URL) -->
+<div th:fragment="foto(url, etiqueta, aspecto)" class="flex w-full items-center justify-center bg-[#deded8] text-center"
+     th:classappend="${aspecto}" role="img" th:attr="aria-label=${etiqueta}">
+    <img th:if="${url != null}" th:src="${url}" th:alt="${etiqueta}" class="h-full w-full object-cover">
+    <span th:unless="${url != null}" th:text="${etiqueta}"
+          class="rounded-md border border-[#aeb0aa] bg-[#ecece7] px-3 py-2 text-xs font-bold text-[#5f625e]">Foto de la donación</span>
+</div>
+
+<!-- Aviso cuando el servicio de donaciones no respondió -->
+<div th:fragment="aviso-demo" class="mx-auto max-w-[1280px] px-5 pt-8 sm:px-8 lg:px-10">
+    <p class="rounded-lg border border-[#c9827c] bg-[#fff4f2] px-4 py-3 text-sm text-[#8d332d]">
+        No pudimos conectarnos con el servicio de donaciones. Se muestran datos de ejemplo.
+    </p>
+</div>
+
+</body>
+</html>

@@ -1,10 +1,125 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Mi app</title>
-</head>
-<body>
-    <h1 th:text="${mensaje}">Texto de prueba</h1>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body class="flex min-h-screen flex-col bg-[#fbfaf7] text-[#222321]">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<th:block th:if="${datosDeDemostracion}"><div th:replace="~{fragments/layout :: aviso-demo}"></div></th:block>
+
+<main id="inicio" class="flex-1">
+    <section class="border-b border-[#d8dedb]">
+        <div class="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-16 sm:px-8 md:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-10 lg:py-24">
+            <div class="max-w-[580px]">
+                <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-[#174e49]">Donaciones con seguimiento</p>
+                <h1 class="font-display text-[48px] leading-[0.98] font-semibold tracking-[-0.045em] text-[#173b38] sm:text-[62px] lg:text-[76px]">
+                    Que una donación no se pierda en el camino.
+                </h1>
+                <p class="mt-7 max-w-[520px] text-base leading-7 text-[#5e625e] sm:text-lg sm:leading-8">
+                    DonaTrack conecta a personas que tienen bienes para donar con organizaciones que los
+                    necesitan. Cada ingreso, traslado y entrega queda registrado.
+                </p>
+                <div class="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                    <a th:href="@{/registro}"
+                       class="inline-flex min-h-12 items-center gap-3 rounded-lg border border-[#8f4212] bg-[#a94f16] px-6 py-3 text-base font-bold text-white transition-colors hover:bg-[#8f4212] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a94f16] focus-visible:ring-offset-2">
+                        Crear una cuenta
+                        <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                    <span class="text-base text-[#6b6e6a]">El registro no tiene costo.</span>
+                </div>
+                <ul class="mt-10 grid gap-3 border-t border-[#d8dedb] pt-6 text-base text-[#3f4541] sm:grid-cols-2">
+                    <li th:each="beneficio : ${ {'Publicá bienes disponibles', 'Seguí cada traslado', 'Registrá necesidades reales', 'Confirmá cada entrega'} }"
+                        class="flex items-center gap-2">
+                        <span class="text-[#174e49]"><svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m4 10.5 3.5 3.5L16 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span th:text="${beneficio}">Beneficio</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="relative lg:pl-4">
+                <div class="overflow-hidden rounded-[18px] border border-[#d8dedb] bg-[#e9e8e2]">
+                    <div th:replace="~{fragments/layout :: foto(null, 'Foto del trabajo en el depósito', 'aspect-[5/4] lg:aspect-[4/5]')}"></div>
+                </div>
+                <div class="-mt-10 ml-5 w-[calc(100%-40px)] rounded-lg border border-[#cbd4d0] bg-[#fbfaf7] p-5 sm:absolute sm:bottom-6 sm:left-[-18px] sm:mt-0 sm:ml-0 sm:w-[260px]">
+                    <p class="font-display text-4xl font-semibold tracking-[-0.04em] text-[#173b38]" th:text="${totalEntregadas}">37</p>
+                    <p class="mt-1 text-base leading-5 text-[#5e625e]">donaciones entregadas y verificadas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="donaciones" class="scroll-mt-24">
+        <div class="mx-auto max-w-[1280px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+            <div class="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end lg:mb-14">
+                <div>
+                    <p class="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-[#174e49]">Registro público</p>
+                    <h2 class="max-w-[720px] font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-[#173b38] sm:text-5xl">
+                        Donaciones destacadas del último mes
+                    </h2>
+                </div>
+                <p class="max-w-[290px] text-base leading-6 text-[#686c68]">
+                    Mostramos la entidad receptora y la fecha de entrega de cada registro.
+                </p>
+            </div>
+
+            <p th:if="${#lists.isEmpty(destacadas)}" class="text-base text-[#686c68]">Todavía no hay donaciones entregadas.</p>
+
+            <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                <article th:each="donacion : ${destacadas}" class="group">
+                    <div class="overflow-hidden rounded-lg border border-[#d8dedb] bg-[#e9e8e2]">
+                        <div th:replace="~{fragments/layout :: foto(${donacion.fotoUrl}, ${donacion.etiquetaFoto}, 'aspect-[4/3]')}"></div>
+                    </div>
+                    <div class="pt-5">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-xs font-bold uppercase tracking-[0.12em] text-[#174e49]" th:text="${donacion.categoria}">Categoría</p>
+                            <span th:replace="~{fragments/layout :: estado(${estados['ENTREGADA']})}"></span>
+                        </div>
+                        <h3 class="mt-3 font-display text-[25px] leading-7 font-semibold text-[#222321]" th:text="${donacion.cantidad}">12 kg de fideos</h3>
+                        <p class="mt-3 text-base font-bold leading-5 text-[#343936]" th:text="${donacion.entidad}">Entidad</p>
+                        <p class="mt-1 text-xs leading-5 text-[#747873]" th:text="${donacion.ubicacion}">Ubicación</p>
+                        <p class="mt-4 border-t border-[#d8dedb] pt-3 text-xs text-[#747873]" th:text="'Entregada el ' + ${donacion.fecha}">Entregada el …</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="accesos" class="scroll-mt-24 border-y border-[#d8dedb] bg-white">
+        <div class="mx-auto max-w-[1280px] px-5 py-20 sm:px-8 lg:grid lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-10 lg:py-28">
+            <div>
+                <p class="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-[#174e49]">Accesos</p>
+                <h2 class="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-[#173b38] sm:text-5xl">
+                    Encontrá lo que necesitás.
+                </h2>
+                <p class="mt-5 max-w-[390px] text-base leading-6 text-[#686c68]">
+                    Las entregas son públicas. Para donar, pedir bienes o consultar un seguimiento,
+                    ingresá con tu cuenta.
+                </p>
+            </div>
+
+            <div class="mt-12 border-t border-[#aebbb6] lg:mt-0">
+                <a th:each="acceso : ${accesos}" th:href="@{${acceso.href}}"
+                   class="group grid gap-4 border-b border-[#d8dedb] py-7 transition-colors hover:bg-[#f7f6f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#174e49] sm:grid-cols-[48px_1fr_auto] sm:items-center sm:px-4 lg:py-8">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-full border border-[#bfc9c5] text-[#174e49]" th:switch="${acceso.icono}">
+                        <svg th:case="'fotos'" viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/><path d="m5.5 17 4.2-4 2.8 2.4 2.5-2.3 3.5 3.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg th:case="'mapa'" viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true"><path d="m8 4-5 2.5V20l5-2.5 8 2.5 5-2.5V4L16 6.5 8 4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4v13.5m8-11V20" stroke="currentColor" stroke-width="1.5"/></svg>
+                        <svg th:case="'cuenta'" viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 19c.7-3.3 3.1-5 7-5s6.3 1.7 7 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        <svg th:case="*" viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true"><path d="M7 3.5h7l4 4V20H7V3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3.5V8h4M10 12h5M10 15.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </span>
+                    <span>
+                        <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d746f]" th:text="${acceso.encabezado}">Acceso público</span>
+                        <span class="mt-1.5 block text-lg font-bold text-[#222321]" th:text="${acceso.titulo}">Título</span>
+                        <span class="mt-1 block text-base leading-5 text-[#686c68]" th:text="${acceso.descripcion}">Descripción</span>
+                    </span>
+                    <span class="flex items-center gap-2 text-base font-bold text-[#174e49] sm:justify-self-end">
+                        <span th:text="${acceso.accion}">Acción</span>
+                        <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><path d="M4 10h12m-4.5-4.5L16 10l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

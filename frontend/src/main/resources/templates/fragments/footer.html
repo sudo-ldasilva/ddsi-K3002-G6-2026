@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div th:replace="~{fragments/navbar :: logo}"></div>
+                <p>Registramos el ingreso, almacenamiento y entrega de cada donación para que todas las partes sepan dónde está.</p>
+                <div class="social">
+                    <a href="#" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>
+                    </a>
+                    <a href="#" aria-label="LinkedIn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                    </a>
+                    <a href="#" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Donar</h4>
+                <ul>
+                    <li><a th:href="@{/donar}">Quiero donar</a></li>
+                    <li><a th:href="@{/como-funciona}">Cómo funciona</a></li>
+                    <li><a th:href="@{/que-puedo-donar}">Qué puedo donar</a></li>
+                    <li><a th:href="@{/seguimiento}">Seguimiento</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Recibir ayuda</h4>
+                <ul>
+                    <li><a th:href="@{/registrar-organizacion}">Registrar organización</a></li>
+                    <li><a th:href="@{/buscar-donaciones}">Buscar donaciones</a></li>
+                    <li><a th:href="@{/requisitos}">Requisitos</a></li>
+                    <li><a th:href="@{/ayuda}">Centro de ayuda</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>DonaTrack</h4>
+                <ul>
+                    <li><a th:href="@{/mision}">Nuestra misión</a></li>
+                    <li><a th:href="@{/transparencia}">Transparencia</a></li>
+                    <li><a th:href="@{/impacto}">Impacto</a></li>
+                    <li><a th:href="@{/contacto}">Contacto</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© <span th:text="${#dates.year(#dates.createNow())}">2026</span> DonaTrack. Todos los derechos reservados.</p>
+            <div class="legal">
+                <a th:href="@{/privacidad}">Privacidad</a>
+                <a th:href="@{/terminos}">Términos y condiciones</a>
+                <a th:href="@{/datos-personales}">Datos personales</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

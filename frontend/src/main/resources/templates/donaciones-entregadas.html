@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donaciones entregadas')}"></head>
+<body class="flex min-h-screen flex-col bg-[#fbfaf7] text-[#222321]">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<th:block th:if="${datosDeDemostracion}"><div th:replace="~{fragments/layout :: aviso-demo}"></div></th:block>
+
+<main class="flex-1">
+    <section class="border-b border-[#d8dedb]">
+        <div class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+            <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+                <div class="max-w-[760px]">
+                    <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#174e49]">Registro público</p>
+                    <h1 class="mt-5 font-display text-5xl leading-[1] font-semibold tracking-[-0.045em] text-[#173b38] sm:text-6xl lg:text-7xl">
+                        Donaciones entregadas
+                    </h1>
+                    <p class="mt-6 max-w-[650px] text-base leading-7 text-[#626662]">
+                        Fotos y datos de bienes que ya llegaron a una organización. No hace falta iniciar
+                        sesión para consultar este registro.
+                    </p>
+                </div>
+                <a th:href="@{/mapa-de-donaciones}"
+                   class="inline-flex w-fit items-center gap-2 rounded-lg border border-[#aebbb6] px-5 py-3 text-base font-bold text-[#174e49] transition-colors hover:bg-white">
+                    <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m7 4-4 2v10l4-2 6 2 4-2V4l-4 2-6-2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 4v10m6-8v10" stroke="currentColor" stroke-width="1.4"/></svg>
+                    Ver en el mapa
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+        <p th:if="${#lists.isEmpty(donaciones)}" class="text-base text-[#686c68]">Todavía no hay donaciones entregadas.</p>
+
+        <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <article th:each="donacion, iter : ${donaciones}" th:classappend="${iter.first} ? 'sm:col-span-2 lg:col-span-2'">
+                <div class="overflow-hidden rounded-lg border border-[#d8dedb] bg-[#e9e8e2]">
+                    <div th:replace="~{fragments/layout :: foto(${donacion.fotoUrl}, ${donacion.etiquetaFoto}, ${iter.first} ? 'aspect-[16/7]' : 'aspect-[4/3]')}"></div>
+                </div>
+                <div class="grid gap-4 pt-5 sm:grid-cols-[1fr_auto] sm:items-start">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.13em] text-[#174e49]" th:text="${donacion.categoria}">Categoría</p>
+                        <h2 class="mt-2 font-display text-2xl font-semibold text-[#222321]" th:text="${donacion.cantidad}">Cantidad</h2>
+                        <p class="mt-3 text-base font-bold text-[#343936]" th:text="${donacion.entidad}">Entidad</p>
+                        <p class="mt-1 text-xs text-[#747873]" th:text="${donacion.ubicacion}">Ubicación</p>
+                    </div>
+                    <div class="sm:text-right">
+                        <span th:replace="~{fragments/layout :: estado(${estados['ENTREGADA']})}"></span>
+                        <p class="mt-3 text-xs text-[#747873]" th:text="${donacion.fecha}">Fecha</p>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

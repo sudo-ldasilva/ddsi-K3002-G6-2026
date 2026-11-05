@@ -1,0 +1,112 @@
+/* Estilos base de DonaTrack (equivalente a src/index.css del diseño de Figma Make).
+   Las utilidades de Tailwind se generan en el navegador con @tailwindcss/browser. */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  background: #fbfaf7;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+table a,
+table button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.font-display {
+  font-family: 'Fraunces', serif;
+}
+
+/* Estados de donación (EstadoDeDonacion del servicio de donaciones) */
+.estado-badge {
+  display: inline-flex;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid;
+  padding: 0.25rem 0.625rem;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.estado-EN_DEPOSITO { border-color: #b7b9b5; background: #eeefec; color: #4f524f; }
+.estado-ASIGNACION_REALIZADA { border-color: #8fa49f; background: #f1f5f3; color: #174e49; }
+.estado-LISTA_PARA_ENTREGAR { border-style: dashed; border-color: #174e49; background: #fff; color: #174e49; }
+.estado-EN_TRASLADO { border-color: #174e49; background: #174e49; color: #fff; }
+.estado-ENTREGADA { border-color: #82a08d; background: #edf4ef; color: #365f47; }
+.estado-ENTREGA_FALLIDA { border-color: #c9827c; background: #fff4f2; color: #8d332d; }
+.estado-VENCIDA { border-color: #9b4a43; background: #f5e9e7; color: #77332f; }
+
+/* Selectores tipo "tarjeta" con radio oculto (login y registro) */
+.opcion-radio:has(input:checked) {
+  border-color: #174e49;
+  background: #e8efed;
+  color: #174e49;
+}
+.opcion-cuenta:has(input:checked) {
+  border-color: #174e49;
+  background: #fff;
+}
+.opcion-cuenta:has(input:checked) .opcion-cuenta-punto {
+  border-color: #174e49;
+}
+.opcion-cuenta:has(input:checked) .opcion-cuenta-punto::after {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: #174e49;
+}
+
+.chevron {
+  transition: transform 200ms;
+}
+[aria-expanded='true'] > .chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------- Paneles ---------- */
+
+/* Notificaciones: leídas / no leídas */
+.notif .notif-icono { border-color: #c7cfcc; color: #747873; }
+.notif .notif-titulo { font-weight: 600; color: #4f5551; }
+.notif .notif-punto,
+.notif .notif-nueva { display: none; }
+.notif.notif-no-leida { background: #f1f5f3; }
+.notif.notif-no-leida .notif-icono { border-color: #8fa49f; background: #fff; color: #174e49; }
+.notif.notif-no-leida .notif-titulo { font-weight: 700; color: #222321; }
+.notif.notif-no-leida .notif-punto { display: block; }
+.notif.notif-no-leida .notif-nueva { display: inline-block; }
+.notif .notif-estado::after { content: 'Leída'; }
+.notif.notif-no-leida .notif-estado::after { content: 'No leída'; }
+
+/* Paneles laterales y diálogos */
+[data-dialogo] { background: #d8dedb; }
+#panel-notificaciones[data-dialogo] { background: transparent; }
+
+/* Listas con selección (seguimiento, asignaciones) */
+[data-seleccion].seleccionado { border-left-color: #174e49; background: #fff; }
+[data-seleccion].seleccionado .texto-seleccion { font-weight: 700; color: #174e49; }
+
+/* Botones de filtro tipo "pill" */
+[data-filtro-boton][aria-pressed='true'] { background: #174e49; color: #fff; border-color: #174e49; }
+
+/* Interruptor */
+.interruptor { transition: background-color 150ms; }
+input:checked + .interruptor { border-color: #174e49; background: #174e49; }
+input:checked + .interruptor > span { transform: translateX(1.25rem); }
+input:focus-visible + .interruptor { outline: 2px solid #174e49; outline-offset: 2px; }
+
+/* Insignias / estados de misiones y camiones */
+.pill { display: inline-flex; white-space: nowrap; border-radius: 9999px; border: 1px solid; padding: 0.25rem 0.625rem; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }

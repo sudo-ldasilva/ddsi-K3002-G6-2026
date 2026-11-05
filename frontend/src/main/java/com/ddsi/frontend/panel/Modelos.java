@@ -1,0 +1,450 @@
+package com.ddsi.frontend.panel;
+
+import com.ddsi.frontend.model.EstadoDonacionVista;
+
+import java.util.List;
+
+/**
+ * Modelos de vista de los paneles (donante, entidad beneficiaria y administración).
+ * Usan campos públicos para que Thymeleaf los lea directamente (${donacion.bien}).
+ */
+public final class Modelos {
+
+    private Modelos() {
+    }
+
+    // ---------- Shell ----------
+
+    public static class ItemMenu {
+        public final String etiqueta;
+        public final String href;
+        public final String icono;
+
+        public ItemMenu(String etiqueta, String href, String icono) {
+            this.etiqueta = etiqueta;
+            this.href = href;
+            this.icono = icono;
+        }
+    }
+
+    public static class PanelRol {
+        public final String rol;
+        public final String tituloMenu;
+        public final List<ItemMenu> items;
+        public final int itemsMovil;
+        public final String usuario;
+        public final String usuarioCorto;
+        public final String iniciales;
+        public final String subtitulo;
+        public final String subtituloMenu;
+        public final String insignia;
+        public final String encabezado;
+        public final boolean encabezadoConPunto;
+        public final List<Notificacion> notificaciones;
+        public final String verTodasHref;
+
+        public PanelRol(String rol, String tituloMenu, List<ItemMenu> items, int itemsMovil, String usuario,
+                        String usuarioCorto, String iniciales, String subtitulo, String subtituloMenu, String insignia,
+                        String encabezado, boolean encabezadoConPunto, List<Notificacion> notificaciones,
+                        String verTodasHref) {
+            this.rol = rol;
+            this.tituloMenu = tituloMenu;
+            this.items = items;
+            this.itemsMovil = itemsMovil;
+            this.usuario = usuario;
+            this.usuarioCorto = usuarioCorto;
+            this.iniciales = iniciales;
+            this.subtitulo = subtitulo;
+            this.subtituloMenu = subtituloMenu;
+            this.insignia = insignia;
+            this.encabezado = encabezado;
+            this.encabezadoConPunto = encabezadoConPunto;
+            this.notificaciones = notificaciones;
+            this.verTodasHref = verTodasHref;
+        }
+
+        public long getNoLeidas() {
+            return notificaciones == null ? 0 : notificaciones.stream().filter(n -> !n.leida).count();
+        }
+    }
+
+    public static class Notificacion {
+        public final int id;
+        public final String tipo;
+        public final String titulo;
+        public final String mensaje;
+        public final String fechaRelativa;
+        public boolean leida;
+
+        public Notificacion(int id, String tipo, String titulo, String mensaje, String fechaRelativa, boolean leida) {
+            this.id = id;
+            this.tipo = tipo;
+            this.titulo = titulo;
+            this.mensaje = mensaje;
+            this.fechaRelativa = fechaRelativa;
+            this.leida = leida;
+        }
+    }
+
+    public static class EventoEstado {
+        public final EstadoDonacionVista estado;
+        public final String fecha;
+        public final String hora;
+
+        public EventoEstado(EstadoDonacionVista estado, String fecha, String hora) {
+            this.estado = estado;
+            this.fecha = fecha;
+            this.hora = hora;
+        }
+    }
+
+    // ---------- Donante ----------
+
+    public static class DonacionDonante {
+        public final String id;
+        public final String bien;
+        public final String categoria;
+        public final String subcategoria;
+        public final String cantidad;
+        public final String fecha;
+        public final EstadoDonacionVista estado;
+        public final String entidad;
+        public final String coordinacion;
+        public final String nota;
+
+        public DonacionDonante(String id, String bien, String categoria, String subcategoria, String cantidad,
+                               String fecha, EstadoDonacionVista estado, String entidad, String coordinacion, String nota) {
+            this.id = id;
+            this.bien = bien;
+            this.categoria = categoria;
+            this.subcategoria = subcategoria;
+            this.cantidad = cantidad;
+            this.fecha = fecha;
+            this.estado = estado;
+            this.entidad = entidad;
+            this.coordinacion = coordinacion;
+            this.nota = nota;
+        }
+
+        public List<EventoEstado> getHistorial() {
+            return Historial.de(estado);
+        }
+    }
+
+    /** Camión en recorrido (seguimiento del donante y entregas en traslado de la entidad). */
+    public static class Traslado {
+        public final String id;
+        public final String bien;
+        public final String cantidad;
+        public final String camion;
+        public final String unidad;
+        public final String destino;
+        public final String localidad;
+        public final String donante;
+        public final String ubicacion;
+        public final int minutosDesdeActualizacion;
+        public final String salida;
+        public final String llegadaEstimada;
+        public final double latitud;
+        public final double longitud;
+
+        public Traslado(String id, String bien, String cantidad, String camion, String unidad, String destino,
+                        String localidad, String donante, String ubicacion, int minutosDesdeActualizacion,
+                        String salida, String llegadaEstimada, double latitud, double longitud) {
+            this.id = id;
+            this.bien = bien;
+            this.cantidad = cantidad;
+            this.camion = camion;
+            this.unidad = unidad;
+            this.destino = destino;
+            this.localidad = localidad;
+            this.donante = donante;
+            this.ubicacion = ubicacion;
+            this.minutosDesdeActualizacion = minutosDesdeActualizacion;
+            this.salida = salida;
+            this.llegadaEstimada = llegadaEstimada;
+            this.latitud = latitud;
+            this.longitud = longitud;
+        }
+    }
+
+    public static class Mision {
+        public final int id;
+        public final String categoria;
+        public final String titulo;
+        public final String descripcion;
+        public final int progreso;
+        public final int total;
+        public final String unidad;
+        public final String estado; // Completada | En curso | Bloqueada
+        public final String tipo;   // exitosa | completitud | racha | habil
+        public final String insignia;
+        public final String mesObtenida;
+
+        public Mision(int id, String categoria, String titulo, String descripcion, int progreso, int total,
+                      String unidad, String estado, String tipo, String insignia, String mesObtenida) {
+            this.id = id;
+            this.categoria = categoria;
+            this.titulo = titulo;
+            this.descripcion = descripcion;
+            this.progreso = progreso;
+            this.total = total;
+            this.unidad = unidad;
+            this.estado = estado;
+            this.tipo = tipo;
+            this.insignia = insignia;
+            this.mesObtenida = mesObtenida;
+        }
+
+        public boolean isBloqueada() {
+            return "Bloqueada".equals(estado);
+        }
+
+        public boolean isCompletada() {
+            return "Completada".equals(estado);
+        }
+
+        public int getPorcentaje() {
+            return total == 0 ? 0 : progreso * 100 / total;
+        }
+
+        public boolean isRacha() {
+            return "racha".equals(tipo);
+        }
+    }
+
+    public static class NecesidadResumen {
+        public final String bien;
+        public final String cantidad;
+        public final String categoria;
+
+        public NecesidadResumen(String bien, String cantidad, String categoria) {
+            this.bien = bien;
+            this.cantidad = cantidad;
+            this.categoria = categoria;
+        }
+    }
+
+    public static class EntidadDirectorio {
+        public final String id;
+        public final String nombre;
+        public final String iniciales;
+        public final String tipo;
+        public final String zona;
+        public final String localidad;
+        public final String descripcion;
+        public final String verificadaDesde;
+        public final List<NecesidadResumen> necesidades;
+
+        public EntidadDirectorio(String id, String nombre, String iniciales, String tipo, String zona, String localidad,
+                                 String descripcion, String verificadaDesde, List<NecesidadResumen> necesidades) {
+            this.id = id;
+            this.nombre = nombre;
+            this.iniciales = iniciales;
+            this.tipo = tipo;
+            this.zona = zona;
+            this.localidad = localidad;
+            this.descripcion = descripcion;
+            this.verificadaDesde = verificadaDesde;
+            this.necesidades = necesidades;
+        }
+
+        /** Texto donde busca el filtro de la página. */
+        public String getTextoBusqueda() {
+            StringBuilder texto = new StringBuilder(String.join(" ", nombre, tipo, zona, localidad));
+            necesidades.forEach(n -> texto.append(' ').append(n.bien));
+            return texto.toString().toLowerCase();
+        }
+    }
+
+    // ---------- Entidad beneficiaria ----------
+
+    public static class NecesidadEntidad {
+        public final String id;
+        public final String bien;
+        public final String categoria;
+        public final String subcategoria;
+        public final String cantidad;
+        public final String estado; // Abierta | Parcialmente cubierta | Cubierta | Vencida
+        public final String fechaLimite;
+        public final String descripcion;
+
+        public NecesidadEntidad(String id, String bien, String categoria, String subcategoria, String cantidad,
+                                String estado, String fechaLimite, String descripcion) {
+            this.id = id;
+            this.bien = bien;
+            this.categoria = categoria;
+            this.subcategoria = subcategoria;
+            this.cantidad = cantidad;
+            this.estado = estado;
+            this.fechaLimite = fechaLimite;
+            this.descripcion = descripcion;
+        }
+
+        public String getClaseEstado() {
+            return switch (estado) {
+                case "Abierta" -> "border-[#8ca8a3] bg-[#eaf2f0] text-[#174e49]";
+                case "Parcialmente cubierta" -> "border-[#8fa49f] bg-[#f1f5f3] text-[#174e49]";
+                case "Cubierta" -> "border-[#6e918b] bg-[#174e49] text-white";
+                default -> "border-[#c7c8c4] bg-[#eeefec] text-[#666a66]";
+            };
+        }
+    }
+
+    public static class DonacionEntidad {
+        public final String id;
+        public final String bien;
+        public final String categoria;
+        public final String cantidad;
+        public final String donante;
+        public final String fechaEstimada;
+        public EstadoDonacionVista estado;
+        public final String camion;
+        public final String entregadaEl;
+        public boolean recepcionConfirmada;
+
+        public DonacionEntidad(String id, String bien, String categoria, String cantidad, String donante,
+                               String fechaEstimada, EstadoDonacionVista estado, String camion, String entregadaEl) {
+            this.id = id;
+            this.bien = bien;
+            this.categoria = categoria;
+            this.cantidad = cantidad;
+            this.donante = donante;
+            this.fechaEstimada = fechaEstimada;
+            this.estado = estado;
+            this.camion = camion;
+            this.entregadaEl = entregadaEl;
+        }
+
+        public boolean isPendienteDeConfirmar() {
+            return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
+        }
+    }
+
+    // ---------- Administración ----------
+
+    public static class DonacionDeposito {
+        public final String id;
+        public final String bien;
+        public final String categoria;
+        public final String cantidad;
+        public final String donante;
+        public final String ingreso;
+        public final String vencimiento;
+        public EstadoDonacionVista estado;
+
+        public DonacionDeposito(String id, String bien, String categoria, String cantidad, String donante,
+                                String ingreso, String vencimiento, EstadoDonacionVista estado) {
+            this.id = id;
+            this.bien = bien;
+            this.categoria = categoria;
+            this.cantidad = cantidad;
+            this.donante = donante;
+            this.ingreso = ingreso;
+            this.vencimiento = vencimiento;
+            this.estado = estado;
+        }
+
+        public boolean isVencida() {
+            return estado == EstadoDonacionVista.VENCIDA;
+        }
+    }
+
+    public static class Sugerencia {
+        public final String entidad;
+        public final String tipo;
+        public final String zona;
+        public final int puntaje;
+        public final List<String> motivos;
+
+        public Sugerencia(String entidad, String tipo, String zona, int puntaje, List<String> motivos) {
+            this.entidad = entidad;
+            this.tipo = tipo;
+            this.zona = zona;
+            this.puntaje = puntaje;
+            this.motivos = motivos;
+        }
+    }
+
+    public static class AsignacionPendiente {
+        public final String id;
+        public final String bien;
+        public final String cantidad;
+        public final String categoria;
+        public final String ingreso;
+        public final String vencimiento;
+        public final List<Sugerencia> sugerencias;
+        public String entidadAsignada;
+
+        public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
+                                   String vencimiento, List<Sugerencia> sugerencias) {
+            this.id = id;
+            this.bien = bien;
+            this.cantidad = cantidad;
+            this.categoria = categoria;
+            this.ingreso = ingreso;
+            this.vencimiento = vencimiento;
+            this.sugerencias = sugerencias;
+        }
+
+        public EstadoDonacionVista getEstado() {
+            return entidadAsignada != null ? EstadoDonacionVista.ASIGNACION_REALIZADA : EstadoDonacionVista.EN_DEPOSITO;
+        }
+
+        public List<EventoEstado> getHistorial() {
+            return Historial.de(getEstado());
+        }
+    }
+
+    public static class DonanteBusqueda {
+        public final String id;
+        public final String nombre;
+        public final String documento;
+        public final String tipo;
+
+        public DonanteBusqueda(String id, String nombre, String documento, String tipo) {
+            this.id = id;
+            this.nombre = nombre;
+            this.documento = documento;
+            this.tipo = tipo;
+        }
+
+        public String getIniciales() {
+            StringBuilder iniciales = new StringBuilder();
+            for (String parte : nombre.split(" ")) {
+                if (!parte.isEmpty() && iniciales.length() < 2) iniciales.append(parte.charAt(0));
+            }
+            return iniciales.toString();
+        }
+    }
+
+    public static class PosicionRanking {
+        public final String donante;
+        public final String tipo;
+        public final int donaciones;
+
+        public PosicionRanking(String donante, String tipo, int donaciones) {
+            this.donante = donante;
+            this.tipo = tipo;
+            this.donaciones = donaciones;
+        }
+    }
+
+    /** Camión de la flota (servicio de logística: patente, capacidades y disponibilidad). */
+    public static class CamionVista {
+        public final String patente;
+        public final double capacidadCarga;
+        public final double capacidadVolumen;
+        public final double altura;
+        public final boolean disponible;
+
+        public CamionVista(String patente, double capacidadCarga, double capacidadVolumen, double altura,
+                           boolean disponible) {
+            this.patente = patente;
+            this.capacidadCarga = capacidadCarga;
+            this.capacidadVolumen = capacidadVolumen;
+            this.altura = altura;
+            this.disponible = disponible;
+        }
+    }
+}

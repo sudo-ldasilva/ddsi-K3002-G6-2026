@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body class="flex min-h-screen flex-col bg-[#fbfaf7] text-[#222321]">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-1">
+    <div class="mx-auto grid min-h-[720px] max-w-[1280px] lg:grid-cols-[0.85fr_1.15fr]">
+        <section class="flex flex-col justify-between border-b border-[#d8dedb] bg-[#174e49] px-5 py-12 text-white sm:px-8 lg:border-b-0 lg:border-r lg:px-10 lg:py-16">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#d7e3df]">Acceso a DonaTrack</p>
+                <h1 class="mt-6 max-w-[480px] font-display text-5xl leading-[1] font-semibold tracking-[-0.045em] sm:text-6xl">
+                    Todo el recorrido de una donación, en un solo lugar.
+                </h1>
+            </div>
+            <div class="mt-14 max-w-[430px] border-t border-[#63827e] pt-6">
+                <p class="text-base leading-6 text-[#d7e3df]">
+                    Donantes, entidades beneficiarias y administración ingresan desde acá para seguir
+                    cada donación desde el depósito hasta su entrega.
+                </p>
+            </div>
+        </section>
+
+        <section class="flex items-center px-5 py-16 sm:px-8 lg:px-16 lg:py-20">
+            <div class="mx-auto w-full max-w-[500px]">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#174e49]">Tu cuenta</p>
+                <h2 class="mt-4 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Iniciar sesión</h2>
+                <p class="mt-4 text-base leading-6 text-[#686c68]">Elegí con qué rol querés ingresar.</p>
+
+                <p th:if="${mensaje}" th:text="${mensaje}"
+                   class="mt-6 rounded-lg border border-[#c9827c] bg-[#fff4f2] px-4 py-3 text-sm text-[#8d332d]">Mensaje</p>
+
+                <form class="mt-9 space-y-6" method="post" th:action="@{/iniciar-sesion}">
+                    <fieldset>
+                        <legend class="mb-2 text-base font-bold text-[#343936]">Ingresar como</legend>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label th:each="rol : ${ {{'DONANTE','Donante'}, {'ENTIDAD','Entidad'}, {'ADMIN','Administración'}} }"
+                                   class="opcion-radio cursor-pointer rounded-lg border border-[#c7cfcc] bg-white px-2 py-3 text-center text-xs font-bold text-[#626662] transition-colors">
+                                <input type="radio" name="rol" th:value="${rol[0]}" th:checked="${rol[0] == 'DONANTE'}" class="sr-only">
+                                <span th:text="${rol[1]}">Donante</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div>
+                        <label for="login-email" class="mb-2 block text-base font-bold text-[#343936]">Email</label>
+                        <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="nombre@correo.com"
+                               th:value="${email}"
+                               class="h-12 w-full rounded-lg border border-[#aebbb6] bg-white px-4 text-base text-[#222321] outline-none transition-colors placeholder:text-[#969a96] focus:border-[#174e49] focus:ring-1 focus:ring-[#174e49]">
+                    </div>
+
+                    <div>
+                        <div class="mb-2 flex items-center justify-between gap-4">
+                            <label for="login-password" class="text-base font-bold text-[#343936]">Contraseña</label>
+                            <a href="#recuperar" class="text-xs font-bold text-[#174e49] underline underline-offset-4">Olvidé mi contraseña</a>
+                        </div>
+                        <div class="relative">
+                            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Ingresá tu contraseña"
+                                   class="h-12 w-full rounded-lg border border-[#aebbb6] bg-white px-4 pr-12 text-base text-[#222321] outline-none transition-colors placeholder:text-[#969a96] focus:border-[#174e49] focus:ring-1 focus:ring-[#174e49]">
+                            <button type="button" data-toggle-password="login-password"
+                                    class="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-md text-[#626662] hover:text-[#174e49] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174e49]"
+                                    aria-label="Mostrar contraseña">
+                                <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true">
+                                    <path d="M2.5 10s2.7-4.5 7.5-4.5 7.5 4.5 7.5 4.5-2.7 4.5-7.5 4.5S2.5 10 2.5 10Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                                    <circle cx="10" cy="10" r="2.2" stroke="currentColor" stroke-width="1.4"/>
+                                    <path data-tachado hidden d="m3.5 3.5 13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="h-12 w-full rounded-lg border border-[#8f4212] bg-[#a94f16] px-6 text-base font-bold text-white transition-colors hover:bg-[#8f4212] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a94f16] focus-visible:ring-offset-2">
+                        Ingresar
+                    </button>
+                </form>
+
+                <p class="mt-7 text-base text-[#626662]">
+                    ¿Todavía no tenés una cuenta?
+                    <a class="font-bold text-[#174e49] underline underline-offset-4" th:href="@{/registro}">Crear cuenta</a>
+                </p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/formularios.js}"></script>
+</body>
+</html>

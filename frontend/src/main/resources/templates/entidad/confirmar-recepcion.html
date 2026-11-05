@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('ENTIDAD', 'Confirmar recepción', 'Confirmar recepción', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[920px]">
+        <a th:href="@{/entidad/donaciones-asignadas}" class="text-xs font-bold text-[#174e49] underline underline-offset-4">Volver a asignaciones realizadas</a>
+
+        <section th:if="${confirmada}" class="mt-8 rounded-lg border border-[#aebbb6] bg-[#fbfaf7] p-7 sm:p-10">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full border border-[#6e918b] bg-[#174e49] text-white">
+                <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true"><path d="m5 12.5 4 4L19 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h1 class="mt-6 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321]">Recepción confirmada</h1>
+            <p class="mt-4 max-w-[600px] text-base leading-6 text-[#626662]"
+               th:text="'Registramos la recepción de ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '. Las fotos quedaron asociadas a la entrega ' + ${donacion.id} + '.'">Registramos…</p>
+            <a th:href="@{/entidad/donaciones-asignadas}" class="mt-7 inline-block rounded-lg border border-[#aebbb6] bg-white px-5 py-3 text-base font-bold text-[#174e49]">Volver al listado</a>
+        </section>
+
+        <section th:if="${!confirmada and donacion == null}" class="mt-8 rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] px-5 py-16 text-center">
+            <p class="font-display text-2xl font-semibold text-[#343936]">No hay entregas pendientes de confirmación.</p>
+            <a th:href="@{/entidad/donaciones-asignadas}" class="mt-4 inline-block text-base font-bold text-[#174e49] underline underline-offset-4">Ver asignaciones</a>
+        </section>
+
+        <th:block th:if="${!confirmada and donacion != null}">
+            <div class="mt-6">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]" th:text="'Entrega ' + ${donacion.id}">Entrega</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Confirmar recepción</h1>
+                <p class="mt-3 max-w-[680px] text-base leading-6 text-[#686c68]">Revisá el resumen y cargá al menos una foto de los bienes recibidos.</p>
+            </div>
+
+            <section class="mt-8 rounded-lg border border-[#aebbb6] bg-[#fbfaf7] p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-4">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#747873]">Resumen de la donación</p>
+                    <span th:replace="~{fragments/layout :: estado(${estados['ENTREGADA']})}"></span>
+                </div>
+                <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div><p class="text-xs text-[#747873]">Bien</p><p class="mt-1 text-base font-bold text-[#343936]" th:text="${donacion.bien}">Bien</p></div>
+                    <div><p class="text-xs text-[#747873]">Cantidad</p><p class="mt-1 text-base font-bold text-[#343936]" th:text="${donacion.cantidad}">1</p></div>
+                    <div><p class="text-xs text-[#747873]">Donante</p><p class="mt-1 text-base font-bold text-[#343936]" th:text="${donacion.donante}">Donante</p></div>
+                    <div><p class="text-xs text-[#747873]">Entrega registrada</p><p class="mt-1 text-base font-bold text-[#343936]" th:text="${donacion.entregadaEl}">Fecha</p></div>
+                </div>
+                <p th:if="${donacion.camion}" class="mt-5 border-t border-[#d8dedb] pt-4 text-xs text-[#747873]" th:text="'Traslado realizado por el camión ' + ${donacion.camion} + '.'">Camión</p>
+                <div class="mt-5 border-t border-[#d8dedb] pt-5">
+                    <h2 class="text-base font-bold text-[#343936]">Historial de estados</h2>
+                    <ol th:replace="~{fragments/panel :: historial(${historial})}"></ol>
+                </div>
+            </section>
+
+            <form class="mt-5 rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] p-5 sm:p-7" method="post" enctype="multipart/form-data"
+                  th:action="@{/entidad/confirmar-recepcion}" id="form-recepcion">
+                <input type="hidden" name="id" th:value="${donacion.id}">
+                <div>
+                    <div class="flex items-baseline justify-between gap-4">
+                        <label for="fotos-recepcion" class="text-base font-bold text-[#343936]">Fotos de la entrega</label>
+                        <span class="text-xs text-[#747873]" id="fotos-contador">0 fotos cargadas</span>
+                    </div>
+                    <label for="fotos-recepcion" class="mt-3 flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#8fa49f] bg-white px-5 py-8 text-center hover:border-[#174e49]">
+                        <svg viewBox="0 0 24 24" class="h-7 w-7 text-[#174e49]" fill="none" aria-hidden="true"><path d="M4 7h4l1.5-2h5L16 7h4v12H4V7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.5"/></svg>
+                        <span class="mt-3 text-base font-bold text-[#174e49]">Seleccionar fotos</span>
+                        <span class="mt-1 text-xs text-[#747873]">JPG, PNG o WEBP. Podés elegir más de una.</span>
+                    </label>
+                    <input id="fotos-recepcion" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only">
+                </div>
+                <div id="fotos-vista-previa" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+                <div class="mt-7">
+                    <label for="observaciones" class="mb-2 block text-base font-bold text-[#343936]">Observaciones <span class="font-normal text-[#747873]">(opcional)</span></label>
+                    <textarea id="observaciones" name="observaciones" rows="4" placeholder="Contanos si la cantidad, el estado o la presentación fueron distintos de lo esperado."
+                              class="w-full resize-none rounded-md border border-[#aebbb6] bg-white px-3 py-3 text-base leading-6 text-[#343936] outline-none placeholder:text-[#969a96] focus:border-[#174e49]"></textarea>
+                </div>
+                <p id="fotos-aviso" class="mt-4 text-xs text-[#174e49]">Para confirmar necesitás cargar al menos una foto.</p>
+                <div class="mt-7 flex flex-col-reverse gap-3 border-t border-[#d8dedb] pt-6 sm:flex-row sm:justify-end">
+                    <a th:href="@{/entidad/donaciones-asignadas}" class="flex h-11 items-center justify-center rounded-lg border border-[#aebbb6] bg-white px-5 text-base font-bold text-[#4f5551]">Cancelar</a>
+                    <button type="submit" id="fotos-enviar" disabled
+                            class="h-11 rounded-lg border border-[#8f4212] bg-[#a94f16] px-6 text-base font-bold text-white hover:bg-[#8f4212] disabled:cursor-not-allowed disabled:border-[#c7c8c4] disabled:bg-[#c7c8c4]">Confirmar recepción</button>
+                </div>
+            </form>
+        </th:block>
+    </div>
+</main>
+
+<div id="extras">
+    <script>
+        // Vista previa de las fotos seleccionadas (se mantienen en un DataTransfer para poder quitarlas).
+        (() => {
+            const input = document.getElementById('fotos-recepcion')
+            if (!input) return
+            const previa = document.getElementById('fotos-vista-previa')
+            const contador = document.getElementById('fotos-contador')
+            const aviso = document.getElementById('fotos-aviso')
+            const enviar = document.getElementById('fotos-enviar')
+            let seleccion = new DataTransfer()
+
+            const pintar = () => {
+                previa.replaceChildren()
+                Array.from(seleccion.files).forEach((archivo, indice) => {
+                    const tarjeta = document.createElement('div')
+                    tarjeta.className = 'relative overflow-hidden rounded-lg border border-[#cbd2cf] bg-[#e9e8e2]'
+                    const img = document.createElement('img')
+                    img.src = URL.createObjectURL(archivo)
+                    img.alt = `Vista previa ${indice + 1}: ${archivo.name}`
+                    img.className = 'aspect-[4/3] w-full object-cover'
+                    const quitar = document.createElement('button')
+                    quitar.type = 'button'
+                    quitar.className = 'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md border border-[#aebbb6] bg-[#fbfaf7] text-[#343936]'
+                    quitar.setAttribute('aria-label', `Quitar ${archivo.name}`)
+                    quitar.textContent = '✕'
+                    quitar.addEventListener('click', () => {
+                        const nueva = new DataTransfer()
+                        Array.from(seleccion.files).forEach((f, i) => { if (i !== indice) nueva.items.add(f) })
+                        seleccion = nueva
+                        input.files = seleccion.files
+                        pintar()
+                    })
+                    const nombre = document.createElement('p')
+                    nombre.className = 'truncate border-t border-[#cbd2cf] bg-[#fbfaf7] px-3 py-2 text-[10px] text-[#626662]'
+                    nombre.textContent = archivo.name
+                    tarjeta.append(img, quitar, nombre)
+                    previa.append(tarjeta)
+                })
+                const total = seleccion.files.length
+                contador.textContent = `${total} ${total === 1 ? 'foto cargada' : 'fotos cargadas'}`
+                aviso.hidden = total > 0
+                enviar.disabled = total === 0
+            }
+
+            input.addEventListener('change', () => {
+                Array.from(input.files).forEach((f) => seleccion.items.add(f))
+                input.files = seleccion.files
+                pintar()
+            })
+        })()
+    </script>
+</div>
+</body>
+</html>
