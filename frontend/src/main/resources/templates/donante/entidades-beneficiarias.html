@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('DONANTE', 'Entidades beneficiarias', 'Entidades beneficiarias', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1180px]">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Directorio</p>
+            <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Entidades beneficiarias</h1>
+            <p class="mt-3 max-w-[680px] text-base leading-6 text-[#686c68]">Consultá qué necesitan las organizaciones registradas antes de publicar una donación.</p>
+        </div>
+
+        <section class="mt-8 rounded-lg border border-[#cbd2cf] bg-[#fbfaf7]" aria-label="Buscar y filtrar entidades" data-filtros="entidades">
+            <div class="grid gap-4 p-4 sm:p-5 lg:grid-cols-[1.5fr_0.8fr_0.8fr]">
+                <div>
+                    <label for="buscar-entidad" class="mb-2 block text-xs font-bold text-[#4f5551]">Buscar</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute left-3 top-2.5 text-[#747873]">
+                            <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </span>
+                        <input id="buscar-entidad" type="search" data-busqueda placeholder="Nombre, localidad o necesidad"
+                               class="h-10 w-full rounded-md border border-[#aebbb6] bg-white pl-10 pr-3 text-base text-[#343936] outline-none placeholder:text-[#969a96] focus:border-[#174e49]">
+                    </div>
+                </div>
+                <div>
+                    <label for="filtro-tipo" class="mb-2 block text-xs font-bold text-[#4f5551]">Tipo</label>
+                    <select id="filtro-tipo" data-filtro="tipo" class="h-10 w-full rounded-md border border-[#aebbb6] bg-white px-3 text-base text-[#343936] outline-none focus:border-[#174e49]">
+                        <option value="">Todos los tipos</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}">Tipo</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-zona" class="mb-2 block text-xs font-bold text-[#4f5551]">Zona</label>
+                    <select id="filtro-zona" data-filtro="zona" class="h-10 w-full rounded-md border border-[#aebbb6] bg-white px-3 text-base text-[#343936] outline-none focus:border-[#174e49]">
+                        <option value="">Todas las zonas</option>
+                        <option th:each="z : ${zonas}" th:value="${z}" th:text="${z}">Zona</option>
+                    </select>
+                </div>
+            </div>
+            <div class="border-t border-[#d8dedb] px-5 py-3 text-xs text-[#747873]" data-contador="entidades" data-singular="entidad encontrada" data-plural="entidades encontradas"></div>
+        </section>
+
+        <section class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Listado de entidades" data-con-resultados="entidades">
+            <button th:each="e : ${entidades}" type="button" data-item data-grupo="entidades"
+                    th:attr="data-id=${e.id}, data-tipo=${e.tipo}, data-zona=${e.zona}, data-texto=${e.textoBusqueda}, data-abrir='perfil-' + ${e.id}"
+                    class="group flex min-h-[285px] flex-col rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] p-5 text-left transition-colors hover:border-[#8fa49f] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174e49]">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#aebbb6] bg-white font-display text-base font-semibold text-[#174e49]" th:text="${e.iniciales}">LP</span>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-[#747873]" th:text="${e.tipo}">Tipo</p>
+                        <h2 class="mt-1 text-base font-bold leading-5 text-[#343936]" th:text="${e.nombre}">Nombre</h2>
+                        <p class="mt-1 text-xs text-[#747873]" th:text="${e.localidad} + ' · ' + ${e.zona}">Localidad</p>
+                    </div>
+                </div>
+                <div class="mt-6 border-t border-[#d8dedb] pt-4">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-[#747873]">Necesidades abiertas</p>
+                    <ul class="mt-3 space-y-2">
+                        <li th:each="n, iter : ${e.necesidades}" th:if="${iter.index < 3}" class="flex items-center justify-between gap-3 text-base">
+                            <span class="text-[#4f5551]" th:text="${n.bien}">Bien</span>
+                            <span class="whitespace-nowrap font-bold text-[#174e49]" th:text="${n.cantidad}">1</span>
+                        </li>
+                    </ul>
+                </div>
+                <span class="mt-auto flex items-center justify-between border-t border-[#d8dedb] pt-4 text-xs font-bold text-[#174e49]">
+                    Ver perfil
+                    <svg viewBox="0 0 16 16" class="h-4 w-4" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+            </button>
+        </section>
+
+        <section hidden data-vacio="entidades" class="mt-5 rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] px-5 py-16 text-center">
+            <p class="font-display text-2xl font-semibold text-[#343936]">No encontramos entidades con estos filtros.</p>
+            <p class="mt-2 text-base text-[#747873]">Probá con otra zona o un término más general.</p>
+            <button type="button" data-limpiar="entidades" class="mt-4 text-base font-bold text-[#174e49] underline underline-offset-4">Limpiar filtros</button>
+        </section>
+    </div>
+</main>
+
+<div id="extras">
+    <div th:each="e : ${entidades}" th:id="'perfil-' + ${e.id}" hidden data-dialogo class="fixed inset-0 z-[70] flex justify-end">
+        <aside class="h-full w-full overflow-y-auto border-l border-[#aebbb6] bg-[#fbfaf7] sm:max-w-[500px]" role="dialog" aria-modal="true">
+            <div class="flex items-center justify-between border-b border-[#d8dedb] px-5 py-4 sm:px-7">
+                <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#747873]">Perfil de la entidad</p>
+                <button th:replace="~{fragments/panel :: cerrar('Cerrar perfil')}"></button>
+            </div>
+            <div class="px-5 py-7 sm:px-7">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-[#aebbb6] bg-white font-display text-xl font-semibold text-[#174e49]" th:text="${e.iniciales}">LP</span>
+                    <div>
+                        <span class="inline-block rounded-full border border-[#aebbb6] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#52615c]" th:text="${e.tipo}">Tipo</span>
+                        <h2 class="mt-3 font-display text-3xl leading-8 font-semibold tracking-[-0.03em] text-[#222321]" th:text="${e.nombre}">Nombre</h2>
+                    </div>
+                </div>
+                <p class="mt-6 text-base leading-6 text-[#626662]" th:text="${e.descripcion}">Descripción</p>
+                <dl class="mt-7 grid grid-cols-2 border-y border-[#d8dedb] py-5 text-base">
+                    <div><dt class="text-xs text-[#747873]">Zona</dt><dd class="mt-1 font-bold text-[#343936]" th:text="${e.zona}">Zona</dd></div>
+                    <div><dt class="text-xs text-[#747873]">Localidad</dt><dd class="mt-1 font-bold text-[#343936]" th:text="${e.localidad}">Localidad</dd></div>
+                </dl>
+                <div class="mt-8">
+                    <div class="flex items-end justify-between gap-4">
+                        <h3 class="font-display text-2xl font-semibold text-[#222321]">Necesidades abiertas</h3>
+                        <span class="text-xs text-[#747873]" th:text="${#lists.size(e.necesidades)} + ' activas'">3 activas</span>
+                    </div>
+                    <div class="mt-4 divide-y divide-[#d8dedb] border-y border-[#d8dedb]">
+                        <div th:each="n : ${e.necesidades}" class="flex items-start justify-between gap-4 py-4">
+                            <div>
+                                <p class="text-base font-bold text-[#343936]" th:text="${n.bien}">Bien</p>
+                                <p class="mt-1 text-xs text-[#747873]" th:text="${n.categoria}">Categoría</p>
+                            </div>
+                            <span class="whitespace-nowrap text-base font-bold text-[#174e49]" th:text="${n.cantidad}">1</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-7 text-xs leading-5 text-[#747873]" th:text="${e.verificadaDesde} + '. La dirección exacta se comparte al coordinar una entrega.'">Verificada</p>
+                <button type="button" class="mt-7 w-full rounded-lg border border-[#8f4212] bg-[#a94f16] px-5 py-3 text-base font-bold text-white hover:bg-[#8f4212]">Ofrecer una donación</button>
+            </div>
+        </aside>
+    </div>
+</div>
+</body>
+</html>

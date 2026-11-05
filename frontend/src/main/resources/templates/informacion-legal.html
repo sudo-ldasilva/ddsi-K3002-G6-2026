@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Información legal')}"></head>
+<body class="flex min-h-screen flex-col bg-[#fbfaf7] text-[#222321]">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-1">
+  <section class="border-b border-[#d8dedb]">
+    <div class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#174e49]">
+        Documentación pública
+      </p>
+      <h1 class="mt-5 max-w-[900px] font-display text-5xl leading-[1] font-semibold tracking-[-0.045em] text-[#173b38] sm:text-6xl lg:text-7xl">
+        Información legal y de privacidad
+      </h1>
+      <p class="mt-6 max-w-[680px] text-base leading-7 text-[#626662]">
+        En esta página explicamos las condiciones de uso de DonaTrack y cómo cuidamos la
+        información de donantes y entidades beneficiarias.
+      </p>
+      <p class="mt-8 text-xs text-[#747873]">Última revisión: 12 de junio de 2025</p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-[1280px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[260px_1fr] lg:gap-20 lg:px-10 lg:py-24">
+    <aside class="lg:sticky lg:top-[108px] lg:h-fit">
+      <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6d746f]">
+        En esta página
+      </p>
+      <nav class="mt-4 border-t border-[#aebbb6]" aria-label="Secciones legales">
+              <a href="#terminos" class="flex items-start gap-3 border-b border-[#d8dedb] py-4 text-base font-bold leading-5 text-[#3f4541] transition-colors hover:text-[#174e49]"><span class="mt-0.5 text-xs font-medium text-[#858984]">01</span>Términos y condiciones</a>
+              <a href="#privacidad" class="flex items-start gap-3 border-b border-[#d8dedb] py-4 text-base font-bold leading-5 text-[#3f4541] transition-colors hover:text-[#174e49]"><span class="mt-0.5 text-xs font-medium text-[#858984]">02</span>Política de privacidad</a>
+              <a href="#datos-personales" class="flex items-start gap-3 border-b border-[#d8dedb] py-4 text-base font-bold leading-5 text-[#3f4541] transition-colors hover:text-[#174e49]"><span class="mt-0.5 text-xs font-medium text-[#858984]">03</span>Tratamiento de datos personales</a>
+      </nav>
+      <p class="mt-6 text-xs leading-5 text-[#747873]">
+        Si tenés una consulta, escribinos a 
+        <a class="font-bold text-[#174e49] underline underline-offset-4" href="mailto:privacidad@donatrack.org">
+          privacidad@donatrack.org
+        </a>
+      </p>
+    </aside>
+
+    <div class="max-w-[760px]">
+      <section id="terminos" class="scroll-mt-28 border-b border-[#d8dedb] pb-14">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">
+          Sección 01
+        </p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321]">
+          Términos y condiciones
+        </h2>
+        <div class="mt-7 space-y-7 text-[15px] leading-7 text-[#555a56]">
+          <div>
+            <h3 class="font-bold text-[#222321]">Uso de la plataforma</h3>
+            <p class="mt-2">
+              DonaTrack permite publicar bienes disponibles, registrar necesidades y seguir el
+              traslado de una donación. La información cargada debe ser verdadera, clara y estar
+              vinculada con una entrega real.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Cuentas y responsabilidades</h3>
+            <p class="mt-2">
+              Cada persona u organización es responsable de mantener actualizados sus datos y de
+              cuidar el acceso a su cuenta. Las entidades beneficiarias deben acreditar su
+              identidad y el destino de los bienes recibidos.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Coordinación de las entregas</h3>
+            <p class="mt-2">
+              La aceptación de una donación depende de su estado, de la capacidad del depósito y
+              de las necesidades vigentes. DonaTrack puede rechazar bienes que no sean seguros,
+              estén vencidos o no puedan almacenarse correctamente.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Cambios en el servicio</h3>
+            <p class="mt-2">
+              Podemos actualizar estas condiciones cuando cambie el funcionamiento de la
+              plataforma. Las modificaciones relevantes se informarán dentro del sitio antes de
+              entrar en vigencia.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacidad" class="scroll-mt-28 border-b border-[#d8dedb] py-14">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">
+          Sección 02
+        </p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321]">
+          Política de privacidad
+        </h2>
+        <div class="mt-7 space-y-7 text-[15px] leading-7 text-[#555a56]">
+          <div>
+            <h3 class="font-bold text-[#222321]">Información que recopilamos</h3>
+            <p class="mt-2">
+              Guardamos los datos necesarios para crear una cuenta, coordinar una entrega y
+              mantener su trazabilidad. Esto puede incluir nombre, correo electrónico, teléfono,
+              domicilio de una entidad y registros de actividad dentro de la plataforma.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Para qué la usamos</h3>
+            <p class="mt-2">
+              Usamos esta información para validar cuentas, asignar donaciones, organizar
+              traslados, enviar avisos operativos y resolver consultas. No vendemos ni alquilamos
+              datos personales.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Información pública</h3>
+            <p class="mt-2">
+              En la galería y el mapa mostramos el tipo de bien, la cantidad, la entidad
+              receptora, la fecha y una ubicación aproximada. No publicamos domicilios exactos,
+              teléfonos ni datos personales de quienes participaron.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Conservación y seguridad</h3>
+            <p class="mt-2">
+              Conservamos los datos mientras la cuenta esté activa o mientras sean necesarios
+              para documentar una entrega. Aplicamos controles de acceso y medidas técnicas para
+              evitar usos no autorizados.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="datos-personales" class="scroll-mt-28 pt-14">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">
+          Sección 03
+        </p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321]">
+          Tratamiento de datos personales
+        </h2>
+        <div class="mt-7 space-y-7 text-[15px] leading-7 text-[#555a56]">
+          <div>
+            <h3 class="font-bold text-[#222321]">Base y alcance del tratamiento</h3>
+            <p class="mt-2">
+              Tratamos los datos con el consentimiento de cada persona y para prestar los
+              servicios solicitados. El acceso queda limitado al personal que administra las
+              donaciones, el depósito y los traslados.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Derechos de las personas</h3>
+            <p class="mt-2">
+              Podés pedir acceso, corrección, actualización o eliminación de tus datos. También
+              podés retirar tu consentimiento cuando el tratamiento no sea necesario para
+              cumplir una obligación legal.
+            </p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#222321]">Cómo hacer una solicitud</h3>
+            <p class="mt-2">
+              Escribí a privacidad@donatrack.org desde el correo asociado a tu cuenta e indicá
+              qué necesitás corregir o consultar. Podemos pedirte información adicional para
+              verificar tu identidad antes de responder.
+            </p>
+          </div>
+          <div class="rounded-lg border border-[#aebbb6] bg-white p-5">
+            <h3 class="font-bold text-[#222321]">Autoridad de aplicación</h3>
+            <p class="mt-2 text-base leading-6">
+              La Agencia de Acceso a la Información Pública recibe denuncias y reclamos
+              relacionados con el incumplimiento de las normas de protección de datos personales
+              en la República Argentina.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

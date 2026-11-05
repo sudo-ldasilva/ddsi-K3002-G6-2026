@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('ADMIN', 'Ingreso al depósito', 'Registrar donación recibida', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10"
+      th:with="campo='h-11 w-full rounded-md border border-[#aebbb6] bg-white px-3 text-base text-[#343936] outline-none placeholder:text-[#969a96] focus:border-[#174e49]', etiqueta='mb-2 block text-base font-bold text-[#343936]'">
+    <div class="mx-auto max-w-[980px]">
+        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Depósito Central Barracas</p>
+        <h1 class="mt-3 max-w-[820px] font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Registrar donación recibida en depósito</h1>
+        <p class="mt-3 max-w-[700px] text-base leading-6 text-[#686c68]">Asociá el ingreso a una persona donante y registrá los datos del bien recibido.</p>
+
+        <th:block th:if="${registrado}"><section th:replace="~{fragments/panel :: exito('Ingreso registrado', 'La donación quedó incorporada al inventario del depósito.', 'Registrar otro ingreso', '/admin/deposito/registrar-donacion')}"></section></th:block>
+
+        <form th:unless="${registrado}" class="mt-8 space-y-5" method="post" th:action="@{/admin/deposito/registrar-donacion}" id="form-ingreso">
+            <input type="hidden" name="donante" id="donante-elegido">
+            <section class="rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] p-5 sm:p-7">
+                <div class="flex items-baseline justify-between gap-4">
+                    <h2 class="font-display text-2xl font-semibold text-[#222321]">1. Persona donante</h2>
+                    <button type="button" id="cambiar-donante" hidden class="text-xs font-bold text-[#174e49] underline underline-offset-4">Cambiar</button>
+                </div>
+                <div id="donante-seleccionado" hidden class="mt-5 flex items-center gap-4 rounded-lg border border-[#8fa49f] bg-white p-4">
+                    <span data-campo="iniciales" class="flex h-11 w-11 items-center justify-center rounded-full border border-[#aebbb6] text-xs font-bold text-[#174e49]"></span>
+                    <div><p data-campo="nombre" class="text-base font-bold text-[#343936]"></p><p data-campo="detalle" class="mt-1 text-xs text-[#747873]"></p></div>
+                </div>
+                <div id="buscador-donante" class="mt-5" data-filtros="donantes">
+                    <label for="buscar-donante" th:class="${etiqueta}">Buscar por nombre, DNI o CUIT</label>
+                    <input id="buscar-donante" type="search" data-busqueda placeholder="Empezá a escribir para buscar" th:class="${campo}" autocomplete="off">
+                    <div id="resultados-donante" hidden class="mt-2 overflow-hidden rounded-md border border-[#cbd2cf] bg-white">
+                        <button th:each="d : ${donantes}" type="button" data-item data-grupo="donantes" data-elegir-donante
+                                th:attr="data-id=${d.id}, data-texto=${d.nombre} + ' ' + ${d.documento}, data-nombre=${d.nombre}, data-detalle=${d.tipo} + ' · ' + ${d.documento}, data-iniciales=${d.iniciales}"
+                                class="flex w-full items-center justify-between gap-4 border-b border-[#d8dedb] px-4 py-3 text-left last:border-b-0 hover:bg-[#f4f5f1]">
+                            <span><span class="block text-base font-bold text-[#343936]" th:text="${d.nombre}">Nombre</span><span class="mt-1 block text-xs text-[#747873]" th:text="${d.documento}">DNI</span></span>
+                            <span class="text-xs text-[#747873]" th:text="${d.tipo}">Tipo</span>
+                        </button>
+                        <p hidden data-vacio="donantes" class="px-4 py-5 text-base text-[#747873]">No encontramos donantes con ese dato.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] p-5 sm:p-7">
+                <h2 class="font-display text-2xl font-semibold text-[#222321]">2. Bien recibido</h2>
+                <div class="mt-5 grid gap-6 sm:grid-cols-2">
+                    <div class="sm:col-span-2"><label for="ing-bien" th:class="${etiqueta}">Bien</label><input id="ing-bien" name="bien" required placeholder="Ej.: Fideos secos" th:class="${campo}"></div>
+                    <div>
+                        <label for="ing-categoria" th:class="${etiqueta}">Categoría</label>
+                        <select id="ing-categoria" name="categoria" th:class="${campo}"><option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option></select>
+                    </div>
+                    <div>
+                        <label for="ing-subcategoria" th:class="${etiqueta}">Subcategoría</label>
+                        <select id="ing-subcategoria" name="subcategoria" data-depende-de="ing-categoria" th:class="${campo}">
+                            <th:block th:each="c : ${categorias}"><option th:each="s : ${c.value}" th:value="${s}" th:text="${s}" th:attr="data-padre=${c.key}">Sub</option></th:block>
+                        </select>
+                    </div>
+                    <div><label for="ing-cantidad" th:class="${etiqueta}">Cantidad</label><input id="ing-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 24" th:class="${campo}"></div>
+                    <div>
+                        <label for="ing-unidad" th:class="${etiqueta}">Unidad</label>
+                        <select id="ing-unidad" name="unidad" th:class="${campo}"><option th:each="u : ${ {'kg','unidades','paquetes','cajas','botellas'} }" th:text="${u}">kg</option></select>
+                    </div>
+                    <div><label for="ing-fecha" th:class="${etiqueta}">Fecha de ingreso</label><input id="ing-fecha" name="ingreso" type="date" required th:class="${campo}"></div>
+                    <div><label for="ing-vencimiento" th:class="${etiqueta}">Fecha de vencimiento <span class="font-normal text-[#747873]">(si corresponde)</span></label><input id="ing-vencimiento" name="vencimiento" type="date" th:class="${campo}"></div>
+                </div>
+            </section>
+
+            <p id="aviso-donante" class="text-xs text-[#174e49]">Seleccioná una persona donante antes de registrar el ingreso.</p>
+            <div class="flex justify-end">
+                <button type="submit" id="registrar-ingreso" disabled
+                        class="h-11 rounded-lg border border-[#8f4212] bg-[#a94f16] px-6 text-base font-bold text-white hover:bg-[#8f4212] disabled:cursor-not-allowed disabled:border-[#c7c8c4] disabled:bg-[#c7c8c4]">Registrar ingreso</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div id="extras">
+    <script>
+        // Buscador de donantes: muestra resultados mientras se escribe y fija el elegido.
+        (() => {
+            const buscar = document.getElementById('buscar-donante')
+            if (!buscar) return
+            const resultados = document.getElementById('resultados-donante')
+            const buscador = document.getElementById('buscador-donante')
+            const elegido = document.getElementById('donante-seleccionado')
+            const oculto = document.getElementById('donante-elegido')
+            const cambiar = document.getElementById('cambiar-donante')
+            const aviso = document.getElementById('aviso-donante')
+            const enviar = document.getElementById('registrar-ingreso')
+
+            buscar.addEventListener('input', () => { resultados.hidden = !buscar.value.trim() })
+            resultados.addEventListener('click', (e) => {
+                const boton = e.target.closest('[data-elegir-donante]')
+                if (!boton) return
+                oculto.value = boton.dataset.id
+                elegido.querySelector('[data-campo="iniciales"]').textContent = boton.dataset.iniciales
+                elegido.querySelector('[data-campo="nombre"]').textContent = boton.dataset.nombre
+                elegido.querySelector('[data-campo="detalle"]').textContent = boton.dataset.detalle
+                elegido.hidden = false
+                buscador.hidden = true
+                cambiar.hidden = false
+                aviso.hidden = true
+                enviar.disabled = false
+            })
+            cambiar.addEventListener('click', () => {
+                oculto.value = ''
+                elegido.hidden = true
+                buscador.hidden = false
+                cambiar.hidden = true
+                aviso.hidden = false
+                enviar.disabled = true
+                buscar.value = ''
+                resultados.hidden = true
+                buscar.focus()
+            })
+        })()
+    </script>
+</div>
+</body>
+</html>

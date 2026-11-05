@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('DONANTE', 'Seguimiento', 'Seguimiento de entregas', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1280px]">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Traslados activos</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Seguimiento de entregas</h1>
+                <p class="mt-3 max-w-[700px] text-base leading-6 text-[#686c68]">Ubicación aproximada de los camiones que trasladan tus donaciones.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-[#626662]">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#174e49]" aria-hidden="true"></span>
+                <span th:text="${#lists.size(traslados)} + ' camiones en recorrido'">3 camiones en recorrido</span>
+            </div>
+        </div>
+
+        <section class="mt-8 overflow-hidden rounded-lg border border-[#aebbb6] bg-[#fbfaf7] lg:grid lg:grid-cols-[370px_1fr]">
+            <aside class="border-b border-[#aebbb6] lg:max-h-[680px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+                <div class="border-b border-[#d8dedb] px-5 py-4">
+                    <p class="text-xs font-bold uppercase tracking-[0.12em] text-[#747873]">Donaciones en traslado</p>
+                </div>
+                <div class="divide-y divide-[#d8dedb]" data-seleccion-grupo="traslados">
+                    <button th:each="t : ${traslados}" type="button" th:attr="data-seleccion=${t.id}" aria-pressed="false"
+                            class="block w-full border-l-4 border-l-transparent p-5 text-left transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#174e49]">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-[0.1em] text-[#747873]" th:text="${t.id}">DON</p>
+                                <h2 class="mt-1 text-base font-bold text-[#343936]" th:text="${t.bien}">Bien</h2>
+                                <p class="mt-1 text-xs text-[#747873]" th:text="${t.cantidad}">1</p>
+                            </div>
+                            <span th:replace="~{fragments/layout :: estado(${estados['EN_TRASLADO']})}"></span>
+                        </div>
+                        <dl class="mt-5 space-y-3 text-xs">
+                            <div class="flex items-start justify-between gap-4"><dt class="text-[#747873]">Camión asignado</dt><dd class="font-bold text-[#343936]" th:text="${t.camion}">AF</dd></div>
+                            <div class="flex items-start justify-between gap-4"><dt class="text-[#747873]">Entidad destino</dt><dd class="max-w-[190px] text-right font-bold leading-4 text-[#343936]" th:text="${t.destino}">Destino</dd></div>
+                        </dl>
+                        <p class="texto-seleccion mt-4 border-t border-[#d8dedb] pt-3 text-xs text-[#747873]"
+                           th:text="'Última actualización hace ' + ${t.minutosDesdeActualizacion} + ' minutos'">Última actualización</p>
+                    </button>
+                </div>
+            </aside>
+
+            <div class="relative min-h-[520px] lg:min-h-[680px]">
+                <div id="mapa-traslados" data-centro="-34.64,-58.41" data-zoom="12" class="absolute inset-0 z-0 h-full w-full"></div>
+                <div class="pointer-events-none absolute bottom-5 left-5 right-5 z-[500] rounded-lg border border-[#aebbb6] bg-[#fbfaf7] p-4 sm:left-auto sm:w-[340px]" data-detalle-grupo="traslados">
+                    <div th:each="t : ${traslados}" th:attr="data-detalle=${t.id}" hidden>
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#747873]">Camión seleccionado</p>
+                                <p class="mt-1 text-base font-bold text-[#343936]" th:text="${t.camion} + ' · ' + ${t.unidad}">AF · Unidad</p>
+                            </div>
+                            <span class="flex items-center gap-1 text-xs font-bold text-[#174e49]">
+                                <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/></svg>
+                                <span th:text="${t.localidad}">Localidad</span>
+                            </span>
+                        </div>
+                        <div class="mt-3 grid grid-cols-2 border-t border-[#d8dedb] pt-3 text-xs">
+                            <div><p class="text-[#747873]">Salió del depósito</p><p class="mt-1 font-bold text-[#343936]" th:text="${t.salida} + ' h'">10:42 h</p></div>
+                            <div><p class="text-[#747873]">Llegada estimada</p><p class="mt-1 font-bold text-[#343936]" th:text="${t.llegadaEstimada} + ' h'">11:35 h</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <p class="mt-4 text-xs leading-5 text-[#747873]">
+            La posición se actualiza durante el recorrido. Puede haber una demora de hasta 20
+            minutos entre la ubicación informada y la ubicación real del vehículo.
+        </p>
+    </div>
+</main>
+
+<div id="extras">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:inline="javascript">window.TRASLADOS = /*[[${trasladosMapa}]]*/ [];</script>
+    <script th:src="@{/js/mapa-traslados.js}" defer></script>
+</div>
+</body>
+</html>
