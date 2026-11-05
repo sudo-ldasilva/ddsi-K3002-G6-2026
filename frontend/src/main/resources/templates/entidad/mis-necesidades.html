@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('ENTIDAD', 'Mis necesidades', 'Mis necesidades', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1180px]">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Solicitudes de bienes</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Mis necesidades</h1>
+                <p class="mt-3 max-w-[680px] text-base leading-6 text-[#686c68]">Registrá los materiales que necesita la entidad y consultá cuánto falta cubrir.</p>
+            </div>
+            <button type="button" data-abrir="form-necesidad" class="h-11 rounded-lg border border-[#8f4212] bg-[#a94f16] px-5 text-base font-bold text-white hover:bg-[#8f4212]">Registrar necesidad</button>
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div th:each="r : ${resumen}" class="rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] p-4">
+                <p class="font-display text-2xl font-semibold text-[#222321]" th:text="${r.value}">2</p>
+                <p class="mt-1 text-xs text-[#747873]" th:text="${r.key}">Abiertas</p>
+            </div>
+        </div>
+
+        <section class="mt-5 overflow-hidden rounded-lg border border-[#cbd2cf] bg-[#fbfaf7]" aria-label="Listado de necesidades">
+            <div class="hidden overflow-x-auto md:block">
+                <table class="w-full border-collapse text-left">
+                    <thead>
+                    <tr class="border-b border-[#cbd2cf] bg-[#eeefeb] text-[10px] font-bold uppercase tracking-[0.1em] text-[#69706c]">
+                        <th class="px-5 py-3">Bien</th><th class="px-5 py-3">Categoría</th><th class="px-5 py-3">Cantidad requerida</th>
+                        <th class="px-5 py-3">Fecha límite</th><th class="px-5 py-3">Estado</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#d8dedb]">
+                    <tr th:each="n : ${necesidades}" class="text-base hover:bg-white">
+                        <td class="px-5 py-4"><p class="font-bold text-[#343936]" th:text="${n.bien}">Bien</p><p class="mt-1 text-[11px] text-[#858984]" th:text="${n.id}">NEC</p></td>
+                        <td class="px-5 py-4 text-[#626662]"><span class="block" th:text="${n.categoria}">Cat</span><span class="mt-1 block text-xs text-[#858984]" th:text="${n.subcategoria}">Sub</span></td>
+                        <td class="whitespace-nowrap px-5 py-4 font-bold text-[#343936]" th:text="${n.cantidad}">1</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-[#626662]" th:text="${n.fechaLimite} ?: 'Sin fecha'">Fecha</td>
+                        <td class="px-5 py-4"><span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="divide-y divide-[#d8dedb] md:hidden">
+                <article th:each="n : ${necesidades}" class="p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div><p class="font-bold text-[#343936]" th:text="${n.bien}">Bien</p><p class="mt-1 text-xs text-[#747873]" th:text="${n.categoria} + ' › ' + ${n.subcategoria}">Cat</p></div>
+                        <span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between border-t border-[#d8dedb] pt-3 text-xs">
+                        <span class="font-bold text-[#343936]" th:text="${n.cantidad}">1</span>
+                        <span class="text-[#747873]" th:text="${n.fechaLimite} ?: 'Sin fecha límite'">Fecha</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div id="extras" th:with="campo='h-11 w-full rounded-md border border-[#aebbb6] bg-white px-3 text-base text-[#343936] outline-none placeholder:text-[#969a96] focus:border-[#174e49]'">
+    <div id="form-necesidad" hidden data-dialogo class="fixed inset-0 z-[70] flex justify-end">
+        <aside class="h-full w-full overflow-y-auto border-l border-[#aebbb6] bg-[#fbfaf7] sm:max-w-[540px]" role="dialog" aria-modal="true" aria-labelledby="titulo-form-necesidad">
+            <div class="flex items-center justify-between border-b border-[#d8dedb] px-5 py-4 sm:px-7">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#747873]">Nueva solicitud</p>
+                    <h2 id="titulo-form-necesidad" class="mt-1 font-display text-2xl font-semibold text-[#222321]">Registrar necesidad</h2>
+                </div>
+                <button th:replace="~{fragments/panel :: cerrar('Cerrar formulario')}"></button>
+            </div>
+            <form class="space-y-6 px-5 py-7 sm:px-7" method="post" th:action="@{/entidad/mis-necesidades}">
+                <div>
+                    <label for="nec-bien" class="mb-2 block text-base font-bold text-[#343936]">Bien o material</label>
+                    <input id="nec-bien" name="bien" required placeholder="Ej.: Arroz largo fino" th:class="${campo}">
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="nec-categoria" class="mb-2 block text-base font-bold text-[#343936]">Categoría</label>
+                        <select id="nec-categoria" name="categoria" th:class="${campo}">
+                            <option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="nec-subcategoria" class="mb-2 block text-base font-bold text-[#343936]">Subcategoría</label>
+                        <select id="nec-subcategoria" name="subcategoria" data-depende-de="nec-categoria" th:class="${campo}">
+                            <th:block th:each="c : ${categorias}">
+                                <option th:each="s : ${c.value}" th:value="${s}" th:text="${s}" th:attr="data-padre=${c.key}">Sub</option>
+                            </th:block>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="nec-descripcion" class="mb-2 block text-base font-bold text-[#343936]">Descripción</label>
+                    <textarea id="nec-descripcion" name="descripcion" required rows="4" placeholder="Indicá presentación, estado aceptado u otra información útil."
+                              class="w-full resize-none rounded-md border border-[#aebbb6] bg-white px-3 py-3 text-base leading-6 text-[#343936] outline-none placeholder:text-[#969a96] focus:border-[#174e49]"></textarea>
+                </div>
+                <div class="grid grid-cols-[1fr_150px] gap-4">
+                    <div>
+                        <label for="nec-cantidad" class="mb-2 block text-base font-bold text-[#343936]">Cantidad</label>
+                        <input id="nec-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 20" th:class="${campo}">
+                    </div>
+                    <div>
+                        <label for="nec-unidad" class="mb-2 block text-base font-bold text-[#343936]">Unidad</label>
+                        <select id="nec-unidad" name="unidad" th:class="${campo}">
+                            <option th:each="u : ${ {'kg','unidades','paquetes','cajas','botellas','pares'} }" th:text="${u}">kg</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="nec-fecha" class="mb-2 block text-base font-bold text-[#343936]">Fecha límite <span class="font-normal text-[#747873]">(opcional)</span></label>
+                    <input id="nec-fecha" name="fechaLimite" type="date" th:class="${campo}">
+                    <p class="mt-2 text-xs leading-5 text-[#747873]">Dejala vacía si la necesidad no tiene una fecha específica.</p>
+                </div>
+                <div class="border-t border-[#d8dedb] pt-6">
+                    <p class="mb-5 text-xs leading-5 text-[#747873]">La necesidad quedará publicada con estado “Abierta” y podrá ser vista por personas donantes.</p>
+                    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        <button type="button" data-cerrar class="h-11 rounded-lg border border-[#aebbb6] bg-white px-5 text-base font-bold text-[#4f5551]">Cancelar</button>
+                        <button type="submit" class="h-11 rounded-lg border border-[#8f4212] bg-[#a94f16] px-5 text-base font-bold text-white hover:bg-[#8f4212]">Registrar necesidad</button>
+                    </div>
+                </div>
+            </form>
+        </aside>
+    </div>
+</div>
+</body>
+</html>
