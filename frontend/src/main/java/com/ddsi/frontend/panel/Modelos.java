@@ -42,11 +42,16 @@ public final class Modelos {
         public final boolean encabezadoConPunto;
         public final List<Notificacion> notificaciones;
         public final String verTodasHref;
+        /** Destino del logo (página principal del rol). */
+        public final String inicio;
+        /** Página principal del rol (raíz "Inicio" de las migas de pan). */
+        public final String paginaPrincipal;
+        public final String paginaPrincipalTitulo;
 
         public PanelRol(String rol, String tituloMenu, List<ItemMenu> items, int itemsMovil, String usuario,
                         String usuarioCorto, String iniciales, String subtitulo, String subtituloMenu, String insignia,
                         String encabezado, boolean encabezadoConPunto, List<Notificacion> notificaciones,
-                        String verTodasHref) {
+                        String verTodasHref, String inicio, String paginaPrincipal, String paginaPrincipalTitulo) {
             this.rol = rol;
             this.tituloMenu = tituloMenu;
             this.items = items;
@@ -61,6 +66,9 @@ public final class Modelos {
             this.encabezadoConPunto = encabezadoConPunto;
             this.notificaciones = notificaciones;
             this.verTodasHref = verTodasHref;
+            this.inicio = inicio;
+            this.paginaPrincipal = paginaPrincipal;
+            this.paginaPrincipalTitulo = paginaPrincipalTitulo;
         }
 
         public long getNoLeidas() {
@@ -283,10 +291,10 @@ public final class Modelos {
 
         public String getClaseEstado() {
             return switch (estado) {
-                case "Abierta" -> "border-[#8ca8a3] bg-[#eaf2f0] text-[#174e49]";
-                case "Parcialmente cubierta" -> "border-[#8fa49f] bg-[#f1f5f3] text-[#174e49]";
-                case "Cubierta" -> "border-[#6e918b] bg-[#174e49] text-white";
-                default -> "border-[#c7c8c4] bg-[#eeefec] text-[#666a66]";
+                case "Abierta" -> "border-primario-borde bg-primario-suave text-primario";
+                case "Parcialmente cubierta" -> "border-primario-borde bg-primario-suave text-primario";
+                case "Cubierta" -> "border-primario-borde bg-primario text-white";
+                default -> "border-borde-medio bg-fondo-tabla text-tinta-suave";
             };
         }
     }

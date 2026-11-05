@@ -2,15 +2,16 @@
 <html th:replace="~{fragments/panel :: pagina('ADMIN', 'Registrar donante', 'Registrar donante', ~{::main}, ~{})}" xmlns:th="http://www.thymeleaf.org">
 <body>
 <main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10"
-      th:with="campo='h-11 w-full rounded-md border border-[#aebbb6] bg-white px-3 text-base text-[#343936] outline-none placeholder:text-[#969a96] focus:border-[#174e49]', etiqueta='mb-2 block text-base font-bold text-[#343936]'">
+      th:with="campo='h-12 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario', etiqueta='mb-2 block text-base font-bold text-tinta-fuerte'">
     <div class="mx-auto max-w-[900px]">
-        <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Gestión de donantes</p>
-        <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Registrar donante</h1>
-        <p class="mt-3 max-w-[680px] text-base leading-6 text-[#686c68]">Creá un registro para asociar futuras donaciones recibidas en el depósito.</p>
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Gestión de donantes</p>
+        <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Registrar donante</h1>
+        <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Creá un registro para asociar futuras donaciones recibidas en el depósito.</p>
+        <div th:replace="~{fragments/panel :: pista('registrar-donante', '¿Cómo registrar a una persona donante?', 'Completá los datos que te dé la persona en el depósito. Al guardar le llega un email de bienvenida con el acceso para seguir sus donaciones.')}"></div>
 
         <th:block th:if="${registrado}"><section th:replace="~{fragments/panel :: exito('Donante registrado', 'El registro quedó disponible para asociar ingresos al depósito.', 'Registrar otra persona', '/admin/donantes/nuevo')}"></section></th:block>
 
-        <form th:unless="${registrado}" class="mt-8 rounded-lg border border-[#cbd2cf] bg-[#fbfaf7] p-5 sm:p-7" method="post" th:action="@{/admin/donantes/nuevo}">
+        <form th:unless="${registrado}" data-cargando="Registrando…" class="mt-8 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post" th:action="@{/admin/donantes/nuevo}">
             <div class="grid gap-6 sm:grid-cols-2">
                 <div>
                     <label for="don-tipo" th:class="${etiqueta}">Tipo de donante</label>
@@ -18,19 +19,19 @@
                         <option>Persona humana</option><option>Empresa</option><option>Organización</option>
                     </select>
                 </div>
-                <div><label for="don-doc" th:class="${etiqueta}">DNI o CUIT</label><input id="don-doc" name="documento" required placeholder="Ej.: 28.456.921" th:class="${campo}"></div>
+                <div><label for="don-doc" th:class="${etiqueta}">DNI o CUIT</label><input id="don-doc" name="documento" required placeholder="Ej.: 28.456.921" data-ayuda="DNI si es una persona humana; CUIT (con guiones) si es una empresa u organización." th:class="${campo}"></div>
                 <div><label for="don-nombre" th:class="${etiqueta}">Nombre</label><input id="don-nombre" name="nombre" required placeholder="Ej.: Paula" autocomplete="given-name" th:class="${campo}"></div>
                 <div><label for="don-apellido" th:class="${etiqueta}">Apellido</label><input id="don-apellido" name="apellido" required placeholder="Ej.: Benítez" autocomplete="family-name" th:class="${campo}"></div>
                 <div><label for="don-email" th:class="${etiqueta}">Email</label><input id="don-email" name="email" type="email" required placeholder="paula@correo.com" autocomplete="email" th:class="${campo}"></div>
                 <div><label for="don-tel" th:class="${etiqueta}">Teléfono</label><input id="don-tel" name="telefono" type="tel" required placeholder="11 4567 8901" autocomplete="tel" th:class="${campo}"></div>
                 <div class="sm:col-span-2"><label for="don-dir" th:class="${etiqueta}">Dirección</label><input id="don-dir" name="direccion" required placeholder="Calle, número, localidad y provincia" autocomplete="street-address" th:class="${campo}"></div>
             </div>
-            <label class="mt-6 flex items-start gap-3 text-base leading-6 text-[#626662]">
-                <input type="checkbox" required class="mt-1 h-4 w-4 accent-[#174e49]">
+            <label class="mt-6 flex items-start gap-3 text-base leading-6 text-tinta-suave">
+                <input type="checkbox" required class="mt-1 h-4 w-4 accent-primario">
                 <span>Confirmo que los datos fueron informados por la persona donante.</span>
             </label>
-            <div class="mt-7 flex justify-end border-t border-[#d8dedb] pt-6">
-                <button type="submit" class="h-11 rounded-lg border border-[#8f4212] bg-[#a94f16] px-6 text-base font-bold text-white hover:bg-[#8f4212]">Registrar donante</button>
+            <div class="mt-7 flex justify-end border-t border-borde pt-6">
+                <button type="submit" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-6 text-base font-bold text-white hover:bg-acento-oscuro">Registrar donante</button>
             </div>
         </form>
     </div>

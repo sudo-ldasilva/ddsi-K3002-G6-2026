@@ -24,6 +24,19 @@
     }
   })
 
+  // ---------- Menú hamburguesa (móvil) ----------
+  const botonMenu = document.querySelector('[data-menu-panel]')
+  const menuMovil = document.getElementById('menu-panel-movil')
+  botonMenu?.addEventListener('click', () => {
+    const abrir = menuMovil.hidden
+    menuMovil.hidden = !abrir
+    botonMenu.setAttribute('aria-expanded', String(abrir))
+    botonMenu.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú')
+    botonMenu.querySelector('[data-icon-open]')?.toggleAttribute('hidden', abrir)
+    botonMenu.querySelector('[data-icon-close]')?.toggleAttribute('hidden', !abrir)
+    if (abrir) menuMovil.querySelector('a')?.focus()
+  })
+
   // ---------- Paneles laterales y diálogos ----------
   const abrirDialogo = (id) => {
     const dialogo = document.getElementById(id)
@@ -101,7 +114,7 @@
       const coincide =
         Object.entries(criterios).every(([campo, valor]) => item.dataset[campo] === valor) &&
         (!busqueda || normalizar(item.dataset.texto || item.textContent).includes(busqueda))
-      item.hidden = !coincide
+      item.dataset.coincide = String(coincide)
       if (coincide) visibles.add(item.dataset.id || item)
     })
     const total = visibles.size
@@ -110,8 +123,53 @@
     })
     document.querySelectorAll(`[data-vacio="${grupo}"]`).forEach((v) => (v.hidden = total > 0))
     document.querySelectorAll(`[data-con-resultados="${grupo}"]`).forEach((v) => (v.hidden = total === 0))
+    paginas.set(grupo, 1)
+    paginar(grupo)
   }
   window.aplicarFiltros = aplicarFiltros
+
+  // ---------- Paginación (listas y tablas) ----------
+  // <div data-paginar="grupo" data-por-pagina="10"></div> dibuja "Mostrando 1–10 de 25" y Anterior / Siguiente.
+  // Las filas de tabla y las tarjetas móviles del mismo elemento comparten data-id y cuentan como uno.
+  const paginas = new Map()
+  const paginar = (grupo) => {
+    const items = [...document.querySelectorAll(`[data-item][data-grupo="${grupo}"]`)]
+    const control = document.querySelector(`[data-paginar="${grupo}"]`)
+    const ids = [...new Set(items.filter((i) => i.dataset.coincide !== 'false').map((i) => i.dataset.id))]
+    if (!control) {
+      items.forEach((i) => (i.hidden = i.dataset.coincide === 'false'))
+      return
+    }
+    const porPagina = Number(control.dataset.porPagina || 10)
+    const totalPaginas = Math.max(1, Math.ceil(ids.length / porPagina))
+    const pagina = Math.min(paginas.get(grupo) || 1, totalPaginas)
+    paginas.set(grupo, pagina)
+    const enPagina = new Set(ids.slice((pagina - 1) * porPagina, pagina * porPagina))
+    items.forEach((i) => (i.hidden = !enPagina.has(i.dataset.id)))
+    const desde = ids.length ? (pagina - 1) * porPagina + 1 : 0
+    const hasta = Math.min(pagina * porPagina, ids.length)
+    control.className = 'paginacion'
+    control.setAttribute('role', 'navigation')
+    control.setAttribute('aria-label', 'Paginación')
+    control.innerHTML = `<p aria-live="polite">Mostrando ${desde}–${hasta} de ${ids.length}</p>
+      <div class="flex gap-2">
+        <button type="button" data-pagina="anterior" ${pagina === 1 ? 'disabled' : ''}>Anterior</button>
+        <span class="inline-flex items-center px-1">Página ${pagina} de ${totalPaginas}</span>
+        <button type="button" data-pagina="siguiente" ${pagina === totalPaginas ? 'disabled' : ''}>Siguiente</button>
+      </div>`
+    control.hidden = ids.length === 0
+  }
+  document.addEventListener('click', (e) => {
+    const boton = e.target.closest('[data-pagina]')
+    if (!boton) return
+    const grupo = boton.closest('[data-paginar]').dataset.paginar
+    paginas.set(grupo, (paginas.get(grupo) || 1) + (boton.dataset.pagina === 'siguiente' ? 1 : -1))
+    paginar(grupo)
+    document.querySelector(`[data-paginar="${grupo}"] [data-pagina="${boton.dataset.pagina}"]`)?.focus()
+  })
+  document.querySelectorAll('[data-paginar]').forEach((c) => {
+    if (!document.querySelector(`[data-filtros="${c.dataset.paginar}"]`)) paginar(c.dataset.paginar)
+  })
 
   document.querySelectorAll('[data-filtros]').forEach((controles) => {
     const grupo = controles.dataset.filtros
@@ -202,6 +260,7 @@
       document.querySelectorAll('[data-notif]').forEach((n) => n.classList.remove('notif-no-leida'))
       guardarLeida(null, true)
       actualizarContadores()
+      window.mostrarToast?.('Marcaste todas las notificaciones como leídas.')
     }
   })
   actualizarContadores()

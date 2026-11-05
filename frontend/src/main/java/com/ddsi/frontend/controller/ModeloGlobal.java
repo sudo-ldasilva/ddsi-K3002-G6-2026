@@ -22,6 +22,14 @@ public class ModeloGlobal {
         return EstadoDonacionVista.values();
     }
 
+    /** Ruta de la página actual (para resaltar la sección activa del menú). */
+    @ModelAttribute("rutaActual")
+    public String rutaActual(jakarta.servlet.http.HttpServletRequest request) {
+        String contexto = request.getContextPath();
+        String ruta = request.getRequestURI();
+        return ruta.startsWith(contexto) ? ruta.substring(contexto.length()) : ruta;
+    }
+
     /** Uso en plantillas: ${estados['ENTREGADA']}. */
     @ModelAttribute("estados")
     public Map<String, EstadoDonacionVista> estados() {

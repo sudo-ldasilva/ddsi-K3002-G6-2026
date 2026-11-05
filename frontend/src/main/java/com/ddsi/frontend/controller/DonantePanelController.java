@@ -6,6 +6,7 @@ import com.ddsi.frontend.panel.Modelos.EntidadDirectorio;
 import com.ddsi.frontend.panel.Modelos.Mision;
 import com.ddsi.frontend.panel.Modelos.Notificacion;
 import com.ddsi.frontend.panel.Modelos.Traslado;
+import com.ddsi.frontend.service.DepositosService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,9 +25,24 @@ import java.util.Set;
 public class DonantePanelController {
 
     private final DatosPanel datos;
+    private final DepositosService depositosService;
 
-    public DonantePanelController(DatosPanel datos) {
+    public DonantePanelController(DatosPanel datos, DepositosService depositosService) {
         this.datos = datos;
+        this.depositosService = depositosService;
+    }
+
+    /** La página principal del donante es "Mis donaciones". */
+    @GetMapping({"/donante", "/donante/"})
+    public String inicio() {
+        return "redirect:/donante/mis-donaciones";
+    }
+
+    /** "Dónde donar": mapa y listado de depósitos (las donaciones se entregan en persona). */
+    @GetMapping("/donante/depositos")
+    public String depositos(Model model) {
+        depositosService.cargarEn(model);
+        return "donante/depositos";
     }
 
     @GetMapping("/donante/mis-donaciones")

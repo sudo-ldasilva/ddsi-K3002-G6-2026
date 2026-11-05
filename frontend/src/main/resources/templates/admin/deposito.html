@@ -5,14 +5,14 @@
     <div class="mx-auto max-w-[1280px]">
         <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Depósito Central Barracas</p>
-                <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Depósito</h1>
-                <p class="mt-3 max-w-[680px] text-base leading-6 text-[#686c68]">Bienes disponibles, reservados y vencidos registrados en el inventario.</p>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Depósito Central Barracas</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Depósito</h1>
+                <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Bienes disponibles, reservados y vencidos registrados en el inventario.</p>
             </div>
-            <a th:href="@{/admin/deposito/registrar-donacion}" class="flex h-11 items-center rounded-lg border border-[#8f4212] bg-[#a94f16] px-5 text-base font-bold text-white hover:bg-[#8f4212]">Registrar ingreso</a>
+            <a th:href="@{/admin/deposito/registrar-donacion}" class="flex h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar ingreso</a>
         </div>
 
-        <div th:if="${vencidas > 0}" class="mt-8 flex items-start gap-3 rounded-lg border border-[#c9827c] bg-[#fff4f2] p-4 text-[#8d332d]">
+        <div th:if="${vencidas > 0}" class="mt-8 flex items-start gap-3 rounded-lg border border-error-borde bg-error-fondo p-4 text-error">
             <svg viewBox="0 0 20 20" class="mt-0.5 h-5 w-5 shrink-0" fill="none" aria-hidden="true"><path d="M10 3 18 17H2L10 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 8v4M10 14.5v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <div>
                 <p class="text-base font-bold" th:text="${vencidas} + ' donaciones vencidas'">2 donaciones vencidas</p>
@@ -20,50 +20,52 @@
             </div>
         </div>
 
-        <section class="mt-5 overflow-hidden rounded-lg border border-[#cbd2cf] bg-[#fbfaf7]" aria-label="Inventario del depósito">
-            <div class="hidden overflow-x-auto md:block">
+        <th:block th:if="${#lists.isEmpty(deposito)}"><section class="mt-5 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('El depósito todavía no tiene donaciones.', 'Registrar un ingreso', '/admin/deposito/registrar-donacion')}"></div></section></th:block>
+        <section th:unless="${#lists.isEmpty(deposito)}" class="mt-5 overflow-hidden rounded-lg border border-borde-medio bg-fondo" aria-label="Inventario del depósito">
+            <div class="tabla-scroll hidden md:block">
                 <table class="w-full border-collapse text-left">
                     <thead>
-                    <tr class="border-b border-[#cbd2cf] bg-[#eeefeb] text-[10px] font-bold uppercase tracking-[0.1em] text-[#69706c]">
-                        <th class="px-5 py-3">Bien</th><th class="px-5 py-3">Cantidad</th><th class="px-5 py-3">Donante</th><th class="px-5 py-3">Ingreso</th>
-                        <th class="px-5 py-3">Vencimiento</th><th class="px-5 py-3">Estado</th><th class="px-5 py-3"><span class="sr-only">Acción</span></th>
+                    <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
+                        <th scope="col" class="px-5 py-3">Bien</th><th scope="col" class="px-5 py-3">Cantidad</th><th scope="col" class="px-5 py-3">Donante</th><th scope="col" class="px-5 py-3">Ingreso</th>
+                        <th scope="col" class="px-5 py-3">Vencimiento</th><th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3"><span class="sr-only">Acción</span></th>
                     </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#d8dedb]">
-                    <tr th:each="d : ${deposito}" class="text-base" th:classappend="${d.vencida} ? 'bg-[#fff4f2]' : 'hover:bg-white'">
+                    <tbody class="divide-y divide-borde">
+                    <tr th:each="d : ${deposito}" data-item data-grupo="deposito" th:attr="data-id=${d.id}" class="text-base" th:classappend="${d.vencida} ? 'bg-error-fondo' : 'hover:bg-white'">
                         <td class="px-5 py-4">
-                            <p class="font-bold" th:classappend="${d.vencida} ? 'text-[#8d332d]' : 'text-[#343936]'" th:text="${d.bien}">Bien</p>
-                            <p class="mt-1 text-[11px] text-[#858984]" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p>
+                            <p class="font-bold" th:classappend="${d.vencida} ? 'text-error' : 'text-tinta-fuerte'" th:text="${d.bien}">Bien</p>
+                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p>
                         </td>
-                        <td class="whitespace-nowrap px-5 py-4 font-bold text-[#343936]" th:text="${d.cantidad}">1</td>
-                        <td class="px-5 py-4 text-[#626662]" th:text="${d.donante}">Donante</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-[#626662]" th:text="${d.ingreso}">Ingreso</td>
-                        <td class="whitespace-nowrap px-5 py-4" th:classappend="${d.vencida} ? 'font-bold text-[#8d332d]' : 'text-[#626662]'" th:text="${d.vencimiento} ?: 'No corresponde'">Venc</td>
+                        <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</td>
+                        <td class="px-5 py-4 text-tinta-suave" th:text="${d.donante}">Donante</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${d.ingreso}">Ingreso</td>
+                        <td class="whitespace-nowrap px-5 py-4" th:classappend="${d.vencida} ? 'font-bold text-error' : 'text-tinta-suave'" th:text="${d.vencimiento} ?: 'No corresponde'">Venc</td>
                         <td class="px-5 py-4"><span th:replace="~{fragments/layout :: estado(${d.estado})}"></span></td>
                         <td class="px-5 py-4 text-right">
-                            <span th:if="${d.vencida}" class="text-xs text-[#8d332d]">Revisar disposición</span>
-                            <form th:unless="${d.vencida}" method="post" th:action="@{/admin/deposito/{id}/vencida(id=${d.id})}">
-                                <button type="submit" class="whitespace-nowrap text-xs font-bold text-[#8d332d] underline underline-offset-4">Marcar como vencida</button>
+                            <span th:if="${d.vencida}" class="text-xs text-error">Revisar disposición</span>
+                            <form th:unless="${d.vencida}" method="post" th:action="@{/admin/deposito/{id}/vencida(id=${d.id})}" data-confirmar-titulo="Marcar como vencida" data-confirmar-boton="Confirmar" th:attr="data-confirmar='La donación ' + ${d.bien} + ' (' + ${d.id} + ') dejará de estar disponible para asignar. Esta acción no se puede deshacer.'">
+                                <button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4">Marcar como vencida</button>
                             </form>
                         </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="divide-y divide-[#d8dedb] md:hidden">
-                <article th:each="d : ${deposito}" class="p-4" th:classappend="${d.vencida} ? 'bg-[#fff4f2]'">
+            <div class="divide-y divide-borde md:hidden">
+                <article th:each="d : ${deposito}" data-item data-grupo="deposito" th:attr="data-id=${d.id}" class="p-4" th:classappend="${d.vencida} ? 'bg-error-fondo'">
                     <div class="flex items-start justify-between gap-3">
-                        <div><p class="font-bold" th:classappend="${d.vencida} ? 'text-[#8d332d]' : 'text-[#343936]'" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-[#747873]" th:text="${d.cantidad} + ' · ' + ${d.donante}">1</p></div>
+                        <div><p class="font-bold" th:classappend="${d.vencida} ? 'text-error' : 'text-tinta-fuerte'" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${d.cantidad} + ' · ' + ${d.donante}">1</p></div>
                         <span th:replace="~{fragments/layout :: estado(${d.estado})}"></span>
                     </div>
-                    <div class="mt-4 border-t border-[#d8dedb] pt-3 text-xs">
-                        <p th:classappend="${d.vencida} ? 'font-bold text-[#8d332d]' : 'text-[#747873]'" th:text="'Vencimiento: ' + (${d.vencimiento} ?: 'No corresponde')">Vencimiento</p>
-                        <form th:unless="${d.vencida}" method="post" th:action="@{/admin/deposito/{id}/vencida(id=${d.id})}">
-                            <button type="submit" class="mt-3 font-bold text-[#8d332d] underline underline-offset-4">Marcar como vencida</button>
+                    <div class="mt-4 border-t border-borde pt-3 text-xs">
+                        <p th:classappend="${d.vencida} ? 'font-bold text-error' : 'text-tinta-tenue'" th:text="'Vencimiento: ' + (${d.vencimiento} ?: 'No corresponde')">Vencimiento</p>
+                        <form th:unless="${d.vencida}" method="post" th:action="@{/admin/deposito/{id}/vencida(id=${d.id})}" data-confirmar-titulo="Marcar como vencida" data-confirmar-boton="Confirmar" th:attr="data-confirmar='La donación ' + ${d.bien} + ' (' + ${d.id} + ') dejará de estar disponible para asignar. Esta acción no se puede deshacer.'">
+                            <button type="submit" class="mt-3 font-bold text-error underline underline-offset-4">Marcar como vencida</button>
                         </form>
                     </div>
                 </article>
             </div>
+            <div data-paginar="deposito" data-por-pagina="10"></div>
         </section>
     </div>
 </main>

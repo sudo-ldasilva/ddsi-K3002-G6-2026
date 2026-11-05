@@ -18,32 +18,33 @@ public class Navegacion {
                     new Enlace("Galería de entregas", "Fotos y datos de las donaciones recibidas.", "/donaciones-entregadas"),
                     new Enlace("Mapa de donaciones", "Ubicá cada entrega y consultá su detalle.", "/mapa-de-donaciones"))),
             new GrupoNavegacion("Donar", List.of(
-                    new Enlace("Quiero donar", "Publicá bienes y coordiná su entrega.", "/registro"),
-                    new Enlace("Cómo funciona", "Conocé el recorrido de cada donación.", "/#inicio"))),
+                    new Enlace("Quiero donar", "Pasos a seguir y depósitos donde entregar tus bienes.", "/quiero-donar"),
+                    new Enlace("Requisitos", "Condiciones de los bienes y qué llevar al depósito.", "/requisitos"),
+                    new Enlace("Depósitos", "Ubicación y tipos de bien que recibe cada depósito.", "/depositos"))),
             new GrupoNavegacion("Recibir ayuda", List.of(
-                    new Enlace("Soy una organización", "Registrá tu entidad y sus necesidades.", "/registro"),
+                    new Enlace("Soy una organización", "Registrá tu entidad y sus necesidades.", "/iniciar-sesion"),
                     new Enlace("Preguntas frecuentes", "Todo lo que necesitás para comenzar.", "/#accesos"))),
             new GrupoNavegacion("Acerca de", List.of(
                     new Enlace("Nuestra misión", "Tecnología al servicio de la solidaridad.", "/#inicio"),
-                    new Enlace("Transparencia", "Cómo cuidamos y seguimos cada aporte.", "/donaciones-entregadas")))
+                    new Enlace("Transparencia", "Cómo cuidamos y seguimos cada aporte.", "/donaciones-entregadas"),
+                    new Enlace("Depósitos", "Dónde están nuestros depósitos y qué reciben.", "/depositos")))
     );
 
+    // Footer: sin "Contacto" (lo reemplazan los íconos de redes sociales).
+    // Tres columnas de tres enlaces para que no queden huecos.
     private static final List<GrupoNavegacion> FOOTER = List.of(
             new GrupoNavegacion("Donar", List.of(
-                    new Enlace("Quiero donar", null, "/registro"),
-                    new Enlace("Cómo funciona", null, "/#inicio"),
-                    new Enlace("Qué puedo donar", null, "/#donaciones"),
-                    new Enlace("Seguimiento", null, "/iniciar-sesion"))),
+                    new Enlace("Quiero donar", null, "/quiero-donar"),
+                    new Enlace("Requisitos", null, "/requisitos"),
+                    new Enlace("Depósitos", null, "/depositos"))),
             new GrupoNavegacion("Recibir ayuda", List.of(
-                    new Enlace("Registrar organización", null, "/registro"),
+                    new Enlace("Soy una organización", null, "/iniciar-sesion"),
                     new Enlace("Buscar donaciones", null, "/donaciones-entregadas"),
-                    new Enlace("Requisitos", null, "/informacion-legal#terminos"),
                     new Enlace("Centro de ayuda", null, "/#accesos"))),
             new GrupoNavegacion("DonaTrack", List.of(
                     new Enlace("Nuestra misión", null, "/#inicio"),
                     new Enlace("Transparencia", null, "/donaciones-entregadas"),
-                    new Enlace("Impacto", null, "/mapa-de-donaciones"),
-                    new Enlace("Contacto", null, "mailto:privacidad@donatrack.org")))
+                    new Enlace("Impacto", null, "/mapa-de-donaciones")))
     );
 
     public List<GrupoNavegacion> items() {
@@ -52,5 +53,10 @@ public class Navegacion {
 
     public List<GrupoNavegacion> gruposFooter() {
         return FOOTER;
+    }
+
+    /** True si alguna opción del menú apunta a la página actual (para resaltar la sección activa). */
+    public boolean esActivo(GrupoNavegacion grupo, String rutaActual) {
+        return rutaActual != null && grupo.links().stream().anyMatch(l -> l.href().equals(rutaActual));
     }
 }

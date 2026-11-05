@@ -5,53 +5,54 @@
     <div class="mx-auto max-w-[1080px]">
         <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Actividad mensual</p>
-                <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Ranking de donantes</h1>
-                <p class="mt-3 max-w-[650px] text-base leading-6 text-[#686c68]">Cantidad de donaciones ingresadas y validadas durante el período seleccionado.</p>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Actividad mensual</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Ranking de donantes</h1>
+                <p class="mt-3 max-w-[650px] text-base leading-6 text-tinta-suave">Cantidad de donaciones ingresadas y validadas durante el período seleccionado.</p>
             </div>
             <form method="get" th:action="@{/admin/ranking-donantes}">
-                <label for="ranking-mes" class="mb-2 block text-xs font-bold text-[#4f5551]">Mes</label>
+                <label for="ranking-mes" class="mb-2 block text-xs font-bold text-tinta-media">Mes</label>
                 <select id="ranking-mes" name="mes" onchange="this.form.submit()"
-                        class="h-11 min-w-[190px] rounded-md border border-[#aebbb6] bg-white px-3 text-base font-bold text-[#343936] outline-none focus:border-[#174e49]">
+                        class="h-12 min-w-[190px] rounded-md border border-borde-fuerte bg-white px-3 text-base font-bold text-tinta-fuerte outline-none focus:border-primario">
                     <option th:each="m : ${meses}" th:value="${m}" th:text="${m}" th:selected="${m == mes}">Junio 2025</option>
                 </select>
-                <noscript><button type="submit" class="ml-2 text-xs font-bold text-[#174e49] underline">Ver</button></noscript>
+                <noscript><button type="submit" class="ml-2 text-xs font-bold text-primario underline">Ver</button></noscript>
             </form>
         </div>
 
-        <section class="mt-10" th:attr="aria-label='Podio de ' + ${mes}">
+        <th:block th:if="${#lists.isEmpty(entradas)}"><section class="mt-10 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones registradas en este mes.', 'Ir al depósito', '/admin/deposito')}"></div></section></th:block>
+        <section th:unless="${#lists.isEmpty(entradas)}" class="mt-10" th:attr="aria-label='Podio de ' + ${mes}">
             <div class="grid items-end gap-3 sm:grid-cols-3">
                 <article th:each="p : ${podio}" class="rounded-lg border p-5 text-center"
-                         th:classappend="${p.posicion == 1} ? 'border-[#174e49] bg-[#174e49] py-8 text-white' : 'border-[#aebbb6] bg-[#fbfaf7] text-[#222321]'">
+                         th:classappend="${p.posicion == 1} ? 'border-primario bg-primario py-8 text-white' : 'border-borde-fuerte bg-fondo text-tinta'">
                     <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full border font-display text-lg font-semibold"
-                          th:classappend="${p.posicion == 1} ? 'border-[#d7e3df] text-white' : 'border-[#8fa49f] text-[#174e49]'" th:text="${p.posicion}">1</span>
+                          th:classappend="${p.posicion == 1} ? 'border-sobre-primario text-white' : 'border-primario-borde text-primario'" th:text="${p.posicion}">1</span>
                     <h2 class="mt-4 text-base font-bold" th:text="${p.entrada.donante}">Donante</h2>
-                    <p class="mt-1 text-xs" th:classappend="${p.posicion == 1} ? 'text-[#d7e3df]' : 'text-[#747873]'" th:text="${p.entrada.tipo}">Tipo</p>
+                    <p class="mt-1 text-xs" th:classappend="${p.posicion == 1} ? 'text-sobre-primario' : 'text-tinta-tenue'" th:text="${p.entrada.tipo}">Tipo</p>
                     <p class="mt-5 font-display text-4xl font-semibold" th:text="${p.entrada.donaciones}">17</p>
-                    <p class="mt-1 text-xs" th:classappend="${p.posicion == 1} ? 'text-[#d7e3df]' : 'text-[#747873]'">donaciones</p>
+                    <p class="mt-1 text-xs" th:classappend="${p.posicion == 1} ? 'text-sobre-primario' : 'text-tinta-tenue'">donaciones</p>
                 </article>
             </div>
         </section>
 
-        <section class="mt-8 overflow-hidden rounded-lg border border-[#cbd2cf] bg-[#fbfaf7]" th:attr="aria-label='Ranking completo de ' + ${mes}">
-            <div class="border-b border-[#d8dedb] px-5 py-4"><h2 class="text-base font-bold text-[#343936]" th:text="'Posiciones 4 a ' + ${#lists.size(entradas)}">Posiciones</h2></div>
-            <table class="w-full border-collapse text-left">
+        <section th:unless="${#lists.isEmpty(entradas)}" class="mt-8 overflow-hidden rounded-lg border border-borde-medio bg-fondo" th:attr="aria-label='Ranking completo de ' + ${mes}">
+            <div class="border-b border-borde px-5 py-4"><h2 class="text-base font-bold text-tinta-fuerte" th:text="'Posiciones 4 a ' + ${#lists.size(entradas)}">Posiciones</h2></div>
+            <div class="tabla-scroll"><table class="w-full border-collapse text-left">
                 <thead>
-                <tr class="border-b border-[#cbd2cf] bg-[#eeefeb] text-[10px] font-bold uppercase tracking-[0.1em] text-[#69706c]">
-                    <th class="w-20 px-5 py-3">Posición</th><th class="px-5 py-3">Donante</th><th class="px-5 py-3">Tipo</th><th class="px-5 py-3 text-right">Donaciones</th>
+                <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
+                    <th scope="col" class="w-20 px-5 py-3">Posición</th><th scope="col" class="px-5 py-3">Donante</th><th scope="col" class="px-5 py-3">Tipo</th><th scope="col" class="px-5 py-3 text-right">Donaciones</th>
                 </tr>
                 </thead>
-                <tbody class="divide-y divide-[#d8dedb]">
+                <tbody class="divide-y divide-borde">
                 <tr th:each="e, iter : ${entradas}" th:if="${iter.index >= 3}" class="text-base hover:bg-white">
-                    <td class="px-5 py-4 font-display text-xl font-semibold text-[#174e49]" th:text="${iter.count}">4</td>
-                    <td class="px-5 py-4 font-bold text-[#343936]" th:text="${e.donante}">Donante</td>
-                    <td class="px-5 py-4 text-[#626662]" th:text="${e.tipo}">Tipo</td>
-                    <td class="px-5 py-4 text-right font-bold text-[#343936]" th:text="${e.donaciones}">9</td>
+                    <td class="px-5 py-4 font-display text-xl font-semibold text-primario" th:text="${iter.count}">4</td>
+                    <td class="px-5 py-4 font-bold text-tinta-fuerte" th:text="${e.donante}">Donante</td>
+                    <td class="px-5 py-4 text-tinta-suave" th:text="${e.tipo}">Tipo</td>
+                    <td class="px-5 py-4 text-right font-bold text-tinta-fuerte" th:text="${e.donaciones}">9</td>
                 </tr>
                 </tbody>
-            </table>
+            </table></div>
         </section>
-        <p class="mt-4 text-xs leading-5 text-[#747873]">El ranking cuenta donaciones individuales, no la cantidad total de bienes entregados.</p>
+        <p class="mt-4 text-xs leading-5 text-tinta-tenue">El ranking cuenta donaciones individuales, no la cantidad total de bienes entregados.</p>
     </div>
 </main>
 </body>

@@ -1,3 +1,11 @@
+
+  // Colores de los tokens de diseño (con respaldo por si Tailwind todavía no los generó)
+  const css = getComputedStyle(document.documentElement)
+  const token = (nombre, respaldo) => css.getPropertyValue(`--color-${nombre}`).trim() || respaldo
+  const PRIMARIO = token('primario', '#174e49')
+  const TINTA = token('tinta', '#222321')
+  const ACENTO = token('acento', '#a94f16')
+  const FONDO = token('fondo', '#fbfaf7')
 // Mapa de camiones en recorrido (seguimiento del donante y entregas de la entidad).
 // Usa window.TRASLADOS = [{id, latitud, longitud, camion, detalle}] y se sincroniza
 // con la lista de la izquierda (data-seleccion-grupo="traslados", ver panel.js).
@@ -10,7 +18,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const mapa = L.map(contenedor, { scrollWheelZoom: true }).setView(centro, Number(contenedor.dataset.zoom || 12))
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(mapa)
+  })
+    .on('load', () => quitarCarga())
+    .on('tileerror', () => setTimeout(quitarCarga, 1500))
+    .addTo(mapa)
+  // Aviso de carga (skeleton) hasta que llegan los mosaicos del mapa
+  function quitarCarga() {
+    contenedor.parentElement.querySelectorAll('[data-cargando-mapa]').forEach((el) => el.remove())
+  }
+  setTimeout(quitarCarga, 8000)
 
   const icono = (seleccionado) => {
     const tam = seleccionado ? 44 : 38
@@ -19,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
       className: '',
       iconSize: [tam, tam],
       iconAnchor: [tam / 2, tam / 2],
-      html: `<div style="width:${tam}px;height:${tam}px;display:flex;align-items:center;justify-content:center;border:3px solid #fbfaf7;border-radius:9px;background:${seleccionado ? '#222321' : '#174e49'};">
+      html: `<div style="width:${tam}px;height:${tam}px;display:flex;align-items:center;justify-content:center;border:3px solid ${FONDO};border-radius:9px;background:${seleccionado ? TINTA : PRIMARIO};">
         <svg viewBox="0 0 24 24" width="${svg}" height="${svg}" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
         </svg></div>`,

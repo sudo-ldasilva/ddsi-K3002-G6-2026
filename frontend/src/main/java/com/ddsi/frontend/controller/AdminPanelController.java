@@ -74,6 +74,7 @@ public class AdminPanelController {
         String nombreCompleto = "Persona humana".equals(tipo) ? nombre + " " + apellido : nombre;
         String doc = ("Persona humana".equals(tipo) ? "DNI " : "CUIT ") + documento;
         datos.donantes.add(new DonanteBusqueda(datos.siguienteId("D"), nombreCompleto, doc, tipo));
+        model.addAttribute("mensaje", "Donante registrado correctamente.");
         model.addAttribute("registrado", true);
         return "admin/registrar-donante";
     }
@@ -102,6 +103,7 @@ public class AdminPanelController {
         datos.deposito.addFirst(new DonacionDeposito(datos.siguienteId("DEP"), bien, categoria + " · " + subcategoria,
                 cantidad + " " + unidad, elegido.nombre, DatosPanel.formatear(ingreso), DatosPanel.formatear(vencimiento),
                 EstadoDonacionVista.EN_DEPOSITO));
+        model.addAttribute("mensaje", "Ingreso registrado correctamente.");
         model.addAttribute("registrado", true);
         return "admin/registrar-donacion";
     }
@@ -137,6 +139,7 @@ public class AdminPanelController {
             if (a.id.equals(id)) a.entidadAsignada = entidad;
         }
         datos.deposito.stream().filter(d -> d.id.equals(id)).forEach(d -> d.estado = EstadoDonacionVista.ASIGNACION_REALIZADA);
+        redirect.addFlashAttribute("mensaje", "Entidad asignada a la donación.");
         redirect.addAttribute("seleccionada", id);
         return "redirect:/admin/asignaciones-pendientes";
     }
@@ -171,7 +174,7 @@ public class AdminPanelController {
                                 @RequestParam double capacidadVolumen, @RequestParam double altura,
                                 @RequestParam boolean disponible, RedirectAttributes redirect) {
         String normalizada = patente.replace(" ", "").toUpperCase();
-        return operarCamion(redirect, "Se agregó el camión " + normalizada + ".",
+        return operarCamion(redirect, "Camión " + normalizada + " agregado correctamente.",
                 () -> logistica.agregar(camion(normalizada, capacidadCarga, capacidadVolumen, altura, disponible)));
     }
 
@@ -179,7 +182,7 @@ public class AdminPanelController {
     public String editarCamion(@PathVariable String patente, @RequestParam double capacidadCarga,
                                @RequestParam double capacidadVolumen, @RequestParam double altura,
                                @RequestParam boolean disponible, RedirectAttributes redirect) {
-        return operarCamion(redirect, "Se guardaron los cambios del camión " + patente + ".",
+        return operarCamion(redirect, "Cambios del camión " + patente + " guardados.",
                 () -> logistica.actualizar(patente, camion(patente, capacidadCarga, capacidadVolumen, altura, disponible)));
     }
 
@@ -193,10 +196,10 @@ public class AdminPanelController {
             operacion.run();
             redirect.addFlashAttribute("mensaje", exito);
         } catch (RestClientResponseException e) {
-            redirect.addFlashAttribute("mensaje", "El servicio de logística rechazó la operación (" + e.getStatusCode().value() + ").");
+            redirect.addFlashAttribute("mensaje", "No pudimos guardar los cambios del camión (error " + e.getStatusCode().value() + "). Intentá de nuevo.");
             redirect.addFlashAttribute("mensajeError", true);
         } catch (RestClientException e) {
-            redirect.addFlashAttribute("mensaje", "No pudimos conectarnos con el servicio de logística. No se guardaron los cambios.");
+            redirect.addFlashAttribute("mensaje", "No pudimos conectarnos con el servicio de logística. Intentá de nuevo en unos minutos.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/admin/camiones";
@@ -240,19 +243,22 @@ public class AdminPanelController {
     @PostMapping("/admin/donantes/importar")
     public String procesarImportacion(@RequestParam("archivo") MultipartFile archivo, Model model) {
         if (archivo.isEmpty()) {
-            model.addAttribute("mensaje", "El archivo está vacío.");
+            model.addAttribute("mensaje", "El archivo está vacío. Elegí un CSV con datos.");
             model.addAttribute("mensajeError", true);
             return "admin/importar-donantes";
         }
         try {
-            model.addAttribute("resultado", donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes()));
+            DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes());
+            model.addAttribute("resultado", resultado);
+            model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
+                    + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error.");
             model.addAttribute("archivo", archivo.getOriginalFilename());
         } catch (RestClientResponseException e) {
-            model.addAttribute("mensaje", "El servicio de donaciones rechazó el archivo: " + e.getResponseBodyAsString());
+            model.addAttribute("mensaje", "No pudimos importar el archivo: " + e.getResponseBodyAsString());
             model.addAttribute("mensajeError", true);
         } catch (RestClientException | IOException e) {
             log.warn("No se pudo importar el CSV: {}", e.getMessage());
-            model.addAttribute("mensaje", "No pudimos conectarnos con el servicio de donaciones. El archivo no se importó.");
+            model.addAttribute("mensaje", "No pudimos importar el archivo. Intentá de nuevo en unos minutos.");
             model.addAttribute("mensajeError", true);
         }
         return "admin/importar-donantes";

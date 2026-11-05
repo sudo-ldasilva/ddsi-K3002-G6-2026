@@ -55,7 +55,7 @@ public class EntidadPanelController {
                                      RedirectAttributes redirect) {
         datos.necesidades.addFirst(new NecesidadEntidad(datos.siguienteId("NEC"), bien, categoria, subcategoria,
                 cantidad + " " + unidad, "Abierta", DatosPanel.formatear(fechaLimite), descripcion));
-        redirect.addFlashAttribute("mensaje", "La necesidad “" + bien + "” quedó publicada con estado Abierta.");
+        redirect.addFlashAttribute("mensaje", "Necesidad registrada correctamente.");
         return "redirect:/entidad/mis-necesidades";
     }
 
@@ -76,6 +76,7 @@ public class EntidadPanelController {
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", false);
         model.addAttribute("historial", Historial.de(EstadoDonacionVista.ENTREGADA));
+        migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }
 
@@ -95,8 +96,10 @@ public class EntidadPanelController {
             return confirmarRecepcion(null, model);
         }
         donacion.recepcionConfirmada = true;
+        model.addAttribute("mensaje", "Recepción confirmada.");
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", true);
+        migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }
 
@@ -105,6 +108,12 @@ public class EntidadPanelController {
         model.addAttribute("traslados", datos.trasladosEntidad);
         model.addAttribute("trasladosMapa", DonantePanelController.paraMapa(datos.trasladosEntidad, true));
         return "entidad/entregas-en-camino";
+    }
+
+    /** "Confirmar recepción" se alcanza desde "Asignaciones realizadas": Inicio > Asignaciones realizadas > Confirmar recepción. */
+    private static void migaAsignaciones(Model model) {
+        model.addAttribute("migaPadreTitulo", "Asignaciones realizadas");
+        model.addAttribute("migaPadreHref", "/entidad/donaciones-asignadas");
     }
 
     private long contar(String estado) {

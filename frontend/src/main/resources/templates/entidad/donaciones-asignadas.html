@@ -4,55 +4,57 @@
 <main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
     <div class="mx-auto max-w-[1180px]">
         <div>
-            <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#174e49]">Bienes para la entidad</p>
-            <h1 class="mt-3 font-display text-4xl font-semibold tracking-[-0.035em] text-[#222321] sm:text-5xl">Asignaciones realizadas</h1>
-            <p class="mt-3 max-w-[680px] text-base leading-6 text-[#686c68]">Consultá qué bienes tienen una asignación realizada, cuándo llegarían y cuáles esperan confirmación.</p>
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Bienes para la entidad</p>
+            <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Asignaciones realizadas</h1>
+            <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Consultá qué bienes tienen una asignación realizada, cuándo llegarían y cuáles esperan confirmación.</p>
         </div>
 
-        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-[#cbd2cf] py-4 text-xs text-[#626662]">
-            <p><strong class="text-[#222321]" th:text="${#lists.size(donaciones)}">7</strong> donaciones</p>
-            <p><strong class="text-[#222321]" th:text="${enTraslado}">2</strong> en traslado</p>
-            <p><strong class="text-[#222321]" th:text="${pendientes}">1</strong> pendiente de confirmación</p>
+        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-borde-medio py-4 text-xs text-tinta-suave">
+            <p><strong class="text-tinta" th:text="${#lists.size(donaciones)}">7</strong> donaciones</p>
+            <p><strong class="text-tinta" th:text="${enTraslado}">2</strong> en traslado</p>
+            <p><strong class="text-tinta" th:text="${pendientes}">1</strong> pendiente de confirmación</p>
         </div>
 
-        <section class="mt-5 overflow-hidden rounded-lg border border-[#cbd2cf] bg-[#fbfaf7]" aria-label="Listado de asignaciones realizadas">
-            <div class="hidden overflow-x-auto md:block">
+        <th:block th:if="${#lists.isEmpty(donaciones)}"><section class="mt-5 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('Todavía no tenés donaciones asignadas.', 'Ver mis necesidades', '/entidad/mis-necesidades')}"></div></section></th:block>
+        <section th:unless="${#lists.isEmpty(donaciones)}" class="mt-5 overflow-hidden rounded-lg border border-borde-medio bg-fondo" aria-label="Listado de asignaciones realizadas">
+            <div class="tabla-scroll hidden md:block">
                 <table class="w-full border-collapse text-left">
                     <thead>
-                    <tr class="border-b border-[#cbd2cf] bg-[#eeefeb] text-[10px] font-bold uppercase tracking-[0.1em] text-[#69706c]">
-                        <th class="px-5 py-3">Bien</th><th class="px-5 py-3">Cantidad</th><th class="px-5 py-3">Donante</th>
-                        <th class="px-5 py-3">Fecha estimada</th><th class="px-5 py-3">Estado</th><th class="px-5 py-3"><span class="sr-only">Acción</span></th>
+                    <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
+                        <th scope="col" class="px-5 py-3">Bien</th><th scope="col" class="px-5 py-3">Cantidad</th><th scope="col" class="px-5 py-3">Donante</th>
+                        <th scope="col" class="px-5 py-3">Fecha estimada</th><th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3"><span class="sr-only">Acción</span></th>
                     </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#d8dedb]">
-                    <tr th:each="d : ${donaciones}" class="text-base hover:bg-white">
-                        <td class="px-5 py-4"><p class="font-bold text-[#343936]" th:text="${d.bien}">Bien</p><p class="mt-1 text-[11px] text-[#858984]" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p></td>
-                        <td class="whitespace-nowrap px-5 py-4 font-bold text-[#343936]" th:text="${d.cantidad}">1</td>
-                        <td class="px-5 py-4 text-[#626662]" th:text="${d.donante}">Donante</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-[#626662]" th:text="${d.fechaEstimada}">Fecha</td>
+                    <tbody class="divide-y divide-borde">
+                    <tr th:each="d : ${donaciones}" data-item data-grupo="asignadas" th:attr="data-id=${d.id}" class="text-base hover:bg-white">
+                        <td class="px-5 py-4"><p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p></td>
+                        <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</td>
+                        <td class="px-5 py-4 text-tinta-suave" th:text="${d.donante}">Donante</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${d.fechaEstimada}">Fecha</td>
                         <td class="px-5 py-4"><span th:replace="~{fragments/layout :: estado(${d.estado})}"></span></td>
                         <td class="px-5 py-4 text-right">
                             <a th:if="${d.pendienteDeConfirmar}" th:href="@{/entidad/confirmar-recepcion(id=${d.id})}"
-                               class="whitespace-nowrap text-xs font-bold text-[#174e49] underline underline-offset-4">Confirmar recepción</a>
-                            <span th:if="${d.recepcionConfirmada}" class="text-xs text-[#626662]">Recepción confirmada</span>
-                            <a th:if="${d.estado.name() == 'EN_TRASLADO'}" th:href="@{/entidad/entregas-en-camino}" class="text-xs font-bold text-[#626662]">Ver traslado</a>
+                               class="whitespace-nowrap text-xs font-bold text-primario underline underline-offset-4">Confirmar recepción</a>
+                            <span th:if="${d.recepcionConfirmada}" class="text-xs text-tinta-suave">Recepción confirmada</span>
+                            <a th:if="${d.estado.name() == 'EN_TRASLADO'}" th:href="@{/entidad/entregas-en-camino}" class="text-xs font-bold text-tinta-suave">Ver traslado</a>
                         </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="divide-y divide-[#d8dedb] md:hidden">
-                <article th:each="d : ${donaciones}" class="p-4">
+            <div class="divide-y divide-borde md:hidden">
+                <article th:each="d : ${donaciones}" data-item data-grupo="asignadas" th:attr="data-id=${d.id}" class="p-4">
                     <div class="flex items-start justify-between gap-3">
-                        <div><p class="font-bold text-[#343936]" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-[#747873]" th:text="${d.cantidad} + ' · ' + ${d.donante}">1</p></div>
+                        <div><p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${d.cantidad} + ' · ' + ${d.donante}">1</p></div>
                         <span th:replace="~{fragments/layout :: estado(${d.estado})}"></span>
                     </div>
-                    <div class="mt-4 flex items-center justify-between border-t border-[#d8dedb] pt-3 text-xs">
-                        <span class="text-[#747873]" th:text="'Prevista: ' + ${d.fechaEstimada}">Prevista</span>
-                        <a th:if="${d.pendienteDeConfirmar}" th:href="@{/entidad/confirmar-recepcion(id=${d.id})}" class="font-bold text-[#174e49] underline underline-offset-4">Confirmar</a>
+                    <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-xs">
+                        <span class="text-tinta-tenue" th:text="'Prevista: ' + ${d.fechaEstimada}">Prevista</span>
+                        <a th:if="${d.pendienteDeConfirmar}" th:href="@{/entidad/confirmar-recepcion(id=${d.id})}" class="font-bold text-primario underline underline-offset-4">Confirmar</a>
                     </div>
                 </article>
             </div>
+            <div data-paginar="asignadas" data-por-pagina="10"></div>
         </section>
     </div>
 </main>

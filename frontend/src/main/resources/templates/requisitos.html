@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Requisitos para donar')}"></head>
+<body class="flex min-h-screen flex-col bg-fondo text-tinta">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="flex-1">
+    <!-- Título -->
+    <section class="border-b border-borde">
+        <div class="mx-auto max-w-[1280px] px-5 pb-16 pt-6 sm:px-8 lg:px-10 lg:pb-20 lg:pt-8">
+            <nav aria-label="Ruta de navegación">
+                <ol class="flex flex-wrap items-center gap-1 text-sm text-tinta-suave">
+                    <li>
+                        <a th:href="@{/}" class="inline-flex min-h-12 min-w-12 justify-center items-center rounded-md px-1 font-bold text-primario underline underline-offset-4 hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario">Inicio</a>
+                    </li>
+                    <li aria-hidden="true" class="px-1 text-tinta-tenue">›</li>
+                    <li><span aria-current="page" class="inline-flex min-h-12 items-center px-1 font-bold text-tinta-fuerte">Requisitos</span></li>
+                </ol>
+            </nav>
+            <h1 class="mt-6 font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl lg:text-7xl">Requisitos para donar</h1>
+            <p class="mt-6 max-w-[680px] text-lg leading-8 text-tinta-suave">Todo lo que necesitás saber antes de acercarte a donar.</p>
+        </div>
+    </section>
+
+    <!-- Preguntas frecuentes -->
+    <section class="border-b border-borde">
+        <div class="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.45fr_1fr] lg:gap-16 lg:px-10 lg:py-20">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Antes de ir</p>
+                <h2 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-tinta">Preguntas frecuentes</h2>
+            </div>
+            <div class="border-t border-borde-fuerte">
+                <!-- Acordeón nativo (<details>/<summary>): se abre y cierra con Enter o Espacio. La primera pregunta arranca abierta. -->
+                <details th:each="p, iter : ${preguntas}" th:open="${iter.first}" class="group border-b border-borde">
+                    <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 text-base font-bold text-tinta-fuerte hover:text-primario focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+                        <span th:text="${p[0]}">¿Pregunta?</span>
+                        <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-borde-control text-tinta-fuerte transition-transform group-open:rotate-180">
+                            <svg viewBox="0 0 16 16" class="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </span>
+                    </summary>
+                    <p class="max-w-[680px] pb-6 pr-12 text-base leading-7 text-tinta-suave" th:text="${p[1]}">Respuesta</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ¿Cómo donar? -->
+    <section class="border-b border-borde">
+        <div class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Paso a paso</p>
+            <h2 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-tinta">¿Cómo donar?</h2>
+
+            <ol class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <li th:each="paso, iter : ${pasos}" class="rounded-xl border border-borde-medio bg-white p-5">
+                    <div class="flex items-start justify-between">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full border border-borde-fuerte text-primario" th:switch="${iter.count}">
+                            <svg th:case="1" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4-8-4Zm0 0v10l8 4 8-4V7M12 11v10"/></svg>
+                            <svg th:case="2" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s7-6.2 7-11.7A7 7 0 0 0 5 9.3C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                            <svg th:case="3" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4.2 3-6.5 7-6.5 1.5 0 2.8.3 3.8.9M18 12v7M14.5 15.5h7"/></svg>
+                            <svg th:case="*" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                        </span>
+                        <span class="font-display text-3xl font-semibold leading-none text-primario-oscuro" th:text="${iter.count}">1</span>
+                    </div>
+                    <p class="mt-6 text-base font-bold text-tinta-fuerte" th:text="'Paso ' + ${iter.count}">Paso 1</p>
+                    <p class="mt-2 text-base leading-6 text-tinta-suave" th:text="${paso}">Texto</p>
+                </li>
+            </ol>
+
+            <div class="mt-6 flex flex-col justify-between gap-5 rounded-xl border border-borde-fuerte bg-primario-suave p-6 sm:flex-row sm:items-center">
+                <div>
+                    <h3 class="font-display text-2xl font-semibold text-primario-oscuro">¿Ya donaste antes?</h3>
+                    <p class="mt-2 max-w-[760px] text-base leading-6 text-tinta-media">
+                        Para volver a donar, repetí los pasos 1, 2 y 4: acercate al depósito con tus nuevos bienes.
+                        Tu usuario es el mismo y tus donaciones quedan guardadas en tu historial.
+                    </p>
+                </div>
+                <a th:href="@{/iniciar-sesion}" class="inline-flex min-h-12 w-fit shrink-0 items-center rounded-lg border border-primario bg-white px-5 py-3 text-base font-bold text-primario hover:bg-fondo-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario focus-visible:ring-offset-2">Iniciar sesión</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Objetos comunes -->
+    <section id="objetos" class="scroll-mt-24">
+        <div class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Bienes materiales</p>
+            <h2 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-tinta">Objetos comunes que podés donar</h2>
+
+            <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <article th:each="o : ${objetos}" class="rounded-xl border border-borde-medio bg-white p-6">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-lg border border-borde-fuerte text-primario" th:switch="${o[2]}">
+                        <svg th:case="'alimentos'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v4l-2 2v12H9V9L7 7V3Z"/><path d="M9 13h6"/></svg>
+                        <svg th:case="'vestimenta'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c0 2-1.5 3-4 3S8 5 8 3Z"/></svg>
+                        <svg th:case="'mobiliario'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v7H4zM4 11v9M20 11v9M4 16h16M12 4v7"/></svg>
+                        <svg th:case="'abrigo'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 14h18M3 18h18M7 7v4h4V7"/></svg>
+                        <svg th:case="'higiene'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l1 13H7L8 8ZM10 8V5h4v3M12 3v2"/></svg>
+                        <svg th:case="*" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4V5ZM20 5h-7v15h7V5Z"/></svg>
+                    </span>
+                    <h3 class="mt-5 font-display text-2xl font-semibold text-acento" th:text="${o[0]}">Alimentos</h3>
+                    <p class="mt-2 text-base leading-6 text-tinta-suave" th:text="${o[1]}">Descripción</p>
+                </article>
+            </div>
+
+            <p class="mt-5 rounded-xl border border-borde bg-fondo-panel px-5 py-4 text-base text-tinta-suave">
+                Si no ves tu objeto en la lista, consultalo igual en el depósito: se evalúa caso por caso.
+            </p>
+
+            <div class="mt-12 flex flex-col items-start gap-5 border-t border-borde pt-10 sm:flex-row sm:items-center sm:gap-6">
+                <a th:href="@{/quiero-donar}"
+                   class="inline-flex min-h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-7 py-3 text-base font-bold text-white transition-colors hover:bg-acento-oscuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2">
+                    Quiero donar
+                </a>
+                <a th:href="@{/iniciar-sesion}" class="inline-flex min-h-12 items-center rounded-md px-1 text-base font-bold text-primario underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario">Iniciar sesión</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
