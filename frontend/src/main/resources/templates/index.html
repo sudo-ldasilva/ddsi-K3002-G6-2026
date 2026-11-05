@@ -1,10 +1,128 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
 <head>
-    <meta charset="UTF-8">
-    <title>Mi app</title>
+    <title>DonaTrack | Donaciones con seguimiento</title>
 </head>
 <body>
-    <h1 th:text="${mensaje}">Texto de prueba</h1>
+<main>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-text">
+                <p class="eyebrow">Donaciones con seguimiento</p>
+                <h1>Que una donación no se pierda en el camino.</h1>
+                <p class="lead">DonaTrack conecta a personas que tienen bienes para donar con organizaciones que los necesitan. Cada ingreso, traslado y entrega queda registrado.</p>
+
+                <div class="hero-cta">
+                    <a class="btn btn-primary" th:href="@{/registro}">Crear una cuenta <span class="arrow">→</span></a>
+                    <span class="muted">El registro no tiene costo.</span>
+                </div>
+
+                <ul class="checks">
+                    <li>Publicá bienes disponibles</li>
+                    <li>Seguí cada traslado</li>
+                    <li>Registrá necesidades reales</li>
+                    <li>Confirmá cada entrega</li>
+                </ul>
+            </div>
+
+            <div class="hero-media">
+                <!-- Reemplazar por <img th:src="@{/img/deposito.jpg}" alt="..."> cuando tengas la foto -->
+                <div class="ph"><span class="ph-label">Foto del trabajo en el depósito</span></div>
+                <div class="stat-card">
+                    <strong th:text="${entregasDelMes}">37</strong>
+                    <span>donaciones entregadas y verificadas durante mayo</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Registro público</p>
+                    <h2>Donaciones destacadas del último mes</h2>
+                </div>
+                <p class="section-note">Mostramos la entidad receptora y la fecha de entrega de cada registro.</p>
+            </div>
+
+            <div class="cards">
+                <article class="card" th:each="d : ${destacadas}">
+                    <div class="ph"><span class="ph-label" th:text="${d.fotoDescripcion}">Foto</span></div>
+                    <div class="card-meta">
+                        <span class="card-cat" th:text="${d.rubro}">Rubro</span>
+                        <span class="badge">Entregada</span>
+                    </div>
+                    <h3 th:text="${d.titulo}">Título</h3>
+                    <p class="card-entity" th:text="${d.entidad}">Entidad</p>
+                    <p class="card-place" th:text="${d.lugar}">Lugar</p>
+                    <p class="card-date" th:text="'Entregada el ' + ${d.fecha}">Entregada el ...</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACCESOS -->
+    <section class="section section-white">
+        <div class="container access-grid">
+            <div>
+                <p class="eyebrow">Accesos</p>
+                <h2>Encontrá lo que necesitás.</h2>
+                <p class="section-note left">Las entregas son públicas. Para donar, pedir bienes o consultar un seguimiento, ingresá con tu cuenta.</p>
+            </div>
+
+            <ul class="access-list">
+                <li>
+                    <span class="access-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                    </span>
+                    <div class="access-text">
+                        <small>Acceso público</small>
+                        <h3>Ver fotos de donaciones entregadas</h3>
+                        <p>Consultá las entregas registradas sin iniciar sesión.</p>
+                    </div>
+                    <a class="link-arrow" th:href="@{/entregas}">Ver entregas <span>→</span></a>
+                </li>
+                <li>
+                    <span class="access-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6v15l6-3 6 3 6-3V3l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+                    </span>
+                    <div class="access-text">
+                        <small>Acceso público</small>
+                        <h3>Ubicar entregas en el mapa</h3>
+                        <p>Explorá las entregas por zona y consultá el detalle de cada marcador.</p>
+                    </div>
+                    <a class="link-arrow" th:href="@{/mapa}">Abrir mapa <span>→</span></a>
+                </li>
+                <li>
+                    <span class="access-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    </span>
+                    <div class="access-text">
+                        <small>Donantes y beneficiarias</small>
+                        <h3>Registro e inicio de sesión</h3>
+                        <p>Publicá una donación, cargá una necesidad o seguí un traslado.</p>
+                    </div>
+                    <a class="link-arrow" th:href="@{/login}">Ingresar a la plataforma <span>→</span></a>
+                </li>
+                <li>
+                    <span class="access-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+                    </span>
+                    <div class="access-text">
+                        <small>Documentación</small>
+                        <h3>Información legal y de privacidad</h3>
+                        <p>Leé cómo usamos los datos y cuáles son las condiciones del servicio.</p>
+                    </div>
+                    <a class="link-arrow" th:href="@{/privacidad}">Consultar documentos <span>→</span></a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+</main>
 </body>
 </html>
