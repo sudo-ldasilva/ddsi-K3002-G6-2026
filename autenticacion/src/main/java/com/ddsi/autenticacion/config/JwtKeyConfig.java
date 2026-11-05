@@ -58,7 +58,7 @@ public class JwtKeyConfig {
     }
 
     /**
-     * Decodificador para los endpoints que aceptan access tokens propios (por ejemplo /userinfo).
+     * Decodificador para los endpoints que aceptan access tokens propios (por ejemplo /userinfo)
      * Se arma con la clave pública, sin depender de clases que cambiaron de paquete en Security 7.
      */
     @Bean
