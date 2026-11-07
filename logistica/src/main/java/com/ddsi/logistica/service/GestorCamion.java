@@ -22,6 +22,8 @@ public class GestorCamion {
     }
 
     public void agregarCamion(Camion camion) {
+        Camion guardado = camionRepository.findById(camion.getPatente()).orElse(null);
+        if(guardado != null && guardado.getActivo()) throw new CamionYaExistenteException();
         camionRepository.save(camion);
     }
 
