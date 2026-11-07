@@ -16,6 +16,13 @@ import java.util.stream.Collectors;
 @Primary
 @Service
 public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
+
+    private final OptimizadorRutaService optimizador;
+
+    public CalculoDeRutaAleatoria(OptimizadorRutaService optimizador) {
+        this.optimizador = optimizador;
+    }
+
     @Override
     public List<Ruta> crearRuta(List<Entrega> entregasPendientes, List<Camion> camiones) {
         ArrayList<Ruta> rutas = new ArrayList<>();
@@ -42,37 +49,36 @@ public class CalculoDeRutaAleatoria implements CalculoDeRutaStrategy {
             }
 
             if(!entregasDelCamion.isEmpty()) {
-                OptimizadorRutaService optimizador = new OptimizadorRutaService();
                 ArrayList<Direccion> direccionesOptimas = optimizador.ordenOptimo(
                         entregasDelCamion.getFirst() // Todas comparten el mismo deposito
-                                         .getDireccionDeposito(),
+                                .getDireccionDeposito(),
                         entregasDelCamion.stream()
-                                         .map(e -> e.getDireccionEntidad())
-                                         .distinct()
-                                         .collect(Collectors.toCollection(ArrayList::new))
+                                .map(e -> e.getDireccionEntidad())
+                                .distinct()
+                                .collect(Collectors.toCollection(ArrayList::new))
                 );
 
                 ArrayList<Parada> paradas = direccionesOptimas.stream()
-                    // .skip(1) // Elimina la primera dirección que sería el depósito
-                    // .limit(direccionesOptimas.size()-2) // Elimina la ultima dirección que sería el depósito
-                    .map(d -> {
-                        ArrayList<Entrega> entregasDeLaParada = entregasDelCamion.stream()
-                                                                                 .filter(e -> e.getDireccionEntidad().equals(d))
-                                                                                 .collect(Collectors.toCollection(ArrayList::new));
-                        Parada parada = new Parada(
-                            entregasDeLaParada,
-                            d,
-                            null
-                        );
+                        // .skip(1) // Elimina la primera dirección que sería el depósito
+                        // .limit(direccionesOptimas.size()-2) // Elimina la ultima dirección que sería el depósito
+                        .map(d -> {
+                            ArrayList<Entrega> entregasDeLaParada = entregasDelCamion.stream()
+                                    .filter(e -> e.getDireccionEntidad().equals(d))
+                                    .collect(Collectors.toCollection(ArrayList::new));
+                            Parada parada = new Parada(
+                                    entregasDeLaParada,
+                                    d,
+                                    null
+                            );
 
-                        for (Entrega e : entregasDeLaParada) {
-                            System.out.println("Entrega " + e.getUUID() + " se le setea la parada " + parada.getUUID());
-                            e.setParada(parada);
-                        }
+                            for (Entrega e : entregasDeLaParada) {
+                                System.out.println("Entrega " + e.getUUID() + " se le setea la parada " + parada.getUUID());
+                                e.setParada(parada);
+                            }
 
-                        return parada;
-                    })
-                    .collect(Collectors.toCollection(ArrayList::new));
+                            return parada;
+                        })
+                        .collect(Collectors.toCollection(ArrayList::new));
 
                 Ruta ruta = new Ruta(paradas, camion);
 

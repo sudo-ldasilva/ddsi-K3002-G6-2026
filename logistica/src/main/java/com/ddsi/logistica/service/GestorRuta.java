@@ -31,8 +31,9 @@ public class GestorRuta {
     private GestorDireccion gestorDireccion;
     private ParadaRepository paradaRepository;
     private Mapper mapper;
+    private CalculoDeRutaAleatoria algoritmo;
 
-    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, ParadaRepository paradaRepository, Mapper mapper) {
+    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, ParadaRepository paradaRepository, Mapper mapper, CalculoDeRutaAleatoria algoritmo) {
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.gestorDireccion = gestorDireccion;
         this.notificacionesRepository = notificacionesRepository;
@@ -41,6 +42,7 @@ public class GestorRuta {
         this.gestorCamion = gestorCamion;
         this.gestorEntrega = gestorEntrega;
         this.paradaRepository = paradaRepository;
+        this.algoritmo = algoritmo;
     }
 
     public String getMapa(UUID uuid) {
@@ -66,7 +68,6 @@ public class GestorRuta {
 
         gestorEntrega.armarEntregas(donaciones);
 
-        CalculoDeRutaAleatoria algoritmo = new CalculoDeRutaAleatoria();
         List<Ruta> rutasNuevas = algoritmo.crearRuta(gestorEntrega.obtenerEntregasPendientes(), camionesDisponibles);
 
         // Guardo paradas

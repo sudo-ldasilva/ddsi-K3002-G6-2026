@@ -179,7 +179,7 @@ public class GestorIncentivos {
         int mesActual = hoy.getMonthValue();
         int anioActual = hoy.getYear();
 
-        Ranking ranking = rankingRepository.findByAnioAndMes(mesActual, anioActual);
+        Ranking ranking = rankingRepository.findByAnioAndMes(anioActual, mesActual);
         if (ranking == null) {
             List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1));
 

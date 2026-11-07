@@ -42,7 +42,7 @@ public class GestorCamion {
 
     public Camion eliminarCamion(String patente) {
         Camion camion = this.buscarCamion(patente);
-        camion.setActivo(true);
+        camion.setActivo(false);
         return camionRepository.save(camion);
     }
 

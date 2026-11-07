@@ -121,10 +121,10 @@ public class GestorDonaciones {
     }
 
     public DonacionResponseDTO eliminarDonacionByUUID(UUID uuid) {
-        DonacionResponseDTO d = mapper.toDTO(donacionRepository.findById(uuid).orElse(null));
-        if (d.yaFueSegmentada()) throw new DonacionYaSegmentadaException();
+        Donacion d = donacionRepository.findById(uuid).orElse(null);
+        if (d!= null && d.getFueSegmentada()) throw new DonacionYaSegmentadaException();
         donacionRepository.deleteById(uuid);
-        return d;
+        return mapper.toDTO(d);
     }
 
     //GET/PUT Donacion Independiente
