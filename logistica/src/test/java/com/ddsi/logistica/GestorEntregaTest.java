@@ -161,7 +161,7 @@ class GestorEntregaTest {
     // ================================================================ notificaciones de entrega
 
     private EntregaDTO dtoDe(Entrega entrega, ParadaDTO parada) {
-        return new EntregaDTO(entrega.getDonaciones(), entrega.getRazonSocial(), dirA.getUuid(), deposito.getUuid(),
+        return new EntregaDTO(entrega.getUUID(), entrega.getDonaciones(), entrega.getRazonSocial(), dirA.getUuid(), deposito.getUuid(),
                 entrega.getPeso(), entrega.getVolumen(), entrega.getEstado(), parada);
     }
 
@@ -169,18 +169,19 @@ class GestorEntregaTest {
     void registrarEntregaExitosa_marcaLaEntregaComoEntregadaYGuardaUnaNotificacionDeEntregaExitosa() {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", dirA, deposito, 10f, 1f);
-        UUID uuidRuta = UUID.randomUUID();
-        ParadaDTO parada = new ParadaDTO(UUID.randomUUID(), new ArrayList<>(), dirA.getUuid(), uuidRuta);
-        EntregaDTO dto = dtoDe(entrega, parada);
-        Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
+        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
+        Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
+        parada.setRuta(ruta);
+        entrega.setParada(parada);
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);   // simula que la ruta ya inició
+        EntregaDTO dto = dtoDe(entrega, null);
 
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
         when(mapper.toDTO(entrega)).thenReturn(dto);
-        when(gestorRuta.getMapa(uuidRuta)).thenReturn("https://mapa");
-        when(gestorRuta.buscarRuta(uuidRuta)).thenReturn(ruta);
+        when(gestorRuta.getMapa(ruta.getUUID())).thenReturn("https://mapa");
+        when(gestorRuta.buscarRuta(ruta.getUUID())).thenReturn(ruta);
 
-        gestorRuta.registrarInicioDeRuta(uuidRuta);
         EntregaDTO resultado = gestor.registrarEntregaExitosa(entrega.getUUID());
 
         assertSame(dto, resultado);
@@ -205,12 +206,14 @@ class GestorEntregaTest {
         EntregaDTO dto = dtoDe(entrega, mapper.toDTO(parada));
         Ruta ruta = new Ruta(List.of(parada), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
         parada.setRuta(ruta);
+        entrega.setParada(parada);
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
 
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
         when(mapper.toDTO(entrega)).thenReturn(dto);
-        when(gestorRuta.getMapa(uuidRuta)).thenReturn("https://mapa");
-        when(gestorRuta.buscarRuta(uuidRuta)).thenReturn(ruta);
+        when(gestorRuta.getMapa(ruta.getUUID())).thenReturn("https://mapa/");
+        when(gestorRuta.buscarRuta(ruta.getUUID())).thenReturn(ruta);
 
         gestorRuta.registrarInicioDeRuta(uuidRuta);
         gestor.registrarEntregaFallida(entrega.getUUID(), "vencida");

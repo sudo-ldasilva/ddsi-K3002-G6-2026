@@ -70,19 +70,15 @@ class RutaTest {
     }
 
     @Test
-    void crearMapa_lePasaALaEstrategiaLasDireccionesDeLasParadasEnOrden() {
+    void crearMapa_armaElLinkConLasDireccionesDeLasParadasEnOrden() {
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
                 new Parada(new ArrayList<>(), deposito, null),
                 new Parada(new ArrayList<>(), entidadA, null),
                 new Parada(new ArrayList<>(), entidadB, null),
                 new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
-        when(ArmadoDeMapa.generarLinkMapa(any())).thenReturn("https://mapa");
 
         String mapa = ruta.crearMapa();
 
-        assertEquals("https://mapa", mapa);
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<ArrayList<String>> direcciones = ArgumentCaptor.forClass(ArrayList.class);
-        assertEquals(List.of("Mercedes 1951", "Av. Medrano 951", "Dr. Guillermo Rawson 783", "Mercedes 1951"), direcciones.getValue());
+        assertEquals("https://www.google.com/maps/dir/Mercedes+1951/Av.+Medrano+951/Dr.+Guillermo+Rawson+783/Mercedes+1951", mapa);
     }
 }

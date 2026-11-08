@@ -26,6 +26,7 @@ import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.service.ArmadorDeRuta;
 import com.ddsi.logistica.service.OptimizadorRutaService;
+import com.ddsi.logistica.repository.*;
 
 /**
  * Tests unitarios de ArmadorDeRuta (asignación de entregas a camiones y armado de paradas).
@@ -39,10 +40,12 @@ import com.ddsi.logistica.service.OptimizadorRutaService;
 @ExtendWith(MockitoExtension.class)
 class ArmadorDeRutaTest {
 
-    @Mock
-    private OptimizadorRutaService optimizador;
+    @Mock private OptimizadorRutaService optimizador;
+    @Mock private ParadaRepository paradaRepository;
+    @Mock private RutaRepository rutaRepository;
+    @Mock private EntregaRepository entregaRepository;
+    @Mock private CamionRepository camionRepository;
 
-    @Mock
     private ArmadorDeRuta armador;
 
     private Direccion deposito;
@@ -51,6 +54,7 @@ class ArmadorDeRutaTest {
 
     @BeforeEach
     void setUp() {
+        armador = new ArmadorDeRuta(optimizador, paradaRepository, rutaRepository, entregaRepository, camionRepository);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         dirB = new Direccion(UUID.randomUUID(), "Dr. Guillermo Rawson 783", "Buenos Aires", "Argentina");

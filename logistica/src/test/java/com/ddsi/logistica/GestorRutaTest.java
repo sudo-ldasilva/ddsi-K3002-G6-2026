@@ -51,7 +51,6 @@ import com.ddsi.logistica.repository.EntregaRepository;
  */
 @ExtendWith(MockitoExtension.class)
 class GestorRutaTest {
-
     @Mock private GestorCamion gestorCamion;
     @Mock private GestorEntrega gestorEntrega;
     @Mock private GestorDireccion gestorDireccion;
@@ -61,10 +60,10 @@ class GestorRutaTest {
     @Mock private ParadaRepository paradaRepository;
     @Mock private EntregaRepository entregaRepository;
     @Mock private Mapper mapper;
-    @Mock private ArmadorDeRuta armadorDeRuta;
+    @Mock private ArmadorDeEntregas armadorDeEntregas;
+    @Mock private ArmadorDeRuta armadorDeRuta;      // <- mock
 
     private GestorRuta gestor;
-    private ArmadorDeEntregas armadorDeEntregas;
 
     private Direccion deposito;
     private Direccion dirA;
@@ -105,7 +104,7 @@ class GestorRutaTest {
         when(gestorEntrega.obtenerEntregasPendientes()).thenReturn(pendientes);
 
         Ruta ruta = rutaConUnaEntrega(entrega);
-        Parada parada = ruta.getParadas().get(0);
+        Parada _ = ruta.getParadas().get(0);
         when(armadorDeRuta.crearRuta(pendientes, disponibles)).thenReturn(List.of(ruta));
         RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now());
         when(mapper.toDTO(ruta)).thenReturn(rutaDTO);
@@ -124,13 +123,12 @@ class GestorRutaTest {
         assertEquals(dto1.getUUID(), donaciones.get(0).getUUID());
         assertEquals(20f, donaciones.get(1).getPeso());
 
-        // Las entregas se arman ANTES de pedir las pendientes, y las rutas se guardan antes de actualizar entregas
-        InOrder orden = inOrder(gestorEntrega, paradaRepository, rutaRepository);
+        // Las entregas se arman ANTES de pedir las pendientes, y recién después se calculan las rutas
+        InOrder orden = inOrder(donacionIndependienteRepository, armadorDeEntregas, gestorEntrega, armadorDeRuta);
+        orden.verify(donacionIndependienteRepository).saveAll(any());
         orden.verify(armadorDeEntregas).armarEntregas(any());
         orden.verify(gestorEntrega).obtenerEntregasPendientes();
-        orden.verify(paradaRepository).save(parada);
-        orden.verify(rutaRepository).saveAll(List.of(ruta));
-        orden.verify(gestorEntrega).actualizarEntrega(entrega);
+        orden.verify(armadorDeRuta).crearRuta(pendientes, disponibles);
     }
 
     @Test

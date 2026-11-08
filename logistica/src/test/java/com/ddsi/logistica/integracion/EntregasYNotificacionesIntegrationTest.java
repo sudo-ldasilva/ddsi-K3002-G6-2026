@@ -27,6 +27,7 @@ import com.ddsi.logistica.dto.EntregaDTO;
 import com.ddsi.logistica.dto.NotificacionLogisticaDTO;
 import com.ddsi.logistica.errors.EntregaNotFoundException;
 import com.ddsi.logistica.errors.RutaNotFoundException;
+import com.ddsi.logistica.errors.TransicionDeEstadoDeEntregaNoValidoException;
 import com.ddsi.logistica.listeners.ProgresoListener;
 
 /**
@@ -96,6 +97,7 @@ class EntregasYNotificacionesIntegrationTest {
     @Test
     @DisplayName("Entrega exitosa: pasa a ENTREGADA y se guarda una notificación ENTREGA_EXITOSA con el camión")
     void entregaExitosa() {
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
         EntregaDTO dto = ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID());
 
         assertEquals(Estado.ENTREGADA, entrega.getEstado());
@@ -110,6 +112,7 @@ class EntregasYNotificacionesIntegrationTest {
     @Test
     @DisplayName("Entrega fallida: pasa a NO_RECIBIDA y la notificación ENTREGA_FALLIDA lleva la justificación")
     void entregaFallida() {
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
         ctx.gestorEntrega.registrarEntregaFallida(entrega.getUUID(), "No había nadie en la entidad");
 
         assertEquals(Estado.NO_RECIBIDA, entrega.getEstado());
@@ -158,9 +161,10 @@ class EntregasYNotificacionesIntegrationTest {
     @Test
     @DisplayName("[A REVISAR] Registrar dos veces la entrega exitosa no debería generar dos notificaciones")
     void entregaExitosaDosVeces() {
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
         ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID());
         try {
-            ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID());
+            assertThrows(TransicionDeEstadoDeEntregaNoValidoException.class, () -> ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID()));
         } catch (RuntimeException tolerada) {
             // rechazar el segundo registro también es válido
         }

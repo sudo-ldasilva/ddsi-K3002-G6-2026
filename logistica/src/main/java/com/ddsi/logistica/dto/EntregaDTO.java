@@ -18,8 +18,8 @@ public class EntregaDTO {
     private Estado estado;
     private ParadaDTO parada;
 
-    public EntregaDTO(List<DonacionIndependiente> donaciones, String razonSocial, UUID direccionEntidad, UUID direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
-        this.uuid = UUID.randomUUID();
+    public EntregaDTO(UUID uuid, List<DonacionIndependiente> donaciones, String razonSocial, UUID direccionEntidad, UUID direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
+        this.uuid = uuid;
         this.donaciones = donaciones;
         this.razonSocial = razonSocial;
         this.direccionEntidad = direccionEntidad;

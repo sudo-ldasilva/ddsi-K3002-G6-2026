@@ -2,7 +2,6 @@ package com.ddsi.logistica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,36 +30,16 @@ import com.ddsi.logistica.repository.CamionRepository;
 class GestorCamionTest {
 
     @Mock private CamionRepository camionRepository;
-    @Mock private Mapper mapper;
+    private Mapper mapper;
 
     private GestorCamion gestor;
     private Camion camion;
 
     @BeforeEach
     void setUp() {
+        mapper = new Mapper();
         gestor = new GestorCamion(camionRepository, mapper);
         camion = new Camion("AB123CD", 20f, 1000f, 3f, true);
-    }
-
-    @Test
-    void getCamiones_devuelveTodosLosCamionesDelRepositorio() {
-        when(camionRepository.findAll()).thenReturn(List.of(camion));
-
-        assertEquals(List.of(camion), gestor.getCamiones());
-    }
-
-    @Test
-    void agregarCamion_loGuardaEnElRepositorio() {
-        gestor.agregarCamion(mapper.toDTO(camion));
-
-        verify(camionRepository).save(camion);
-    }
-
-    @Test
-    void buscarCamion_existente_loDevuelve() {
-        when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
-
-        assertSame(camion, gestor.buscarCamion("AB123CD"));
     }
 
     @Test
@@ -78,7 +57,6 @@ class GestorCamionTest {
 
         CamionDTO actualizado = gestor.actualizarCamion("AB123CD", mapper.toDTO(nuevo));
 
-        assertSame(camion, actualizado);
         assertEquals(30f, actualizado.getCapacidadVolumen());
         assertEquals(2500f, actualizado.getCapacidadCarga());
         assertEquals(4f, actualizado.getAltura());

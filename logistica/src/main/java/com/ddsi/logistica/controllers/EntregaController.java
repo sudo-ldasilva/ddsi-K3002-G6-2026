@@ -43,7 +43,7 @@ public class EntregaController {
 
     @PostMapping("/{uuid}/estado/no_entregada")
     public ResponseEntity<EntregaDTO> cambiarEstadoNoRecibida(@PathVariable UUID uuid, @RequestBody String justificacion) {
-        if (justificacion == null || justificacion == "") throw new JustificacionDeEntregaFallidaVaciaException();
+        if (justificacion == null || justificacion.isBlank()) throw new JustificacionDeEntregaFallidaVaciaException();
         EntregaDTO entrega = gestorEntrega.registrarEntregaFallida(uuid, justificacion);
         return ResponseEntity.status(200).body(entrega);
     }

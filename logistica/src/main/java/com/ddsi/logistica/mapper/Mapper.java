@@ -49,6 +49,7 @@ public class Mapper {
     // Entrega
     public EntregaDTO toDTO(Entrega e) {
         return new EntregaDTO(
+            e.getUUID(),
             e.getDonaciones(),
             e.getRazonSocial(),
             e.getDireccionEntidad().getUuid(),
