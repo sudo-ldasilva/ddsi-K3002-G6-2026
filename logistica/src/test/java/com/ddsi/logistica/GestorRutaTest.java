@@ -11,6 +11,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -58,9 +59,10 @@ class GestorRutaTest {
     @Mock private RutaRepository rutaRepository;
     @Mock private ParadaRepository paradaRepository;
     @Mock private Mapper mapper;
-    @Mock private CalculoDeRutaAleatoria calculoDeRuta;
+    @Mock private ArmadorDeRuta armadorDeRuta;
 
     private GestorRuta gestor;
+    private ArmadorDeEntregas armadorDeEntregas;
 
     private Direccion deposito;
     private Direccion dirA;
@@ -69,7 +71,7 @@ class GestorRutaTest {
     @BeforeEach
     void setUp() {
         gestor = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion, donacionIndependienteRepository,
-                notificacionesRepository, rutaRepository, paradaRepository, mapper, calculoDeRuta);
+                notificacionesRepository, rutaRepository, mapper, armadorDeEntregas, armadorDeRuta);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         camion = new Camion("AAA111", 100f, 1000f, 3f, true);
@@ -82,7 +84,7 @@ class GestorRutaTest {
     /** Ruta con una parada a la entidad A que lleva una entrega con las donaciones indicadas. */
     private Ruta rutaConUnaEntrega(Entrega entrega) {
         Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
-        return new Ruta(new ArrayList<>(List.of(parada)), camion);
+        return new Ruta(new ArrayList<>(List.of(parada)), camion, LocalDate.now());
     }
 
     // ================================================================ crearRutas
@@ -102,8 +104,8 @@ class GestorRutaTest {
 
         Ruta ruta = rutaConUnaEntrega(entrega);
         Parada parada = ruta.getParadas().get(0);
-        when(calculoDeRuta.crearRuta(pendientes, disponibles)).thenReturn(List.of(ruta));
-        RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion);
+        when(armadorDeRuta.crearRuta(pendientes, disponibles)).thenReturn(List.of(ruta));
+        RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now());
         when(mapper.toDTO(ruta)).thenReturn(rutaDTO);
 
         ArrayList<RutaDTO> resultado = gestor.crearRutas(List.of(dto1, dto2));
@@ -122,7 +124,7 @@ class GestorRutaTest {
 
         // Las entregas se arman ANTES de pedir las pendientes, y las rutas se guardan antes de actualizar entregas
         InOrder orden = inOrder(gestorEntrega, paradaRepository, rutaRepository);
-        orden.verify(gestorEntrega).armarEntregas(any());
+        orden.verify(armadorDeEntregas).armarEntregas(any());
         orden.verify(gestorEntrega).obtenerEntregasPendientes();
         orden.verify(paradaRepository).save(parada);
         orden.verify(rutaRepository).saveAll(List.of(ruta));
@@ -136,7 +138,7 @@ class GestorRutaTest {
         when(gestorCamion.getCamionesDisponibles()).thenReturn(sinCamiones);
         ArrayList<Entrega> pendientes = new ArrayList<>();
         when(gestorEntrega.obtenerEntregasPendientes()).thenReturn(pendientes);
-        when(calculoDeRuta.crearRuta(pendientes, sinCamiones)).thenReturn(new ArrayList<>());
+        when(armadorDeRuta.crearRuta(pendientes, sinCamiones)).thenReturn(new ArrayList<>());
 
         ArrayList<RutaDTO> resultado = gestor.crearRutas(List.of(donacionDTO(10)));
 
@@ -149,7 +151,7 @@ class GestorRutaTest {
 
     @Test
     void buscarRuta_existente_laDevuelve() {
-        Ruta ruta = new Ruta(new ArrayList<>(), camion);
+        Ruta ruta = new Ruta(new ArrayList<>(), camion, LocalDate.now());
         when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
 
         assertSame(ruta, gestor.buscarRuta(ruta.getUUID()));
@@ -168,7 +170,7 @@ class GestorRutaTest {
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
                 new Parada(new ArrayList<>(), deposito, null),
                 new Parada(new ArrayList<>(), dirA, null),
-                new Parada(new ArrayList<>(), deposito, null))), camion);
+                new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
         when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
 
         String mapa = gestor.getMapa(ruta.getUUID());
@@ -195,7 +197,7 @@ class GestorRutaTest {
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1, d2)), "Entidad A", dirA, deposito, 15f, 2f);
         Ruta ruta = rutaConUnaEntrega(entrega);
         when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
-        RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion);
+        RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now());
         when(mapper.toDTO(ruta)).thenReturn(rutaDTO);
 
         RutaDTO resultado = gestor.registrarInicioDeRuta(ruta.getUUID());
@@ -221,9 +223,9 @@ class GestorRutaTest {
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
                 new Parada(new ArrayList<>(), deposito, null),
                 new Parada(new ArrayList<>(List.of(entrega)), dirA, null),
-                new Parada(new ArrayList<>(), deposito, null))), camion);
+                new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
         when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
-        when(mapper.toDTO(ruta)).thenReturn(new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion));
+        when(mapper.toDTO(ruta)).thenReturn(new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now()));
 
         gestor.registrarInicioDeRuta(ruta.getUUID());
 

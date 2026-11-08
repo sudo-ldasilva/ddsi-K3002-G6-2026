@@ -17,7 +17,7 @@ public class LogisticaBrokerProperties {
 
     private int timeoutConfirmacionMs = 5000;
 
-    private int timeoutProgresoMs = 10000;
+    private int timeoutProgresoMs = 60000;
 
     private String archivoRegistro = "./data/registro-instancias-logistica.txt";
 

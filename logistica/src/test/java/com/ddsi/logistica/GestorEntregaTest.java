@@ -10,11 +10,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.ddsi.logistica.service.ArmadorDeEntregas;
 import com.ddsi.logistica.service.GestorCamion;
 import com.ddsi.logistica.service.GestorEntrega;
 import com.ddsi.logistica.service.GestorRuta;
@@ -36,7 +38,6 @@ import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.EntregaDTO;
 import com.ddsi.logistica.dto.ParadaDTO;
 import com.ddsi.logistica.errors.EntregaNotFoundException;
-import com.ddsi.logistica.errors.NoHayCamionesQuePuedanLlevarLasDonaciones;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.EntregaRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
@@ -52,6 +53,7 @@ class GestorEntregaTest {
     @Mock private Mapper mapper;
 
     private GestorEntrega gestor;
+    private ArmadorDeEntregas armadorDeEntregas;
 
     private Direccion deposito;
     private Direccion dirA;
@@ -59,7 +61,7 @@ class GestorEntregaTest {
 
     @BeforeEach
     void setUp() {
-        gestor = new GestorEntrega(gestorRuta, gestorCamion, entregaRepository, notificacionesRepository, mapper);
+        gestor = new GestorEntrega(gestorRuta, entregaRepository, notificacionesRepository, mapper);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         dirB = new Direccion(UUID.randomUUID(), "Dr. Guillermo Rawson 783", "Buenos Aires", "Argentina");
@@ -78,7 +80,7 @@ class GestorEntregaTest {
         DonacionIndependiente d3 = donacion("Entidad B", dirB, 7, 3);
         when(gestorCamion.entraEnAlgunCamion(anyDouble(), anyDouble())).thenReturn(true);
 
-        ArrayList<Entrega> entregas = gestor.armarEntregas(new ArrayList<>(List.of(d1, d2, d3)));
+        ArrayList<Entrega> entregas = armadorDeEntregas.armarEntregas(new ArrayList<>(List.of(d1, d2, d3)));
 
         assertEquals(2, entregas.size());
         Entrega aEntidadA = entregas.stream().filter(e -> e.getDireccionEntidad() == dirA).findFirst().orElseThrow();
@@ -95,7 +97,7 @@ class GestorEntregaTest {
 
     @Test
     void armarEntregas_sinDonaciones_noGeneraEntregas() {
-        ArrayList<Entrega> entregas = gestor.armarEntregas(new ArrayList<>());
+        ArrayList<Entrega> entregas = armadorDeEntregas.armarEntregas(new ArrayList<>());
 
         assertEquals(0, entregas.size());
     }
@@ -108,7 +110,7 @@ class GestorEntregaTest {
         when(gestorCamion.entraEnAlgunCamion(anyDouble(), anyDouble()))
                 .thenAnswer(inv -> (double) inv.getArgument(0) <= 250);
 
-        ArrayList<Entrega> entregas = gestor.armarEntregas(new ArrayList<>(donaciones));
+        ArrayList<Entrega> entregas = armadorDeEntregas.armarEntregas(new ArrayList<>(donaciones));
 
         assertEquals(2, entregas.size());
         assertEquals(200f, entregas.get(0).getPeso());
@@ -117,22 +119,12 @@ class GestorEntregaTest {
         verify(entregaRepository).saveAll(entregas);
     }
 
-    @Test
-    void armarEntregas_siUnaDonacionNoEntraEnNingunCamion_lanzaExcepcionYNoGuardaNada() {
-        when(gestorCamion.entraEnAlgunCamion(anyDouble(), anyDouble())).thenReturn(false);
-        ArrayList<DonacionIndependiente> donaciones = new ArrayList<>(List.of(donacion("Entidad A", dirA, 9999, 1)));
-
-        assertThrows(NoHayCamionesQuePuedanLlevarLasDonaciones.class, () -> gestor.armarEntregas(donaciones));
-
-        verify(entregaRepository, never()).saveAll(any());
-    }
-
     // ================================================================ consultas y cambios simples
 
     @Test
     void obtenerEntregasPendientes_pideAlRepositorioLasEnEstadoPendiente() {
         ArrayList<Entrega> pendientes = new ArrayList<>();
-        when(entregaRepository.findAllByEstado(Estado.PENDIENTE)).thenReturn(pendientes);
+        when(entregaRepository.findAllByEstadoAndParadaIsNull(Estado.PENDIENTE)).thenReturn(pendientes);
 
         assertSame(pendientes, gestor.obtenerEntregasPendientes());
     }
@@ -204,7 +196,7 @@ class GestorEntregaTest {
         UUID uuidRuta = UUID.randomUUID();
         ParadaDTO parada = new ParadaDTO(UUID.randomUUID(), new ArrayList<>(), dirA.getUuid(), false, uuidRuta);
         EntregaDTO dto = dtoDe(entrega, parada);
-        Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true));
+        Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
 
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
@@ -234,7 +226,7 @@ class GestorEntregaTest {
         UUID uuidRuta = UUID.randomUUID();
         ParadaDTO parada = new ParadaDTO(UUID.randomUUID(), new ArrayList<>(), dirA.getUuid(), false, uuidRuta);
         EntregaDTO dto = dtoDe(entrega, parada);
-        Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true));
+        Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
 
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);

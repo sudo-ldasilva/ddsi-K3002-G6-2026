@@ -4,32 +4,53 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
+import com.ddsi.logistica.domain.Entregas.Direccion;
+import com.ddsi.logistica.domain.Rutas.ArmadoDeMapa;
 
-/** Tests unitarios del armado del link de Google Maps. */
 class ArmadoDeMapaGoogleMapsTest {
 
-    private final ArmadoDeMapaGoogleMaps armado = new ArmadoDeMapaGoogleMaps();
+    private Direccion direccion(String calle) {
+        return new Direccion(UUID.randomUUID(), calle, "CABA", "Argentina");
+    }
 
     @Test
     void generarLinkMapa_unePorBarrasYReemplazaLosEspaciosPorMas() {
-        String link = armado.generarLinkMapa(new ArrayList<>(List.of("Av. Medrano 951", "Calle Falsa 123")));
+        ArrayList<Direccion> direcciones = new ArrayList<>(List.of(
+            direccion("Av. Medrano 951"),
+            direccion("Calle Falsa 123")
+        ));
 
-        assertEquals("https://www.google.com/maps/dir/Av.+Medrano+951/Calle+Falsa+123", link);
+        String link = ArmadoDeMapa.generarLinkMapa(direcciones);
+
+        assertEquals(
+            "https://www.google.com/maps/dir/Av.+Medrano+951/Calle+Falsa+123",
+            link
+        );
     }
 
     @Test
     void generarLinkMapa_conUnaSolaDireccion_noAgregaBarraFinal() {
-        String link = armado.generarLinkMapa(new ArrayList<>(List.of("Av. Medrano 951")));
+        ArrayList<Direccion> direcciones = new ArrayList<>(List.of(
+            direccion("Av. Medrano 951")
+        ));
 
-        assertEquals("https://www.google.com/maps/dir/Av.+Medrano+951", link);
+        String link = ArmadoDeMapa.generarLinkMapa(direcciones);
+
+        assertEquals(
+            "https://www.google.com/maps/dir/Av.+Medrano+951",
+            link
+        );
     }
 
     @Test
     void generarLinkMapa_sinDirecciones_devuelveSoloLaBase() {
-        assertEquals("https://www.google.com/maps/dir/", armado.generarLinkMapa(new ArrayList<>()));
+        assertEquals(
+            "https://www.google.com/maps/dir/",
+            ArmadoDeMapa.generarLinkMapa(new ArrayList<>())
+        );
     }
 }

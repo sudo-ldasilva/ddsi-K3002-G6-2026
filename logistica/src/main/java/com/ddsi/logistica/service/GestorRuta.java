@@ -1,6 +1,5 @@
 package com.ddsi.logistica.service;
 
-import com.ddsi.logistica.domain.Rutas.ArmadoDeMapaGoogleMaps;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
 import com.ddsi.logistica.dto.RutaDTO;
@@ -13,6 +12,7 @@ import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.domain.Notificacion.TipoNotificacion;
 import com.ddsi.logistica.errors.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -29,11 +29,11 @@ public class GestorRuta {
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
     private GestorDireccion gestorDireccion;
-    private ParadaRepository paradaRepository;
     private Mapper mapper;
-    private CalculoDeRutaAleatoria algoritmo;
+    private ArmadorDeEntregas armadorDeEntregas;
+    private ArmadorDeRuta armadorDeRuta;
 
-    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, ParadaRepository paradaRepository, Mapper mapper, CalculoDeRutaAleatoria algoritmo) {
+    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, Mapper mapper, ArmadorDeEntregas armadorDeEntregas, ArmadorDeRuta armadorDeRuta) {
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.gestorDireccion = gestorDireccion;
         this.notificacionesRepository = notificacionesRepository;
@@ -41,12 +41,12 @@ public class GestorRuta {
         this.mapper = mapper;
         this.gestorCamion = gestorCamion;
         this.gestorEntrega = gestorEntrega;
-        this.paradaRepository = paradaRepository;
-        this.algoritmo = algoritmo;
+        this.armadorDeEntregas = armadorDeEntregas;
+        this.armadorDeRuta = armadorDeRuta;
     }
 
     public String getMapa(UUID uuid) {
-        return this.buscarRuta(uuid).crearMapa(new ArmadoDeMapaGoogleMaps());
+        return this.buscarRuta(uuid).crearMapa();
     }
 
     @Transactional
@@ -66,29 +66,19 @@ public class GestorRuta {
 
         List<Camion> camionesDisponibles = gestorCamion.getCamionesDisponibles();
 
-        gestorEntrega.armarEntregas(donaciones);
+        armadorDeEntregas.armarEntregas(donaciones);
 
-        List<Ruta> rutasNuevas = algoritmo.crearRuta(gestorEntrega.obtenerEntregasPendientes(), camionesDisponibles);
-
-        // Guardo paradas
-        rutasNuevas.stream()
-                   .flatMap(r -> r.getParadas().stream())
-                   .forEach(p -> paradaRepository.save(p));
-
-        // Guardo rutas
-        rutaRepository.saveAll(rutasNuevas);
-
-        // Guardo entregas
-        rutasNuevas.stream()
-                   .flatMap(r -> r.getParadas().stream())
-                   .flatMap(p -> p.getEntregas().stream())
-                   .forEach(gestorEntrega::actualizarEntrega);
+        List<Ruta> rutasNuevas = armadorDeRuta.crearRuta(gestorEntrega.obtenerEntregasPendientes(), camionesDisponibles);
 
         return rutasNuevas.stream().map(r -> mapper.toDTO(r)).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public Ruta buscarRuta(UUID uuid) throws RutaNotFoundException {
         return rutaRepository.findById(uuid).orElseThrow(RutaNotFoundException::new);
+    }
+
+    public List<RutaDTO> getRutasDeHoy() {
+        return rutaRepository.findByFecha(LocalDate.now()).stream().map(r -> mapper.toDTO(r)).toList();
     }
 
     public RutaDTO registrarInicioDeRuta(UUID uuid) {

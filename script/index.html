@@ -477,13 +477,13 @@ body {
                             let input = document.createElement("input")
                             input.type = "text"
                             input.value = s.uuid
+                            input.style.background = "green"
+                            input.style.color = "white"
 
                             let item = document.createElement("div")
                             item.appendChild(p)
                             item.appendChild(input)
                             item.classList.add("item")
-                            item.style.background = "green"
-                            item.style.color = "white"
                             donaciones_segmentacion_res.appendChild(item)
                         })
                     } else {
@@ -629,16 +629,16 @@ body {
             })
 
             donaciones_asignacion.addEventListener("click", async () => {
-                if (donaciones_necesidad_res.value == "" || donacionesIndependientes.length === 0) {
+                if (donaciones_necesidad_res.value == "") {
                     alert("Falta cargar la necesidad!")
                     return
                 }
-                if (donacionesIndependientes.length === 0) {
+                if (donaciones_segmentacion_res.childElementCount === 0) {
                     alert("Falta cargar alguna donacion independiente (segmentada)!")
                     return
                 }
 
-                const url = `http://localhost:8080/campaniasNecesidad/${donaciones_necesidad_res.value}/asignaciones/${donacionesIndependientes[0]}`;
+                const url = `http://localhost:8080/campaniasNecesidad/${donaciones_necesidad_res.value}/asignaciones/${donaciones_segmentacion_res.children[0].getElementsByTagName("input")[0].value}`;
                 const options = {method: 'POST'};
 
                 try {

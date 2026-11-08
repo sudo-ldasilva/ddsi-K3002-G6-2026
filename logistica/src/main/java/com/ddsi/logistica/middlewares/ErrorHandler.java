@@ -70,18 +70,4 @@ public class ErrorHandler {
             .body(response);
     }
 
-    @ExceptionHandler(NoHayCamionesQuePuedanLlevarLasDonaciones.class)
-    @ApiResponse(responseCode = "424", description = "No hay camiones que puedan llevar las donaciones")
-    public ResponseEntity<ErrorResponse> handleNoHayCamionesQuePuedanLlevarLasDonaciones(NoHayCamionesQuePuedanLlevarLasDonaciones e) {
-        ErrorResponse response = new ErrorResponse(
-            404,
-            e.getClass().getSimpleName(),
-            LocalDateTime.now()
-        );
-
-        return ResponseEntity
-            .status(response.getStatus())
-            .body(response);
-    }
-
 }

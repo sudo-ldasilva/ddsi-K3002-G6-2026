@@ -116,7 +116,7 @@ class GestorCamionTest {
     @Test
     void entraEnAlgunCamion_consultaAlRepositorioConPesoYVolumenEnEseOrden() {
         when(camionRepository
-                .existsByDisponibleTrueAndActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(500.0, 12.0))
+                .existsByActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(500.0, 12.0))
                 .thenReturn(true);
 
         assertTrue(gestor.entraEnAlgunCamion(500.0, 12.0));

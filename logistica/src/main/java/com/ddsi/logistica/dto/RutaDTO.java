@@ -1,5 +1,6 @@
 package com.ddsi.logistica.dto;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -9,12 +10,18 @@ public class RutaDTO {
     private UUID uuid;
     private ArrayList<ParadaDTO> paradas;
     private Camion camion;
+    private LocalDate fecha;
 
     public RutaDTO() { }
-    public RutaDTO(UUID uuid, ArrayList<ParadaDTO> paradas, Camion camion) {
+    public RutaDTO(UUID uuid, ArrayList<ParadaDTO> paradas, Camion camion, LocalDate fecha) {
         this.uuid = uuid;
         this.paradas = paradas;
         this.camion = camion;
+        this.fecha = fecha;
+    }
+
+    public LocalDate getFecha() {
+        return this.fecha;
     }
 
     public UUID getUUID() {

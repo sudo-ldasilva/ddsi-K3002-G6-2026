@@ -29,6 +29,11 @@ public class RutasController {
         return ResponseEntity.status(201).body(gestorRuta.crearRutas(donacionesDTO));
     }
 
+    @GetMapping("/ruta_de_hoy")
+    public ResponseEntity<List<RutaDTO>> obtenerRuta() {
+        return ResponseEntity.status(201).body(gestorRuta.getRutasDeHoy());
+    }
+
     @GetMapping("/{uuid}/mapa")
     public ResponseEntity<String> getMapa(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorRuta.getMapa(uuid));

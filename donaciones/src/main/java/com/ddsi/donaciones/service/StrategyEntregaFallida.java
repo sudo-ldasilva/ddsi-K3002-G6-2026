@@ -45,6 +45,7 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
 
             if (gestorDonaciones.puedeReasignarse(notificacionLogisticaDTO.getJustificacion())) {
                 donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDateTime.now()));
+                donacionInd.setNecesidad(null);
             }
         }
     }

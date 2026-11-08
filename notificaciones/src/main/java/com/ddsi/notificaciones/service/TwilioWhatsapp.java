@@ -56,16 +56,16 @@ public class TwilioWhatsapp implements EnvioWhatsAppAdapter {
 
         return switch (status) {
             case QUEUED, ACCEPTED, SCHEDULED, SENDING ->
-                    EstadoNotificacion.PENDIENTE;
+                    EstadoNotificacion.ENVIADA;
 
             case SENT, DELIVERED, READ ->
-                    EstadoNotificacion.ENVIADA;
+                    EstadoNotificacion.RECIBIDA;
 
             case FAILED, UNDELIVERED ->
                     EstadoNotificacion.FALLIDA;
 
             default ->
-                    EstadoNotificacion.PENDIENTE;
+                    EstadoNotificacion.FALLIDA;
         };
     }
 }

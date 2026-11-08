@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/donaciones/independientes?asignadas=true
+  url: http://localhost:8080/donaciones/independientes?asignadas=false
   params:
     - name: asignadas
-      value: "true"
+      value: "false"
       type: query
   auth: inherit
 

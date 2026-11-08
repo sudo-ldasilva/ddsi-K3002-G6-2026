@@ -8,7 +8,7 @@ import com.ddsi.logistica.domain.Camion.Camion;
 
 public interface CamionRepository extends MongoRepository<Camion, String>  {
     List<Camion> findByDisponibleTrueAndActivoTrue();
-    boolean existsByDisponibleTrueAndActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(
+    boolean existsByActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(
         double peso,
         double volumen
     );

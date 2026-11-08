@@ -271,7 +271,8 @@ public class GestorDonaciones {
         //         .retrieve()
         //         .toBodilessEntity();
 
-        brokerLogistica.enviarSolicitudDeRutas(request);
+        String instanciaLogistica = brokerLogistica.enviarSolicitudDeRutas(request);
+        System.out.println("Instancia utilizada: " + instanciaLogistica);
 
         donacionesAsignadas.forEach(d -> {
             d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.LISTA_PARA_ENTREGAR, LocalDateTime.now()));

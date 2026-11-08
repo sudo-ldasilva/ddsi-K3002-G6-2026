@@ -11,6 +11,7 @@ http:
     data: |-
       [
         {
+          "uuid": "d0e49af6-9b89-4555-b3c7-47c50d2909b0",
           "peso": 30,
           "volumen": 20,
           "razonSocial": "Howards",
@@ -28,6 +29,7 @@ http:
           }
         },
         {
+          "uuid": "d0e49af6-9b89-4555-b3c7-47c50d2909b1",
           "peso": 10,
           "volumen": 10,
           "razonSocial": "Pepito",

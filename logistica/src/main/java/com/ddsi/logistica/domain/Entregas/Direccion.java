@@ -74,4 +74,18 @@ public class Direccion {
     public void setLongitud(float longitud) {
         this.longitud = longitud;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        Direccion otra = (Direccion) obj;
+        return uuid != null && uuid.equals(otra.uuid);
+    }
+
+    @Override
+    public int hashCode() {
+        return uuid != null ? uuid.hashCode() : 0;
+    }
 }

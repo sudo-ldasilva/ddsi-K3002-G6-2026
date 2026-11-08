@@ -1,4 +1,4 @@
-package com.ddsi.logistica.service;
+package com.ddsi.logistica;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -24,23 +24,25 @@ import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
+import com.ddsi.logistica.service.ArmadorDeRuta;
+import com.ddsi.logistica.service.OptimizadorRutaService;
 
 /**
- * Tests unitarios de CalculoDeRutaAleatoria (asignación de entregas a camiones y armado de paradas).
+ * Tests unitarios de ArmadorDeRuta (asignación de entregas a camiones y armado de paradas).
  *
  * El OptimizadorRutaService (que llama por HTTP a Valhalla) está mockeado: estos tests NO usan la red.
  * El optimizador "falso" devuelve: depósito -> destinos (en el orden recibido) -> depósito.
  *
- * IMPORTANTE: requiere que CalculoDeRutaAleatoria reciba el optimizador por constructor
- * (public CalculoDeRutaAleatoria(OptimizadorRutaService optimizador)).
+ * IMPORTANTE: requiere que ArmadorDeRuta reciba el optimizador por constructor
+ * (public ArmadorDeRuta(OptimizadorRutaService optimizador)).
  */
 @ExtendWith(MockitoExtension.class)
-class CalculoDeRutaAleatoriaTest {
+class ArmadorDeRutaTest {
 
     @Mock
     private OptimizadorRutaService optimizador;
 
-    private CalculoDeRutaAleatoria calculo;
+    private ArmadorDeRuta armador;
 
     private Direccion deposito;
     private Direccion dirA;
@@ -48,7 +50,6 @@ class CalculoDeRutaAleatoriaTest {
 
     @BeforeEach
     void setUp() {
-        calculo = new CalculoDeRutaAleatoria(optimizador);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         dirB = new Direccion(UUID.randomUUID(), "Dr. Guillermo Rawson 783", "Buenos Aires", "Argentina");
@@ -82,7 +83,7 @@ class CalculoDeRutaAleatoriaTest {
         Entrega entrega = entrega(dirA, 10, 1);
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(entrega));
 
-        List<Ruta> rutas = calculo.crearRuta(pendientes, new ArrayList<>());
+        List<Ruta> rutas = armador.crearRuta(pendientes, new ArrayList<>());
 
         assertTrue(rutas.isEmpty());
         assertEquals(1, pendientes.size());
@@ -91,7 +92,7 @@ class CalculoDeRutaAleatoriaTest {
 
     @Test
     void sinEntregasPendientes_noGeneraRutas() {
-        List<Ruta> rutas = calculo.crearRuta(new ArrayList<>(), new ArrayList<>(List.of(camion("AAA111", 20f, 1000f))));
+        List<Ruta> rutas = armador.crearRuta(new ArrayList<>(), new ArrayList<>(List.of(camion("AAA111", 20f, 1000f))));
 
         assertTrue(rutas.isEmpty());
         verify(optimizador, never()).ordenOptimo(any(), any());
@@ -102,7 +103,7 @@ class CalculoDeRutaAleatoriaTest {
         Entrega pesada = entrega(dirA, 5000, 1);
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(pesada));
 
-        List<Ruta> rutas = calculo.crearRuta(pendientes, new ArrayList<>(List.of(camion("AAA111", 20f, 1000f))));
+        List<Ruta> rutas = armador.crearRuta(pendientes, new ArrayList<>(List.of(camion("AAA111", 20f, 1000f))));
 
         assertTrue(rutas.isEmpty());
         assertEquals(1, pendientes.size());
@@ -121,7 +122,7 @@ class CalculoDeRutaAleatoriaTest {
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(e1, e2, e3));
         optimizadorDevuelveDepositoDestinosDeposito();
 
-        List<Ruta> rutas = calculo.crearRuta(pendientes, new ArrayList<>(List.of(camion)));
+        List<Ruta> rutas = armador.crearRuta(pendientes, new ArrayList<>(List.of(camion)));
 
         assertEquals(1, rutas.size());
         Ruta ruta = rutas.get(0);
@@ -160,7 +161,7 @@ class CalculoDeRutaAleatoriaTest {
                 entrega(dirA, 10, 1), entrega(dirB, 10, 1), entrega(dirA, 10, 1)));
         optimizadorDevuelveDepositoDestinosDeposito();
 
-        calculo.crearRuta(pendientes, new ArrayList<>(List.of(camion)));
+        armador.crearRuta(pendientes, new ArrayList<>(List.of(camion)));
 
         ArgumentCaptor<Direccion> base = ArgumentCaptor.forClass(Direccion.class);
         @SuppressWarnings("unchecked")
@@ -184,7 +185,7 @@ class CalculoDeRutaAleatoriaTest {
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(e1, e2, e3));
         optimizadorDevuelveDepositoDestinosDeposito();
 
-        List<Ruta> rutas = calculo.crearRuta(pendientes, new ArrayList<>(List.of(camion1, camion2)));
+        List<Ruta> rutas = armador.crearRuta(pendientes, new ArrayList<>(List.of(camion1, camion2)));
 
         assertEquals(2, rutas.size());
         assertSame(camion1, rutas.get(0).getCamion());
@@ -209,7 +210,7 @@ class CalculoDeRutaAleatoriaTest {
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(e1, e2));
         optimizadorDevuelveDepositoDestinosDeposito();
 
-        List<Ruta> rutas = calculo.crearRuta(pendientes, new ArrayList<>(List.of(camion)));
+        List<Ruta> rutas = armador.crearRuta(pendientes, new ArrayList<>(List.of(camion)));
 
         assertEquals(1, rutas.size());
         assertEquals(1, pendientes.size());
@@ -223,7 +224,7 @@ class CalculoDeRutaAleatoriaTest {
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(entrega(dirA, 10, 1)));
         optimizadorDevuelveDepositoDestinosDeposito();
 
-        List<Ruta> rutas = calculo.crearRuta(pendientes, new ArrayList<>(List.of(camion1, camion2)));
+        List<Ruta> rutas = armador.crearRuta(pendientes, new ArrayList<>(List.of(camion1, camion2)));
 
         assertEquals(1, rutas.size());
         assertSame(camion1, rutas.get(0).getCamion());

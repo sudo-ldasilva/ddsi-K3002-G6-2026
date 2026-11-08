@@ -55,6 +55,6 @@ public class GestorCamion {
     }
 
     public boolean entraEnAlgunCamion(double peso, double volumen) {
-        return camionRepository.existsByDisponibleTrueAndActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(peso, volumen);
+        return camionRepository.existsByActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(peso, volumen);
     }
 }

@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/campaniasNecesidad/9260923c-9646-4c8f-88bc-6d883296edef/asignaciones/abaa9727-7fa0-4c1b-8b75-e47f1c4d485f
+  url: http://localhost:8080/campaniasNecesidad/050be3cc-1244-47fb-a906-70b7674d7309/asignaciones/ca3f37b4-3595-4fba-8ac1-17613695af1e
   auth: inherit
 
 settings:

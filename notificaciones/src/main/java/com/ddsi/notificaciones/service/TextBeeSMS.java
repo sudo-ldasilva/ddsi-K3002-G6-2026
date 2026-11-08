@@ -102,9 +102,9 @@ public class TextBeeSMS implements EnvioSMSAdapter {
         if (resp != null && resp.data() != null && resp.data().batch() != null) {
             Batch batch = resp.data().batch();
 
-            // System.out.println("Batch status: " + batch.status());
-            // System.out.println("Success count: " + batch.successCount());
-            // System.out.println("Failure count: " + batch.failureCount());
+            System.out.println("[SMS] Batch status: " + batch.status());
+            System.out.println("[SMS] Success count: " + batch.successCount());
+            System.out.println("[SMS] Failure count: " + batch.failureCount());
 
             if (batch.failureCount() > 0) {
                 return EstadoNotificacion.FALLIDA;

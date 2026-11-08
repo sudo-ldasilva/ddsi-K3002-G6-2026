@@ -41,7 +41,8 @@ public class Mapper {
             r.getParadas().stream()
                           .map(p -> this.toDTO(p))
                           .collect(Collectors.toCollection(ArrayList::new)),
-            r.getCamion()
+            r.getCamion(),
+            r.getFecha()
         );
     }
 
