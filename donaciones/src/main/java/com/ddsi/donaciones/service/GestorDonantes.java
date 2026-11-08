@@ -149,7 +149,7 @@ public class GestorDonantes {
         humana.setMedioPredeterminado(
             humana.getMediosDeContacto()
                   .stream()
-                  .filter(d -> d.getId() == dto.getMedioPredeterminado())
+                  .filter(d -> d.getId().equals(dto.getMedioPredeterminado()))
                   .findFirst()
                   .orElseThrow(ContactoNotFoundException::new)
         );
@@ -193,7 +193,7 @@ public class GestorDonantes {
     public ContactoResponseDTO agregarContactoADonante(UUID id, ContactoRequestDTO dto) {
         Donante d = this.obtenerDonante(id);
         if (!d.getActivo()) throw new DonanteNotFoundException();
-        Contacto contacto = new Contacto(dto.getDireccion(), TipoContacto.valueOf(dto.getTipoContacto()));
+        Contacto contacto = new Contacto(dto.getDireccion(), dto.getTipoContacto());
         Contacto guardado = contactoRepository.save(contacto);
         d.agregarContacto(guardado);
         incentivosService.enviarContacto(id, new ContactoIncentivosDTO(guardado.getId(), guardado.getDireccion(), guardado.getTipoContacto().toString()));
@@ -203,9 +203,11 @@ public class GestorDonantes {
     @Transactional
     public ContactoResponseDTO eliminarContacto(UUID uuid, Long id) {
         Contacto contacto = this.getContacto(id);
-        contactoRepository.deleteById(id);
-
         Donante donante = donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
+
+        if(!donante.getMediosDeContacto().contains(contacto)) throw new ContactoNotFoundException();
+
+        contactoRepository.deleteById(id);
         donante.eliminarContacto(contacto);
 
         incentivosService.eliminarContacto(id);

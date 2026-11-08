@@ -9,8 +9,8 @@ public class PersonaHumanaRequestPostDTO extends DonanteRequestDTO {
     private final Genero genero;
     private final DireccionRequestDTO direccion;
 
-    public PersonaHumanaRequestPostDTO(String mail, Documento documento, String tipo, String nombreYApellido, Integer edad, Genero genero, DireccionRequestDTO direccion) {
-        super(mail, documento, tipo);
+    public PersonaHumanaRequestPostDTO(String mail, Documento documento, String nombreYApellido, Integer edad, Genero genero, DireccionRequestDTO direccion) {
+        super(mail, documento, "Humana");
         this.nombreYApellido = nombreYApellido;
         this.edad = edad;
         this.genero = genero;

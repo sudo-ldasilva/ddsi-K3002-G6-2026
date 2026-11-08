@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class NotificacionLogisticaDTO {
-    private String tipoNotificacion;
+    private TipoNotificacion tipoNotificacion; //TODO Revisar que no rompa el cron que pide las notificaciones a logistica, sino cambiarlo de vuelta a String
     private List<UUID> donacionesIndependientes;
     private List<String> entidadBeneficiaria;
     private String mapa;
@@ -15,7 +15,7 @@ public class NotificacionLogisticaDTO {
 
     public NotificacionLogisticaDTO() { }
 
-    public NotificacionLogisticaDTO(String tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora, String justificacion) {
+    public NotificacionLogisticaDTO(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora, String justificacion) {
         this.tipoNotificacion = tipoNotificacion;
         this.donacionesIndependientes = donacionesIndependientes;
         this.entidadBeneficiaria = entidadBeneficiaria;
@@ -25,7 +25,7 @@ public class NotificacionLogisticaDTO {
         this.justificacion = justificacion;
     }
 
-    public String getTipoNotificacion() {
+    public TipoNotificacion getTipoNotificacion() {
         return tipoNotificacion;
     }
 

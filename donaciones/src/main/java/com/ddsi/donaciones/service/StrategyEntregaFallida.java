@@ -33,7 +33,7 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
     @Transactional
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogisticaDTO) {
         for(UUID uuid : notificacionLogisticaDTO.getDonacionesIndependientes()){
-            gestorDonaciones.cambiarEstado(uuid, EstadoDeDonacion.ENTREGA_FALLIDA);
+            gestorDonaciones.cambiarEstadoFallida(uuid, notificacionLogisticaDTO.getJustificacion());
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());

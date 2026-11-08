@@ -9,14 +9,14 @@ import jakarta.persistence.*;
 public class BienDonadoUsable extends BienDonado {
 
     @Column
-    private boolean esUsado;
+    private Boolean esUsado;
 
 
     public BienDonadoUsable() {
     }
 
-    public BienDonadoUsable(int cantidad, Bien bien, boolean esUsado){
-        if(!bien.getSubcategoria().getCategoria().getEsUsable()) throw new UnprocessableEntityException();
+    public BienDonadoUsable(int cantidad, Bien bien, Boolean esUsado){
+        if(!bien.getSubcategoria().getCategoria().getEsUsable() || esUsado == null) throw new UnprocessableEntityException();
         super(cantidad, bien);
         this.esUsado = esUsado;
     }

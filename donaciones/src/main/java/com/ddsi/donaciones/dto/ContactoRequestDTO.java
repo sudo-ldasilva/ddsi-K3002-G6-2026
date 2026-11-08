@@ -1,10 +1,12 @@
 package com.ddsi.donaciones.dto;
 
+import com.ddsi.donaciones.domain.Locacion.TipoContacto;
+
 public class ContactoRequestDTO {
     private String direccion;
-    private String tipoContacto;
+    private TipoContacto tipoContacto;
 
-    public ContactoRequestDTO(String direccion, String tipoContacto) {
+    public ContactoRequestDTO(String direccion, TipoContacto tipoContacto) {
         this.direccion = direccion;
         this.tipoContacto = tipoContacto;
     }
@@ -13,7 +15,7 @@ public class ContactoRequestDTO {
         return direccion;
     }
 
-    public String getTipoContacto() {
+    public TipoContacto getTipoContacto() {
         return tipoContacto;
     }
 }

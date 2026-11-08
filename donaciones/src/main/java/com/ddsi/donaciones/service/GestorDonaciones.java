@@ -152,13 +152,19 @@ public class GestorDonaciones {
         return mapper.toDTO(donacionIndependienteRepository.save(donacion));
     }
 
+    public DonacionIndependienteDTO cambiarEstadoFallida(UUID uuid, String justificacion) {
+        DonacionIndependiente donacion = this.getDonacionIndependienteByUUID(uuid);
+        donacion.cambiarEstado(new EstadoEntregaFallida(LocalDateTime.now(), justificacion));
+        return mapper.toDTO(donacionIndependienteRepository.save(donacion));
+    }
+
     //OTROS
     public boolean puedeReasignarse(String justificacion) {
-        return !justificacion.contentEquals("vencida");
+        return !justificacion.toLowerCase().contentEquals("vencida");
     }
 
     public void procesarNotificacion(NotificacionLogisticaDTO notificacion) {
-        StrategyNotificacionLogistica st = strategies.get(TipoNotificacion.valueOf(notificacion.getTipoNotificacion()));
+        StrategyNotificacionLogistica st = strategies.get(notificacion.getTipoNotificacion());
         if (st == null) throw new StrategyNotificacionLogisticaNotFoundException();
         st.procesarNotificacionLogistica(notificacion);
     }
@@ -204,7 +210,7 @@ public class GestorDonaciones {
         // se actualiza el progreso con incentivos
         DonacionesPorUUIDDTO donacionesPorUUID = new DonacionesPorUUIDDTO(
             donacion.getDonante().getId(),
-            donacionesInd.stream().map(d -> mapper.toDTOIncentivos(d)).toList()
+            donacionesInd.stream().map(mapper::toDTOIncentivos).toList()
         );
         incentivosService.enviarDonaciones(donacionesPorUUID);
 
@@ -295,7 +301,6 @@ public class GestorDonaciones {
                 this.procesarNotificacion(notificacion);
             } catch (Exception e) {
                 System.out.println("[progreso-logistica] No se pudo procesar la notificación " + notificacion.getTipoNotificacion() + ": " + e.getMessage());
-                throw e;
             }
         }
     }

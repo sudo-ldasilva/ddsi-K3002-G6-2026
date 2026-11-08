@@ -182,7 +182,7 @@ class GestorDonantesTest {
         ContactoResponseDTO dto = org.mockito.Mockito.mock(ContactoResponseDTO.class);
         when(mapper.toDTO(guardado)).thenReturn(dto);
 
-        ContactoResponseDTO resultado = gestor.agregarContactoADonante(uuid, new ContactoRequestDTO("1155550000", "SMS"));
+        ContactoResponseDTO resultado = gestor.agregarContactoADonante(uuid, new ContactoRequestDTO("1155550000", TipoContacto.SMS));
 
         assertSame(dto, resultado);
         assertTrue(donante.getMediosDeContacto().contains(guardado));
@@ -197,7 +197,7 @@ class GestorDonantesTest {
         when(donanteRepository.findById(uuid)).thenReturn(Optional.of(donante));
 
         assertThrows(DonanteNotFoundException.class,
-                () -> gestor.agregarContactoADonante(uuid, new ContactoRequestDTO("1155550000", "SMS")));
+                () -> gestor.agregarContactoADonante(uuid, new ContactoRequestDTO("1155550000", TipoContacto.SMS)));
 
         verifyNoInteractions(incentivosService);
         verify(contactoRepository, never()).save(any());

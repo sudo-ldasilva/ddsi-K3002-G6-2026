@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,14 +51,6 @@ import com.ddsi.donaciones.domain.Locacion.Direccion;
 import com.ddsi.donaciones.domain.Locacion.Pais;
 import com.ddsi.donaciones.domain.Locacion.Provincia;
 import com.ddsi.donaciones.domain.Locacion.TipoContacto;
-import com.ddsi.donaciones.dto.BienDonadoDTO;
-import com.ddsi.donaciones.dto.DireccionRequestDTO;
-import com.ddsi.donaciones.dto.DonacionIndependienteIncentivosDTO;
-import com.ddsi.donaciones.dto.DonacionIndependienteLogisticaDTO;
-import com.ddsi.donaciones.dto.DonacionRequestDTO;
-import com.ddsi.donaciones.dto.DonacionResponseDTO;
-import com.ddsi.donaciones.dto.DonacionesPorUUIDDTO;
-import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import com.ddsi.donaciones.errors.BienNotFoundException;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.DonacionNotFoundException;
@@ -436,9 +429,9 @@ class GestorDonacionesTest {
 
     @Test
     void procesarNotificacion_derivaCadaTipoALaStrategyCorrespondiente() {
-        NotificacionLogisticaDTO inicio = notificacion("INICIO_RUTA");
-        NotificacionLogisticaDTO exitosa = notificacion("ENTREGA_EXITOSA");
-        NotificacionLogisticaDTO fallida = notificacion("ENTREGA_FALLIDA");
+        NotificacionLogisticaDTO inicio = notificacion(TipoNotificacion.INICIO_RUTA);
+        NotificacionLogisticaDTO exitosa = notificacion(TipoNotificacion.ENTREGA_EXITOSA);
+        NotificacionLogisticaDTO fallida = notificacion(TipoNotificacion.ENTREGA_FALLIDA);
 
         gestor.procesarNotificacion(inicio);
         gestor.procesarNotificacion(exitosa);
@@ -449,15 +442,15 @@ class GestorDonacionesTest {
         verify(strategyEntregaFallida).procesarNotificacionLogistica(fallida);
     }
 
-    private NotificacionLogisticaDTO notificacion(String tipo) {
+    private NotificacionLogisticaDTO notificacion(TipoNotificacion tipo) {
         return new NotificacionLogisticaDTO(tipo, List.of(UUID.randomUUID()), List.of("Entidad A"), "https://mapa", "AAA111",
                 java.time.LocalDateTime.now(), null);
     }
 
     @Test
     void recibirProgresoLogistica_procesaCadaNotificacionQueDevuelveElBroker() {
-        NotificacionLogisticaDTO inicio = notificacion("INICIO_RUTA");
-        NotificacionLogisticaDTO exitosa = notificacion("ENTREGA_EXITOSA");
+        NotificacionLogisticaDTO inicio = notificacion(TipoNotificacion.INICIO_RUTA);
+        NotificacionLogisticaDTO exitosa = notificacion(TipoNotificacion.ENTREGA_EXITOSA);
         when(brokerLogistica.obtenerProgreso()).thenReturn(List.of(inicio, exitosa));
 
         gestor.recibirProgresoLogistica();
@@ -477,7 +470,7 @@ class GestorDonacionesTest {
 
     @Test
     void recibirProgresoLogistica_siFallaElProcesamientoDeUnaNotificacion_propagaElError() {
-        NotificacionLogisticaDTO inicio = notificacion("INICIO_RUTA");
+        NotificacionLogisticaDTO inicio = notificacion(TipoNotificacion.INICIO_RUTA);
         when(brokerLogistica.obtenerProgreso()).thenReturn(List.of(inicio));
         doThrow(new IllegalStateException("boom")).when(strategyInicioRuta).procesarNotificacionLogistica(inicio);
 
