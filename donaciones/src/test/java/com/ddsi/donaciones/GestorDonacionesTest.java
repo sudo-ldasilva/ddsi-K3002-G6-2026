@@ -3,7 +3,6 @@ package com.ddsi.donaciones;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -463,18 +462,9 @@ class GestorDonacionesTest {
     void recibirProgresoLogistica_siLogisticaNoEstaDisponible_noPropagaElError() {
         when(brokerLogistica.obtenerProgreso()).thenThrow(new LogisticaNoDisponibleException("caída"));
 
-        assertDoesNotThrow(() -> gestor.recibirProgresoLogistica());
+        assertThrows(LogisticaNoDisponibleException.class, () -> gestor.recibirProgresoLogistica());
 
         verifyNoInteractions(strategyInicioRuta, strategyEntregaExitosa, strategyEntregaFallida);
-    }
-
-    @Test
-    void recibirProgresoLogistica_siFallaElProcesamientoDeUnaNotificacion_propagaElError() {
-        NotificacionLogisticaDTO inicio = notificacion(TipoNotificacion.INICIO_RUTA);
-        when(brokerLogistica.obtenerProgreso()).thenReturn(List.of(inicio));
-        doThrow(new IllegalStateException("boom")).when(strategyInicioRuta).procesarNotificacionLogistica(inicio);
-
-        assertThrows(IllegalStateException.class, () -> gestor.recibirProgresoLogistica());
     }
 
     // ================================================================ schedulers

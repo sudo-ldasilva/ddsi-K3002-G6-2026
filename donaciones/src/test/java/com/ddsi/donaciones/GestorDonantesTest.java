@@ -41,7 +41,6 @@ import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.dto.ContactoIncentivosDTO;
 import com.ddsi.donaciones.dto.ContactoRequestDTO;
 import com.ddsi.donaciones.dto.ContactoResponseDTO;
-import com.ddsi.donaciones.dto.DonanteIncentivosDTO;
 import com.ddsi.donaciones.dto.DonanteRequestDTO;
 import com.ddsi.donaciones.dto.DonanteResponseDTO;
 import com.ddsi.donaciones.errors.ContactoNotFoundException;
@@ -143,6 +142,7 @@ class GestorDonantesTest {
 
         gestor.registrarDonante(new DonanteRequestDTO("nuevo@mail.com", null, "Humana"));
 
+        @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Contacto>> contactos = ArgumentCaptor.forClass(List.class);
         verify(notificacionDispatcherService).notificar(contactos.capture(), anyString());
         assertEquals(1, contactos.getValue().size());

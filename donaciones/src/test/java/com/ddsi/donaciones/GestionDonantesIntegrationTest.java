@@ -44,7 +44,6 @@ import com.ddsi.donaciones.errors.DonanteNoEsPersonaHumanaException;
 import com.ddsi.donaciones.errors.DonanteNotFoundException;
 import com.ddsi.donaciones.errors.DonanteYaExistenteException;
 import com.ddsi.donaciones.errors.ErrorConexionConIncentivosException;
-import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.ContactoRepository;
 import com.ddsi.donaciones.repository.DonanteRepository;

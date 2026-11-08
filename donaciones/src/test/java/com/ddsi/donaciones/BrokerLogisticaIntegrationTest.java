@@ -41,6 +41,7 @@ import com.ddsi.donaciones.broker.NombresRabbit;
 import com.ddsi.donaciones.broker.RegistroInstanciasLogistica;
 import com.ddsi.donaciones.dto.DonacionIndependienteLogisticaDTO;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
+import com.ddsi.donaciones.dto.TipoNotificacion;
 import com.ddsi.donaciones.errors.LogisticaNoDisponibleException;
 
 /**
@@ -311,7 +312,7 @@ class BrokerLogisticaIntegrationTest {
         List<NotificacionLogisticaDTO> progreso = broker.obtenerProgreso();
 
         assertEquals(1, progreso.size());
-        assertEquals("ENTREGA_EXITOSA", progreso.get(0).getTipoNotificacion());
+        assertEquals(TipoNotificacion.ENTREGA_EXITOSA, progreso.get(0).getTipoNotificacion());
         assertEquals(List.of(donacion), progreso.get(0).getDonacionesIndependientes());
         assertEquals("AB123CD", progreso.get(0).getCamion());
     }
@@ -369,6 +370,6 @@ class BrokerLogisticaIntegrationTest {
         List<NotificacionLogisticaDTO> progreso = broker.obtenerProgreso();
 
         assertEquals(1, progreso.size());
-        assertEquals("INICIO_RUTA", progreso.get(0).getTipoNotificacion());
+        assertEquals(TipoNotificacion.INICIO_RUTA, progreso.get(0).getTipoNotificacion());
     }
 }

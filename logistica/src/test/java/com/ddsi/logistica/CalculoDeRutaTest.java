@@ -42,6 +42,7 @@ class ArmadorDeRutaTest {
     @Mock
     private OptimizadorRutaService optimizador;
 
+    @Mock
     private ArmadorDeRuta armador;
 
     private Direccion deposito;

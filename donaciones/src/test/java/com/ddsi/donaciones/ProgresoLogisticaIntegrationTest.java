@@ -37,12 +37,10 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.EntidadBeneficiaria;
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Locacion.TipoContacto;
-import com.ddsi.donaciones.dto.DonacionIndependienteLogisticaDTO;
 import com.ddsi.donaciones.dto.NotificacionLogisticaDTO;
 import com.ddsi.donaciones.errors.DonacionIndependienteNotFoundException;
 import com.ddsi.donaciones.errors.ErrorConexionConIncentivosException;
 import com.ddsi.donaciones.errors.LogisticaNoDisponibleException;
-import com.ddsi.donaciones.errors.StrategyNotificacionLogisticaNotFoundException;
 
 /**
  * CASO DE USO: "Avance de una entrega informado por Logística"
@@ -193,11 +191,11 @@ class ProgresoLogisticaIntegrationTest {
     // ================================================================== recibirProgresoLogistica (scheduler)
 
     @Test
-    @DisplayName("Scheduler: si Logística no está disponible no explota y no toca nada")
+    @DisplayName("Scheduler: si Logística no está disponible explota y no modifica nada")
     void schedulerLogisticaNoDisponible() {
         when(ctx.brokerLogistica.obtenerProgreso()).thenThrow(new LogisticaNoDisponibleException("rabbit caído"));
 
-        assertDoesNotThrow(ctx.gestor::recibirProgresoLogistica);
+        assertThrows(LogisticaNoDisponibleException.class, ctx.gestor::recibirProgresoLogistica);
 
         verifyNoInteractions(ctx.dispatcher, ctx.incentivosService);
         assertEquals(EstadoDeDonacion.LISTA_PARA_ENTREGAR, donacionInd.getEstadoActual().getEstado());

@@ -208,11 +208,18 @@ public class GestorDonaciones {
 
         // una vez creadas las donaciones independientes a partir de la donacion de un donante,
         // se actualiza el progreso con incentivos
-        DonacionesPorUUIDDTO donacionesPorUUID = new DonacionesPorUUIDDTO(
-            donacion.getDonante().getId(),
-            donacionesInd.stream().map(mapper::toDTOIncentivos).toList()
-        );
-        incentivosService.enviarDonaciones(donacionesPorUUID);
+        try {
+            DonacionesPorUUIDDTO donacionesPorUUID = new DonacionesPorUUIDDTO(
+                    donacion.getDonante().getId(),
+                    donacionesInd.stream().map(mapper::toDTOIncentivos).toList()
+                    );
+            incentivosService.enviarDonaciones(donacionesPorUUID);
+        } catch (ErrorConexionConIncentivosException e) {
+            donacionIndependienteRepository.deleteAll(donacionesInd);
+            donacion.setFueSegmentada(false);
+            donacionRepository.save(donacion);
+            throw e;
+        }
 
         return donacionesInd;
     }
@@ -293,7 +300,7 @@ public class GestorDonaciones {
             notificaciones = brokerLogistica.obtenerProgreso();
         } catch (LogisticaNoDisponibleException e) {
             System.out.println("[progreso-logistica] No se pudo obtener el progreso: " + e.getMessage());
-            return;
+            throw e;
         }
 
         for (NotificacionLogisticaDTO notificacion : notificaciones) {

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.dto.EntregaDTO;
+import com.ddsi.logistica.errors.JustificacionDeEntregaFallidaVaciaException;
 import com.ddsi.logistica.service.*;
 
 @RestController
@@ -43,6 +44,7 @@ public class EntregaController {
 
     @PostMapping("/{uuid}/estado/no_entregada")
     public ResponseEntity<EntregaDTO> cambiarEstadoNoRecibida(@PathVariable UUID uuid, @RequestBody String justificacion) {
+        if (justificacion == null || justificacion == "") throw new JustificacionDeEntregaFallidaVaciaException();
         EntregaDTO entrega = gestorEntrega.registrarEntregaFallida(uuid, justificacion);
         return ResponseEntity.status(200).body(entrega);
     }

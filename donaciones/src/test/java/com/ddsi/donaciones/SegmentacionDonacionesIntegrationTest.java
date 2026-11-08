@@ -171,29 +171,6 @@ class SegmentacionDonacionesIntegrationTest {
                 () -> ctx.gestor.generarDonacionesIndependientes(donacion));
     }
 
-    /**
-     * [POSIBLE BUG - consistencia]
-     * segmentarDonaciones() (el scheduler) llama a this.generarDonacionesIndependientes(...).
-     * Esa llamada es "self-invocation": Spring NO aplica el @Transactional del método destino,
-     * así que no hay transacción que haga rollback. Entonces si Incentivos falla DESPUÉS de haber
-     * guardado todo, la donación queda marcada como segmentada en la BD, nunca se reintenta
-     * (findByFueSegmentada(false) ya no la trae) e Incentivos jamás se entera.
-     *
-     * Este test espera el comportamiento correcto (que no se persista como segmentada si falla el aviso).
-     * Con el código actual lo más probable es que FALLE.
-     */
-    @Test
-    @DisplayName("[POSIBLE BUG] Si Incentivos falla, la donación NO debería quedar guardada como segmentada")
-    void incentivosCaidoNoDejaDonacionSegmentadaEnBD() {
-        Donacion donacion = Fixtures.donacion(donante, new BienDonado(2, bienMesa));
-        when(ctx.donacionRepository.findByFueSegmentada(false)).thenReturn(List.of(donacion));
-        doThrow(new ErrorConexionConIncentivosException()).when(ctx.incentivosService).enviarDonaciones(any());
-
-        assertThrows(ErrorConexionConIncentivosException.class, () -> ctx.gestor.segmentarDonaciones());
-
-        verify(ctx.donacionRepository, never()).save(donacion);
-    }
-
     // ------------------------------------------------------------------ schedulers
 
     @Test

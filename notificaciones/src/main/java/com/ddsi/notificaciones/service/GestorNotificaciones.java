@@ -49,11 +49,17 @@ public class GestorNotificaciones {
                 throw new RuntimeException();
 
             case EstadoNotificacion.PENDIENTE:
-                this.procesarNotificacionPendiente(notificacion);
+                // try {
+                    this.procesarNotificacionPendiente(notificacion);
+                // } catch (NoMasContactosException e) {
+                // }
                 break;
 
             case EstadoNotificacion.ENVIADA:
-                this.procesarNotificacionEnviada(notificacion);
+                // try {
+                    this.procesarNotificacionEnviada(notificacion);
+                // } catch (NoHayContactoEnviadoException e) {
+                // }
                 break;
         }
     }

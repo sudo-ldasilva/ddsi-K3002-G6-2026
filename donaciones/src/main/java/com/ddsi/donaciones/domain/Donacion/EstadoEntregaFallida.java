@@ -1,6 +1,6 @@
 package com.ddsi.donaciones.domain.Donacion;
 
-import com.ddsi.donaciones.errors.UnprocessableEntityException;
+import com.ddsi.donaciones.errors.JustificacionDeEntregaFallidaVaciaException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -21,7 +21,7 @@ public class EstadoEntregaFallida extends EstadoDonacion {
     }
 
     public EstadoEntregaFallida(LocalDateTime fechaInicio, String justificacion) {
-        if(justificacion==null) throw new UnprocessableEntityException();
+        if(justificacion==null || justificacion=="") throw new JustificacionDeEntregaFallidaVaciaException();
         super(EstadoDeDonacion.ENTREGA_FALLIDA, fechaInicio);
         this.justificacion = justificacion;
     }
