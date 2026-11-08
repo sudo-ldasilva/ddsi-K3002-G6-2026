@@ -29,11 +29,12 @@ public class GestorRuta {
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
     private GestorDireccion gestorDireccion;
+    private EntregaRepository entregaRepository;
     private Mapper mapper;
     private ArmadorDeEntregas armadorDeEntregas;
     private ArmadorDeRuta armadorDeRuta;
 
-    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, Mapper mapper, ArmadorDeEntregas armadorDeEntregas, ArmadorDeRuta armadorDeRuta) {
+    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, Mapper mapper, ArmadorDeEntregas armadorDeEntregas, ArmadorDeRuta armadorDeRuta, EntregaRepository entregaRepository) {
         this.donacionIndependienteRepository = donacionIndependienteRepository;
         this.gestorDireccion = gestorDireccion;
         this.notificacionesRepository = notificacionesRepository;
@@ -43,6 +44,7 @@ public class GestorRuta {
         this.gestorEntrega = gestorEntrega;
         this.armadorDeEntregas = armadorDeEntregas;
         this.armadorDeRuta = armadorDeRuta;
+        this.entregaRepository = entregaRepository;
     }
 
     public String getMapa(UUID uuid) {
@@ -86,7 +88,11 @@ public class GestorRuta {
         ruta.getParadas()
             .stream()
             .flatMap(p -> p.getEntregas().stream())
-            .forEach(e -> gestorEntrega.cambiarEstado(e.getUUID(), Estado.EN_TRASLADO));
+            .forEach(e -> {
+                if (e.getEstado() != Estado.PENDIENTE) throw new TransicionDeEstadoDeEntregaNoValidoException();
+                e.setEstadoEntrega(Estado.EN_TRASLADO);
+                entregaRepository.save(e);
+            });
 
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.INICIO_RUTA,

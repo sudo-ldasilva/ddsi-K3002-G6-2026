@@ -1,6 +1,5 @@
 package com.ddsi.logistica.domain.Rutas;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,22 +21,16 @@ public class Parada {
     @DBRef
     private Direccion direccion;
 
-    private boolean visitada;
-
     @DBRef
     private Ruta ruta;
-
-    LocalDate tiempoLlegada;
 
     public Parada() { }
 
     public Parada(List<Entrega> entregas, Direccion direccion, Ruta ruta) {
         this.uuid = UUID.randomUUID();
         this.entregas = entregas;
-        this.visitada = false;
         this.direccion = direccion;
         this.ruta = ruta;
-        this.tiempoLlegada = null;
     }
 
     public UUID getUUID() {
@@ -62,13 +55,5 @@ public class Parada {
 
     public void setDireccion(Direccion direccion) {
         this.direccion = direccion;
-    }
-
-    public boolean getVisitada() {
-        return visitada;
-    }
-
-    public void setVisitada(boolean visitada) {
-        this.visitada = visitada;
     }
 }

@@ -13,32 +13,24 @@ import org.springframework.stereotype.Service;
 @Service
 public class GestorCamion {
     private CamionRepository camionRepository;
+    private Mapper mapper;
 
     public GestorCamion(CamionRepository camionRepository, Mapper mapper) {
         this.camionRepository = camionRepository;
-    }
-
-    public CamionDTO toDTO(Camion camion) {
-        return new CamionDTO(
-            camion.getPatente(),
-            camion.getCapacidadVolumen(),
-            camion.getCapacidadCarga(),
-            camion.getAltura(),
-            camion.getDisponible()
-        );
+        this.mapper = mapper;
     }
 
     public List<CamionDTO> getCamiones() {
         return camionRepository.findAll()
                                .stream()
-                               .map(c -> this.toDTO(c))
+                               .map(c -> mapper.toDTO(c))
                                .toList();
     }
 
     public CamionDTO agregarCamion(CamionDTO camion) {
         Camion guardado = camionRepository.findById(camion.getPatente()).orElse(null);
         if (guardado != null && guardado.getActivo()) throw new CamionYaExistenteException();
-        return this.toDTO(camionRepository.save(new Camion(
+        return mapper.toDTO(camionRepository.save(new Camion(
             camion.getPatente(),
             camion.getCapacidadVolumen(),
             camion.getCapacidadCarga(),
@@ -48,7 +40,7 @@ public class GestorCamion {
     }
 
     public CamionDTO buscarCamion(String patente)  {
-        return this.toDTO(camionRepository.findById(patente).orElseThrow(CamionNotFoundException::new));
+        return mapper.toDTO(camionRepository.findById(patente).orElseThrow(CamionNotFoundException::new));
     }
 
     public CamionDTO actualizarCamion(String patente, CamionDTO camionNuevo) {
@@ -59,13 +51,13 @@ public class GestorCamion {
         camion.setAltura(camionNuevo.getAltura());
         camion.setDisponible(camionNuevo.getDisponible());
 
-        return this.toDTO(camionRepository.save(camion));
+        return mapper.toDTO(camionRepository.save(camion));
     }
 
     public CamionDTO eliminarCamion(String patente) {
         Camion camion = camionRepository.findById(patente).orElseThrow(CamionNotFoundException::new);
         camion.setActivo(false);
-        return this.toDTO(camionRepository.save(camion));
+        return mapper.toDTO(camionRepository.save(camion));
     }
 
     public List<Camion> getCamionesDisponibles() {
@@ -73,7 +65,7 @@ public class GestorCamion {
     }
 
     public List<Camion> getCamionesActivos() {
-        return camionRepository.findByActivoFalse();
+        return camionRepository.findByActivoTrue();
     }
 
     public boolean entraEnAlgunCamion(double peso, double volumen) {

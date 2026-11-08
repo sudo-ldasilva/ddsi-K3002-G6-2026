@@ -15,9 +15,6 @@ import com.ddsi.incentivos.errors.DonacionIndependienteYaEntregadaException;
 import com.ddsi.incentivos.errors.DonacionNotFoundException;
 import com.ddsi.incentivos.repository.*;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.transaction.Transactional;
-
 import org.springframework.stereotype.Service;
 
 import com.ddsi.incentivos.domain.Incentivos.Ranking;
@@ -27,7 +24,6 @@ import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
-import com.ddsi.incentivos.domain.Incentivos.MisionCompletitud;
 import com.ddsi.incentivos.dto.DonacionesPorUUIDDTO;
 
 @Service
@@ -38,18 +34,16 @@ public class GestorIncentivos {
     private final MisionRepository misionRepository;
     private final DonacionRepository donacionRepository;
     private final ContactoRepository contactoRepository;
-    private final InsigniaRepository insigniaRepository;
     private final NotificacionDispatcherService notificacionDispatcherService;
     private final N8nService n8nService;
 
-    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository, ContactoRepository contactoRepository, InsigniaRepository insigniaRepository, NotificacionDispatcherService notificacionDispatcherService, N8nService n8nService) {
+    public GestorIncentivos(DonanteRepository donanteRepository, CategoriaRepository categoriaRepository, MisionRepository misionRepository, RankingRepository rankingRepository, DonacionRepository donacionRepository, ContactoRepository contactoRepository, NotificacionDispatcherService notificacionDispatcherService, N8nService n8nService) {
         this.donanteRepository = donanteRepository;
         this.categoriaRepository = categoriaRepository;
         this.misionRepository = misionRepository;
         this.rankingRepository = rankingRepository;
         this.donacionRepository = donacionRepository;
         this.contactoRepository = contactoRepository;
-        this.insigniaRepository = insigniaRepository;
         this.notificacionDispatcherService = notificacionDispatcherService;
         this.n8nService = n8nService;
     }
@@ -146,9 +140,15 @@ public class GestorIncentivos {
     // Al completar una mision la siguiente arranca en 0 y se vuelve a evaluar con la misma donacion
     private void progresarEnCategoria(Donante donante, DonacionIndependiente donacion) {
         progresarEnMision(donante, donacion);
-
         if (!donante.cambiarCategoria()) return;
-        notificacionDispatcherService.notificar(donante.getContactos(), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+
+        try {
+            notificacionDispatcherService.notificar(donante.getContactos(), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+        } catch (Exception e) {
+            System.out.println("[ERROR] No se pudo conectar con Notificaciones");
+            e.printStackTrace();
+        }
+
         progresarEnCategoria(donante, donacion);
     }
 
@@ -163,12 +163,24 @@ public class GestorIncentivos {
 
         donante.agregarInsignia(insignia);
         donante.siguienteMision();
-        notificacionDispatcherService.notificar(donante.getContactos(), "Has conseguido la insignia " + insignia.getMision().getNombre());
-        n8nService.notificar(
-            donante.getContactos().getFirst().getDireccion(),
-            donante.getCategoriaActual().getNombre(),
-            "Ha conseguido la insignia " + insignia.getMision().getNombre()
-        );
+
+        try {
+            notificacionDispatcherService.notificar(donante.getContactos(), "Has conseguido la insignia " + insignia.getMision().getNombre());
+        } catch (Exception e) {
+            System.out.println("[ERROR] No se pudo conectar con Notificaciones");
+            e.printStackTrace();
+        }
+
+        try {
+            n8nService.notificar(
+                donante.getContactos().getFirst().getDireccion(),
+                donante.getCategoriaActual().getNombre(),
+                "Ha conseguido la insignia " + insignia.getMision().getNombre()
+            );
+        } catch (Exception e) {
+            System.out.println("[ERROR] No se pudo conectar con N8N");
+            e.printStackTrace();
+        }
 
         // TODO: Reemplazar la recursividad por un while para que no se nos llene el stack
         progresarEnMision(donante, donacion);

@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,6 +32,7 @@ import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.domain.Notificacion.TipoNotificacion;
+import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.EntregaDTO;
 import com.ddsi.logistica.dto.ParadaDTO;
@@ -62,6 +61,7 @@ class GestorEntregaTest {
     @BeforeEach
     void setUp() {
         gestor = new GestorEntrega(gestorRuta, entregaRepository, notificacionesRepository, mapper);
+        armadorDeEntregas = new ArmadorDeEntregas(gestorCamion, entregaRepository);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         dirB = new Direccion(UUID.randomUUID(), "Dr. Guillermo Rawson 783", "Buenos Aires", "Argentina");
@@ -139,30 +139,6 @@ class GestorEntregaTest {
     }
 
     @Test
-    void cambiarEstado_actualizaElEstadoYGuarda() {
-        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", dirA, deposito, 1f, 1f);
-        EntregaDTO dto = dtoDe(entrega, null);
-        when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
-        when(entregaRepository.save(entrega)).thenReturn(entrega);
-        when(mapper.toDTO(entrega)).thenReturn(dto);
-
-        EntregaDTO resultado = gestor.cambiarEstado(entrega.getUUID(), Estado.EN_TRASLADO);
-
-        assertSame(dto, resultado);
-        assertEquals(Estado.EN_TRASLADO, entrega.getEstado());
-    }
-
-    @Test
-    void cambiarEstado_deEntregaInexistente_lanzaEntregaNotFound() {
-        UUID uuid = UUID.randomUUID();
-        when(entregaRepository.findById(uuid)).thenReturn(Optional.empty());
-
-        assertThrows(EntregaNotFoundException.class, () -> gestor.cambiarEstado(uuid, Estado.ENTREGADA));
-
-        verify(entregaRepository, never()).save(any());
-    }
-
-    @Test
     void agregarConfirmacionEntrega_guardaLaFotoDeConfirmacion() {
         Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", dirA, deposito, 1f, 1f);
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
@@ -194,7 +170,7 @@ class GestorEntregaTest {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", dirA, deposito, 10f, 1f);
         UUID uuidRuta = UUID.randomUUID();
-        ParadaDTO parada = new ParadaDTO(UUID.randomUUID(), new ArrayList<>(), dirA.getUuid(), false, uuidRuta);
+        ParadaDTO parada = new ParadaDTO(UUID.randomUUID(), new ArrayList<>(), dirA.getUuid(), uuidRuta);
         EntregaDTO dto = dtoDe(entrega, parada);
         Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
 
@@ -204,6 +180,7 @@ class GestorEntregaTest {
         when(gestorRuta.getMapa(uuidRuta)).thenReturn("https://mapa");
         when(gestorRuta.buscarRuta(uuidRuta)).thenReturn(ruta);
 
+        gestorRuta.registrarInicioDeRuta(uuidRuta);
         EntregaDTO resultado = gestor.registrarEntregaExitosa(entrega.getUUID());
 
         assertSame(dto, resultado);
@@ -224,9 +201,10 @@ class GestorEntregaTest {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", dirA, deposito, 10f, 1f);
         UUID uuidRuta = UUID.randomUUID();
-        ParadaDTO parada = new ParadaDTO(UUID.randomUUID(), new ArrayList<>(), dirA.getUuid(), false, uuidRuta);
-        EntregaDTO dto = dtoDe(entrega, parada);
-        Ruta ruta = new Ruta(new ArrayList<>(), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
+        Parada parada = new Parada(List.of(entrega), dirA, null);
+        EntregaDTO dto = dtoDe(entrega, mapper.toDTO(parada));
+        Ruta ruta = new Ruta(List.of(parada), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
+        parada.setRuta(ruta);
 
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
@@ -234,6 +212,7 @@ class GestorEntregaTest {
         when(gestorRuta.getMapa(uuidRuta)).thenReturn("https://mapa");
         when(gestorRuta.buscarRuta(uuidRuta)).thenReturn(ruta);
 
+        gestorRuta.registrarInicioDeRuta(uuidRuta);
         gestor.registrarEntregaFallida(entrega.getUUID(), "vencida");
 
         assertEquals(Estado.NO_RECIBIDA, entrega.getEstado());

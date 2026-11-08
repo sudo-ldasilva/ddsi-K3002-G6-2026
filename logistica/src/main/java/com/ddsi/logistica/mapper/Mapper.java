@@ -5,6 +5,7 @@ import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.dto.*;
+import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.repository.DireccionRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +30,6 @@ public class Mapper {
             p.getUUID(),
             p.getEntregas().stream().map(e -> e.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
             p.getDireccion().getUuid(),
-            p.getVisitada(),
             p.getRuta().getUUID()
         );
     }
@@ -70,6 +70,17 @@ public class Mapper {
             e.getRazonSocial(),
             e.getDireccionEntidad(),
             e.getDireccionDeposito()
+        );
+    }
+
+    // Camion
+    public CamionDTO toDTO(Camion camion) {
+        return new CamionDTO(
+            camion.getPatente(),
+            camion.getCapacidadVolumen(),
+            camion.getCapacidadCarga(),
+            camion.getAltura(),
+            camion.getDisponible()
         );
     }
 

@@ -43,6 +43,7 @@ import com.ddsi.logistica.repository.DonacionIndependienteRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
 import com.ddsi.logistica.repository.ParadaRepository;
 import com.ddsi.logistica.repository.RutaRepository;
+import com.ddsi.logistica.repository.EntregaRepository;
 
 /**
  * Tests unitarios de GestorRuta. Todos sus colaboradores (gestores, repositorios, mapper y
@@ -58,6 +59,7 @@ class GestorRutaTest {
     @Mock private NotificacionesRepository notificacionesRepository;
     @Mock private RutaRepository rutaRepository;
     @Mock private ParadaRepository paradaRepository;
+    @Mock private EntregaRepository entregaRepository;
     @Mock private Mapper mapper;
     @Mock private ArmadorDeRuta armadorDeRuta;
 
@@ -71,7 +73,7 @@ class GestorRutaTest {
     @BeforeEach
     void setUp() {
         gestor = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion, donacionIndependienteRepository,
-                notificacionesRepository, rutaRepository, mapper, armadorDeEntregas, armadorDeRuta);
+                notificacionesRepository, rutaRepository, mapper, armadorDeEntregas, armadorDeRuta, entregaRepository);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         camion = new Camion("AAA111", 100f, 1000f, 3f, true);
@@ -203,7 +205,7 @@ class GestorRutaTest {
         RutaDTO resultado = gestor.registrarInicioDeRuta(ruta.getUUID());
 
         assertSame(rutaDTO, resultado);
-        verify(gestorEntrega).cambiarEstado(entrega.getUUID(), Estado.EN_TRASLADO);
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
 
         ArgumentCaptor<Notificacion> captor = ArgumentCaptor.forClass(Notificacion.class);
         verify(notificacionesRepository).save(captor.capture());

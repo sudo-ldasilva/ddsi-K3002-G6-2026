@@ -12,5 +12,5 @@ public interface CamionRepository extends MongoRepository<Camion, String>  {
         double peso,
         double volumen
     );
-    List<Camion> findByActivoFalse();
+    List<Camion> findByActivoTrue();
 }

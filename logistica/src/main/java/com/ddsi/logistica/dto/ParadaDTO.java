@@ -7,16 +7,14 @@ public class ParadaDTO {
     private UUID uuid;
     private ArrayList<UUID> entregas;
     private UUID direccion;
-    private boolean visitada;
     private UUID ruta;
 
     public ParadaDTO() { }
 
-    public ParadaDTO(UUID uuid, ArrayList<UUID> entregas, UUID direccion, boolean visitada, UUID ruta) {
+    public ParadaDTO(UUID uuid, ArrayList<UUID> entregas, UUID direccion, UUID ruta) {
         this.uuid = uuid;
         this.entregas = entregas;
         this.direccion = direccion;
-        this.visitada = visitada;
         this.ruta = ruta;
     }
 
@@ -42,13 +40,5 @@ public class ParadaDTO {
 
     public void setDireccion(UUID direccion) {
         this.direccion = direccion;
-    }
-
-    public boolean getVisitada() {
-        return visitada;
-    }
-
-    public void setVisitada(boolean visitada) {
-        this.visitada = visitada;
     }
 }

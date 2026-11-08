@@ -83,7 +83,7 @@ class GestorIncentivosTest {
     @BeforeEach
     void setUp() {
         gestor = new GestorIncentivos(donanteRepository, categoriaRepository, misionRepository, rankingRepository,
-                donacionRepository, contactoRepository, insigniaRepository, notificacionDispatcherService, n8nService);
+                donacionRepository, contactoRepository, notificacionDispatcherService, n8nService);
         uuidDonante = UUID.randomUUID();
         contacto = new Contacto(1L, "donante@mail.com", "MAIL");
     }

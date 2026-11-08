@@ -50,14 +50,12 @@ public class GestorEntrega {
         return mapper.toDTO(entregaRepository.save(entrega));
     }
 
-    public EntregaDTO cambiarEstado(UUID uuid, Estado estado) {
-        Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
-        entrega.setEstadoEntrega(estado);
-        return mapper.toDTO(entregaRepository.save(entrega));
-    }
-
     public EntregaDTO registrarEntregaExitosa(UUID uuid) {
-        EntregaDTO entrega = this.cambiarEstado(uuid, Estado.ENTREGADA);
+        Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
+        if (entrega.getEstado() != Estado.EN_TRASLADO) throw new TransicionDeEstadoDeEntregaNoValidoException();
+        entrega.setEstadoEntrega(Estado.ENTREGADA);
+        entrega = entregaRepository.save(entrega);
+
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_EXITOSA,
 
@@ -65,20 +63,25 @@ public class GestorEntrega {
 
             new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-            gestorRuta.getMapa(entrega.getParada().getRuta()),
+            gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
 
-            gestorRuta.buscarRuta(entrega.getParada().getRuta()).getCamion().getPatente(),
+            gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
 
             LocalDateTime.now(),
 
             null
         );
         notificacionesRepository.save(notificacion);
-        return entrega;
+
+        return mapper.toDTO(entrega);
     }
 
     public EntregaDTO registrarEntregaFallida(UUID uuid, String justificacion) {
-        EntregaDTO entrega = this.cambiarEstado(uuid, Estado.NO_RECIBIDA);
+        Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
+        if (entrega.getEstado() != Estado.EN_TRASLADO) throw new TransicionDeEstadoDeEntregaNoValidoException();
+        entrega.setEstadoEntrega(Estado.NO_RECIBIDA);
+        entrega = entregaRepository.save(entrega);
+
         Notificacion notificacion = new Notificacion(
             TipoNotificacion.ENTREGA_FALLIDA,
 
@@ -86,9 +89,9 @@ public class GestorEntrega {
 
             new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-            gestorRuta.getMapa(entrega.getParada().getRuta()),
+            gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
 
-            gestorRuta.buscarRuta(entrega.getParada().getRuta()).getCamion().getPatente(),
+            gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
 
             LocalDateTime.now(),
 
@@ -96,6 +99,6 @@ public class GestorEntrega {
         );
 
         notificacionesRepository.save(notificacion);
-        return entrega;
+        return mapper.toDTO(entrega);
     }
 }

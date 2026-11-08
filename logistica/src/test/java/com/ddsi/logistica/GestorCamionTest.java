@@ -21,6 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.ddsi.logistica.domain.Camion.Camion;
+import com.ddsi.logistica.dto.CamionDTO;
 import com.ddsi.logistica.errors.CamionNotFoundException;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.CamionRepository;
@@ -50,7 +51,7 @@ class GestorCamionTest {
 
     @Test
     void agregarCamion_loGuardaEnElRepositorio() {
-        gestor.agregarCamion(camion);
+        gestor.agregarCamion(mapper.toDTO(camion));
 
         verify(camionRepository).save(camion);
     }
@@ -75,7 +76,7 @@ class GestorCamionTest {
         when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
         when(camionRepository.save(camion)).thenReturn(camion);
 
-        Camion actualizado = gestor.actualizarCamion("AB123CD", nuevo);
+        CamionDTO actualizado = gestor.actualizarCamion("AB123CD", mapper.toDTO(nuevo));
 
         assertSame(camion, actualizado);
         assertEquals(30f, actualizado.getCapacidadVolumen());
@@ -89,7 +90,7 @@ class GestorCamionTest {
         when(camionRepository.findById("ZZZ999")).thenReturn(Optional.empty());
 
         assertThrows(CamionNotFoundException.class,
-                () -> gestor.actualizarCamion("ZZZ999", new Camion("ZZZ999", 1f, 1f, 1f, true)));
+                () -> gestor.actualizarCamion("ZZZ999", new CamionDTO("ZZZ999", 1f, 1f, 1f, true)));
 
         verify(camionRepository, never()).save(any());
     }
@@ -99,9 +100,9 @@ class GestorCamionTest {
         when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
         when(camionRepository.save(camion)).thenReturn(camion);
 
-        Camion eliminado = gestor.eliminarCamion("AB123CD");
+        CamionDTO _ = gestor.eliminarCamion("AB123CD");
 
-        assertFalse(eliminado.getActivo(), "un camión eliminado no debe quedar activo (sino sigue entrando en las rutas)");
+        assertFalse(camionRepository.findById("AB123CD").get().getActivo(), "un camión eliminado no debe quedar activo (sino sigue entrando en las rutas)");
         verify(camionRepository).save(camion);
         verify(camionRepository, never()).deleteById(any());
     }
