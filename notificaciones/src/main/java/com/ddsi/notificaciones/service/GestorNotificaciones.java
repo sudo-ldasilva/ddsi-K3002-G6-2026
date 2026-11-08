@@ -31,14 +31,20 @@ public class GestorNotificaciones {
     public void procesarNotificacionPendiente(Notificacion notificacion) {
         ContactoDeNotificacion cn = notificacion.getSiguienteContactoAIntentar();
         NotificadorStrategy strategy = strategies.get(cn.getContacto().getTipoContacto());
-        if (strategy == null) throw new NotificacionStrategyNotFoundException();
+        if (strategy == null) {
+            cn.setEstado(EstadoNotificacion.FALLIDA);
+            throw new NotificacionStrategyNotFoundException();
+        }
         strategy.enviarMensaje(notificacion, cn);
     }
 
     public void procesarNotificacionEnviada(Notificacion notificacion) {
         ContactoDeNotificacion cn = notificacion.getContactoEnviado();
         NotificadorStrategy strategy = strategies.get(cn.getContacto().getTipoContacto());
-        if (strategy == null) throw new NotificacionStrategyNotFoundException();
+        if (strategy == null) {
+            cn.setEstado(EstadoNotificacion.FALLIDA);
+            throw new NotificacionStrategyNotFoundException();
+        }
         strategy.confirmarRecepcion(cn);
     }
 
@@ -99,15 +105,22 @@ public class GestorNotificaciones {
 
         System.out.println("COMIENZA PROCESAMIENTO");
 
-        for (Notificacion notificacion : notificaciones) {
-            procesarNotificacion(notificacion);
+        try {
+            for (Notificacion notificacion : notificaciones) {
+                try {
+                    procesarNotificacion(notificacion);
+                } catch (RuntimeException e) {
+                    // una notificación que falla no debe frenar a las demás del lote
+                    System.err.println("Error procesando notificación \"" + notificacion.getMensaje() + "\": " + e);
+                }
+            }
+        } finally {
+            for (Notificacion notificacion : notificaciones) {
+                notificacion.actualizarEstado();
+                notificacion.setEnProceso(false);
+            }
+            repository.saveAll(notificaciones);
         }
-
-        for (Notificacion notificacion : notificaciones) {
-            notificacion.actualizarEstado();
-            notificacion.setEnProceso(false);
-        }
-        repository.saveAll(notificaciones);
 
         System.out.println("TERMINA PROCESAMIENTO");
     }
@@ -130,6 +143,10 @@ public class GestorNotificaciones {
     }
 
     public void crearNotificacion(ArrayList<Contacto> contactosDTO, String mensaje) {
+        if (contactosDTO == null || contactosDTO.isEmpty()) {
+            throw new IllegalArgumentException("La notificación necesita al menos un contacto");
+        }
+
         ArrayList<ContactoDeNotificacion> contactos =
             contactosDTO.stream()
                         .flatMap(c -> crearContactosNotificacion(c).stream())

@@ -15,6 +15,9 @@ public class NotificacionController {
 
     @PostMapping
     public ResponseEntity<Void> enviar(@RequestBody NotificacionRequestDTO request) {
+        if (!notificacionService.validar(request)) {
+            return ResponseEntity.badRequest().build();
+        }
         notificacionService.enviar(request);
         return ResponseEntity.status(200).build();
     }

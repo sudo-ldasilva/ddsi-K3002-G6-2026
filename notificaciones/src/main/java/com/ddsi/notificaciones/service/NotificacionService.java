@@ -21,21 +21,12 @@ public class NotificacionService {
     }
 
     public boolean validar(NotificacionRequestDTO request) {
-        if (request.getContactos() == null) {
-            return false;
-        }
+        if (request.getContactos() == null || request.getContactos().isEmpty()) return false;
         for (Contacto contacto : request.getContactos()) {
-            if (contacto.getTipoContacto() == null) {
-                return false;
-            }
-            if (contacto.getDireccion() == null || contacto.getDireccion().isBlank()) {
-                return false;
-            }
+            if (contacto == null || contacto.getTipoContacto() == null) return false;
+            if (contacto.getDireccion() == null || contacto.getDireccion().isBlank()) return false;
         }
-        if (request.getMensaje() == null || request.getMensaje().isBlank()) {
-            return false;
-        }
-        return true;
+        return request.getMensaje() != null && !request.getMensaje().isBlank();
     }
 
     public void procesarNotificaciones() {
