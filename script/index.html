@@ -55,6 +55,7 @@ body {
         <h1>Donaciones</h1>
 
         <button id="limpiar_campos" type="action">Limpiar campos</button>
+        <input type="text" id="donaciones_direccion_servidor" value="http://localhost:8080"></input>
         <hr>
 
         <div class="item">
@@ -140,7 +141,11 @@ body {
             var donacionesIndependientes=-1, last=-1
 
             donaciones_categoria_post.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/categorias';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/categorias`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -168,7 +173,11 @@ body {
             })
 
             donaciones_categoria_get.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/categorias';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/categorias`;
                 const options = { method: 'GET' };
 
                 try {
@@ -201,7 +210,7 @@ body {
                     return
                 }
 
-                const url = `http://localhost:8080/categorias/${donaciones_categoria_res.value}/subcategorias`;
+                const url = `${donaciones_direccion_servidor.value}/categorias/${donaciones_categoria_res.value}/subcategorias`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -234,7 +243,7 @@ body {
                     return
                 }
 
-                const url = `http://localhost:8080/categorias/${donaciones_categoria_res.value}/subcategorias`;
+                const url = `${donaciones_direccion_servidor.value}/categorias/${donaciones_categoria_res.value}/subcategorias`;
                 const options = { method: 'GET' };
 
                 try {
@@ -271,7 +280,11 @@ body {
                     return
                 }
 
-                const url = 'http://localhost:8080/bienes';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/bienes`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -308,7 +321,11 @@ body {
                     return
                 }
 
-                const url = 'http://localhost:8080/bienes';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/bienes`;
                 const options = { method: 'GET' };
 
                 try {
@@ -337,7 +354,11 @@ body {
             })
 
             donaciones_donante_post.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/donantes/juridicos';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/donantes/juridicos`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -365,7 +386,11 @@ body {
             })
 
             donaciones_donante_get.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/donantes';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/donantes`;
                 const options = { method: 'GET' };
 
                 try {
@@ -399,7 +424,11 @@ body {
                     return
                 }
 
-                const url = 'http://localhost:8080/donaciones';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/donaciones`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -432,7 +461,11 @@ body {
                     return
                 }
 
-                const url = 'http://localhost:8080/donaciones';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/donaciones`;
                 const options = { method: 'GET' };
 
                 try {
@@ -461,7 +494,11 @@ body {
             })
 
             donaciones_segmentacion.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/donaciones/segmentar';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/donaciones/segmentar`;
                 const options = {method: 'POST'};
 
                 try {
@@ -499,7 +536,11 @@ body {
             })
 
             donaciones_entidad_post.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/entidadesBeneficiarias';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/entidadesBeneficiarias`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -510,8 +551,8 @@ body {
                     const response = await fetch(url, options);
                     const data = await response.json();
                     last=data
-                    if ("id" in data) {
-                        donaciones_entidad_res.value = data.id
+                    if ("uuid" in data) {
+                        donaciones_entidad_res.value = data.uuid
                         donaciones_entidad_res.style.background = "green"
                         donaciones_entidad_res.style.color = "white"
                     } else {
@@ -527,7 +568,11 @@ body {
             })
 
             donaciones_entidad_get.addEventListener("click", async () => {
-                const url = 'http://localhost:8080/entidadesBeneficiarias';
+                if (donaciones_direccion_servidor.value == "") {
+                    alert("Ingrese la ruta del servidor de donaciones")
+                    return
+                }
+                const url = `${donaciones_direccion_servidor.value}/entidadesBeneficiarias`;
                 const options = { method: 'GET' };
 
                 try {
@@ -538,8 +583,8 @@ body {
                         donaciones_entidad_res.value = "Ninguna entidad beneficiaria cargada"
                         donaciones_entidad_res.style.background = "orange"
                         donaciones_entidad_res.style.color = "black"
-                    } else if ("id" in data[0]) {
-                        donaciones_entidad_res.value = data[0].id
+                    } else if ("uuid" in data[0]) {
+                        donaciones_entidad_res.value = data[0].uuid
                         donaciones_entidad_res.style.background = "green"
                         donaciones_entidad_res.style.color = "white"
                     } else {
@@ -564,7 +609,7 @@ body {
                     return
                 }
 
-                const url = `http://localhost:8080/entidadesBeneficiarias/${donaciones_entidad_res.value}/necesidadesExtraordinarias`;
+                const url = `${donaciones_direccion_servidor.value}/entidadesBeneficiarias/${donaciones_entidad_res.value}/necesidadesExtraordinarias`;
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
@@ -601,7 +646,7 @@ body {
                     return
                 }
 
-                const url = `http://localhost:8080/entidadesBeneficiarias/${donaciones_entidad_res.value}/necesidades`;
+                const url = `${donaciones_direccion_servidor.value}/entidadesBeneficiarias/${donaciones_entidad_res.value}/necesidades`;
                 const options = { method: 'GET' };
 
                 try {
@@ -638,7 +683,7 @@ body {
                     return
                 }
 
-                const url = `http://localhost:8080/campaniasNecesidad/${donaciones_necesidad_res.value}/asignaciones/${donaciones_segmentacion_res.children[0].getElementsByTagName("input")[0].value}`;
+                const url = `${donaciones_direccion_servidor.value}/campaniasNecesidad/${donaciones_necesidad_res.value}/asignaciones/${donaciones_segmentacion_res.children[0].getElementsByTagName("input")[0].value}`;
                 const options = {method: 'POST'};
 
                 try {
@@ -690,6 +735,7 @@ body {
                 donaciones_asignacion_res.innerHTML = ""
                 donaciones_asignacion_res.style.color = ""
                 donaciones_asignacion_res.style.background = ""
+                donaciones_direccion_servidor.value = "http://localhost:8080"
             })
         </script>
     </body>
