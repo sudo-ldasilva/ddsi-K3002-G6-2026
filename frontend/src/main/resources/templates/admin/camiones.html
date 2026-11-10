@@ -12,10 +12,6 @@
             <button type="button" data-abrir="form-camion-nuevo" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Agregar camión</button>
         </div>
 
-        <div th:if="${datosDeDemostracion}" class="mt-6 rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error">
-            No pudimos conectarnos con el servicio de logística. Se muestran datos de ejemplo y los cambios no se guardan.
-        </div>
-
         <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-borde-medio py-4 text-xs text-tinta-suave">
             <p><strong class="text-tinta" th:text="${#lists.size(camiones)}">6</strong> camiones activos</p>
             <p><strong class="text-tinta" th:text="${disponibles}">3</strong> disponibles</p>

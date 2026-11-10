@@ -17,7 +17,7 @@
                 <div class="border-b border-borde bg-primario p-6 text-white sm:p-8 lg:border-b-0 lg:border-r">
                     <p class="text-micro font-bold uppercase tracking-etiqueta text-sobre-primario">Categoría actual</p>
                     <span class="mt-4 inline-flex rounded-full border border-sobre-primario px-3 py-1.5 text-xs font-bold uppercase tracking-chip" th:text="${categoriaActual}">Sostenedor</span>
-                    <p class="mt-5 text-base leading-6 text-sobre-primario">Completaste las tres misiones de Colaborador y una misión de Sostenedor.</p>
+                    <p class="mt-5 text-base leading-6 text-sobre-primario" th:text="'Llevás ' + ${insigniasObtenidas} + (${insigniasObtenidas == 1} ? ' misión completada.' : ' misiones completadas.')">Llevás 4 misiones completadas.</p>
                 </div>
                 <div class="p-6 sm:p-8">
                     <p class="text-xs font-bold uppercase tracking-etiqueta text-tinta-tenue">Recorrido de categorías</p>
@@ -34,10 +34,10 @@
                     <div class="mt-7 border-t border-borde pt-5">
                         <div class="flex items-center justify-between text-xs">
                             <span class="text-tinta-tenue" th:text="'Progreso en ' + ${categoriaActual}">Progreso</span>
-                            <span class="font-bold text-tinta-fuerte" th:text="${completadasEnCategoria} + ' de 3 misiones'">1 de 3</span>
+                            <span class="font-bold text-tinta-fuerte" th:text="${completadasEnCategoria} + ' de ' + ${misionesEnCategoria} + ' misiones'">1 de 3</span>
                         </div>
                         <div class="mt-2 h-2.5 overflow-hidden rounded-full border border-borde-fuerte bg-fondo-apagado">
-                            <div class="h-full bg-primario" th:style="'width:' + ${completadasEnCategoria * 100 / 3} + '%'"></div>
+                            <div class="h-full bg-primario" th:style="'width:' + ${completadasEnCategoria * 100 / misionesEnCategoria} + '%'"></div>
                         </div>
                     </div>
                 </div>
@@ -78,13 +78,16 @@
                     <h2 class="mt-2 font-display text-3xl font-semibold tracking-titulo text-tinta">Mis insignias</h2>
                     <p class="mt-2 text-base text-tinta-suave" th:text="${insigniasObtenidas} + ' de ' + ${#lists.size(misiones)} + ' insignias obtenidas.'">4 de 9</p>
                 </div>
-                <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-borde-medio bg-fondo px-4 py-3">
+                <!-- PATCH /donantes/{uuid}/mostrarInsignias del servicio de incentivos -->
+                <form method="post" th:action="@{/donante/incentivos/mostrar-insignias}" data-sin-nota="true">
+                <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borde-medio bg-fondo px-4 py-3">
                     <span class="text-base font-bold text-tinta-fuerte">Mostrar en mi perfil</span>
-                    <input type="checkbox" checked class="sr-only">
+                    <input type="checkbox" name="mostrar" value="true" th:checked="${mostrarInsignias}" class="sr-only" onchange="this.form.requestSubmit()">
                     <span class="interruptor relative h-6 w-11 rounded-full border border-borde-fuerte bg-fondo-apagado">
                         <span class="absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full bg-white transition-transform"></span>
                     </span>
                 </label>
+                </form>
             </div>
             <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <article th:each="m : ${misiones}" class="min-h-[190px] rounded-lg border p-5"

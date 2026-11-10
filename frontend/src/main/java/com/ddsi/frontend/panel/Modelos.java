@@ -134,8 +134,11 @@ public final class Modelos {
             this.nota = nota;
         }
 
+        /** Historial real (servicio de donaciones). Si es null se usa el historial de ejemplo. */
+        public List<EventoEstado> historialReal;
+
         public List<EventoEstado> getHistorial() {
-            return Historial.de(estado);
+            return historialReal != null ? historialReal : Historial.de(estado);
         }
     }
 
@@ -150,15 +153,17 @@ public final class Modelos {
         public final String localidad;
         public final String donante;
         public final String ubicacion;
-        public final int minutosDesdeActualizacion;
+        public final Integer minutosDesdeActualizacion;
         public final String salida;
         public final String llegadaEstimada;
-        public final double latitud;
-        public final double longitud;
+        public final Double latitud;
+        public final Double longitud;
+        /** Enlace al recorrido del camión (logística: GET /rutas/{uuid}/mapa), si se conoce. */
+        public String recorridoUrl;
 
         public Traslado(String id, String bien, String cantidad, String camion, String unidad, String destino,
-                        String localidad, String donante, String ubicacion, int minutosDesdeActualizacion,
-                        String salida, String llegadaEstimada, double latitud, double longitud) {
+                        String localidad, String donante, String ubicacion, Integer minutosDesdeActualizacion,
+                        String salida, String llegadaEstimada, Double latitud, Double longitud) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
@@ -310,6 +315,8 @@ public final class Modelos {
         public final String camion;
         public final String entregadaEl;
         public boolean recepcionConfirmada;
+        /** Entrega de logística que contiene esta donación (para confirmar la recepción). */
+        public String entregaId;
 
         public DonacionEntidad(String id, String bien, String categoria, String cantidad, String donante,
                                String fechaEstimada, EstadoDonacionVista estado, String camion, String entregadaEl) {
@@ -324,8 +331,12 @@ public final class Modelos {
             this.entregadaEl = entregadaEl;
         }
 
+        /** Con datos reales: true si la donación está en una entrega de logística que se puede confirmar. */
+        public Boolean confirmable;
+
         public boolean isPendienteDeConfirmar() {
-            return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
+            if (confirmable != null) return confirmable && !recepcionConfirmada;
+                return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
         }
     }
 
@@ -362,10 +373,12 @@ public final class Modelos {
         public final String entidad;
         public final String tipo;
         public final String zona;
-        public final int puntaje;
+        public final Integer puntaje;
+        /** Campaña de necesidad a la que se asigna (servicio de donaciones). Null en los datos de ejemplo. */
+        public String campania;
         public final List<String> motivos;
 
-        public Sugerencia(String entidad, String tipo, String zona, int puntaje, List<String> motivos) {
+        public Sugerencia(String entidad, String tipo, String zona, Integer puntaje, List<String> motivos) {
             this.entidad = entidad;
             this.tipo = tipo;
             this.zona = zona;
@@ -453,6 +466,22 @@ public final class Modelos {
             this.capacidadVolumen = capacidadVolumen;
             this.altura = altura;
             this.disponible = disponible;
+        }
+    }
+
+    // ---------- Opciones de formularios (catálogo) ----------
+
+    /** Opción de un select: valor que se envía (id del servicio o nombre en los datos de ejemplo) y texto visible. */
+    public static class Opcion {
+        public final String valor;
+        public final String nombre;
+        /** Valor de la opción "padre" (por ejemplo, la subcategoría de un bien), para selects dependientes. */
+        public final String padre;
+
+        public Opcion(String valor, String nombre, String padre) {
+            this.valor = valor;
+            this.nombre = nombre;
+            this.padre = padre;
         }
     }
 }

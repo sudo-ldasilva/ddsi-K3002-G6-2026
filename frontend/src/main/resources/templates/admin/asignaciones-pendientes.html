@@ -58,6 +58,7 @@
                             <div><h3 class="font-display text-2xl font-semibold text-tinta">Entidades sugeridas</h3><p class="mt-1 text-xs text-tinta-tenue">Ordenadas por puntaje de compatibilidad.</p></div>
                             <p class="text-micro font-bold uppercase tracking-chip text-tinta-tenue">Selección asistida</p>
                         </div>
+                        <p th:if="${#lists.isEmpty(a.sugerencias)}" class="mt-4 rounded-lg border border-borde-medio bg-white p-5 text-base text-tinta-suave">Todavía no hay entidades con necesidades compatibles con esta donación.</p>
                         <div class="mt-4 space-y-3">
                             <article th:each="s, iter : ${a.sugerencias}" class="rounded-lg border border-borde-medio bg-white p-5">
                                 <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -66,9 +67,10 @@
                                         <div><h4 class="text-base font-bold text-tinta-fuerte" th:text="${s.entidad}">Entidad</h4><p class="mt-1 text-xs text-tinta-tenue" th:text="${s.tipo} + ' · ' + ${s.zona}">Tipo</p></div>
                                     </div>
                                     <div class="flex items-center gap-3">
-                                        <div class="text-right"><p class="font-display text-2xl font-semibold text-primario" th:text="${s.puntaje}">94</p><p class="text-micro uppercase tracking-chip text-tinta-tenue">puntos</p></div>
+                                        <div th:if="${s.puntaje != null}" class="text-right"><p class="font-display text-2xl font-semibold text-primario" th:text="${s.puntaje}">94</p><p class="text-micro uppercase tracking-chip text-tinta-tenue">puntos</p></div>
                                         <form method="post" th:action="@{/admin/asignaciones-pendientes/{id}(id=${a.id})}" data-confirmar-titulo="Confirmar entidad final" data-confirmar-boton="Confirmar" data-cargando="Asignando…" th:attr="data-confirmar='Vas a asignar ' + ${a.bien} + ' (' + ${a.cantidad} + ') a ' + ${s.entidad} + '. Es la entidad final de la donación y no se puede cambiar después.'">
                                             <input type="hidden" name="entidad" th:value="${s.entidad}">
+                                            <input th:if="${s.campania}" type="hidden" name="campania" th:value="${s.campania}">
                                             <button type="submit" class="h-10 rounded-lg border border-acento-oscuro bg-acento px-4 text-xs font-bold text-white hover:bg-acento-oscuro">Asignar</button>
                                         </form>
                                     </div>

@@ -38,7 +38,7 @@
                             <div class="flex items-start justify-between gap-4"><dt class="text-tinta-tenue">Entidad destino</dt><dd class="max-w-[190px] text-right font-bold leading-4 text-tinta-fuerte" th:text="${t.destino}">Destino</dd></div>
                         </dl>
                         <p class="texto-seleccion mt-4 border-t border-borde pt-3 text-xs text-tinta-tenue"
-                           th:text="'Última actualización hace ' + ${t.minutosDesdeActualizacion} + ' minutos'">Última actualización</p>
+                           th:text="${t.minutosDesdeActualizacion != null} ? 'Última actualización hace ' + ${t.minutosDesdeActualizacion} + ' minutos' : (${t.recorridoUrl} ? 'Recorrido de hoy disponible' : 'Ubicación según el recorrido de hoy')">Última actualización</p>
                     </button>
                 </div>
             </aside>
@@ -48,19 +48,21 @@
                 <div id="mapa-traslados" data-centro="-34.64,-58.41" data-zoom="12" class="absolute inset-0 z-0 h-full w-full"></div>
                 <div class="pointer-events-none absolute bottom-5 left-5 right-5 z-[500] rounded-lg border border-borde-fuerte bg-fondo p-4 sm:left-auto sm:w-[340px]" data-detalle-grupo="traslados">
                     <div th:each="t : ${traslados}" th:attr="data-detalle=${t.id}" hidden>
+                        <a th:if="${t.recorridoUrl}" th:href="${t.recorridoUrl}" target="_blank" rel="noopener"
+                           class="pointer-events-auto mb-2 inline-flex min-h-12 items-center text-sm font-bold text-primario underline underline-offset-4">Ver el recorrido del camión (se abre en otra pestaña)</a>
                         <div class="flex items-start justify-between gap-4">
                             <div>
                                 <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Camión seleccionado</p>
-                                <p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${t.camion} + ' · ' + ${t.unidad}">AF · Unidad</p>
+                                <p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${t.unidad} ? ${t.camion} + ' · ' + ${t.unidad} : ${t.camion}">AF · Unidad</p>
                             </div>
                             <span class="flex items-center gap-1 text-xs font-bold text-primario">
                                 <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.4"/></svg>
-                                <span th:text="${t.localidad}">Localidad</span>
+                                <span th:text="${t.localidad} ?: 'Sin ubicación informada'">Localidad</span>
                             </span>
                         </div>
                         <div class="mt-3 grid grid-cols-2 border-t border-borde pt-3 text-xs">
-                            <div><p class="text-tinta-tenue">Salió del depósito</p><p class="mt-1 font-bold text-tinta-fuerte" th:text="${t.salida} + ' h'">10:42 h</p></div>
-                            <div><p class="text-tinta-tenue">Llegada estimada</p><p class="mt-1 font-bold text-tinta-fuerte" th:text="${t.llegadaEstimada} + ' h'">11:35 h</p></div>
+                            <div th:if="${t.salida}"><p class="text-tinta-tenue">Salió del depósito</p><p class="mt-1 font-bold text-tinta-fuerte" th:text="${t.salida} + ' h'">10:42 h</p></div>
+                            <div th:if="${t.llegadaEstimada}"><p class="text-tinta-tenue">Llegada estimada</p><p class="mt-1 font-bold text-tinta-fuerte" th:text="${t.llegadaEstimada} + ' h'">11:35 h</p></div>
                         </div>
                     </div>
                 </div>

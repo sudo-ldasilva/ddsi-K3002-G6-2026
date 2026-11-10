@@ -19,6 +19,11 @@ public class AccesoController {
         return "iniciar-sesion";
     }
 
+    @GetMapping("/acceso-denegado")
+    public String accesoDenegado() {
+        return "acceso-denegado";
+    }
+
     /** Punto de entrada del botón "Ingresar con Google" (todavía no integrado). */
     @GetMapping("/iniciar-sesion/google")
     public String ingresarConGoogle(RedirectAttributes redirect) {

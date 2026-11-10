@@ -89,7 +89,7 @@
                         <label for="nec-subcategoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Subcategoría</label>
                         <select id="nec-subcategoria" name="subcategoria" data-depende-de="nec-categoria" th:class="${campo}">
                             <th:block th:each="c : ${categorias}">
-                                <option th:each="s : ${c.value}" th:value="${s}" th:text="${s}" th:attr="data-padre=${c.key}">Sub</option>
+                                <option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}">Sub</option>
                             </th:block>
                         </select>
                     </div>
