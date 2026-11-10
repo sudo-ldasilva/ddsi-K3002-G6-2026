@@ -17,8 +17,11 @@ import jakarta.persistence.Transient;
 public class MisionRacha extends Mision {
 
     @Transient
-    private final DonacionRepository donacionRepository;
+    private DonacionRepository donacionRepository;
 
+    public MisionRacha() {
+        super();
+    }
 
     public MisionRacha(String nombre, int cantidadNecesaria, String unidadDeMedida, DonacionRepository donacionRepository) {
         super(nombre, cantidadNecesaria, unidadDeMedida);
@@ -45,5 +48,9 @@ public class MisionRacha extends Mision {
             mes = mes.minusMonths(1);
         }
         return progreso;
+    }
+
+    public void setDonacionRepository(DonacionRepository donacionRepository) {
+        this.donacionRepository = donacionRepository;
     }
 }

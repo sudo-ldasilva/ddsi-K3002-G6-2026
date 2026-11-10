@@ -71,9 +71,9 @@
         </nav>
 
         <div class="hidden items-center gap-3 lg:flex">
-            <a th:href="@{/iniciar-sesion}"
+            <a th:href="${panelUsuario} ? @{${panelUsuario}} : @{/iniciar-sesion}"
                class="rounded-lg border border-acento-oscuro bg-acento px-5 py-3 text-base font-bold text-white transition-colors hover:bg-acento-oscuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2">
-                Iniciar sesión
+                <span th:text="${panelUsuario} ? 'Mi panel' : 'Iniciar sesión'">Iniciar sesión</span>
             </a>
         </div>
 
@@ -112,9 +112,9 @@
                 </div>
             </div>
             <div class="mt-6">
-                <a th:href="@{/iniciar-sesion}"
+                <a th:href="${panelUsuario} ? @{${panelUsuario}} : @{/iniciar-sesion}"
                    class="block rounded-lg border border-acento-oscuro bg-acento px-5 py-3.5 text-center text-base font-bold text-white">
-                    Iniciar sesión
+                    <span th:text="${panelUsuario} ? 'Mi panel' : 'Iniciar sesión'">Iniciar sesión</span>
                 </a>
             </div>
         </div>

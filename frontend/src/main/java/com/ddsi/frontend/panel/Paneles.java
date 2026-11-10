@@ -15,9 +15,17 @@ import java.util.List;
 public class Paneles {
 
     private final DatosPanel datos;
+    private final String nombreDeposito;
 
-    public Paneles(DatosPanel datos) {
+    public Paneles(DatosPanel datos,
+                   @org.springframework.beans.factory.annotation.Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
         this.datos = datos;
+        this.nombreDeposito = nombreDeposito;
+    }
+
+    /** Nombre del depósito desde el que opera la administración (frontend.deposito.nombre). */
+    public String getNombreDeposito() {
+        return nombreDeposito;
     }
 
     public PanelRol de(String rol) {
@@ -51,7 +59,7 @@ public class Paneles {
                     new ItemMenu("Ranking de donantes", "/admin/ranking-donantes", "userPlus"),
                     new ItemMenu("Entregas", "#", "route")), 8,
                     "Sofía Romero", "Sofía Romero", "SR", "Administradora", "Persona administradora", null,
-                    "Depósito Central Barracas", true, null, null, "/",
+                    nombreDeposito, true, null, null, "/",
                     "/admin/deposito", "Depósito");
             default -> throw new IllegalArgumentException("Rol desconocido: " + rol);
         };

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Se muestra cuando la persona logueada no tiene el rol que pide la sección (por ejemplo, un donante entrando a /admin). -->
+<head th:replace="~{fragments/layout :: head('Sin acceso')}"></head>
+<body class="flex min-h-screen flex-col bg-fondo text-tinta">
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: migas('Sin acceso')}"></nav>
+
+<main class="flex min-h-[60vh] flex-1 items-center justify-center px-5 py-20 text-center">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Acceso restringido</p>
+        <h1 class="mt-4 font-display text-5xl font-semibold tracking-titulo text-primario-oscuro">No tenés acceso a esta sección.</h1>
+        <p class="mt-4 text-lg text-tinta-suave">Tu usuario no tiene el rol necesario. Si creés que es un error, pedile a la administración que lo revise.</p>
+        <a class="mt-7 inline-flex min-h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-6 text-base font-bold text-white hover:bg-acento-oscuro"
+           th:href="${panelUsuario} ? @{${panelUsuario}} : @{/}" th:text="${panelUsuario} ? 'Ir a mi panel' : 'Volver al inicio'">Volver al inicio</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

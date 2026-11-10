@@ -5,6 +5,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
+import com.ddsi.incentivos.domain.Incentivos.*;
 import com.ddsi.incentivos.dto.ContactoRequestDTO;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.dto.DonanteRequestDTO;
@@ -17,13 +18,9 @@ import com.ddsi.incentivos.repository.*;
 
 import org.springframework.stereotype.Service;
 
-import com.ddsi.incentivos.domain.Incentivos.Ranking;
 import com.ddsi.incentivos.errors.DonanteNotFoundException;
 import com.ddsi.incentivos.domain.Donante.Contacto;
 import com.ddsi.incentivos.domain.Donante.Donante;
-import com.ddsi.incentivos.domain.Incentivos.Categoria;
-import com.ddsi.incentivos.domain.Incentivos.Insignia;
-import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.dto.DonacionesPorUUIDDTO;
 
 @Service
@@ -156,6 +153,8 @@ public class GestorIncentivos {
         if (!donante.tieneMisionActual()) return;
 
         Mision mision = donante.getMisionActual();
+        if(mision instanceof MisionRacha racha)
+            racha.setDonacionRepository(donacionRepository);
         donante.setProgresoActual(mision.calcularProgreso(donante, donacion));
 
         Insignia insignia = mision.misionCumplida(donante);

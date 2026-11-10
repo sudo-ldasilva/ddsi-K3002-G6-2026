@@ -8,13 +8,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Respuestas del servicio de donaciones (solo los campos que usa el frontend).
- * Reflejan los DTO de com.ddsi.donaciones.dto.
+ * Respuestas y pedidos del servicio de donaciones (solo los campos que usa el frontend).
+ * Reflejan los DTO de com.ddsi.donaciones.dto y los ejemplos de la colección de Bruno.
  */
 public final class DonacionesApiDTOs {
 
     private DonacionesApiDTOs() {
     }
+
+    // ---------- Respuestas ----------
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DonacionIndependiente(UUID uuid, Long subcategoria, UUID donante, int cantidadBienes,
@@ -24,6 +26,20 @@ public final class DonacionesApiDTOs {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Comprobante(Long id, LocalDateTime fechaHora, String camion, List<String> fotos) {
+    }
+
+    /** GET /donaciones: donación completa (con todos sus bienes). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Donacion(UUID uuid, UUID direccionDeposito, UUID donante, String descripcion,
+                           List<BienDonado> bienes, LocalDate fecha) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record BienDonado(int cantidad, Long bien, LocalDate fechaVencimiento, Boolean esUsado) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Bien(Long id, String descripcion, String foto, Long subcategoria, double peso, double volumen) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -39,11 +55,100 @@ public final class DonacionesApiDTOs {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record CampaniaNecesidad(UUID uuid, String tipo, List<NecesidadIndividual> necesidades,
-                                    UUID entidadBeneficiaria) {
+    public record CampaniaNecesidad(UUID uuid, String tipo, List<NecesidadIndividual> necesidades, String descripcion,
+                                    LocalDate fechaInicio, String situacionExcepcional, UUID entidadBeneficiaria) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record NecesidadIndividual(UUID uuid, Long subcategoria, int cantidadNecesaria) {
+    public record NecesidadIndividual(UUID uuid, Long subcategoria, int cantidadNecesaria, List<UUID> donaciones) {
+    }
+
+    /** GET /rankingNecesidades/{donación}: campañas sugeridas por cada algoritmo, en orden. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Ranking(String algoritmo, List<CampaniaNecesidad> necesidades) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Documento(String tipoDocumento, String numeroDocumento) {
+    }
+
+    /** GET /donantes: persona humana (nombreYApellido) o jurídica (razonSocial). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record DonanteApi(UUID uuid, String mail, Documento documento, String tipo,
+                             String nombreYApellido, String razonSocial) {
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public String getNombre() {
+            if (nombreYApellido != null && !nombreYApellido.isBlank()) return nombreYApellido;
+            if (razonSocial != null && !razonSocial.isBlank()) return razonSocial;
+            return mail;
+        }
+
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public boolean esJuridica() {
+            return razonSocial != null || (tipo != null && tipo.toLowerCase().startsWith("jur"));
+        }
+
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public String getDocumentoTexto() {
+            return documento == null ? "" : documento.tipoDocumento() + " " + documento.numeroDocumento();
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Direccion(UUID uuid, String callePrincipal, String calleEntre1, String calleEntre2, String altura,
+                            String nroDepartamento, Long ciudadId) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Pais(Integer id, String nombre) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Provincia(Long id, String nombre) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Ciudad(Long id, String nombre, Provincia provincia) {
+    }
+
+    // ---------- Pedidos ----------
+
+    public record DireccionPedido(String callePrincipal, String calleEntre1, String calleEntre2, String altura,
+                                  String nroDepartamento, Long ciudadId) {
+    }
+
+    public record DocumentoPedido(String tipoDocumento, String numeroDocumento) {
+    }
+
+    /** POST /donantes/humanos */
+    public record PersonaHumanaPedido(String mail, DocumentoPedido documento, String nombreYApellido, Integer edad,
+                                      String genero, String tipo, DireccionPedido direccion) {
+    }
+
+    public record ContactoPedido(String direccion, String tipoContacto) {
+    }
+
+    public record RepresentantePedido(ContactoPedido contacto) {
+    }
+
+    /** POST /donantes/juridicos */
+    public record PersonaJuridicaPedido(String mail, DocumentoPedido documento, String razonSocial,
+                                        String tipoPersonaJuridica, String tipo, String rubro,
+                                        List<RepresentantePedido> representantes) {
+    }
+
+    public record BienDonadoPedido(int cantidad, Long bien, LocalDate fechaVencimiento, Boolean esUsado) {
+    }
+
+    /** POST /donaciones */
+    public record DonacionPedido(DireccionPedido direccionDeposito, UUID donante, String descripcion,
+                                 List<BienDonadoPedido> bienes) {
+    }
+
+    public record NecesidadPedido(Long subcategoria, int cantidadNecesaria) {
+    }
+
+    /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias */
+    public record CampaniaPedido(List<NecesidadPedido> necesidades, String descripcion, String situacionExcepcional) {
     }
 }
