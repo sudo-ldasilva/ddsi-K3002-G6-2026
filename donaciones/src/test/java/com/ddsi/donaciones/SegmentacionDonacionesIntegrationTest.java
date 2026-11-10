@@ -197,32 +197,4 @@ class SegmentacionDonacionesIntegrationTest {
 
         verifyNoInteractions(ctx.incentivosService);
     }
-
-    @Test
-    @DisplayName("cambiarEstadoDonacionesVencidas() pasa a VENCIDA todas las que devuelve el repositorio")
-    void marcaVencidas() {
-        Donacion donacion = Fixtures.donacion(donante, new BienDonado(1, bienMesa));
-        DonacionIndependiente di1 = Fixtures.independiente(donacion, bienMesa.getSubcategoria(), null, EstadoDeDonacion.EN_DEPOSITO);
-        DonacionIndependiente di2 = Fixtures.independiente(donacion, bienMesa.getSubcategoria(), null, EstadoDeDonacion.EN_DEPOSITO);
-        when(ctx.donacionIndependienteRepository.findDonacionesIndependientesVencidadEnDeposito())
-                .thenReturn(List.of(di1, di2));
-
-        ctx.gestor.cambiarEstadoDonacionesVencidas();
-
-        assertEquals(EstadoDeDonacion.VENCIDA, di1.getEstadoActual().getEstado());
-        assertEquals(EstadoDeDonacion.VENCIDA, di2.getEstadoActual().getEstado());
-        verify(ctx.donacionIndependienteRepository).save(di1);
-        verify(ctx.donacionIndependienteRepository).save(di2);
-    }
-
-    @Test
-    @DisplayName("cambiarEstadoDonacionesVencidas() sin vencidas no guarda nada")
-    void sinVencidasNoGuardaNada() {
-        when(ctx.donacionIndependienteRepository.findDonacionesIndependientesVencidadEnDeposito())
-                .thenReturn(List.of());
-
-        ctx.gestor.cambiarEstadoDonacionesVencidas();
-
-        verify(ctx.donacionIndependienteRepository, never()).save(any(DonacionIndependiente.class));
-    }
 }

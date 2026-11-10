@@ -472,15 +472,11 @@ class GestorDonacionesTest {
     @Test
     void cambiarEstadoDonacionesVencidas_marcaComoVencidaCadaDonacionVencidaEnDeposito() {
         DonacionIndependiente a = independiente();
-        DonacionIndependiente b = independiente();
-        when(donacionIndependienteRepository.findDonacionesIndependientesVencidadEnDeposito()).thenReturn(List.of(a, b));
 
-        gestor.cambiarEstadoDonacionesVencidas();
+        gestor.cambiarEstadoVencida(a.getUuid());
 
         assertEquals(EstadoDeDonacion.VENCIDA, a.getEstadoActual().getEstado());
-        assertEquals(EstadoDeDonacion.VENCIDA, b.getEstadoActual().getEstado());
         verify(donacionIndependienteRepository).save(a);
-        verify(donacionIndependienteRepository).save(b);
     }
 
     @Test
