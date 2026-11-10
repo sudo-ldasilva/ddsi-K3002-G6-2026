@@ -1,5 +1,6 @@
 package com.ddsi.autenticacion.controller;
 
+import com.ddsi.autenticacion.dto.CambioRolDTO;
 import com.ddsi.autenticacion.dto.UsuarioRequestDTO;
 import com.ddsi.autenticacion.dto.UsuarioResponseDTO;
 import com.ddsi.autenticacion.service.GestorUsuarios;
@@ -24,22 +25,22 @@ public class UsuarioAdminController {
 
     @GetMapping
     public List<UsuarioResponseDTO> listar() {
-        return gestorUsuarios.listar().stream().map(UsuarioResponseDTO::desde).toList();
+        return gestorUsuarios.listar();
     }
 
     @GetMapping("/{id}")
     public UsuarioResponseDTO obtener(@PathVariable UUID id) {
-        return UsuarioResponseDTO.desde(gestorUsuarios.buscar(id));
+        return gestorUsuarios.buscar(id);
     }
 
     @PostMapping
     public ResponseEntity<UsuarioResponseDTO> crear(@Valid @RequestBody UsuarioRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponseDTO.desde(gestorUsuarios.crear(dto)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(gestorUsuarios.crear(dto));
     }
 
-    @PutMapping("/{id}")
-    public UsuarioResponseDTO actualizar(@PathVariable UUID id, @Valid @RequestBody UsuarioRequestDTO dto) {
-        return UsuarioResponseDTO.desde(gestorUsuarios.actualizar(id, dto));
+    @PutMapping("/{id}/rol")
+    public UsuarioResponseDTO cambiarRol(@PathVariable UUID id, @Valid @RequestBody CambioRolDTO dto) {
+        return gestorUsuarios.cambiarRol(id, dto.rol());
     }
 
     /** Baja lógica: el usuario deja de poder ingresar y de renovar tokens. */
@@ -52,13 +53,6 @@ public class UsuarioAdminController {
     @PostMapping("/{id}/habilitar")
     public ResponseEntity<Void> habilitar(@PathVariable UUID id) {
         gestorUsuarios.habilitar(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    /** Si el usuario recreó su cuenta en Keycloak, permite vincular la nueva en el próximo ingreso. */
-    @DeleteMapping("/{id}/vinculo-keycloak")
-    public ResponseEntity<Void> desvincularKeycloak(@PathVariable UUID id) {
-        gestorUsuarios.desvincularKeycloak(id);
         return ResponseEntity.noContent().build();
     }
 }

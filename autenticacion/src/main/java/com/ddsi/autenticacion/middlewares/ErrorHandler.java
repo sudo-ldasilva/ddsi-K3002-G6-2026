@@ -1,11 +1,15 @@
 package com.ddsi.autenticacion.middlewares;
 
 import com.ddsi.autenticacion.dto.ErrorResponse;
+import com.ddsi.autenticacion.errors.IngresoRechazadoException;
+import com.ddsi.autenticacion.errors.KeycloakNoDisponibleException;
 import com.ddsi.autenticacion.errors.UnprocessableEntityException;
 import com.ddsi.autenticacion.errors.UsuarioNotFoundException;
 import com.ddsi.autenticacion.errors.UsuarioYaExistenteException;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,6 +36,24 @@ public class ErrorHandler {
     @ApiResponse(responseCode = "422", description = "Datos inválidos")
     public ResponseEntity<ErrorResponse> handleUnprocessable(UnprocessableEntityException e) {
         return respuesta(422, e.getMessage());
+    }
+
+    @ExceptionHandler(IngresoRechazadoException.class)
+    @ApiResponse(responseCode = "403", description = "El usuario no tiene exactamente un rol válido")
+    public ResponseEntity<ErrorResponse> handleIngresoRechazado(IngresoRechazadoException e) {
+        return respuesta(403, e.getMessage());
+    }
+
+    @ExceptionHandler({OAuth2AuthorizationException.class, JwtException.class})
+    @ApiResponse(responseCode = "401", description = "Sesión vencida o token inválido")
+    public ResponseEntity<ErrorResponse> handleSesionVencida(RuntimeException e) {
+        return respuesta(401, "La sesión venció o el usuario ya no está habilitado. Volvé a iniciar sesión.");
+    }
+
+    @ExceptionHandler(KeycloakNoDisponibleException.class)
+    @ApiResponse(responseCode = "502", description = "Keycloak no disponible o mal configurado")
+    public ResponseEntity<ErrorResponse> handleKeycloak(KeycloakNoDisponibleException e) {
+        return respuesta(502, e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

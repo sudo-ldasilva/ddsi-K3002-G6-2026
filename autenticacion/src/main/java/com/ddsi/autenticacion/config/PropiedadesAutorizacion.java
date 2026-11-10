@@ -1,40 +1,35 @@
 package com.ddsi.autenticacion.config;
 
-import com.ddsi.autenticacion.domain.Rol;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.time.Duration;
 import java.util.List;
-import java.util.Set;
 
 /** Propiedades "autorizacion.*" de application.properties. */
 @ConfigurationProperties("autorizacion")
 public record PropiedadesAutorizacion(
-        String issuer,
         String frontendUrl,
-        Keycloak keycloak,
-        Clientes clientes,
-        Tokens tokens,
-        List<UsuarioInicial> usuariosIniciales) {
+        Keycloak keycloak) {
 
     public record Keycloak(
-            String registrationId,
-            String clientId,
-            String idpHint,
-            String proveedorRequerido,
-            String logoutUri) { }
+            String registrationId,                  // id del registro OAuth2 de Spring
+            String realm,                           // realm donatrack
+            String urlInterna,                      // URL de Keycloak del sevicio
+            String clientId,                        // cliente de Keycloak de este servicio
+            String clientSecret,                    // secreto del cliente
+            String idpHint,                         // proveedor al que Keycloak redirige
+            List<String> proveedoresPermitidos,     // proveedores de Social Login aceptados
+            String logoutUri) {                     // endpoint de logout OIDC de Keycloak
 
-    public record Clientes(ClienteWeb frontend, ClienteServicio servicios) { }
+        public List<String> proveedoresPermitidos() {
+            return proveedoresPermitidos == null ? List.of() : proveedoresPermitidos;
+        }
 
-    public record ClienteWeb(String id, String secreto, String redirectUri, String postLogoutRedirectUri) { }
-
-    public record ClienteServicio(String id, String secreto) { }
-
-    public record Tokens(Duration accessToken, Duration refreshToken) { }
-
-    public record UsuarioInicial(String email, String nombre, Set<Rol> roles) { }
-
-    public List<UsuarioInicial> usuariosIniciales() {
-        return usuariosIniciales == null ? List.of() : usuariosIniciales;
+        @Override
+        public String toString() {
+            return "Keycloak[registrationId=" + registrationId + ", realm=" + realm + ", urlInterna=" + urlInterna
+                    + ", clientId=" + clientId + ", clientSecret=****, idpHint=" + idpHint
+                    + ", proveedoresPermitidos=" + proveedoresPermitidos() + ", logoutUri=" + logoutUri + "]";
+        }
     }
 }
+
