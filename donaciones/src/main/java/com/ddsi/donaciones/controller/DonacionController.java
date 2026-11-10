@@ -59,8 +59,8 @@ public class DonacionController {
         return ResponseEntity.status(200).body(gestorDonaciones.reemplazarComprobanteDonacion(uuid, comprobante));
     }
 
-    // @PutMapping("/donaciones/independientes/{uuid}/estado")
-    // public ResponseEntity<DonacionIndependienteDTO> actualizarEstadoDonacionIndependiente(@PathVariable UUID uuid, @RequestBody EstadoDeDonacion estado) {
-    //     return ResponseEntity.status(200).body(gestorDonaciones.cambiarEstado(uuid, estado));
-    // }
+    @PostMapping("/independientes/{uuid}/estado_vencido")
+    public ResponseEntity<DonacionIndependienteDTO> marcarDonacionVencida(@PathVariable UUID uuid){
+        return ResponseEntity.status(201).body(gestorDonaciones.cambiarEstadoVencida(uuid));
+    }
 }

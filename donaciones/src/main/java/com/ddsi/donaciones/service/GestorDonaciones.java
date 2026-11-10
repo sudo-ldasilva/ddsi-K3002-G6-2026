@@ -224,20 +224,18 @@ public class GestorDonaciones {
         return donacionesInd;
     }
 
+    public DonacionIndependienteDTO cambiarEstadoVencida(UUID donacionIndependienteUUID) {
+        DonacionIndependiente di = this.getDonacionIndependienteByUUID(donacionIndependienteUUID);
+        di.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now()));
+        donacionIndependienteRepository.save(di);
+        return mapper.toDTO(di);
+    }
+
     //SCHEDULERS
     @Scheduled(cron="0 0 0 * * *")
     public List<DonacionIndependiente> segmentarDonaciones() {
         List<Donacion> donaciones = donacionRepository.findByFueSegmentada(false);
         return donaciones.stream().flatMap(d -> this.generarDonacionesIndependientes(d).stream()).toList();
-    }
-
-    @Scheduled(cron = "0 0 0 * * *")
-    public void cambiarEstadoDonacionesVencidas() {
-        ArrayList<DonacionIndependiente> donacionesVencidas = new ArrayList<>(donacionIndependienteRepository.findDonacionesIndependientesVencidadEnDeposito());
-        donacionesVencidas.forEach(d -> {
-            d.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.VENCIDA, LocalDateTime.now()));
-            donacionIndependienteRepository.save(d);
-        });
     }
 
     @Scheduled(cron = "0 0 3 * * *")
