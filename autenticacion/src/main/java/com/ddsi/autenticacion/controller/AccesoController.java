@@ -1,6 +1,6 @@
 package com.ddsi.autenticacion.controller;
 
-import com.ddsi.autenticacion.config.PropiedadesVisagra;
+import com.ddsi.autenticacion.config.PropiedadesAutorizacion;
 import com.ddsi.autenticacion.domain.MotivoRechazo;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,9 +20,9 @@ import java.io.IOException;
 @Controller
 public class AccesoController {
 
-    private final PropiedadesVisagra props;
+    private final PropiedadesAutorizacion props;
 
-    public AccesoController(PropiedadesVisagra props) {
+    public AccesoController(PropiedadesAutorizacion props) {
         this.props = props;
     }
 
