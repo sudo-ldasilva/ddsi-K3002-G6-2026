@@ -1,0 +1,15 @@
+info:
+  name: Notificaciones PATCH leida
+  type: http
+  seq: 12
+
+http:
+  method: PATCH
+  url: http://localhost:8081/notificaciones/REEMPLAZAR-POR-ID-DE-LA-NOTIFICACION/leida
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

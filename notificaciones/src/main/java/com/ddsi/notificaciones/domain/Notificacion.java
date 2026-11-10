@@ -1,9 +1,11 @@
 package com.ddsi.notificaciones.domain;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.ddsi.notificaciones.errors.NoMasContactosException;
@@ -22,12 +24,26 @@ public class Notificacion {
 
     private EstadoNotificacion estado;
 
+    private UUID destinatario;
+
+    private boolean leida;
+
+    private Instant fecha;
+
+    @PersistenceCreator
     public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos) {
         this.uuid = UUID.randomUUID();
         this.mensaje = mensaje;
         this.contactos = contactos;
         this.enProceso = false;
         this.estado = EstadoNotificacion.PENDIENTE;
+        this.leida = false;
+        this.fecha = Instant.now();
+    }
+
+    public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos, UUID destinatario) {
+        this(mensaje, contactos);
+        this.destinatario = destinatario;
     }
 
     public UUID getUUID() {
@@ -36,6 +52,22 @@ public class Notificacion {
 
     public String getMensaje() {
         return mensaje;
+    }
+
+    public UUID getDestinatario() {
+        return destinatario;
+    }
+
+    public boolean isLeida() {
+        return leida;
+    }
+
+    public void marcarLeida() {
+        this.leida = true;
+    }
+
+    public Instant getFecha() {
+        return fecha;
     }
 
     public boolean getEnProceso() {

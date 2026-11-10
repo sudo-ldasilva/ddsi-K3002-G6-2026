@@ -1,0 +1,15 @@
+info:
+  name: Notificaciones GET por destinatario
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: http://localhost:8081/notificaciones?destinatario=REEMPLAZAR-POR-UUID-DEL-DONANTE
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

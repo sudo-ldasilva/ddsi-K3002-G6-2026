@@ -2,6 +2,7 @@ package com.ddsi.notificaciones.repository;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.notificaciones.domain.EstadoNotificacion;
@@ -13,4 +14,6 @@ public interface NotificacionesRepository extends MongoRepository<Notificacion, 
     ArrayList<Notificacion> findByEnProcesoFalseAndEstadoNotIn(
         Collection<EstadoNotificacion> estados
     );
+
+    List<Notificacion> findByDestinatarioOrderByFechaDesc(UUID destinatario);
 }
