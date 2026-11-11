@@ -26,18 +26,6 @@ public class TestController {
     public TestController() {
     }
 
-    // TODO Test
-    @PostMapping("/notificacion")
-    public ResponseEntity<String> getRanking() {
-        ArrayList<Contacto> cs = new ArrayList<>();
-        cs.add(new Contacto("ldasilva@frba.utn.edu.ar", TipoContacto.MAIL));
-        notificacionDispatcherService.notificar(
-            cs,
-            "Bueeeeenas, te estoy mandando un mensaje desde Donaciones, mediante Notificaciones :). Voy a llorar si funciona"
-        );
-        return ResponseEntity.status(200).body("Todo joya");
-    }
-
     // TODO Para saltarnos el cron
     @PostMapping("/enviarDonacionesAsignadas")
     public ResponseEntity<String> nada() {
