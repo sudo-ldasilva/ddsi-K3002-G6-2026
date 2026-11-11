@@ -1,15 +1,16 @@
 info:
   name: Donante POST Contacto
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: POST
-  url: http://localhost:8082/donantes/96e15c5e-bd56-46a0-9328-138fd9ecdeed/contactos
+  url: http://localhost:8082/donantes/dd092005-5e62-4946-aabb-9abaa313f1f9/contactos
   body:
     type: json
     data: |-
       {
+        "id": "3",
         "direccion": "string",
         "tipoContacto": "string"
       }

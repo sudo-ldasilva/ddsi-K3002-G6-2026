@@ -1,11 +1,11 @@
 info:
-  name: "[TEST] Actualizar Progreso"
+  name: "[TEST] Donantes GET"
   type: http
   seq: 1
 
 http:
-  method: POST
-  url: http://localhost:8082/actualizarProgreso
+  method: GET
+  url: http://localhost:8082/donantes
   auth: inherit
 
 settings:

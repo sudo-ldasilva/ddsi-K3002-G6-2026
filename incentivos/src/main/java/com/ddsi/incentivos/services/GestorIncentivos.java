@@ -190,13 +190,10 @@ public class GestorIncentivos {
         int mesActual = hoy.getMonthValue();
         int anioActual = hoy.getYear();
 
-        Ranking ranking = rankingRepository.findByAnioAndMes(anioActual, mesActual);
-        if (ranking == null) {
+        Ranking ranking = rankingRepository.findByAnioAndMes(anioActual, mesActual).orElseGet(() -> {
             List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1));
-
-            ranking = new Ranking(anioActual, mesActual, donantesRanking);
-            rankingRepository.save(ranking);
-        }
+            return rankingRepository.save(new Ranking(anioActual, mesActual, donantesRanking));
+        });
 
         return ranking.getDonantes().stream()
                 .map(DonanteResponseDTO::new)
@@ -205,6 +202,10 @@ public class GestorIncentivos {
 
     public Donante getDonante(UUID mail) {
         return donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new);
+    }
+
+    public DonanteResponseDTO getDonanteDTO(UUID mail) {
+        return new DonanteResponseDTO(donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new));
     }
 
     public DonanteResponseDTO crearDonante(DonanteRequestDTO dto) {

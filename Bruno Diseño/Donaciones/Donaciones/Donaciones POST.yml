@@ -23,7 +23,8 @@ http:
         "bienes": [
           {
             "cantidad": 10,
-            "bien": 1
+            "bien": 1,
+            "esUsado": true
           }
         ]
       }

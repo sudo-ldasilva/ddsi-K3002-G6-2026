@@ -40,9 +40,15 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.eliminarDonante(id));
     }
 
+    // TODO Quizás reducir la información que se envía. Envia mucha info y consume tiempo
     @GetMapping("/ranking")
     public ResponseEntity<List<DonanteResponseDTO>> getRanking() {
         return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());
+    }
+
+    @PostMapping("/{uuid}")
+    public ResponseEntity<DonanteResponseDTO> getEnEspecifico(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorIncentivos.getDonanteDTO(uuid));
     }
 
     @GetMapping("/{uuid}/insignias")
@@ -62,7 +68,6 @@ public class DonanteController {
 
     @PostMapping("/{uuid}/contactos")
     public ResponseEntity<Contacto> agregarContacto(@PathVariable UUID uuid, @RequestBody ContactoRequestDTO contacto) {
-        System.out.println("ENTRAAAAAAAAAAAAAAAA " + contacto.getDireccion() + "     -   " + contacto.getTipoContacto());
         return ResponseEntity.status(201).body(gestorIncentivos.agregarContacto(uuid, contacto));
     }
 
