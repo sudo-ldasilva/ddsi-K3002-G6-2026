@@ -1,6 +1,6 @@
 package com.ddsi.notificaciones.dto;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.ddsi.notificaciones.domain.EstadoNotificacion;
@@ -12,7 +12,7 @@ public record NotificacionResponseDTO(
         String mensaje,
         EstadoNotificacion estado,
         boolean leida,
-        Instant fecha
+        LocalDate fecha
 ) {
     public static NotificacionResponseDTO de(Notificacion n) {
         return new NotificacionResponseDTO(
