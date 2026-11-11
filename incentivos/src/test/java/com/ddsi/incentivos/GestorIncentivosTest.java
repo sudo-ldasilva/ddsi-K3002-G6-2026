@@ -62,7 +62,6 @@ import com.ddsi.incentivos.repository.RankingRepository;
  * Todos los colaboradores (repositorios, servicio de notificaciones y n8n) están mockeados con Mockito,
  * así que no hace falta base de datos ni servicios externos.
  */
-/*
 @ExtendWith(MockitoExtension.class)
 class GestorIncentivosTest {
 
@@ -141,7 +140,7 @@ class GestorIncentivosTest {
         assertEquals(1, donante.getInsignias().size());
         assertSame(mision, donante.getInsignias().get(0).getMision());
         assertEquals(1, donante.getIndiceMisionActual(), "debería pasar a la siguiente misión");
-        verify(notificacionDispatcherService).notificar(donante.getContactos(), "Has conseguido la insignia Hábil donador");
+        verify(notificacionDispatcherService).notificar(donante.getContactos(), "Has conseguido la insignia Hábil donador", uuidDonante);
         verify(n8nService).notificar("donante@mail.com", "Bronce", "Ha conseguido la insignia Hábil donador");
         verify(donanteRepository).save(donante);
     }
@@ -162,9 +161,9 @@ class GestorIncentivosTest {
 
         // El orden importa: insignia de bronce -> promoción -> insignia de plata
         InOrder orden = inOrder(notificacionDispatcherService);
-        orden.verify(notificacionDispatcherService).notificar(anyList(), eq("Has conseguido la insignia Misión bronce"));
-        orden.verify(notificacionDispatcherService).notificar(anyList(), eq("Has sido promovido a la categoría Plata"));
-        orden.verify(notificacionDispatcherService).notificar(anyList(), eq("Has conseguido la insignia Misión plata"));
+        orden.verify(notificacionDispatcherService).notificar(anyList(), eq("Has conseguido la insignia Misión bronce"), eq(uuidDonante));
+        orden.verify(notificacionDispatcherService).notificar(anyList(), eq("Has sido promovido a la categoría Plata"), eq(uuidDonante));
+        orden.verify(notificacionDispatcherService).notificar(anyList(), eq("Has conseguido la insignia Misión plata"), eq(uuidDonante));
     }
 
     // ================================================================ rankingMensual
@@ -317,7 +316,7 @@ class GestorIncentivosTest {
         assertTrue(donacion.getEntregada());
         verify(donacionRepository).save(donacion);
         assertEquals(1, donante.getInsignias().size(), "una entrega exitosa completa la misión de cantidad 1");
-        verify(notificacionDispatcherService).notificar(donante.getContactos(), "Has conseguido la insignia Primera entrega");
+        verify(notificacionDispatcherService).notificar(donante.getContactos(), "Has conseguido la insignia Primera entrega", uuidDonante);
         verify(donanteRepository).save(donante);
     }
 
@@ -384,4 +383,3 @@ class GestorIncentivosTest {
         assertSame(mision, gestor.getMision(uuidDonante));
     }
 }
-*/

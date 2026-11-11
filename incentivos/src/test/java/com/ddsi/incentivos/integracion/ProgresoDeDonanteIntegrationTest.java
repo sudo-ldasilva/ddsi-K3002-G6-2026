@@ -59,7 +59,6 @@ import com.ddsi.incentivos.services.NotificacionDispatcherService;
  * Integran (REALES): GestorIncentivos + Donante + Categoria + Mision* + Insignia.
  * Mocks: repositorios, NotificacionDispatcherService y N8nService.
  */
-/*
 class ProgresoDeDonanteIntegrationTest {
 
     private DonanteRepository donanteRepository;
@@ -116,7 +115,7 @@ class ProgresoDeDonanteIntegrationTest {
         assertEquals("Variedad", ana.getInsignias().get(0).getMision().getNombre());
         assertEquals(1, ana.getIndiceMisionActual());
         assertEquals(0, ana.getProgresoActual());
-        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Variedad"));
+        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Variedad"), eq(ana.getUUID()));
         verify(n8n).notificar("ana@mail.com", "Bronce", "Ha conseguido la insignia Variedad");
         verify(donanteRepository).save(ana);
     }
@@ -157,7 +156,7 @@ class ProgresoDeDonanteIntegrationTest {
         assertEquals(2, ana.getInsignias().size());
         assertEquals(2, ana.getIndiceMisionActual());
         assertEquals(1, ana.getProgresoActual());
-        verify(dispatcher, times(2)).notificar(any(), anyString());
+        verify(dispatcher, times(2)).notificar(any(), anyString(), any());
     }
 
     @Test
@@ -171,7 +170,7 @@ class ProgresoDeDonanteIntegrationTest {
 
         assertEquals("Plata", ana.getCategoriaActual().getNombre());
         assertEquals(0, ana.getIndiceMisionActual());
-        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has sido promovido a la categoría Plata"));
+        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has sido promovido a la categoría Plata"), eq(ana.getUUID()));
     }
 
     @Test
@@ -218,16 +217,15 @@ class ProgresoDeDonanteIntegrationTest {
         verify(donanteRepository, never()).save(any(Donante.class));
     }
 
- */
 
     /**
-     * [POSIBLE BUG] progresarEnMision hace donante.getContactos().getFirst() para avisar a n8n. Si el donante no
+     * Regresión: progresarEnMision hace donante.getContactos().getFirst() para avisar a n8n. Si el donante no
      * tiene ningún contacto (por ejemplo se los borraron todos con DELETE /contactos) y completa una misión,
-     * getFirst() lanza NoSuchElementException y la actualización entera falla (Donaciones lo ve como "Incentivos caído").
+     * getFirst() lanza NoSuchElementException. Como el aviso a n8n está dentro de un try/catch, la actualización
+     * no debe romperse.
      */
-    /*
     @Test
-    @DisplayName("[POSIBLE BUG] Donante sin contactos que completa una misión no debería romper (NoSuchElementException)")
+    @DisplayName("Donante sin contactos que completa una misión no debería romper (NoSuchElementException)")
     void donanteSinContactos() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Primera", 1, "categorias")), 0));
         ana.getContactos().clear();
@@ -235,20 +233,16 @@ class ProgresoDeDonanteIntegrationTest {
         assertDoesNotThrow(() -> gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L))));
     }
 
-     */
 
     /**
-     * [POSIBLE BUG] Las notificaciones (servicio de Notificaciones, n8n) son accesorias, pero se hacen ANTES de
-     * donanteRepository.save(donante) y GestorIncentivos no tiene @Transactional. Si el servicio de Notificaciones
-     * está caído la excepción corta el método: el progreso y la insignia no se guardan, y Donaciones recibe un error.
-     * Se espera que el progreso se guarde igual.
+     * Regresión: las notificaciones (servicio de Notificaciones, n8n) son accesorias, pero se hacen ANTES de
+     * donanteRepository.save(donante). Si el servicio está caído, el error se captura y el progreso se guarda igual.
      */
-    /*
     @Test
-    @DisplayName("[POSIBLE BUG] Si el servicio de Notificaciones está caído, el progreso del donante igual se debería guardar")
+    @DisplayName("Si el servicio de Notificaciones está caído, el progreso del donante igual se debería guardar")
     void notificacionesCaidoNoPierdeProgreso() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Primera", 1, "categorias")), 0));
-        doThrow(new RestClientException("notificaciones caído")).when(dispatcher).notificar(any(), anyString());
+        doThrow(new RestClientException("notificaciones caído")).when(dispatcher).notificar(any(), anyString(), any());
 
         try {
             gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
@@ -258,11 +252,9 @@ class ProgresoDeDonanteIntegrationTest {
 
         verify(donanteRepository).save(ana);
     }
-     */
 
-    /*
     @Test
-    @DisplayName("[POSIBLE BUG] Si n8n está caído, el progreso del donante igual se debería guardar")
+    @DisplayName("Si n8n está caído, el progreso del donante igual se debería guardar")
     void n8nCaidoNoPierdeProgreso() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Primera", 1, "categorias")), 0));
         doThrow(new RestClientException("n8n caído")).when(n8n).notificar(anyString(), anyString(), anyString());
@@ -304,7 +296,7 @@ class ProgresoDeDonanteIntegrationTest {
 
         gestor.marcarEntregada(segunda.getUuid());
         assertEquals(1, ana.getInsignias().size());
-        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Entregas"));
+        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Entregas"), eq(ana.getUUID()));
         verify(donacionRepository).save(primera);
         verify(donacionRepository).save(segunda);
     }
@@ -330,20 +322,18 @@ class ProgresoDeDonanteIntegrationTest {
         assertEquals(0, ana.getProgresoActual());
         verify(donacionRepository, never()).save(any(DonacionIndependiente.class));
     }
-*/
     /**
-     * [POSIBLE BUG] marcarEntregada guarda la donación como entregada=true y DESPUÉS evalúa misiones y notifica.
-     * Sin @Transactional, si la notificación falla la donación queda entregada en la base pero el donante no se
-     * guarda; el reintento de Donaciones recibe "ya entregada" y el progreso se pierde para siempre.
+     * Regresión: marcarEntregada guarda la donación como entregada=true y DESPUÉS evalúa misiones y notifica.
+     * Si la notificación falla, igual se debe guardar el donante; si no, el reintento de Donaciones recibe
+     * "ya entregada" y el progreso se pierde para siempre.
      */
-    /*
     @Test
-    @DisplayName("[POSIBLE BUG] marcarEntregada: si falla la notificación, el progreso del donante igual se debería guardar")
+    @DisplayName("marcarEntregada: si falla la notificación, el progreso del donante igual se debería guardar")
     void marcarEntregadaConNotificacionesCaido() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionDonacionExitosa("Entregas", 1, "entregas")), 0));
         DonacionIndependiente donacion = donacionEntidad(ana, 1L);
         when(donacionRepository.findById(donacion.getUuid())).thenReturn(Optional.of(donacion));
-        doThrow(new RestClientException("notificaciones caído")).when(dispatcher).notificar(any(), anyString());
+        doThrow(new RestClientException("notificaciones caído")).when(dispatcher).notificar(any(), anyString(), any());
 
         try {
             gestor.marcarEntregada(donacion.getUuid());
@@ -355,5 +345,3 @@ class ProgresoDeDonanteIntegrationTest {
     }
 }
 
-
-     */
