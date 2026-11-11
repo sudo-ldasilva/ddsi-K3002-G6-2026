@@ -1,0 +1,27 @@
+info:
+  name: Notificaciones WPP Aye
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: http://localhost:8081/notificaciones
+  body:
+    type: json
+    data: |-
+      {
+        "contactos": [
+          {
+            "tipoContacto": "WHATSAPP",
+            "direccion": "+5491124692503"
+          }
+        ],
+        "mensaje": "Buenaaaaaas :)\n Este es un mensaje de Bruno por wasaaaa"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -23,6 +23,7 @@ public class NotificadorWsp implements NotificadorStrategy {
             contacto.setIdExternal(id);
             contacto.setEstado(EstadoNotificacion.ENVIADA);
         } catch (Exception e) {
+            e.printStackTrace();
             contacto.setEstado(EstadoNotificacion.FALLIDA);
         }
     }
