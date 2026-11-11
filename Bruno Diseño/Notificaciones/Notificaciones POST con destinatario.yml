@@ -1,0 +1,28 @@
+info:
+  name: Notificaciones POST con destinatario
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: http://localhost:8081/notificaciones
+  body:
+    type: json
+    data: |-
+      {
+        "contactos": [
+          {
+            "tipoContacto": "MAIL",
+            "direccion": "aburcherivoet@frba.utn.edu.ar"
+          }
+        ],
+        "mensaje": "Has conseguido la insignia Hábil donador",
+        "destinatario": "REEMPLAZAR-POR-UUID-DEL-DONANTE"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

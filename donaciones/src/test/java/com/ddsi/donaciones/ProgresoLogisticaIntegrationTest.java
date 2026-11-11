@@ -86,7 +86,7 @@ class ProgresoLogisticaIntegrationTest {
                 "http://mapa/ruta-1", "AB123CD", LocalDateTime.of(2026, 11, 7, 10, 30), justificacion);
     }
 
-    /** Matcher de la lista de contactos de la entidad: WhatsApp + SMS al teléfono de la entidad. */
+    //Matcher de la lista de contactos de la entidad: WhatsApp + SMS al teléfono de la entidad.
     private static ArgumentMatcher<List<Contacto>> contactosDeLaEntidad() {
         return lista -> lista != null
                 && lista.size() == 2
@@ -103,8 +103,8 @@ class ProgresoLogisticaIntegrationTest {
         ctx.gestor.procesarNotificacion(notificacion(TipoNotificacion.INICIO_RUTA, List.of(donacionInd.getUuid()), null));
 
         assertEquals(EstadoDeDonacion.EN_TRASLADO, donacionInd.getEstadoActual().getEstado());
-        verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("http://mapa/ruta-1"));
-        verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("http://mapa/ruta-1"));
+        verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("http://mapa/ruta-1"), eq(donante.getId()));
+        verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("http://mapa/ruta-1"), eq(entidad.getUuid()));
         verifyNoInteractions(ctx.incentivosService);   // iniciar la ruta no suma nada a Incentivos
     }
 
@@ -129,8 +129,8 @@ class ProgresoLogisticaIntegrationTest {
 
         assertEquals(EstadoDeDonacion.ENTREGADA, donacionInd.getEstadoActual().getEstado());
         verify(ctx.incentivosService).marcarEntregada(donacionInd.getUuid());
-        verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("AB123CD"));
-        verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("AB123CD"));
+        verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("AB123CD"), eq(donante.getId()));
+        verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("AB123CD"), eq(entidad.getUuid()));
     }
 
     @Test
@@ -148,7 +148,7 @@ class ProgresoLogisticaIntegrationTest {
     @DisplayName("ENTREGA_EXITOSA: si el servicio de Notificaciones está caído el error se propaga")
     void entregaExitosaConNotificacionesCaido() {
         doThrow(new RestClientException("notificaciones caído"))
-                .when(ctx.dispatcher).notificar(any(), any(String.class));
+                .when(ctx.dispatcher).notificar(any(), any(String.class), any());
 
         assertThrows(RestClientException.class, () ->
                 ctx.gestor.procesarNotificacion(notificacion(TipoNotificacion.ENTREGA_EXITOSA, List.of(donacionInd.getUuid()), null)));
@@ -165,8 +165,8 @@ class ProgresoLogisticaIntegrationTest {
         assertEquals(List.of(EstadoDeDonacion.EN_DEPOSITO, EstadoDeDonacion.LISTA_PARA_ENTREGAR,
                         EstadoDeDonacion.ENTREGA_FALLIDA, EstadoDeDonacion.EN_DEPOSITO),
                 Fixtures.historial(donacionInd));
-        verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("No había nadie en la entidad"));
-        verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("No había nadie en la entidad"));
+        verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("No había nadie en la entidad"), eq(donante.getId()));
+        verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("No había nadie en la entidad"), eq(entidad.getUuid()));
     }
 
     @Test
@@ -223,6 +223,18 @@ class ProgresoLogisticaIntegrationTest {
 
         assertEquals(EstadoDeDonacion.EN_TRASLADO, donacionInd.getEstadoActual().getEstado());
         assertEquals(EstadoDeDonacion.ENTREGADA, otra.getEstadoActual().getEstado());
+    }
+
+    @Test
+    @DisplayName("Scheduler: si una notificación falla se loguea y se sigue con el resto del lote")
+    void schedulerSigueAunqueUnaNotificacionFalle() {
+        when(ctx.brokerLogistica.obtenerProgreso()).thenReturn(List.of(
+                notificacion(TipoNotificacion.ENTREGA_FALLIDA, List.of(UUID.randomUUID()), null),   // no existe -> falla
+                notificacion(TipoNotificacion.INICIO_RUTA, List.of(donacionInd.getUuid()), null)));
+
+        assertDoesNotThrow(ctx.gestor::recibirProgresoLogistica);
+
+        assertEquals(EstadoDeDonacion.EN_TRASLADO, donacionInd.getEstadoActual().getEstado());
     }
 
     // ================================================================== enviarDonacionesAsignadas (scheduler)

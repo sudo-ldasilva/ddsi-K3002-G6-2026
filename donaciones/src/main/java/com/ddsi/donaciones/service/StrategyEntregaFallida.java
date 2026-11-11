@@ -36,11 +36,15 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
             gestorDonaciones.cambiarEstadoFallida(uuid, notificacionLogisticaDTO.getJustificacion());
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
-            notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(), "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
+            notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(),
+                    "Su donación no se pudo entregar Justificación: " + notificacionLogisticaDTO.getJustificacion(),
+                    donacionInd.getDonacion().getDonante().getId());
             ArrayList<Contacto> contactosEntidad = new ArrayList<>();
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.WHATSAPP));
             contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.SMS));
-            notificacionDispatcherService.notificar(contactosEntidad, "Su donación no se pudo entregar :( Justificación: " + notificacionLogisticaDTO.getJustificacion());
+            notificacionDispatcherService.notificar(contactosEntidad,
+                    "Su donación no se pudo entregar Justificación: " + notificacionLogisticaDTO.getJustificacion(),
+                    donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid());
             // TODO Notificar al usuario Administrador también
 
             if (gestorDonaciones.puedeReasignarse(notificacionLogisticaDTO.getJustificacion())) {

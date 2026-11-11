@@ -7,17 +7,18 @@ import com.ddsi.notificaciones.domain.Notificacion;
 import com.ddsi.notificaciones.domain.TipoContacto;
 import com.ddsi.notificaciones.domain.ContactoDeNotificacion;
 import com.ddsi.notificaciones.domain.Contacto;
+import com.ddsi.notificaciones.errors.NotificacionNotFoundException;
 import com.ddsi.notificaciones.errors.NotificacionStrategyNotFoundException;
 import com.ddsi.notificaciones.repository.NotificacionesRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class GestorNotificaciones {
-    //spring boot considera a los services como singleton
     private final Map<TipoContacto, NotificadorStrategy> strategies;
 
     @Autowired
@@ -110,7 +111,6 @@ public class GestorNotificaciones {
                 try {
                     procesarNotificacion(notificacion);
                 } catch (RuntimeException e) {
-                    // una notificación que falla no debe frenar a las demás del lote
                     System.err.println("Error procesando notificación \"" + notificacion.getMensaje() + "\": " + e);
                 }
             }
@@ -143,6 +143,10 @@ public class GestorNotificaciones {
     }
 
     public void crearNotificacion(ArrayList<Contacto> contactosDTO, String mensaje) {
+        crearNotificacion(contactosDTO, mensaje, null);
+    }
+
+    public void crearNotificacion(ArrayList<Contacto> contactosDTO, String mensaje, UUID destinatario) {
         if (contactosDTO == null || contactosDTO.isEmpty()) {
             throw new IllegalArgumentException("La notificación necesita al menos un contacto");
         }
@@ -154,7 +158,19 @@ public class GestorNotificaciones {
 
         repository.save(new Notificacion(
                 mensaje,
-                contactos
+                contactos,
+                destinatario
         ));
+    }
+
+    public List<Notificacion> getNotificacionesDe(UUID destinatario) {
+        return repository.findByDestinatarioOrderByFechaDesc(destinatario);
+    }
+
+    public void marcarLeida(UUID id) {
+        Notificacion notificacion = repository.findById(id).orElseThrow(NotificacionNotFoundException::new);
+        if (notificacion.isLeida()) return;
+        notificacion.marcarLeida();
+        repository.save(notificacion);
     }
 }

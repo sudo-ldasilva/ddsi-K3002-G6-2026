@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.dto.NotificacionRequestDTO;
@@ -22,10 +23,11 @@ public class NotificacionDispatcherService {
         this.restClient = RestClient.builder().build();
     }
 
-    public void notificar(List<Contacto> contactos, String mensaje) {
+    public void notificar(List<Contacto> contactos, String mensaje, UUID destinatario) {
         NotificacionRequestDTO request = new NotificacionRequestDTO(
             contactos,
-            mensaje
+            mensaje,
+            destinatario
         );
 
         restClient

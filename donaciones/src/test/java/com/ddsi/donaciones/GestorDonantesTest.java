@@ -43,6 +43,7 @@ import com.ddsi.donaciones.dto.ContactoRequestDTO;
 import com.ddsi.donaciones.dto.ContactoResponseDTO;
 import com.ddsi.donaciones.dto.DonanteRequestDTO;
 import com.ddsi.donaciones.dto.DonanteResponseDTO;
+import com.ddsi.donaciones.dto.PersonaHumanaRequestPostDTO;
 import com.ddsi.donaciones.errors.ContactoNotFoundException;
 import com.ddsi.donaciones.errors.DonanteNotFoundException;
 import com.ddsi.donaciones.errors.DonanteYaExistenteException;
@@ -138,16 +139,24 @@ class GestorDonantesTest {
 
     @Test
     void registrarDonante_conMailNuevo_envíaElMailDeBienvenida() {
+        // registrarDonanteSinNotificar castea el DTO según el tipo, así que hay que pasarle el DTO de persona humana real
+        PersonaHumanaRequestPostDTO dto = new PersonaHumanaRequestPostDTO("nuevo@mail.com",
+                new Documento(TipoDocumento.DNI, "30111222"), "Nuevo Donante", 30, Genero.OTRO, null);
+        UUID uuidNuevo = UUID.randomUUID();
         when(donanteRepository.existsByMailAndActivoTrue("nuevo@mail.com")).thenReturn(false);
+        when(donanteRepository.save(any(Donante.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(mapper.toDTO(any(Donante.class))).thenReturn(
+                new DonanteResponseDTO(uuidNuevo, "nuevo@mail.com", List.of(), dto.getDocumento(), "Humana"));
 
-        gestor.registrarDonante(new DonanteRequestDTO("nuevo@mail.com", null, "Humana"));
+        gestor.registrarDonante(dto);
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Contacto>> contactos = ArgumentCaptor.forClass(List.class);
-        verify(notificacionDispatcherService).notificar(contactos.capture(), anyString());
+        verify(notificacionDispatcherService).notificar(contactos.capture(), anyString(), eq(uuidNuevo));
         assertEquals(1, contactos.getValue().size());
         assertEquals("nuevo@mail.com", contactos.getValue().get(0).getDireccion());
         assertEquals(TipoContacto.MAIL, contactos.getValue().get(0).getTipoContacto());
+        verify(incentivosService).enviarDonante(any());
     }
 
     @Test
@@ -236,7 +245,7 @@ class GestorDonantesTest {
 
         gestor.notificarDonantesInactivos();
 
-        verify(notificacionDispatcherService).notificar(eq(donante.getMediosDeContacto()), anyString());
+        verify(notificacionDispatcherService).notificar(eq(donante.getMediosDeContacto()), anyString(), eq(uuid));
     }
 
     @Test
@@ -245,6 +254,6 @@ class GestorDonantesTest {
 
         gestor.notificarDonantesInactivos();
 
-        verify(notificacionDispatcherService, never()).notificar(anyList(), anyString());
+        verify(notificacionDispatcherService, never()).notificar(anyList(), anyString(), any());
     }
 }

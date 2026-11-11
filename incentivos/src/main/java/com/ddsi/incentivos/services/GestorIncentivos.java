@@ -140,7 +140,9 @@ public class GestorIncentivos {
         if (!donante.cambiarCategoria()) return;
 
         try {
-            notificacionDispatcherService.notificar(donante.getContactos(), "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre());
+            notificacionDispatcherService.notificar(donante.getContactos(),
+                    "Has sido promovido a la categoría " + donante.getCategoriaActual().getNombre(),
+                    donante.getUUID());
         } catch (Exception e) {
             System.out.println("[ERROR] No se pudo conectar con Notificaciones");
             e.printStackTrace();
@@ -164,7 +166,9 @@ public class GestorIncentivos {
         donante.siguienteMision();
 
         try {
-            notificacionDispatcherService.notificar(donante.getContactos(), "Has conseguido la insignia " + insignia.getMision().getNombre());
+            notificacionDispatcherService.notificar(donante.getContactos(),
+                    "Has conseguido la insignia " + insignia.getMision().getNombre(),
+                    donante.getUUID());
         } catch (Exception e) {
             System.out.println("[ERROR] No se pudo conectar con Notificaciones");
             e.printStackTrace();

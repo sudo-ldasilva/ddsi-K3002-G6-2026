@@ -64,11 +64,11 @@ public class GestorDonantes {
     }
 
     //POST
-    public void registrarDonante(DonanteRequestDTO donante) {
-        if (donanteRepository.existsByMailAndActivoTrue(donante.getMail())) throw new DonanteYaExistenteException();
+    public void registrarDonante(DonanteRequestDTO dto) {
+        DonanteResponseDTO donante = this.registrarDonanteSinNotificar(dto);
         ArrayList<Contacto> contactosDonante = new ArrayList<>();
         contactosDonante.add(new Contacto(donante.getMail(), TipoContacto.MAIL));
-        notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa :-)");
+        notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa", donante.getUuid());
     }
 
     @Transactional
@@ -220,7 +220,7 @@ public class GestorDonantes {
     public void notificarDonantesInactivos() {
         donanteRepository.buscarDonantesQueNoDonanDesde(LocalDate.now().minusDays(20))
                 .forEach( d ->
-                    notificacionDispatcherService.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación :)")
+                    notificacionDispatcherService.notificar(d.getMediosDeContacto(), "No has donado hace tiempo! Considera realiza una donación", d.getId())
                 );
     }
 }
