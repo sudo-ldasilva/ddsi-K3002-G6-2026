@@ -14,6 +14,20 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(TransicionDeEstadoDeEntregaNoValidoException.class)
+    @ApiResponse(responseCode = "409", description = "Transición de estado de entrega inválida")
+    public ResponseEntity<ErrorResponse> handleTransicionDeEstadoDeEntregaNoValidoException(TransicionDeEstadoDeEntregaNoValidoException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(DireccionNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Direccion no encontrada")
     public ResponseEntity<ErrorResponse> handleDireccionNotFoundException(DireccionNotFoundException e) {
