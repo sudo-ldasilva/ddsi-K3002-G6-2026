@@ -28,7 +28,7 @@ public class Notificacion {
 
     private boolean leida;
 
-    private Instant fecha;
+    private LocalDate fecha;
 
     @PersistenceCreator
     public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos) {
@@ -38,7 +38,7 @@ public class Notificacion {
         this.enProceso = false;
         this.estado = EstadoNotificacion.PENDIENTE;
         this.leida = false;
-        this.fecha = Instant.now();
+        this.fecha = LocalDate.now();
     }
 
     public Notificacion(String mensaje, ArrayList<ContactoDeNotificacion> contactos, UUID destinatario) {
@@ -66,7 +66,7 @@ public class Notificacion {
         this.leida = true;
     }
 
-    public Instant getFecha() {
+    public LocalDate getFecha() {
         return fecha;
     }
 
