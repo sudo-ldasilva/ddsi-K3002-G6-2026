@@ -19,10 +19,10 @@ WHERE id <= 2;
 
 INSERT INTO categoria_misiones (categoria_id, misionesacompletar_id)
 VALUES (1, 1),
-		(1, 2),
 		(1, 3),
-		(1, 4),
-		(2, 5),
+		(1, 5),
+		(1, 7),
+		(2, 2),
+		(2, 4),
 		(2, 6),
-		(2, 7),
 		(2, 8);
