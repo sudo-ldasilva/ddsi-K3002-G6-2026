@@ -14,6 +14,20 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(GeolocalizadorCaidoException.class)
+    @ApiResponse(responseCode = "404", description = "Direccion no ubicada")
+    public ResponseEntity<ErrorResponse> handleGeolocalizadorCaidoException(GeolocalizadorCaidoException e) {
+        ErrorResponse response = new ErrorResponse(
+            404,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(DireccionNoUbicadaException.class)
     @ApiResponse(responseCode = "404", description = "Direccion no ubicada")
     public ResponseEntity<ErrorResponse> handleDireccionNoUbicadaException(DireccionNoUbicadaException e) {
