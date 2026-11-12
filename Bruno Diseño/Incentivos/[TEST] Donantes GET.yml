@@ -1,11 +1,11 @@
 info:
-  name: Donante GET
+  name: "[TEST] Donantes GET"
   type: http
   seq: 2
 
 http:
   method: GET
-  url: http://localhost:8082/donante/b6de497b-624e-4968-bb25-ab5ce0d33f80
+  url: http://localhost:8082/donantes
   auth: inherit
 
 settings:
