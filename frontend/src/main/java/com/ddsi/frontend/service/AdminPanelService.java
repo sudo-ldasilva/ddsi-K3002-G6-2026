@@ -14,10 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
 import static com.ddsi.frontend.service.DonantePanelService.estado;
@@ -30,7 +27,6 @@ import static com.ddsi.frontend.service.DonantePanelService.estado;
 public class AdminPanelService {
 
     private static final Logger log = LoggerFactory.getLogger(AdminPanelService.class);
-    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"));
 
     private final DonacionesClient donaciones;
     private final AutenticacionClient autenticacion;
@@ -60,12 +56,18 @@ public class AdminPanelService {
                 .toList();
     }
 
+    /** Únicos tipos de donante. */
+    public static final String HUMANA = "Persona humana";
+    public static final String JURIDICA = "Persona jurídica";
+    /** Tipos de persona jurídica que acepta el servicio de donaciones (TipoPersonaJuridica). */
+    public static final List<String> TIPOS_JURIDICA = List.of("EMPRESA", "ONG", "INSTITUCION", "GUBERNAMENTAL");
+
     /** Datos del formulario "Registrar donante". */
     public record AltaDonante(String tipo, String tipoDocumento, String documento, String nombre, String apellido,
                               Integer edad, String genero, String email, String telefono, String calle, String altura,
-                              Long ciudad, String rubro) {
+                              Long ciudad, String tipoJuridica, String rubro) {
         boolean esHumana() {
-            return "Persona humana".equals(tipo);
+            return HUMANA.equals(tipo);
         }
     }
 
@@ -84,7 +86,7 @@ public class AdminPanelService {
                     new DireccionPedido(alta.calle(), null, null, alta.altura(), null, alta.ciudad())));
         } else {
             nombre = alta.nombre();
-            String tipoJuridica = "Empresa".equals(alta.tipo()) ? "EMPRESA" : "ONG";
+            String tipoJuridica = alta.tipoJuridica() != null && TIPOS_JURIDICA.contains(alta.tipoJuridica()) ? alta.tipoJuridica() : "EMPRESA";
             creado = donaciones.crearPersonaJuridica(new PersonaJuridicaPedido(alta.email(),
                     new DocumentoPedido("CUIT", alta.documento()), nombre, tipoJuridica, "Juridica",
                     alta.rubro() == null || alta.rubro().isBlank() ? "Sin especificar" : alta.rubro(),
@@ -164,22 +166,24 @@ public class AdminPanelService {
         List<AsignacionPendiente> lista = new ArrayList<>();
         for (DonacionIndependiente d : donaciones.donacionesIndependientes(false)) {
             if (estado(d.estadoActual()) != EstadoDonacionVista.EN_DEPOSITO) continue;
-            List<Sugerencia> sugerencias = new ArrayList<>();
-            Set<UUID> vistas = new HashSet<>();
+            // Cada algoritmo devuelve sus campañas en orden de prioridad. Si coinciden, el servicio
+            // devuelve un único ranking "final", que vale para los dos algoritmos.
+            Map<String, List<Sugerencia>> sugerencias = new LinkedHashMap<>();
+            AsignacionPendiente.ALGORITMOS.forEach(a -> sugerencias.put(a, new ArrayList<>()));
             try {
                 for (Ranking r : donaciones.rankingNecesidades(d.uuid())) {
                     if (r.necesidades() == null) continue;
+                    List<Sugerencia> ordenadas = new ArrayList<>();
                     for (CampaniaNecesidad c : r.necesidades()) {
-                        if (!vistas.add(c.uuid())) continue;
                         EntidadBeneficiaria e = entidades.get(c.entidadBeneficiaria());
-                        List<String> motivos = new ArrayList<>();
-                        motivos.add("Sugerida por el algoritmo “" + legible(r.algoritmo()) + "”");
-                        if (c.descripcion() != null && !c.descripcion().isBlank()) motivos.add(c.descripcion());
-                        Sugerencia s = new Sugerencia(e == null ? "Entidad beneficiaria" : e.razonSocial(),
-                                e == null || e.tipo() == null ? "Entidad" : e.tipo(), c.tipo() == null ? "" : c.tipo(), null, motivos);
+                        List<String> motivos = c.descripcion() != null && !c.descripcion().isBlank() ? List.of(c.descripcion()) : List.of();
+                        Sugerencia s = new Sugerencia(e == null ? "Entidad beneficiaria" : e.razonSocial(), motivos);
                         s.campania = c.uuid().toString();
-                        sugerencias.add(s);
+                        ordenadas.add(s);
                     }
+                    String algoritmo = algoritmo(r.algoritmo());
+                    if (algoritmo == null) AsignacionPendiente.ALGORITMOS.forEach(a -> sugerencias.put(a, ordenadas));
+                    else sugerencias.put(algoritmo, ordenadas);
                 }
             } catch (RestClientException e) {
                 log.warn("No se pudo calcular el ranking de la donación {}: {}", d.uuid(), e.getMessage());
@@ -197,40 +201,18 @@ public class AdminPanelService {
         donaciones.asignar(campania, donacion);
     }
 
-    // ---------- Ranking de donantes ----------
-
-    /** Ranking mensual: cantidad de donaciones ingresadas por donante en cada mes (GET /donaciones). */
-    public Map<String, List<PosicionRanking>> rankingMensual() {
-        Map<UUID, DonanteApi> donantes = new HashMap<>();
-        donaciones.donantes().forEach(d -> donantes.put(d.uuid(), d));
-        Map<YearMonth, Map<UUID, Long>> porMes = donaciones.donaciones().stream()
-                .filter(d -> d.fecha() != null && d.donante() != null)
-                .collect(Collectors.groupingBy(d -> YearMonth.from(d.fecha()), TreeMap::new,
-                        Collectors.groupingBy(Donacion::donante, Collectors.counting())));
-        Map<String, List<PosicionRanking>> resultado = new LinkedHashMap<>();
-        new ArrayList<>(porMes.keySet()).reversed().forEach(mes -> {
-            List<PosicionRanking> posiciones = porMes.get(mes).entrySet().stream()
-                    .sorted(Map.Entry.<UUID, Long>comparingByValue().reversed())
-                    .map(e -> {
-                        DonanteApi d = donantes.get(e.getKey());
-                        return new PosicionRanking(d == null ? "Donante" : d.getNombre(),
-                                d == null ? "" : d.esJuridica() ? "Persona jurídica" : "Persona humana", e.getValue().intValue());
-                    })
-                    .toList();
-            String nombre = MES.format(mes);
-            resultado.put(Character.toUpperCase(nombre.charAt(0)) + nombre.substring(1), posiciones);
-        });
-        return resultado;
-    }
-
     private Map<UUID, String> nombresDonantes() {
         Map<UUID, String> nombres = new HashMap<>();
         donaciones.donantes().forEach(d -> nombres.put(d.uuid(), d.getNombre()));
         return nombres;
     }
 
-    private static String legible(String algoritmo) {
-        if (algoritmo == null) return "selección";
-        return algoritmo.replaceAll("([a-z])([A-Z])", "$1 $2").replace("Algoritmo", "").trim();
+    /** Nombre del algoritmo de {@link AsignacionPendiente#ALGORITMOS} que generó el ranking, o null si es el "final" compartido. */
+    private static String algoritmo(String nombre) {
+        if (nombre == null) return null;
+        String n = nombre.toLowerCase();
+        if (n.contains("sem")) return AsignacionPendiente.ALGORITMOS.get(0);
+        if (n.contains("subat")) return AsignacionPendiente.ALGORITMOS.get(1);
+        return null;
     }
 }

@@ -142,6 +142,11 @@ public final class Modelos {
         }
     }
 
+    /** Datos personales del donante (página "Mi perfil"). */
+    public record PerfilDonante(String nombre, String iniciales, String documento, String email, String telefono,
+                                String direccion, String donanteDesde) {
+    }
+
     /** Camión en recorrido (seguimiento del donante y entregas en traslado de la entidad). */
     public static class Traslado {
         public final String id;
@@ -242,29 +247,26 @@ public final class Modelos {
         public final String id;
         public final String nombre;
         public final String iniciales;
-        public final String tipo;
-        public final String zona;
-        public final String localidad;
+        /** Dirección exacta (calle, altura y departamento). */
+        public final String direccion;
         public final String descripcion;
         public final String verificadaDesde;
         public final List<NecesidadResumen> necesidades;
 
-        public EntidadDirectorio(String id, String nombre, String iniciales, String tipo, String zona, String localidad,
+        public EntidadDirectorio(String id, String nombre, String iniciales, String direccion,
                                  String descripcion, String verificadaDesde, List<NecesidadResumen> necesidades) {
             this.id = id;
             this.nombre = nombre;
             this.iniciales = iniciales;
-            this.tipo = tipo;
-            this.zona = zona;
-            this.localidad = localidad;
+            this.direccion = direccion;
             this.descripcion = descripcion;
             this.verificadaDesde = verificadaDesde;
             this.necesidades = necesidades;
         }
 
-        /** Texto donde busca el filtro de la página. */
+        /** Texto donde busca el filtro de la página (nombre, dirección y necesidades). */
         public String getTextoBusqueda() {
-            StringBuilder texto = new StringBuilder(String.join(" ", nombre, tipo, zona, localidad));
+            StringBuilder texto = new StringBuilder(String.join(" ", nombre, direccion == null ? "" : direccion));
             necesidades.forEach(n -> texto.append(' ').append(n.bien));
             return texto.toString().toLowerCase();
         }
@@ -278,19 +280,19 @@ public final class Modelos {
         public final String categoria;
         public final String subcategoria;
         public final String cantidad;
-        public final String estado; // Abierta | Parcialmente cubierta | Cubierta | Vencida
-        public final String fechaLimite;
+        public final String estado; // Abierta | Parcialmente cubierta | Cubierta
         public final String descripcion;
+        /** Campaña de necesidad del servicio de donaciones (para desactivarla). Null en los datos de ejemplo. */
+        public String campania;
 
         public NecesidadEntidad(String id, String bien, String categoria, String subcategoria, String cantidad,
-                                String estado, String fechaLimite, String descripcion) {
+                                String estado, String descripcion) {
             this.id = id;
             this.bien = bien;
             this.categoria = categoria;
             this.subcategoria = subcategoria;
             this.cantidad = cantidad;
             this.estado = estado;
-            this.fechaLimite = fechaLimite;
             this.descripcion = descripcion;
         }
 
@@ -302,6 +304,11 @@ public final class Modelos {
                 default -> "border-borde-medio bg-fondo-tabla text-tinta-suave";
             };
         }
+    }
+
+    /** Perfil de la entidad beneficiaria (página "Perfil de la entidad"). */
+    public record PerfilEntidad(String nombre, String iniciales, String descripcion, String cuit, String direccion,
+                                String telefono, String email, String representante, String registradaDesde) {
     }
 
     public static class DonacionEntidad {
@@ -369,36 +376,35 @@ public final class Modelos {
         }
     }
 
+    /** Entidad sugerida por un algoritmo de asignación (en orden de prioridad). */
     public static class Sugerencia {
         public final String entidad;
-        public final String tipo;
-        public final String zona;
-        public final Integer puntaje;
         /** Campaña de necesidad a la que se asigna (servicio de donaciones). Null en los datos de ejemplo. */
         public String campania;
         public final List<String> motivos;
 
-        public Sugerencia(String entidad, String tipo, String zona, Integer puntaje, List<String> motivos) {
+        public Sugerencia(String entidad, List<String> motivos) {
             this.entidad = entidad;
-            this.tipo = tipo;
-            this.zona = zona;
-            this.puntaje = puntaje;
             this.motivos = motivos;
         }
     }
 
+    /** Donación que está en el depósito esperando que se le asigne una entidad. */
     public static class AsignacionPendiente {
+        /** Algoritmos de asignación del servicio de donaciones (AlgoritmoSeleccion). */
+        public static final List<String> ALGORITMOS = List.of("Compatibilidad Semántica", "Prioridad Subatendidos");
+
         public final String id;
         public final String bien;
         public final String cantidad;
         public final String categoria;
         public final String ingreso;
         public final String vencimiento;
-        public final List<Sugerencia> sugerencias;
-        public String entidadAsignada;
+        /** Entidades sugeridas por cada algoritmo, en orden de prioridad. */
+        public final java.util.Map<String, List<Sugerencia>> sugerencias;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, List<Sugerencia> sugerencias) {
+                                   String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
@@ -409,11 +415,11 @@ public final class Modelos {
         }
 
         public EstadoDonacionVista getEstado() {
-            return entidadAsignada != null ? EstadoDonacionVista.ASIGNACION_REALIZADA : EstadoDonacionVista.EN_DEPOSITO;
+            return EstadoDonacionVista.EN_DEPOSITO;
         }
 
-        public List<EventoEstado> getHistorial() {
-            return Historial.de(getEstado());
+        public List<Sugerencia> sugeridas(String algoritmo) {
+            return sugerencias.getOrDefault(algoritmo, List.of());
         }
     }
 
@@ -466,6 +472,86 @@ public final class Modelos {
             this.capacidadVolumen = capacidadVolumen;
             this.altura = altura;
             this.disponible = disponible;
+        }
+    }
+
+    // ---------- Chofer ----------
+
+    /** Persona que maneja un camión de la flota (por ahora con datos fijos). */
+    public record Chofer(String nombre, String iniciales, String documento, String telefono, String email,
+                         String licencia, String patente) {
+    }
+
+    /** Entrega de una ruta: una parada en una entidad, con las donaciones que lleva. */
+    public static class EntregaRuta {
+        public final String id;
+        public final String entidad;
+        public final String direccion;
+        /** Donaciones que contiene la entrega (ids del depósito) y su descripción. */
+        public final List<String> donaciones;
+        public final List<String> bienes;
+        public String estado = "PENDIENTE"; // PENDIENTE | ENTREGADA | FALLIDA
+        public String foto;
+        public String motivo;
+
+        public EntregaRuta(String id, String entidad, String direccion, List<String> donaciones, List<String> bienes) {
+            this.id = id;
+            this.entidad = entidad;
+            this.direccion = direccion;
+            this.donaciones = donaciones;
+            this.bienes = bienes;
+        }
+
+        public boolean isPendiente() {
+            return "PENDIENTE".equals(estado);
+        }
+
+        public String getEtiquetaEstado() {
+            return switch (estado) {
+                case "ENTREGADA" -> "Entregada";
+                case "FALLIDA" -> "Fallida";
+                default -> "Pendiente";
+            };
+        }
+
+        public String getClaseEstado() {
+            return switch (estado) {
+                case "ENTREGADA" -> "border-primario-borde bg-primario text-white";
+                case "FALLIDA" -> "border-error-borde bg-error-fondo text-error";
+                default -> "border-borde-medio bg-fondo-tabla text-tinta-suave";
+            };
+        }
+    }
+
+    /** Ruta asignada al camión de un chofer: entregas en orden. */
+    public static class RutaChofer {
+        public final String id;
+        public final java.time.LocalDate fecha;
+        public final String patente;
+        public final List<EntregaRuta> entregas;
+        public boolean iniciada;
+        /** True si la ruta viene del servicio de logística (las acciones se le notifican). */
+        public boolean real;
+        public String mapaUrl;
+
+        public RutaChofer(String id, java.time.LocalDate fecha, String patente, List<EntregaRuta> entregas) {
+            this.id = id;
+            this.fecha = fecha;
+            this.patente = patente;
+            this.entregas = entregas;
+        }
+
+        public boolean isCompletada() {
+            return !entregas.isEmpty() && entregas.stream().noneMatch(EntregaRuta::isPendiente);
+        }
+
+        /** Próxima entrega a actualizar (las entregas se resuelven en orden). Null si no queda ninguna. */
+        public EntregaRuta getSiguiente() {
+            return entregas.stream().filter(EntregaRuta::isPendiente).findFirst().orElse(null);
+        }
+
+        public String getFechaTexto() {
+            return com.ddsi.frontend.panel.DatosPanel.formatear(fecha);
         }
     }
 

@@ -22,7 +22,7 @@
                     <thead>
                     <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
                         <th scope="col" class="px-5 py-3">Bien</th><th scope="col" class="px-5 py-3">Cantidad</th><th scope="col" class="px-5 py-3">Donante</th>
-                        <th scope="col" class="px-5 py-3">Fecha estimada</th><th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3"><span class="sr-only">Acción</span></th>
+                        <th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3"><span class="sr-only">Acción</span></th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-borde">
@@ -30,7 +30,6 @@
                         <td class="px-5 py-4"><p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p></td>
                         <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</td>
                         <td class="px-5 py-4 text-tinta-suave" th:text="${d.donante}">Donante</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${d.fechaEstimada}">Fecha</td>
                         <td class="px-5 py-4"><span th:replace="~{fragments/layout :: estado(${d.estado})}"></span></td>
                         <td class="px-5 py-4 text-right">
                             <a th:if="${d.pendienteDeConfirmar}" th:href="@{/entidad/confirmar-recepcion(id=${d.id})}"
@@ -49,7 +48,7 @@
                         <span th:replace="~{fragments/layout :: estado(${d.estado})}"></span>
                     </div>
                     <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-xs">
-                        <span class="text-tinta-tenue" th:text="'Prevista: ' + ${d.fechaEstimada}">Prevista</span>
+                        <span></span>
                         <a th:if="${d.pendienteDeConfirmar}" th:href="@{/entidad/confirmar-recepcion(id=${d.id})}" class="font-bold text-primario underline underline-offset-4">Confirmar</a>
                     </div>
                 </article>

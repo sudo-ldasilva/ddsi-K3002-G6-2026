@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
@@ -23,7 +24,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.*;
 
 import static com.ddsi.frontend.controller.Respaldo.conRespaldo;
@@ -41,6 +41,8 @@ public class EntidadPanelController {
 
     private static final Logger log = LoggerFactory.getLogger(EntidadPanelController.class);
     private static final String DONACIONES = "el servicio de donaciones";
+    /** Únicas unidades de medida admitidas para las necesidades. */
+    public static final List<String> UNIDADES = List.of("kg", "l");
 
     private final DatosPanel datos;
     private final EntidadPanelService servicio;
@@ -63,7 +65,6 @@ public class EntidadPanelController {
         resumen.put("Abiertas", contar(necesidades, "Abierta"));
         resumen.put("Parciales", contar(necesidades, "Parcialmente cubierta"));
         resumen.put("Cubiertas", contar(necesidades, "Cubierta"));
-        resumen.put("Vencidas", contar(necesidades, "Vencida"));
         Map<String, List<Opcion>> categorias = esDemostracion(model) ? CatalogoService.opcionesDeEjemplo()
                 : conRespaldo(model, DONACIONES, () -> catalogo.cargar().opcionesSubcategorias(), CatalogoService::opcionesDeEjemplo);
         model.addAttribute("necesidades", necesidades);
@@ -80,8 +81,12 @@ public class EntidadPanelController {
     public String registrarNecesidad(@RequestParam String bien, @RequestParam String categoria,
                                      @RequestParam String subcategoria, @RequestParam String descripcion,
                                      @RequestParam int cantidad, @RequestParam String unidad,
-                                     @RequestParam(required = false) LocalDate fechaLimite,
                                      Model model, RedirectAttributes redirect) {
+        if (unidad == null || !UNIDADES.contains(unidad) || cantidad < 1) {
+            redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero y la unidad, kg. o l.");
+            redirect.addFlashAttribute("mensajeError", true);
+            return "redirect:/entidad/mis-necesidades";
+        }
         if (esId(subcategoria)) {
             try {
                 servicio.registrarNecesidad(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion);
@@ -93,10 +98,46 @@ public class EntidadPanelController {
             }
         } else {
             datos.necesidades.addFirst(new NecesidadEntidad(datos.siguienteId("NEC"), bien, categoria, subcategoria,
-                    cantidad + " " + unidad, "Abierta", DatosPanel.formatear(fechaLimite), descripcion));
+                    cantidad + " " + unidad, "Abierta", descripcion));
             redirect.addFlashAttribute("mensaje", "Necesidad registrada correctamente (datos de ejemplo).");
         }
         return "redirect:/entidad/mis-necesidades";
+    }
+
+    /**
+     * La entidad da por terminada una necesidad activa (no hay fecha límite: se desactiva a mano).
+     * Con datos reales elimina la campaña en el servicio de donaciones; con datos de ejemplo la quita de la lista.
+     */
+    @PostMapping("/entidad/mis-necesidades/{id}/desactivar")
+    public String desactivarNecesidad(@PathVariable String id, @RequestParam(required = false) String campania,
+                                      RedirectAttributes redirect) {
+        if (campania != null && !campania.isBlank()) {
+            try {
+                servicio.desactivarNecesidad(UUID.fromString(campania));
+                redirect.addFlashAttribute("mensaje", "La necesidad quedó desactivada.");
+            } catch (RestClientException | IllegalArgumentException e) {
+                log.warn("No se pudo desactivar la necesidad: {}", e.getMessage());
+                redirect.addFlashAttribute("mensaje", "No pudimos desactivar la necesidad. Intentá de nuevo.");
+                redirect.addFlashAttribute("mensajeError", true);
+            }
+        } else {
+            datos.necesidades.removeIf(n -> n.id.equals(id));
+            redirect.addFlashAttribute("mensaje", "La necesidad quedó desactivada (datos de ejemplo).");
+        }
+        return "redirect:/entidad/mis-necesidades";
+    }
+
+    /** Perfil de la entidad (por ahora con datos fijos de ejemplo). */
+    @GetMapping("/entidad/perfil")
+    public String perfil(Model model) {
+        try {
+            usuarioActual.entidad().ifPresent(u -> model.addAttribute("usuarioPanel", u));
+        } catch (RestClientException ignorada) {
+            // la barra superior usa el nombre de ejemplo
+        }
+        model.addAttribute("perfil", datos.perfilEntidad);
+        model.addAttribute("necesidadesActivas", datos.necesidades.size());
+        return "entidad/perfil";
     }
 
     @GetMapping("/entidad/donaciones-asignadas")

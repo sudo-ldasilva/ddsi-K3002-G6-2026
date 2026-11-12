@@ -3,24 +3,18 @@ package com.ddsi.frontend.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
  * Depósito donde se reciben donaciones en persona.
  * Es también el formato esperado del endpoint de depósitos (ver DepositosClient):
- * [{ "id": "...", "nombre": "...", "direccion": "...", "zona": "CABA Sur",
- *    "tiposDeBien": ["Alimentos", "Indumentaria"], "latitud": -34.6, "longitud": -58.4 }]
+ * [{ "id": "...", "nombre": "...", "direccion": "...", "latitud": -34.6, "longitud": -58.4 }]
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Deposito {
     public String id;
     public String nombre;
     public String direccion;
-    /** Zona o barrio, para el buscador por zona. */
-    public String zona;
-    /** Tipos de bien que recibe el depósito, para el filtro. */
-    public List<String> tiposDeBien = List.of();
     public Double latitud;
     public Double longitud;
 
@@ -35,7 +29,7 @@ public class Deposito {
         this.longitud = longitud;
     }
 
-    /** Texto donde busca el buscador por zona (zona, dirección y nombre). */
+    /** Texto donde busca el buscador de depósitos (dirección y nombre). */
     public String getTextoBusqueda() {
         return String.join(" ", direccion == null ? "" : direccion, nombre == null ? "" : nombre);
     }

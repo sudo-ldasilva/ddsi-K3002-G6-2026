@@ -76,8 +76,7 @@
                 <div>
                     <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Perfil público</p>
                     <h2 class="mt-2 font-display text-3xl font-semibold tracking-titulo text-tinta">Mis insignias</h2>
-                    <p class="mt-2 text-base text-tinta-suave" th:text="${insigniasObtenidas} + ' de ' + ${#lists.size(misiones)} + ' insignias obtenidas.'">4 de 9</p>
-                </div>
+                    <p th:if="${mostrarInsignias}" class="mt-2 text-base text-tinta-suave" th:text="${insigniasObtenidas} + ' de ' + ${#lists.size(misiones)} + ' insignias obtenidas.'">4 de 9</p>                </div>
                 <!-- PATCH /donantes/{uuid}/mostrarInsignias del servicio de incentivos -->
                 <form method="post" th:action="@{/donante/incentivos/mostrar-insignias}" data-sin-nota="true">
                 <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borde-medio bg-fondo px-4 py-3">
@@ -89,7 +88,7 @@
                 </label>
                 </form>
             </div>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div th:if="${mostrarInsignias}" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <article th:each="m : ${misiones}" class="min-h-[190px] rounded-lg border p-5"
                          th:classappend="${m.completada} ? 'border-borde-fuerte bg-fondo' : 'border-borde bg-fondo-apagado text-tinta-tenue'">
                     <div class="flex h-12 w-12 items-center justify-center rounded-full border"

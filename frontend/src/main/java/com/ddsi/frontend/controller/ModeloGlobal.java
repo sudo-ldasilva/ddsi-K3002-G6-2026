@@ -58,6 +58,7 @@ public class ModeloGlobal {
         if (roles.contains("ROLE_ADMIN")) return "/admin/deposito";
         if (roles.contains("ROLE_REPRESENTANTE")) return "/entidad/mis-necesidades";
         if (roles.contains("ROLE_DONANTE")) return "/donante/mis-donaciones";
+        if (roles.contains("ROLE_CHOFER")) return "/chofer/mis-rutas";
         return null;
     }
 

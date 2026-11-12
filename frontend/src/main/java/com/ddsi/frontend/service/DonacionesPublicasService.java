@@ -84,9 +84,9 @@ public class DonacionesPublicasService {
                 nombreBien,
                 cantidad,
                 entidad != null ? entidad : "Entidad beneficiaria",
-                "",
                 fecha != null ? FORMATO_FECHA.format(fecha) : "",
                 "Foto de la entrega de " + nombreBien.toLowerCase(Locale.ROOT),
+                foto,
                 null, // El servicio de donaciones todavía no expone coordenadas de entrega.
                 null);
     }

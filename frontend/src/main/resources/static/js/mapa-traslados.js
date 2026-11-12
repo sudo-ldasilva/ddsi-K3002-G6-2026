@@ -1,17 +1,16 @@
-
-  // Colores de los tokens de diseño (con respaldo por si Tailwind todavía no los generó)
-  const css = getComputedStyle(document.documentElement)
-  const token = (nombre, respaldo) => css.getPropertyValue(`--color-${nombre}`).trim() || respaldo
-  const PRIMARIO = token('primario', '#174e49')
-  const TINTA = token('tinta', '#222321')
-  const ACENTO = token('acento', '#a94f16')
-  const FONDO = token('fondo', '#fbfaf7')
 // Mapa de camiones en recorrido (seguimiento del donante y entregas de la entidad).
 // Usa window.TRASLADOS = [{id, latitud, longitud, camion, detalle}] y se sincroniza
 // con la lista de la izquierda (data-seleccion-grupo="traslados", ver panel.js).
 document.addEventListener('DOMContentLoaded', () => {
   const contenedor = document.getElementById('mapa-traslados')
   if (!contenedor || typeof L === 'undefined') return
+
+  // Colores de los tokens de diseño (con respaldo por si Tailwind todavía no los generó)
+  const css = getComputedStyle(document.documentElement)
+  const token = (nombre, respaldo) => css.getPropertyValue(`--color-${nombre}`).trim() || respaldo
+  const PRIMARIO = token('primario', '#174e49')
+  const TINTA = token('tinta', '#222321')
+  const FONDO = token('fondo', '#fbfaf7')
 
   const traslados = window.TRASLADOS || []
   const centro = (contenedor.dataset.centro || '-34.64,-58.41').split(',').map(Number)

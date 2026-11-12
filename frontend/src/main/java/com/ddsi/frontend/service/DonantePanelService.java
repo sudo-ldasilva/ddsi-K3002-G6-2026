@@ -141,7 +141,7 @@ public class DonantePanelService {
 
     // ---------- Entidades beneficiarias ----------
 
-    /** GET /entidadesBeneficiarias, sus necesidades y su dirección (ciudad y provincia). */
+    /** GET /entidadesBeneficiarias, sus necesidades y su dirección exacta (calle y altura). */
     public List<EntidadDirectorio> entidades() {
         Catalogo cat = catalogo.cargar();
         List<EntidadDirectorio> lista = new ArrayList<>();
@@ -152,28 +152,29 @@ public class DonantePanelService {
                 c.necesidades().forEach(n -> necesidades.add(new NecesidadResumen(cat.nombreSubcategoria(n.subcategoria()),
                         cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), cat.nombreCategoria(n.subcategoria()))));
             }
-            String localidad = "Sin dirección";
-            String zona = "Sin zona";
+            String direccion = null;
             try {
-                if (e.direccion() != null) {
-                    Direccion dir = donaciones.direccion(e.direccion());
-                    Ciudad ciudad = dir == null || dir.ciudadId() == null ? null : donaciones.ciudad(dir.ciudadId());
-                    if (ciudad != null) {
-                        localidad = ciudad.nombre();
-                        zona = ciudad.provincia() == null ? localidad : ciudad.provincia().nombre();
-                    }
-                }
+                if (e.direccion() != null) direccion = texto(donaciones.direccion(e.direccion()));
             } catch (RestClientException ignorada) {
-                // la entidad se muestra igual, sin ubicación
+                // la entidad se muestra igual, sin dirección
             }
             String descripcion = e.telefono() == null ? "" : "Teléfono de contacto: " + e.telefono() + ".";
             lista.add(new EntidadDirectorio(e.id().toString(), e.razonSocial(), iniciales(e.razonSocial()),
-                    e.tipo() == null ? "Entidad" : e.tipo(), zona, localidad, descripcion, "Entidad registrada", necesidades));
+                    direccion, descripcion, "Entidad registrada", necesidades));
         }
         return lista;
     }
 
     // ---------- Auxiliares ----------
+
+    /** "Calle 123, depto 4B" (sin barrio, zona ni provincia). */
+    static String texto(Direccion d) {
+        if (d == null || d.callePrincipal() == null || d.callePrincipal().isBlank()) return null;
+        StringBuilder texto = new StringBuilder(d.callePrincipal().trim());
+        if (d.altura() != null && !d.altura().isBlank()) texto.append(' ').append(d.altura().trim());
+        if (d.nroDepartamento() != null && !d.nroDepartamento().isBlank()) texto.append(", depto ").append(d.nroDepartamento().trim());
+        return texto.toString();
+    }
 
     /** Necesidad individual -> nombre de la entidad que la pidió. */
     Map<UUID, String> entidadPorNecesidad() {

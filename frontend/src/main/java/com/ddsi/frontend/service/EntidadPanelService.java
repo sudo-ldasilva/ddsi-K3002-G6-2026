@@ -58,9 +58,11 @@ public class EntidadPanelService {
                 String estado = recibido <= 0 ? "Abierta" : recibido >= n.cantidadNecesaria() ? "Cubierta" : "Parcialmente cubierta";
                 String descripcion = c.descripcion() != null ? c.descripcion()
                         : c.situacionExcepcional() != null ? c.situacionExcepcional() : "";
-                lista.add(new NecesidadEntidad(corto(n.uuid()), cat.nombreSubcategoria(n.subcategoria()),
+                NecesidadEntidad vista = new NecesidadEntidad(corto(n.uuid()), cat.nombreSubcategoria(n.subcategoria()),
                         cat.nombreCategoria(n.subcategoria()), cat.nombreSubcategoria(n.subcategoria()),
-                        cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), estado, null, descripcion));
+                        cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), estado, descripcion);
+                vista.campania = c.uuid() == null ? null : c.uuid().toString();
+                lista.add(vista);
             }
         }
         return lista;
@@ -70,6 +72,11 @@ public class EntidadPanelService {
     public void registrarNecesidad(UUID entidad, Long subcategoria, int cantidad, String bien, String descripcion) {
         String texto = bien == null || bien.isBlank() ? descripcion : bien + ": " + descripcion;
         donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), texto, texto));
+    }
+
+    /** DELETE /campaniasNecesidad/{uuid}: la entidad da por terminada la necesidad. */
+    public void desactivarNecesidad(UUID campania) {
+        donaciones.eliminarCampania(campania);
     }
 
     // ---------- Asignaciones, recepción y entregas ----------

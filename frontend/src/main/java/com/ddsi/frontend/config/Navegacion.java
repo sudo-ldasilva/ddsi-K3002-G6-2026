@@ -16,11 +16,12 @@ public class Navegacion {
     private static final List<GrupoNavegacion> ITEMS = List.of(
             new GrupoNavegacion("Entregas", List.of(
                     new Enlace("Galería de entregas", "Fotos y datos de las donaciones recibidas.", "/donaciones-entregadas"),
-                    new Enlace("Mapa de donaciones", "Ubicá cada entrega y consultá su detalle.", "/mapa-de-donaciones"))),
+                    new Enlace("Mapa de donaciones", "Ubicá cada entrega y consultá su detalle.", "/mapa-de-donaciones"),
+                    new Enlace("Ranking de donantes", "Quiénes más donaron en cada mes.", "/ranking-donantes"))),
             new GrupoNavegacion("Donar", List.of(
                     new Enlace("Quiero donar", "Pasos a seguir y depósitos donde entregar tus bienes.", "/quiero-donar"),
                     new Enlace("Requisitos", "Condiciones de los bienes y qué llevar al depósito.", "/requisitos"),
-                    new Enlace("Depósitos", "Ubicación y tipos de bien que recibe cada depósito.", "/depositos"))),
+                    new Enlace("Depósitos", "Ubicación y dirección de cada depósito.", "/depositos"))),
             new GrupoNavegacion("Recibir ayuda", List.of(
                     new Enlace("Soy una organización", "Registrá tu entidad y sus necesidades.", "/iniciar-sesion"),
                     new Enlace("Preguntas frecuentes", "Todo lo que necesitás para comenzar.", "/#accesos"))),

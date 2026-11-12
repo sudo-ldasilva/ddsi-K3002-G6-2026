@@ -37,8 +37,16 @@ public class CatalogoService {
 
         public String cantidad(int cantidad, Long subcategoriaId) {
             Subcategoria s = subcategorias.get(subcategoriaId);
-            String unidad = s == null || s.unidadDeConteo() == null ? "" : " " + s.unidadDeConteo().toLowerCase();
+            String unidad = s == null || s.unidadDeConteo() == null ? "" : " " + abreviar(s.unidadDeConteo());
             return cantidad + unidad;
+        }
+
+        /** Unidad de conteo del servicio ("Kilogramos", "Litros") con la misma abreviatura que los formularios (kg, l). */
+        static String abreviar(String unidad) {
+            String u = unidad.trim().toLowerCase();
+            if (u.startsWith("kilo") || u.equals("kg") || u.equals("kg.")) return "kg";
+            if (u.startsWith("litro") || u.equals("l") || u.equals("l.")) return "l";
+            return u;
         }
 
         /** Opciones de subcategoría agrupadas por categoría (para selects categoría > subcategoría). */
