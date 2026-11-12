@@ -9,6 +9,7 @@ import com.ddsi.donaciones.domain.EntidadBeneficiaria.NecesidadIndividual;
 import com.ddsi.donaciones.dto.CampaniaNecesidadResponseDTO;
 import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 import com.ddsi.donaciones.errors.NecesidadYaCubiertaException;
+import com.ddsi.donaciones.errors.AsignacionDeDonacionIndependienteInvalidaException;
 import com.ddsi.donaciones.errors.EntidadBeneficiariaNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.CampaniaNecesidadRepository;
@@ -50,6 +51,7 @@ public class GestorCampaniasNecesidad {
     @Transactional
     public void asignarDonacionIndependiente(UUID campaniaUUID, UUID donacionUUID) {
         DonacionIndependiente donacionIndependiente = gestorDonaciones.getDonacionIndependienteByUUID(donacionUUID);
+        if (!donacionIndependiente.getEstadoActual().getEstado().equals(EstadoDeDonacion.EN_DEPOSITO)) throw new AsignacionDeDonacionIndependienteInvalidaException();
 
         CampaniaNecesidad campania = this.getCampaniaNecesidad(campaniaUUID);
         EntidadBeneficiaria entidadBeneficiaria = campania.getEntidadBeneficiaria();

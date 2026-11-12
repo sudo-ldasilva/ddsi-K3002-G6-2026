@@ -38,7 +38,6 @@ public class GestorDonaciones {
     @Value("${servicios.notificaciones.direccion}")
     private String notificacionesDireccionBase;
 
-
     @Autowired
     public GestorDonaciones(Mapper mapper, @Lazy GestorDonantes gestorDonantes, DonacionRepository donacionRepository, DonacionIndependienteRepository donacionIndependienteRepository,
                             BienRepository bienRepository, BrokerLogistica brokerLogistica, StrategyInicioRuta strategyInicioRuta, StrategyEntregaExitosa strategyEntregaExitosa,

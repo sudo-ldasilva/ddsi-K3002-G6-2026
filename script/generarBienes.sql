@@ -52,7 +52,3 @@ VALUES (true, 3, 1, 1, 'Campera de cuero', null),
 		(true, 0.1, 0.1, 21, 'Bote de boligoma', null),
 		(true, 0.1, 0.1, 21, 'Bote de plasticola blanca', null),
 		(true, 0.1, 0.1, 21, 'Bote de plasticola con brillos', null);
-		
-		
-		
-		

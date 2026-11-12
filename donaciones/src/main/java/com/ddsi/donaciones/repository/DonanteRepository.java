@@ -14,6 +14,7 @@ import java.util.UUID;
 @Transactional
 public interface DonanteRepository extends JpaRepository<Donante, UUID> {
 
+    Optional<Donante> findByIdAndActivoTrue(UUID uuid);
     List<Donante> findByActivo(Boolean activo);
     // Optional<Donante> findByIdAndActivoTrue(UUID uuid);
     boolean existsByMailAndActivoTrue(String mail);

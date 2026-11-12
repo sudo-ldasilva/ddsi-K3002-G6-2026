@@ -59,6 +59,11 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorDonantes.eliminarDonante(uuid));
     }
 
+    @GetMapping("/{uuid}")
+    public ResponseEntity<DonanteResponseDTO> getDonante(@PathVariable UUID uuid) {
+        return ResponseEntity.status(200).body(gestorDonantes.getDonante(uuid));
+    }
+
     @GetMapping("/{uuid}/contactos")
     public ResponseEntity<List<ContactoResponseDTO>> getContactos(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorDonantes.getContactosDonante(uuid));

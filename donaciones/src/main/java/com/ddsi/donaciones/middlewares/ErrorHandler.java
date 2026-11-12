@@ -14,6 +14,34 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @RestControllerAdvice
 public class ErrorHandler {
 
+    @ExceptionHandler(AsignacionDeDonacionIndependienteInvalidaException.class)
+    @ApiResponse(responseCode = "409", description = "No se puede realizar la asignación pedida")
+    public ResponseEntity<ErrorResponse> handleAsignacionDeDonacionIndependienteInvalidaException(AsignacionDeDonacionIndependienteInvalidaException e) {
+        ErrorResponse response = new ErrorResponse(
+            409,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
+    @ExceptionHandler(LogisticaNoDisponibleException.class)
+    @ApiResponse(responseCode = "503", description = "No hay una instancia de logística disponible")
+    public ResponseEntity<ErrorResponse> handleLogisticaNoDisponibleException(LogisticaNoDisponibleException e) {
+        ErrorResponse response = new ErrorResponse(
+            503,
+            e.getClass().getSimpleName(),
+            LocalDateTime.now()
+        );
+
+        return ResponseEntity
+            .status(response.getStatus())
+            .body(response);
+    }
+
     @ExceptionHandler(GeolocalizadorCaidoException.class)
     @ApiResponse(responseCode = "404", description = "Direccion no ubicada")
     public ResponseEntity<ErrorResponse> handleGeolocalizadorCaidoException(GeolocalizadorCaidoException e) {

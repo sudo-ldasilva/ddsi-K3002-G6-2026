@@ -44,6 +44,10 @@ public class GestorDonantes {
         return this.obtenerDonantes().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    public DonanteResponseDTO getDonante(UUID uuid) {
+        return mapper.toDTO(this.donanteRepository.findByIdAndActivoTrue(uuid).orElseThrow(DonanteNotFoundException::new));
+    }
+
     public List<Donante> obtenerDonantes() {
         return donanteRepository.findByActivo(true);
     }
