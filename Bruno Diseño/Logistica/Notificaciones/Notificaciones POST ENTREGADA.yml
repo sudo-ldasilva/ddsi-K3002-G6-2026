@@ -1,11 +1,11 @@
 info:
   name: Notificaciones POST ENTREGADA
   type: http
-  seq: 5
+  seq: 3
 
 http:
   method: POST
-  url: http://localhost:8083/entregas/864d9d0c-1684-4e0e-be84-f92a28450c3c/estado/entregada
+  url: http://localhost:8083/entregas/11b16ce5-1a97-4daa-bdc3-cbfead1695a3/estado/entregada
   auth: inherit
 
 settings:

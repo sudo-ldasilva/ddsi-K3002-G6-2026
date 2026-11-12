@@ -175,7 +175,7 @@ class GestorIncentivosTest {
         Donante segundo = new Donante(UUID.randomUUID(), null, 0, new ArrayList<>(), true);
         // La firma del repositorio es findByAnioAndMes(anio, mes)
         when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue()))
-                .thenReturn(new Ranking(hoy.getYear(), hoy.getMonthValue(), List.of(primero, segundo)));
+                .thenReturn(Optional.of(new Ranking(hoy.getYear(), hoy.getMonthValue(), List.of(primero, segundo))));
 
         List<DonanteResponseDTO> ranking = gestor.rankingMensual();
 

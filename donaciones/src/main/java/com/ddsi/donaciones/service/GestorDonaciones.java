@@ -242,36 +242,39 @@ public class GestorDonaciones {
     public void enviarDonacionesAsignadas(){
         ArrayList<DonacionIndependiente> donacionesAsignadas = new ArrayList<>(donacionIndependienteRepository.findDonacionesEnEstadoAsignada());
 
-        if (donacionesAsignadas.isEmpty()) return;
+        // if (donacionesAsignadas.isEmpty()) return;
 
-        ArrayList<DonacionIndependienteLogisticaDTO> request = donacionesAsignadas.stream().map(d -> {
-            Direccion direccionEB = d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion();
-            Direccion direccionDeposito = d.getDonacion().getDireccionDeposito();
+        ArrayList<DonacionIndependienteLogisticaDTO> request =
+            (donacionesAsignadas.isEmpty())
+            ? new ArrayList<>()
+            : donacionesAsignadas.stream().map(d -> {
+                Direccion direccionEB = d.getNecesidad().getCampania().getEntidadBeneficiaria().getDireccion();
+                Direccion direccionDeposito = d.getDonacion().getDireccionDeposito();
 
-            return new DonacionIndependienteLogisticaDTO(
-                d.getUuid(),
-                d.pesoTotal(),
-                d.volumenTotal(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
-                d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
-                new DireccionLogisticaDTO(
-                    direccionEB.getUuid(),
-                    direccionEB.getCallePrincipal() + " " + direccionEB.getAltura(),
-                    direccionEB.getCiudad().getNombre(),
-                    direccionEB.getCiudad().getProvincia().getPais().getNombre(),
-                    direccionEB.getLatitud(),
-                    direccionEB.getLongitud()
-                ),
-                new DireccionLogisticaDTO(
-                    direccionDeposito.getUuid(),
-                    direccionDeposito.getCallePrincipal() + " " + direccionDeposito.getAltura(),
-                    direccionDeposito.getCiudad().getNombre(),
-                    direccionDeposito.getCiudad().getProvincia().getPais().getNombre(),
-                    direccionDeposito.getLatitud(),
-                    direccionDeposito.getLongitud()
-                )
-            );
-        }).collect(Collectors.toCollection(ArrayList::new));
+                return new DonacionIndependienteLogisticaDTO(
+                    d.getUuid(),
+                    d.pesoTotal(),
+                    d.volumenTotal(),
+                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
+                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
+                    new DireccionLogisticaDTO(
+                        direccionEB.getUuid(),
+                        direccionEB.getCallePrincipal() + " " + direccionEB.getAltura(),
+                        direccionEB.getCiudad().getNombre(),
+                        direccionEB.getCiudad().getProvincia().getPais().getNombre(),
+                        direccionEB.getLatitud(),
+                        direccionEB.getLongitud()
+                    ),
+                    new DireccionLogisticaDTO(
+                        direccionDeposito.getUuid(),
+                        direccionDeposito.getCallePrincipal() + " " + direccionDeposito.getAltura(),
+                        direccionDeposito.getCiudad().getNombre(),
+                        direccionDeposito.getCiudad().getProvincia().getPais().getNombre(),
+                        direccionDeposito.getLatitud(),
+                        direccionDeposito.getLongitud()
+                    )
+                );
+            }).collect(Collectors.toCollection(ArrayList::new));
         System.out.println("----------------- Manda: " + request.size() + " donaciones a calcular ruta");
 
         // restClient

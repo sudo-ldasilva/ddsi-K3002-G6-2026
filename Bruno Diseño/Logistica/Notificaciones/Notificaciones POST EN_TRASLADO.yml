@@ -1,11 +1,11 @@
 info:
   name: Notificaciones POST EN_TRASLADO
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: POST
-  url: http://localhost:8083/rutas/a63e9d8a-5c0f-44e9-aa34-d01b60cf58a3/iniciar
+  url: http://localhost:8083/rutas/327e14d9-dff9-4154-a62c-62ca2c05485d/iniciar
   body:
     type: json
     data: '"8407a028-ff65-42bc-a7e2-04162dc00e95"'

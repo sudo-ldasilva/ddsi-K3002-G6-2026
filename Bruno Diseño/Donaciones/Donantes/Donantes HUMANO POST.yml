@@ -10,21 +10,21 @@ http:
     type: json
     data: |-
       {
-        "mail": "mail@mail.com",
+        "mail": "ldasilva@frba.utn.edu.ar",
         "documento": {
           "tipoDocumento": "CUIL",
-          "numeroDocumento": "string"
+          "numeroDocumento": "20-20202020-2"
         },
-        "nombreYApellido": "string",
+        "nombreYApellido": "Leo DS.",
         "edad": 18,
-        "genero": "FEMENINO",
+        "genero": "MASCULINO",
         "tipo": "Humana",
         "direccion": {
-          "callePrincipal": "string",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "string",
-          "nroDepartamento": "string",
+          "callePrincipal": "Av. Congreso",
+          "calleEntre1": "una calle",
+          "calleEntre2": "y otra",
+          "altura": "3728",
+          "nroDepartamento": "no",
           "ciudadId": 1
         }
       }

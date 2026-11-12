@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8083/rutas/afcb2db8-db54-4d0b-ac16-e4875557060f/mapa
+  url: http://localhost:8083/rutas/327e14d9-dff9-4154-a62c-62ca2c05485d/mapa
   auth: inherit
 
 settings:

@@ -10,21 +10,21 @@ http:
     type: json
     data: |-
       {
-        "razonSocial": "string",
-        "tipo": "string",
-        "telefono": "123456789",
+        "razonSocial": "Mac Donaldos",
+        "tipo": "Empresa",
+        "telefono": "+5491125608707",
         "direccion": {
-          "callePrincipal": "Av. Medrano",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "951",
-          "nroDepartamento": "string",
+          "callePrincipal": "Av. Cordoba",
+          "calleEntre1": "si",
+          "calleEntre2": "probablemente",
+          "altura": "3821",
+          "nroDepartamento": "no",
           "ciudadId": 1
         },
         "representantes": [
           {
             "contacto" : {
-              "direccion": "fulano@entidad.com",
+              "direccion": "aburcherivoet@frba.utn.edu.ar",
               "tipoContacto": "MAIL"
             }
           }

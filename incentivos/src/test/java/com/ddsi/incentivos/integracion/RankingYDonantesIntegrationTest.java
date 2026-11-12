@@ -100,7 +100,7 @@ class RankingYDonantesIntegrationTest {
         LocalDate hoy = LocalDate.now();
         Donante donante = donante(categoria(1, "Oro", null), 0);
         Ranking guardado = new Ranking(hoy.getYear(), hoy.getMonthValue(), new ArrayList<>(List.of(donante)));
-        when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue())).thenReturn(guardado);
+        when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue())).thenReturn(Optional.of(guardado));
 
         List<DonanteResponseDTO> ranking = gestor.rankingMensual();
 
