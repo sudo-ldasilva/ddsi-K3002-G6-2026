@@ -12,7 +12,6 @@ public record DonacionEntregada(
         String categoria,
         String cantidad,
         String entidad,
-        String ubicacion,
         String fecha,
         String etiquetaFoto,
         String fotoUrl,
@@ -24,7 +23,6 @@ public record DonacionEntregada(
     public String getCategoria() { return categoria; }
     public String getCantidad() { return cantidad; }
     public String getEntidad() { return entidad; }
-    public String getUbicacion() { return ubicacion; }
     public String getFecha() { return fecha; }
     public String getEtiquetaFoto() { return etiquetaFoto; }
     public String getFotoUrl() { return fotoUrl; }
@@ -38,7 +36,6 @@ public record DonacionEntregada(
         datos.put("categoria", categoria);
         datos.put("cantidad", cantidad);
         datos.put("entidad", entidad);
-        datos.put("ubicacion", ubicacion);
         datos.put("fecha", fecha);
         datos.put("etiquetaFoto", etiquetaFoto);
         datos.put("latitud", latitud);

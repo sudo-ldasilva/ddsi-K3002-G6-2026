@@ -24,28 +24,6 @@ button {
   font-family: var(--font-display);
 }
 
-/* ---------- Accesibilidad: foco visible en todo lo interactivo ---------- */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-foco);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.saltar-al-contenido {
-  position: absolute;
-  left: 1rem;
-  top: -100px;
-  z-index: 2000;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-control);
-  background: var(--color-primario);
-  color: #fff;
-  font-weight: 700;
-}
-.saltar-al-contenido:focus {
-  top: 1rem;
-}
-
 /* ---------- Interacción táctil: áreas de al menos 48x48 px ---------- */
 button,
 select,

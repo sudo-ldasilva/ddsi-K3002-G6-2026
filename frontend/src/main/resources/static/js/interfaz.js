@@ -15,17 +15,6 @@
   const leerPreferencia = (clave) => { try { return localStorage.getItem(clave) } catch { return null } }
   const guardarPreferencia = (clave, valor) => { try { localStorage.setItem(clave, valor) } catch { /* sin almacenamiento */ } }
 
-  // ---------- Saltar al contenido ----------
-  const principal = document.querySelector('main')
-  if (principal) {
-    if (!principal.id) principal.id = 'contenido'
-    const saltar = document.createElement('a')
-    saltar.href = `#${principal.id}`
-    saltar.className = 'saltar-al-contenido'
-    saltar.textContent = 'Saltar al contenido'
-    document.body.prepend(saltar)
-  }
-
   // ---------- Toasts ----------
   const contenedorToasts = document.createElement('div')
   contenedorToasts.id = 'toasts'

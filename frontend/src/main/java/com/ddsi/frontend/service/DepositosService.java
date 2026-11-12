@@ -22,18 +22,12 @@ public class DepositosService {
 
     /** Depósitos de ejemplo para armar la pantalla hasta tener el endpoint real. */
     private static final List<Deposito> DEPOSITOS_DE_EJEMPLO = List.of(
-            new Deposito("1", "Depósito Central Barracas", "Av. Montes de Oca 1120, Barracas, CABA", "CABA Sur",
-                    List.of("Alimentos", "Higiene", "Indumentaria", "Bazar"), -34.6455, -58.3822),
-            new Deposito("2", "Depósito Norte Saavedra", "Av. García del Río 3200, Saavedra, CABA", "CABA Norte",
-                    List.of("Alimentos", "Útiles escolares", "Indumentaria"), -34.5560, -58.4870),
-            new Deposito("3", "Depósito Oeste Ciudadela", "Av. Rivadavia 12500, Ciudadela, Buenos Aires", "GBA Oeste",
-                    List.of("Mobiliario", "Electrodomésticos", "Bazar"), -34.6370, -58.5390),
-            new Deposito("4", "Depósito Sur Lanús", "Av. Hipólito Yrigoyen 4300, Lanús Oeste, Buenos Aires", "GBA Sur",
-                    List.of("Alimentos", "Higiene", "Útiles escolares"), -34.7010, -58.3960),
-            new Deposito("5", "Depósito Quilmes", "Av. Calchaquí 850, Quilmes, Buenos Aires", "GBA Sur",
-                    List.of("Indumentaria", "Mobiliario"), -34.7230, -58.2650),
-            new Deposito("6", "Depósito San Martín", "Av. Ricardo Balbín 2100, San Martín, Buenos Aires", "GBA Norte",
-                    List.of("Alimentos", "Electrodomésticos", "Higiene"), -34.5750, -58.5380));
+            new Deposito("1", "Depósito Central Barracas", "Av. Montes de Oca 1120", -34.6455, -58.3822),
+            new Deposito("2", "Depósito Norte Saavedra", "Av. García del Río 3200", -34.5560, -58.4870),
+            new Deposito("3", "Depósito Oeste Ciudadela", "Av. Rivadavia 12500", -34.6370, -58.5390),
+            new Deposito("4", "Depósito Sur Lanús", "Av. Hipólito Yrigoyen 4300", -34.7010, -58.3960),
+            new Deposito("5", "Depósito Quilmes", "Av. Calchaquí 850", -34.7230, -58.2650),
+            new Deposito("6", "Depósito San Martín", "Av. Ricardo Balbín 2100", -34.5750, -58.5380));
 
     private final DepositosClient client;
 
@@ -56,8 +50,5 @@ public class DepositosService {
         model.addAttribute("depositos", depositos);
         model.addAttribute("depositosMapa", depositos.stream().map(Deposito::paraMapa).toList());
         model.addAttribute("depositosDeEjemplo", deEjemplo);
-        model.addAttribute("tiposDeBien", depositos.stream()
-                .flatMap(d -> d.tiposDeBien == null ? java.util.stream.Stream.empty() : d.tiposDeBien.stream())
-                .distinct().sorted().toList());
     }
 }

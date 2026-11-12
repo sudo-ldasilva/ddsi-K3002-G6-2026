@@ -14,23 +14,12 @@
         Se muestran depósitos de ejemplo hasta conectar el listado real.
     </p>
 
-    <div th:if="${conFiltros}" class="mb-4 grid gap-4 rounded-lg border border-borde-medio bg-fondo p-4 sm:p-5" aria-label="Buscar y filtrar depósitos">
+    <div th:if="${conFiltros}" class="mb-4 grid gap-4 rounded-lg border border-borde-medio bg-fondo p-4 sm:p-5" aria-label="Buscar depósitos">
         <div>
-            <label for="buscar-deposito" class="mb-2 block text-xs font-bold text-tinta-media">Buscar por zona</label>
+            <label class="mb-2 block text-xs font-bold text-tinta-media">Buscar por zona</label>
             <div class="relative">
                 <span class="pointer-events-none absolute left-3 top-2.5 text-tinta-tenue">
-                    <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                 </span>
-                <input id="buscar-deposito" type="search" placeholder="Barrio, localidad o zona"
-                       class="h-10 w-full rounded-md border border-borde-fuerte bg-white pl-10 pr-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario">
-            </div>
-        </div>
-        <div>
-            <p id="filtro-tipo-bien-etiqueta" class="mb-2 text-xs font-bold text-tinta-media">Tipo de bien que recibe</p>
-            <div class="flex flex-wrap gap-2" role="group" aria-labelledby="filtro-tipo-bien-etiqueta" id="filtro-tipo-bien">
-                <button type="button" class="chip" data-valor="" aria-pressed="true">Todos</button>
-                <button th:each="t : ${tiposDeBien}" type="button" class="chip" th:attr="data-valor=${t}" aria-pressed="false" th:text="${t}">Alimentos</button>
-            </div>
         </div>
     </div>
 
@@ -53,11 +42,6 @@
                             <span>
                                 <span class="block text-base font-bold leading-5 text-tinta-fuerte" th:text="${d.nombre}">Depósito</span>
                                 <span class="mt-1 block text-xs leading-5 text-tinta-tenue" th:text="${d.direccion}">Dirección</span>
-                                <span th:if="${d.zona != null}" class="mt-1 block text-micro font-bold uppercase tracking-chip text-primario" th:text="${d.zona}">Zona</span>
-                                <span th:if="${!#lists.isEmpty(d.tiposDeBien)}" class="mt-2 flex flex-wrap gap-1">
-                                    <span th:each="t : ${d.tiposDeBien}" th:text="${t}"
-                                          class="rounded-full border border-borde-medio bg-white px-2 py-0.5 text-micro font-bold text-tinta-suave">Alimentos</span>
-                                </span>
                             </span>
                         </span>
                     </button>

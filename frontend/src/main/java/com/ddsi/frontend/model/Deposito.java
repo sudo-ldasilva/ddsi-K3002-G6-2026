@@ -27,25 +27,17 @@ public class Deposito {
     public Deposito() {
     }
 
-    public Deposito(String id, String nombre, String direccion, String zona, List<String> tiposDeBien,
-                    Double latitud, Double longitud) {
+    public Deposito(String id, String nombre, String direccion, Double latitud, Double longitud) {
         this.id = id;
         this.nombre = nombre;
         this.direccion = direccion;
-        this.zona = zona;
-        this.tiposDeBien = tiposDeBien;
         this.latitud = latitud;
         this.longitud = longitud;
     }
 
     /** Texto donde busca el buscador por zona (zona, dirección y nombre). */
     public String getTextoBusqueda() {
-        return String.join(" ", zona == null ? "" : zona, direccion == null ? "" : direccion, nombre == null ? "" : nombre);
-    }
-
-    /** Tipos de bien separados por "|" para el filtro del listado. */
-    public String getTiposFiltro() {
-        return tiposDeBien == null ? "" : "|" + String.join("|", tiposDeBien) + "|";
+        return String.join(" ", direccion == null ? "" : direccion, nombre == null ? "" : nombre);
     }
 
     /** Datos para el mapa (Thymeleaf los serializa a JavaScript). */

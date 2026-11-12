@@ -95,7 +95,7 @@
                         <svg th:case="'higiene'" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l1 13H7L8 8ZM10 8V5h4v3M12 3v2"/></svg>
                         <svg th:case="*" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4V5ZM20 5h-7v15h7V5Z"/></svg>
                     </span>
-                    <h3 class="mt-5 font-display text-2xl font-semibold text-acento" th:text="${o[0]}">Alimentos</h3>
+                    <h3 class="mt-5 font-display text-2xl font-semibold text" th:text="${o[0]}">Alimentos</h3>
                     <p class="mt-2 text-base leading-6 text-tinta-suave" th:text="${o[1]}">Descripción</p>
                 </article>
             </div>

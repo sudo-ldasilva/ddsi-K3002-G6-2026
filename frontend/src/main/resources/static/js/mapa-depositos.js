@@ -7,7 +7,7 @@
   const ACENTO = token('acento', '#a94f16')
   const FONDO = token('fondo', '#fbfaf7')
 // Mapa de depósitos ("Quiero donar"): un punto por depósito y el listado lateral sincronizado.
-// Datos en window.DEPOSITOS = [{id, nombre, direccion, latitud, longitud}] (ver fragments/depositos.html).
+// Datos en window. DEPOSITOS = [{id, nombre, direccion, latitud, longitud}] (ver fragments/depositos.html).
 document.addEventListener('DOMContentLoaded', () => {
   const contenedor = document.getElementById('mapa-depositos')
   if (!contenedor || typeof L === 'undefined') return
@@ -93,7 +93,6 @@ document.addEventListener('DOMContentLoaded', () => {
     interactuo = true
     seleccionar(item.dataset.deposito, false)
   }))
-
   // Buscador por zona y filtro por tipo de bien (solo en la página /depositos)
   const buscador = document.getElementById('buscar-deposito')
   const filtroTipo = document.getElementById('filtro-tipo-bien')
@@ -107,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const visibles = []
     document.querySelectorAll('#lista-depositos > li').forEach((li) => {
       const coincide = (!texto || normalizar(li.dataset.texto).includes(texto)) &&
-        (!tipo || (li.dataset.tipos || '').includes(`|${tipo}|`))
+          (!tipo || (li.dataset.tipos || '').includes(`|${tipo}|`))
       li.hidden = !coincide
       const id = li.querySelector('[data-deposito]')?.dataset.deposito
       const marcador = marcadores.get(id)

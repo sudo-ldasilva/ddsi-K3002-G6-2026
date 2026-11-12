@@ -26,9 +26,8 @@ public class Navegacion {
                     new Enlace("Preguntas frecuentes", "Todo lo que necesitás para comenzar.", "/#accesos"))),
             new GrupoNavegacion("Acerca de", List.of(
                     new Enlace("Nuestra misión", "Tecnología al servicio de la solidaridad.", "/#inicio"),
-                    new Enlace("Transparencia", "Cómo cuidamos y seguimos cada aporte.", "/donaciones-entregadas"),
-                    new Enlace("Depósitos", "Dónde están nuestros depósitos y qué reciben.", "/depositos")))
-    );
+                    new Enlace("Transparencia", "Cómo cuidamos y seguimos cada aporte.", "/donaciones-entregadas")
+                    )));
 
     // Footer: sin "Contacto" (lo reemplazan los íconos de redes sociales).
     // Tres columnas de tres enlaces para que no queden huecos.
