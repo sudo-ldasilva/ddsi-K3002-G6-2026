@@ -14,37 +14,37 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -768,
-        112
+        0,
+        352
       ],
-      "id": "1f8aee98-9d54-4964-b643-cc9e481ab8b4",
+      "id": "3958fd5f-d4b3-4f94-9464-14e24db83c87",
       "name": "Schedule Trigger"
     },
     {
       "parameters": {
-        "url": "http://host.docker.internal:8082/rankingDonantes",
+        "url": "https://ddsi-k3002-g6-2026-incentivos.onrender.com/donantes/ranking",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        -528,
-        112
+        240,
+        352
       ],
-      "id": "494775cc-8a4b-4915-9ed2-20c055ba0df2",
+      "id": "bf3322c9-68c9-46f1-a7de-cbc4f283e69b",
       "name": "HTTP Request"
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\n\nfor (const [index, item] of items.entries()) {\n  item.json.ranking = [{ posicion: index+1, identificador: item.json.mail }]\n}\n\nreturn items;"
+        "jsCode": "const items = $input.all();\n\nfor (const [index, item] of items.entries()) {\n  const nombre = (\"razonSocial\" in item.json) \n                 ? item.json.razonSocial\n                 : item.json.nombreYApellido\n  item.json.ranking = [{ posicion: index+1, identificador: nombre }]\n}\n\nreturn items;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -256,
-        112
+        720,
+        352
       ],
-      "id": "2ae7cfe2-4791-4294-8093-87c756a96495",
+      "id": "66df1d7b-1fd6-43d9-bc64-78f2b65158e1",
       "name": "Code in JavaScript1"
     },
     {
@@ -54,10 +54,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        -48,
-        -240
+        720,
+        0
       ],
-      "id": "c3d0fc71-7cda-44b9-8ee5-6d562c9371e2",
+      "id": "347e990a-4f5d-4918-9b20-b6099a961434",
       "name": "Respond to Webhook"
     },
     {
@@ -87,18 +87,18 @@
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        -320,
-        -240
+        448,
+        0
       ],
-      "id": "0ef1f4cb-fb28-4642-9f72-3407fe43586a",
+      "id": "ecf65e82-666c-453b-a05f-6294a77bcb16",
       "name": "Send a message",
       "webhookId": "986d6482-edae-4d55-8fa3-420d3b0af2f2",
       "executeOnce": false,
       "retryOnFail": false,
       "credentials": {
         "discordOAuth2Api": {
-          "id": "EXBwObtNa7dhjgQM",
-          "name": "Discord account"
+          "id": "Kqihk66bnQUwfiuS",
+          "name": "Discord account 2"
         }
       }
     },
@@ -110,10 +110,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        -544,
-        -240
+        224,
+        0
       ],
-      "id": "c8175ead-dd25-4a23-82e4-be6798d38c70",
+      "id": "fbb2ca29-90d5-47e2-96d0-734042828e19",
       "name": "Imagen"
     },
     {
@@ -126,10 +126,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -768,
-        -240
+        0,
+        0
       ],
-      "id": "523c3439-3be9-493f-9053-693c14b6367d",
+      "id": "b2cc692b-e3ad-4d81-b372-8ceb855b80c5",
       "name": "Discord Webhook",
       "webhookId": "10973e82-bed5-4563-9f2f-b2b37f836b00"
     },
@@ -155,20 +155,34 @@
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
       "position": [
-        16,
-        112
+        992,
+        352
       ],
-      "id": "4c361def-de12-4846-9b8e-8814b54fd1c8",
+      "id": "4bca65d5-959e-4f04-a444-482de5a121bc",
       "name": "Send a message1",
       "webhookId": "986d6482-edae-4d55-8fa3-420d3b0af2f2",
       "executeOnce": false,
       "retryOnFail": false,
       "credentials": {
         "discordOAuth2Api": {
-          "id": "EXBwObtNa7dhjgQM",
-          "name": "Discord account"
+          "id": "Kqihk66bnQUwfiuS",
+          "name": "Discord account 2"
         }
       }
+    },
+    {
+      "parameters": {
+        "url": "=https://ddsi-k3002-g6-2026-donaciones.onrender.com/donantes/{{ $json.UUID }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        352
+      ],
+      "id": "4c611a15-c84e-4b7d-8e00-2ef9990f64c4",
+      "name": "HTTP Request1"
     }
   ],
   "pinData": {},
@@ -188,7 +202,7 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
+            "node": "HTTP Request1",
             "type": "main",
             "index": 0
           }
@@ -238,20 +252,29 @@
           }
         ]
       ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "availableInMCP": false
+    "binaryMode": "separate"
   },
-  "versionId": "50abd86a-46f8-40f5-ab46-39a3c4cf9294",
+  "versionId": "b66830cc-9016-4609-afe2-427a792fbe06",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "45d3fe1300633f68f726d0817c055db4096d5f85a16cae803cb69190bd92377b"
+    "instanceId": "d78da572711634baf01ec2fefbb46bdd21f15e7f0738f851db5c590a553f54d1"
   },
   "nodeGroups": [],
-  "id": "Jz79f02WeJVM6Lei",
+  "id": "kerqVLdfYGLHAkGn",
   "tags": []
 }
