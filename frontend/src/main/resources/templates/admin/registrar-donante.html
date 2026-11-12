@@ -16,8 +16,9 @@
             <div class="grid gap-6 sm:grid-cols-2">
                 <div>
                     <label for="don-tipo" th:class="${etiqueta}">Tipo de donante</label>
-                    <select id="don-tipo" name="tipo" th:class="${campo}">
-                        <option>Persona humana</option><option>Empresa</option><option>Organización</option>
+                    <select id="don-tipo" name="tipo" required th:class="${campo}">
+                        <option value="Persona humana">Persona humana</option>
+                        <option value="Persona jurídica">Persona jurídica</option>
                     </select>
                 </div>
                 <div class="grid grid-cols-[130px_1fr] gap-3">
@@ -30,7 +31,7 @@
                     <div>
                         <label for="don-doc" th:class="${etiqueta}">Número</label>
                         <input id="don-doc" name="documento" required placeholder="Ej.: 28456921" inputmode="numeric"
-                               data-ayuda="DNI o CUIL si es una persona humana; CUIT (sin guiones) si es una empresa u organización." th:class="${campo}">
+                               data-ayuda="DNI o CUIL si es una persona humana; CUIT (sin guiones) si es una persona jurídica." th:class="${campo}">
                     </div>
                 </div>
                 <div>
@@ -38,6 +39,13 @@
                     <input id="don-nombre" name="nombre" required placeholder="Ej.: Paula" autocomplete="given-name" th:class="${campo}">
                 </div>
                 <div data-solo="humana"><label for="don-apellido" th:class="${etiqueta}">Apellido</label><input id="don-apellido" name="apellido" required placeholder="Ej.: Benítez" autocomplete="family-name" th:class="${campo}"></div>
+                <div data-solo="juridica" hidden>
+                    <label for="don-tipo-juridica" th:class="${etiqueta}">Tipo de persona jurídica</label>
+                    <select id="don-tipo-juridica" name="tipoJuridica" required disabled th:class="${campo}">
+                        <option value="EMPRESA">Empresa</option><option value="ONG">ONG</option>
+                        <option value="INSTITUCION">Institución</option><option value="GUBERNAMENTAL">Gubernamental</option>
+                    </select>
+                </div>
                 <div data-solo="juridica" hidden><label for="don-rubro" th:class="${etiqueta}">Rubro</label><input id="don-rubro" name="rubro" placeholder="Ej.: Alimentos" disabled th:class="${campo}"></div>
                 <div data-solo="humana"><label for="don-edad" th:class="${etiqueta}">Edad</label><input id="don-edad" name="edad" type="number" min="18" max="120" required placeholder="Ej.: 34" th:class="${campo}"></div>
                 <div data-solo="humana">
@@ -57,9 +65,9 @@
                 </div>
                 <div data-solo="humana">
                     <label for="don-provincia" th:class="${etiqueta}">Provincia</label>
-                    <select id="don-provincia" th:required="${!#lists.isEmpty(provincias)}" th:class="${campo}">
+                    <select id="don-provincia" name="provincia" required th:class="${campo}">
                         <option value="">Elegí una provincia</option>
-                        <option th:each="p : ${provincias}" th:value="${p.id()}" th:text="${p.nombre()}">Provincia</option>
+                        <option th:each="p : ${provincias}" th:value="${p.valor}" th:text="${p.nombre}">Provincia</option>
                     </select>
                 </div>
                 <div data-solo="humana">
@@ -85,9 +93,9 @@
         (() => {
             const tipo = document.getElementById('don-tipo')
             if (!tipo) return
-            const urlCiudades = /*[[@{/admin/ubicaciones/provincias/}]]*/ '/admin/ubicaciones/provincias/'
+            const urlCiudades = /*[[@{/admin/ubicaciones/ciudades}]]*/ '/admin/ubicaciones/ciudades'
 
-            // Persona humana: nombre, apellido, edad, género y dirección. Empresa u organización: razón social y rubro.
+            // Persona humana: nombre, apellido, edad, género y dirección. Persona jurídica: razón social, tipo y rubro.
             const actualizarTipo = () => {
                 const humana = tipo.value === 'Persona humana'
                 document.querySelectorAll('[data-solo]').forEach((bloque) => {
@@ -115,7 +123,8 @@
                 ciudad.replaceChildren(new Option('Cargando ciudades…', ''))
                 if (!provincia.value) { ciudad.replaceChildren(new Option('Elegí primero la provincia', '')); return }
                 try {
-                    const respuesta = await fetch(urlCiudades + provincia.value + '/ciudades')
+                    const parametros = new URLSearchParams({ provincia: provincia.value, nombre: provincia.selectedOptions[0].text })
+                    const respuesta = await fetch(urlCiudades + '?' + parametros)
                     const ciudades = await respuesta.json()
                     ciudad.replaceChildren(new Option(ciudades.length ? 'Elegí una ciudad' : 'No hay ciudades cargadas', ''),
                         ...ciudades.map((c) => new Option(c.nombre, c.id)))

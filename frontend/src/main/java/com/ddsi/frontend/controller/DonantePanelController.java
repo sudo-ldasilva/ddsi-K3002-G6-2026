@@ -114,10 +114,24 @@ public class DonantePanelController {
             servicio.mostrarInsignias(donanteId(model), mostrar);
             redirect.addFlashAttribute("mensaje", mostrar ? "Tus insignias se muestran en tu perfil." : "Tus insignias quedaron ocultas.");
         } catch (RestClientException | IllegalStateException e) {
-            redirect.addFlashAttribute("mensaje", "No pudimos guardar la preferencia. Intentá de nuevo.");
-            redirect.addFlashAttribute("mensajeError", true);
+            // Sin servicio de incentivos: se guarda en los datos de ejemplo para seguir recorriendo el prototipo
+            datos.mostrarInsigniasDemo = mostrar;
+            redirect.addFlashAttribute("mensaje", (mostrar ? "Tus insignias se muestran en tu perfil" : "Tus insignias quedaron ocultas")
+                    + " (datos de ejemplo).");
         }
         return "redirect:/donante/incentivos";
+    }
+
+    /** "Mi perfil": datos personales (por ahora fijos) e insignias obtenidas, si eligió mostrarlas. */
+    @GetMapping("/donante/perfil")
+    public String perfil(Model model) {
+        Incentivos inc = conRespaldo(model, "el servicio de incentivos",
+                () -> servicio.incentivos(donanteId(model)), this::incentivosDeEjemplo);
+        model.addAttribute("perfil", datos.perfilDonante);
+        model.addAttribute("categoriaActual", inc.categoriaActual());
+        model.addAttribute("mostrarInsignias", inc.mostrarInsignias());
+        model.addAttribute("insignias", inc.misiones().stream().filter(Mision::isCompletada).toList());
+        return "donante/perfil";
     }
 
     @GetMapping("/donante/entidades-beneficiarias")
@@ -125,8 +139,6 @@ public class DonantePanelController {
         usuario(model);
         List<EntidadDirectorio> entidades = conRespaldo(model, DONACIONES, servicio::entidades, () -> datos.entidades);
         model.addAttribute("entidades", entidades);
-        model.addAttribute("tipos", entidades.stream().map(e -> e.tipo).distinct().toList());
-        model.addAttribute("zonas", entidades.stream().map(e -> e.zona).distinct().toList());
         return "donante/entidades-beneficiarias";
     }
 
@@ -170,7 +182,7 @@ public class DonantePanelController {
         return new Incentivos(misiones, DatosPanel.CATEGORIAS_INCENTIVOS, DatosPanel.CATEGORIA_ACTUAL,
                 misiones.stream().filter(m -> "En curso".equals(m.estado)).findFirst().orElse(null),
                 misiones.stream().filter(m -> m.categoria.equals(DatosPanel.CATEGORIA_ACTUAL) && m.isCompletada()).count(),
-                misiones.stream().filter(Mision::isCompletada).count(), true);
+                misiones.stream().filter(Mision::isCompletada).count(), datos.mostrarInsigniasDemo);
     }
 
     /** Datos mínimos de cada traslado para el mapa (Thymeleaf los serializa a JavaScript). */

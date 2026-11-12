@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('DONANTE', 'Mi perfil', 'Mi perfil', ~{::main}, ~{})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Perfil de la persona donante. Datos personales fijos (DatosPanel.perfilDonante); insignias del servicio de incentivos. -->
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[900px]">
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Cuenta donante</p>
+        <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Mi perfil</h1>
+        <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Tus datos registrados en DonaTrack.</p>
+
+        <section class="mt-8 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
+            <div class="flex items-center gap-4">
+                <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-borde-fuerte bg-white font-display text-xl font-semibold text-primario" th:text="${perfil.iniciales}">MS</span>
+                <div>
+                    <h2 class="font-display text-3xl leading-8 font-semibold tracking-titulo text-tinta" th:text="${perfil.nombre}">Nombre</h2>
+                    <p class="mt-1 text-base text-tinta-suave" th:text="'Categoría ' + ${categoriaActual}">Categoría</p>
+                </div>
+            </div>
+            <dl class="mt-7 grid gap-x-8 gap-y-5 border-t border-borde pt-6 text-base sm:grid-cols-2">
+                <div><dt class="text-xs text-tinta-tenue">Documento</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.documento}">DNI</dd></div>
+                <div><dt class="text-xs text-tinta-tenue">Email</dt><dd class="mt-1 break-all font-bold text-tinta-fuerte" th:text="${perfil.email}">Email</dd></div>
+                <div><dt class="text-xs text-tinta-tenue">Teléfono</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.telefono}">Teléfono</dd></div>
+                <div><dt class="text-xs text-tinta-tenue">Dirección</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.direccion}">Dirección</dd></div>
+                <div><dt class="text-xs text-tinta-tenue">Donante desde</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.donanteDesde}">Fecha</dd></div>
+            </dl>
+        </section>
+
+        <!-- Insignias: solo si eligió mostrarlas (Incentivos > "Mostrar en mi perfil") -->
+        <section th:if="${mostrarInsignias}" class="mt-8" aria-labelledby="titulo-insignias">
+            <h2 id="titulo-insignias" class="font-display text-3xl font-semibold tracking-titulo text-tinta">Mis insignias</h2>
+            <p th:if="${#lists.isEmpty(insignias)}" class="mt-4 rounded-lg border border-borde-medio bg-fondo px-5 py-10 text-center text-base text-tinta-tenue">Todavía no obtuviste insignias. Completá misiones en Incentivos para conseguirlas.</p>
+            <div th:unless="${#lists.isEmpty(insignias)}" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <article th:each="m : ${insignias}" class="rounded-lg border border-borde-fuerte bg-fondo p-5">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-full border border-primario-borde bg-white text-primario">
+                        <svg th:replace="~{donante/incentivos :: icono-mision(${m.tipo})}"></svg>
+                    </div>
+                    <h3 class="mt-4 text-base font-bold text-tinta-fuerte" th:text="${m.insignia}">Insignia</h3>
+                    <p class="mt-1 text-xs leading-5 text-tinta-tenue" th:text="${m.mesObtenida} ? 'Obtenida en ' + ${m.mesObtenida} + '.' : 'Obtenida.'">Obtenida</p>
+                </article>
+            </div>
+        </section>
+        <p th:unless="${mostrarInsignias}" class="mt-8 text-xs leading-5 text-tinta-tenue">
+            Elegiste no mostrar tus insignias. Podés cambiarlo desde <a th:href="@{/donante/incentivos}" class="font-bold text-primario underline underline-offset-4">Incentivos</a>.
+        </p>
+
+        <p class="mt-6 text-xs leading-5 text-tinta-tenue">Para modificar tus datos, acercate al depósito o comunicate con la administración de DonaTrack.</p>
+    </div>
+</main>
+</body>
+</html>

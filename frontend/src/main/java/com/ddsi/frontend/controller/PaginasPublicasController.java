@@ -3,13 +3,22 @@ package com.ddsi.frontend.controller;
 import com.ddsi.frontend.model.Acceso;
 import com.ddsi.frontend.model.DonacionEntregada;
 import com.ddsi.frontend.model.ResultadoDonaciones;
+import com.ddsi.frontend.panel.DatosPanel;
+import com.ddsi.frontend.panel.Modelos.PosicionRanking;
 import com.ddsi.frontend.service.DepositosService;
 import com.ddsi.frontend.service.DonacionesPublicasService;
+import com.ddsi.frontend.service.RankingDonantesService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.RestClientException;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Páginas públicas que comparten la barra superior y el footer. */
 @Controller
@@ -26,12 +35,19 @@ public class PaginasPublicasController {
                     "Leé cómo usamos los datos y cuáles son las condiciones del servicio.", "Consultar documentos", "/informacion-legal")
     );
 
+    private static final Logger log = LoggerFactory.getLogger(PaginasPublicasController.class);
+
     private final DonacionesPublicasService donacionesService;
     private final DepositosService depositosService;
+    private final RankingDonantesService rankingService;
+    private final DatosPanel datos;
 
-    public PaginasPublicasController(DonacionesPublicasService donacionesService, DepositosService depositosService) {
+    public PaginasPublicasController(DonacionesPublicasService donacionesService, DepositosService depositosService,
+                                     RankingDonantesService rankingService, DatosPanel datos) {
         this.donacionesService = donacionesService;
         this.depositosService = depositosService;
+        this.rankingService = rankingService;
+        this.datos = datos;
     }
 
     /** "Quiero donar": aviso, mapa de depósitos y cómo sigue después de elegir uno. */
@@ -87,7 +103,7 @@ public class PaginasPublicasController {
         return "requisitos";
     }
 
-    /** "Depósitos": página pública informativa con mapa, buscador por zona y filtro por tipo de bien. */
+    /** "Depósitos": página pública informativa con mapa y buscador por nombre o dirección. */
     @GetMapping("/depositos")
     public String depositos(Model model) {
         depositosService.cargarEn(model);
@@ -125,5 +141,42 @@ public class PaginasPublicasController {
     @GetMapping("/informacion-legal")
     public String informacionLegal() {
         return "informacion-legal";
+    }
+
+    // ---------- Ranking de donantes (público; lo calcula el sistema automáticamente) ----------
+
+    /** Posición del podio (el diseño muestra 2º, 1º, 3º). */
+    public static class Podio {
+        public final int posicion;
+        public final PosicionRanking entrada;
+
+        Podio(int posicion, PosicionRanking entrada) {
+            this.posicion = posicion;
+            this.entrada = entrada;
+        }
+    }
+
+    @GetMapping("/ranking-donantes")
+    public String rankingDonantes(@RequestParam(required = false) String mes, Model model) {
+        Map<String, List<PosicionRanking>> rankings;
+        try {
+            rankings = rankingService.rankingMensual();
+        } catch (RestClientException e) {
+            log.warn("No se pudo calcular el ranking de donantes: {}", e.getMessage());
+            rankings = datos.rankings;
+            model.addAttribute("datosDeDemostracion", true);
+        }
+        if (rankings.isEmpty()) rankings = Map.of("Sin donaciones", List.of());
+        String elegido = mes != null && rankings.containsKey(mes) ? mes : rankings.keySet().iterator().next();
+        List<PosicionRanking> entradas = rankings.get(elegido);
+        List<Podio> podio = new ArrayList<>();
+        if (entradas.size() > 1) podio.add(new Podio(2, entradas.get(1)));
+        if (!entradas.isEmpty()) podio.add(new Podio(1, entradas.get(0)));
+        if (entradas.size() > 2) podio.add(new Podio(3, entradas.get(2)));
+        model.addAttribute("meses", rankings.keySet());
+        model.addAttribute("mes", elegido);
+        model.addAttribute("entradas", entradas);
+        model.addAttribute("podio", podio);
+        return "ranking-donantes";
     }
 }

@@ -12,8 +12,8 @@
             <button type="button" data-abrir="form-necesidad" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar necesidad</button>
         </div>
 
-        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, indicá qué bien necesitan, la cantidad y, si hace falta, una fecha límite. Las personas donantes la ven publicada como “Abierta”.')}"></div>
-        <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, indicá qué bien necesitan y la cantidad en kg. o l. Las personas donantes la ven publicada como “Abierta”. Cuando ya no la necesiten, tocá “Desactivar”.')}"></div>
+        <div class="mt-8 grid grid-cols-3 gap-3">
             <div th:each="r : ${resumen}" class="rounded-lg border border-borde-medio bg-fondo p-4">
                 <p class="font-display text-2xl font-semibold text-tinta" th:text="${r.value}">2</p>
                 <p class="mt-1 text-xs text-tinta-tenue" th:text="${r.key}">Abiertas</p>
@@ -32,7 +32,7 @@
                     <thead>
                     <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
                         <th scope="col" class="px-5 py-3">Bien</th><th scope="col" class="px-5 py-3">Categoría</th><th scope="col" class="px-5 py-3">Cantidad requerida</th>
-                        <th scope="col" class="px-5 py-3">Fecha límite</th><th scope="col" class="px-5 py-3">Estado</th>
+                        <th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3"><span class="sr-only">Acción</span></th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-borde">
@@ -40,8 +40,8 @@
                         <td class="px-5 py-4"><p class="font-bold text-tinta-fuerte" th:text="${n.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${n.id}">NEC</p></td>
                         <td class="px-5 py-4 text-tinta-suave"><span class="block" th:text="${n.categoria}">Cat</span><span class="mt-1 block text-xs text-tinta-tenue" th:text="${n.subcategoria}">Sub</span></td>
                         <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</td>
-                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${n.fechaLimite} ?: 'Sin fecha'">Fecha</td>
                         <td class="px-5 py-4"><span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span></td>
+                        <td class="px-5 py-4 text-right"><form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar='La necesidad de ' + ${n.bien} + ' (' + ${n.cantidad} + ') dejará de estar publicada para las personas donantes.'"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4">Desactivar</button></form></td>
                     </tr>
                     </tbody>
                 </table>
@@ -54,7 +54,7 @@
                     </div>
                     <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-xs">
                         <span class="font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</span>
-                        <span class="text-tinta-tenue" th:text="${n.fechaLimite} ?: 'Sin fecha límite'">Fecha</span>
+                        <form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar='La necesidad de ' + ${n.bien} + ' (' + ${n.cantidad} + ') dejará de estar publicada para las personas donantes.'"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4">Desactivar</button></form>
                     </div>
                 </article>
             </div>
@@ -102,22 +102,18 @@
                 <div class="grid grid-cols-[1fr_150px] gap-4">
                     <div>
                         <label for="nec-cantidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Cantidad</label>
-                        <input id="nec-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 20" data-ayuda="Cantidad total que necesitan, en la unidad que elijas al lado." th:class="${campo}">
+                        <input id="nec-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 20" data-ayuda="Cantidad total que necesitan, en kg. o l. según lo que elijas al lado." th:class="${campo}">
                     </div>
                     <div>
                         <label for="nec-unidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Unidad</label>
-                        <select id="nec-unidad" name="unidad" th:class="${campo}">
-                            <option th:each="u : ${ {'kg','unidades','paquetes','cajas','botellas','pares'} }" th:text="${u}">kg</option>
+                        <select id="nec-unidad" name="unidad" required th:class="${campo}">
+                            <option value="kg">kg.</option>
+                            <option value="l">l.</option>
                         </select>
                     </div>
                 </div>
-                <div>
-                    <label for="nec-fecha" class="mb-2 block text-base font-bold text-tinta-fuerte">Fecha límite <span class="font-normal text-tinta-tenue">(opcional)</span></label>
-                    <input id="nec-fecha" name="fechaLimite" type="date" data-ayuda="Hasta cuándo les sirve recibir este bien. Después de esa fecha la necesidad pasa a “Vencida”." th:class="${campo}">
-                    <p class="mt-2 text-xs leading-5 text-tinta-tenue">Dejala vacía si la necesidad no tiene una fecha específica.</p>
-                </div>
                 <div class="border-t border-borde pt-6">
-                    <p class="mb-5 text-xs leading-5 text-tinta-tenue">La necesidad quedará publicada con estado “Abierta” y podrá ser vista por personas donantes.</p>
+                    <p class="mb-5 text-xs leading-5 text-tinta-tenue">La necesidad quedará publicada con estado “Abierta” y podrá ser vista por personas donantes hasta que la desactives.</p>
                     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                         <button type="button" data-cerrar class="h-12 rounded-lg border border-borde-fuerte bg-white px-5 text-base font-bold text-tinta-media">Cancelar</button>
                         <button type="submit" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar necesidad</button>

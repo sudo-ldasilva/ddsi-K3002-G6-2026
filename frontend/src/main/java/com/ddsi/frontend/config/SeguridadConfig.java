@@ -59,6 +59,7 @@ public class SeguridadConfig {
                         .requestMatchers("/donante/**").hasRole("DONANTE")
                         .requestMatchers("/entidad/**").hasRole("REPRESENTANTE")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/chofer/**").hasRole("CHOFER")
                         .requestMatchers("/panel/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2Login(o -> o
@@ -92,6 +93,7 @@ public class SeguridadConfig {
             String destino = roles.contains("ROLE_ADMIN") ? "/admin/deposito"
                     : roles.contains("ROLE_REPRESENTANTE") ? "/entidad/mis-necesidades"
                     : roles.contains("ROLE_DONANTE") ? "/donante/mis-donaciones"
+                    : roles.contains("ROLE_CHOFER") ? "/chofer/mis-rutas"
                     : "/acceso-denegado";
             response.sendRedirect(request.getContextPath() + destino);
         };

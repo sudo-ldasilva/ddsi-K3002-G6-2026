@@ -2,9 +2,9 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <!--
   Mapa de depósitos + listado lateral scrolleable.
-  Lo usan /depositos (con buscador y filtro), /quiero-donar y el panel del donante /donante/depositos.
-  Requiere en el modelo: depositos, depositosMapa, depositosDeEjemplo y tiposDeBien (ver DepositosService).
-    <section th:replace="~{fragments/depositos :: mapa(true)}"></section>   (true = con buscador y filtro)
+  Lo usan /depositos y /quiero-donar (con buscador) y el panel del donante /donante/depositos.
+  Requiere en el modelo: depositos, depositosMapa y depositosDeEjemplo (ver DepositosService).
+    <section th:replace="~{fragments/depositos :: mapa(true)}"></section>   (true = con buscador por nombre o dirección)
     <th:block th:replace="~{fragments/depositos :: scripts}"></th:block>
 -->
 <body>
@@ -14,13 +14,10 @@
         Se muestran depósitos de ejemplo hasta conectar el listado real.
     </p>
 
-    <div th:if="${conFiltros}" class="mb-4 grid gap-4 rounded-lg border border-borde-medio bg-fondo p-4 sm:p-5" aria-label="Buscar depósitos">
-        <div>
-            <label class="mb-2 block text-xs font-bold text-tinta-media">Buscar por zona</label>
-            <div class="relative">
-                <span class="pointer-events-none absolute left-3 top-2.5 text-tinta-tenue">
-                </span>
-        </div>
+    <div th:if="${conFiltros}" class="mb-4 rounded-lg border border-borde-medio bg-fondo p-4 sm:p-5" role="search" aria-label="Buscar depósitos">
+        <label for="buscar-deposito" class="mb-2 block text-xs font-bold text-tinta-media">Buscar por nombre o dirección</label>
+        <input id="buscar-deposito" type="search" autocomplete="off" placeholder="Ej.: Barracas, Av. Rivadavia"
+               class="min-h-11 w-full rounded-lg border border-borde-fuerte bg-white px-3 text-base text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario">
     </div>
 
     <div class="flex flex-col overflow-hidden rounded-xl border border-borde-fuerte bg-fondo lg:grid lg:grid-cols-[370px_1fr]">
@@ -32,7 +29,7 @@
                    th:text="${#lists.size(depositos)} + (${#lists.size(depositos) == 1} ? ' depósito' : ' depósitos')">6 depósitos</p>
             </div>
             <ul id="lista-depositos" class="max-h-[420px] divide-y divide-borde overflow-y-auto lg:max-h-[600px]">
-                <li th:each="d : ${depositos}" th:attr="data-texto=${d.textoBusqueda}, data-tipos=${d.tiposFiltro}">
+                <li th:each="d : ${depositos}" th:attr="data-texto=${d.textoBusqueda}">
                     <button type="button" th:attr="data-deposito=${d.id}"
                             class="deposito-item block w-full border-l-4 border-l-transparent px-5 py-4 text-left transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primario">
                         <span class="flex items-start gap-3">

@@ -35,7 +35,6 @@
                         </div>
                         <dl class="mt-5 space-y-3 text-xs">
                             <div class="flex items-center justify-between gap-4"><dt class="text-tinta-tenue">Camión</dt><dd class="font-bold text-tinta-fuerte" th:text="${t.camion}">AF</dd></div>
-                            <div th:if="${t.llegadaEstimada}" class="flex items-center justify-between gap-4"><dt class="text-tinta-tenue">Llegada estimada</dt><dd class="font-bold text-tinta-fuerte" th:text="${t.llegadaEstimada} + ' h'">11:20 h</dd></div>
                         </dl>
                         <p class="texto-seleccion mt-4 border-t border-borde pt-3 text-xs text-tinta-tenue"
                            th:text="${t.minutosDesdeActualizacion != null} ? 'Última actualización hace ' + ${t.minutosDesdeActualizacion} + ' minutos' : (${t.recorridoUrl} ? 'Recorrido de hoy disponible' : 'Ubicación según el recorrido de hoy')">Última actualización</p>

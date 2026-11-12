@@ -148,6 +148,11 @@ public class DonacionesClient {
                 .body(pedido).retrieve().toBodilessEntity();
     }
 
+    /** DELETE /campaniasNecesidad/{uuid}: desactiva (elimina) una campaña de necesidad. */
+    public void eliminarCampania(UUID campania) {
+        restClient.delete().uri("/campaniasNecesidad/{uuid}", campania).retrieve().toBodilessEntity();
+    }
+
     /** GET /rankingNecesidades/{donación}: campañas sugeridas para una donación sin asignar. */
     public List<Ranking> rankingNecesidades(UUID donacionIndependiente) {
         return lista("/rankingNecesidades/{uuid}", new ParameterizedTypeReference<>() {}, donacionIndependiente);

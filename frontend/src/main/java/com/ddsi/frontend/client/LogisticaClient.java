@@ -112,4 +112,15 @@ public class LogisticaClient {
     public void marcarEntregada(UUID entrega) {
         restClient.post().uri("/entregas/{uuid}/estado/entregada", entrega).retrieve().toBodilessEntity();
     }
+
+    /** POST /entregas/{uuid}/estado/no_entregada: la entrega falló (exige una justificación). */
+    public void marcarNoEntregada(UUID entrega, String justificacion) {
+        restClient.post().uri("/entregas/{uuid}/estado/no_entregada", entrega).contentType(MediaType.TEXT_PLAIN)
+                .body(justificacion).retrieve().toBodilessEntity();
+    }
+
+    /** POST /rutas/{uuid}/iniciar: el chofer salió a hacer el recorrido (las entregas pasan a EN_TRASLADO). */
+    public void iniciarRuta(UUID ruta) {
+        restClient.post().uri("/rutas/{uuid}/iniciar", ruta).retrieve().toBodilessEntity();
+    }
 }

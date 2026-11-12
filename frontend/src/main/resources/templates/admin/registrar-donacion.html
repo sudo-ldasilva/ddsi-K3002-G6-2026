@@ -7,7 +7,7 @@
         <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="${@paneles.nombreDeposito}">Depósito Central</p>
         <h1 class="mt-3 max-w-[820px] font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Registrar donación recibida en depósito</h1>
         <p class="mt-3 max-w-[700px] text-base leading-6 text-tinta-suave">Asociá el ingreso a una persona donante y registrá los datos del bien recibido.</p>
-        <div th:replace="~{fragments/panel :: pista('ingreso-deposito', '¿Cómo registrar un ingreso?', 'Primero buscá a la persona donante por nombre, DNI o CUIT (si no existe, registrala antes). Después cargá cada bien con su cantidad y, si es perecedero, la fecha de vencimiento.')}"></div>
+        <div th:replace="~{fragments/panel :: pista('ingreso-deposito', '¿Cómo registrar un ingreso?', 'Primero buscá a la persona donante por nombre, DNI o CUIT (si no existe, registrala antes). Después cargá el bien con su cantidad en kg. o l. Todos los campos son obligatorios salvo la fecha de vencimiento y la marca de usado.')}"></div>
 
         <th:block th:if="${registrado}"><section th:replace="~{fragments/panel :: exito('Ingreso registrado', 'La donación quedó incorporada al inventario del depósito.', 'Registrar otro ingreso', '/admin/deposito/registrar-donacion')}"></section></th:block>
 
@@ -43,11 +43,11 @@
                     <div th:if="${#lists.isEmpty(bienes)}" class="sm:col-span-2"><label for="ing-bien-texto" th:class="${etiqueta}">Bien</label><input id="ing-bien-texto" name="bienTexto" required placeholder="Ej.: Fideos secos" th:class="${campo}"></div>
                     <div>
                         <label for="ing-categoria" th:class="${etiqueta}">Categoría</label>
-                        <select id="ing-categoria" name="categoria" th:class="${campo}"><option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option></select>
+                        <select id="ing-categoria" name="categoria" required th:class="${campo}"><option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option></select>
                     </div>
                     <div>
                         <label for="ing-subcategoria" th:class="${etiqueta}">Subcategoría</label>
-                        <select id="ing-subcategoria" name="subcategoria" data-depende-de="ing-categoria" th:class="${campo}">
+                        <select id="ing-subcategoria" name="subcategoria" required data-depende-de="ing-categoria" th:class="${campo}">
                             <th:block th:each="c : ${categorias}"><option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}">Sub</option></th:block>
                         </select>
                     </div>
@@ -60,20 +60,23 @@
                             <option th:each="b : ${bienes}" th:value="${b.valor}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}">Bien</option>
                         </select>
                     </div>
-                    <div><label for="ing-cantidad" th:class="${etiqueta}">Cantidad</label><input id="ing-cantidad" name="cantidad" type="number" data-ayuda="Cantidad de unidades, kilos, cajas, etc., según la unidad que elijas." min="1" required placeholder="Ej.: 24" th:class="${campo}"></div>
+                    <div><label for="ing-cantidad" th:class="${etiqueta}">Cantidad</label><input id="ing-cantidad" name="cantidad" type="number" data-ayuda="Cantidad en kg. o l., según la unidad que elijas." min="1" required placeholder="Ej.: 24" th:class="${campo}"></div>
                     <div>
                         <label for="ing-unidad" th:class="${etiqueta}">Unidad</label>
-                        <select id="ing-unidad" name="unidad" th:class="${campo}"><option th:each="u : ${ {'kg','unidades','paquetes','cajas','botellas'} }" th:text="${u}">kg</option></select>
+                        <select id="ing-unidad" name="unidad" required th:class="${campo}">
+                            <option value="kg">kg.</option>
+                            <option value="l">l.</option>
+                        </select>
                     </div>
                     <div><label for="ing-fecha" th:class="${etiqueta}">Fecha de ingreso</label><input id="ing-fecha" name="ingreso" type="date" required th:class="${campo}"></div>
-                    <div><label for="ing-vencimiento" th:class="${etiqueta}">Fecha de vencimiento <span class="font-normal text-tinta-tenue">(si corresponde)</span></label><input id="ing-vencimiento" name="vencimiento" type="date" data-ayuda="Obligatoria en alimentos perecederos. Los bienes vencidos no se pueden aceptar." th:class="${campo}"></div>
+                    <div><label for="ing-vencimiento" th:class="${etiqueta}">Fecha de vencimiento <span class="font-normal text-tinta-tenue">(opcional)</span></label><input id="ing-vencimiento" name="vencimiento" type="date" data-ayuda="Completala en alimentos perecederos. Los bienes vencidos no se pueden aceptar." th:class="${campo}"></div>
                     <label class="flex items-start gap-3 text-base leading-6 text-tinta-suave sm:col-span-2">
                         <input type="checkbox" name="usado" value="true" class="mt-1 accent-primario">
-                        <span>Es un bien usado <span class="text-tinta-tenue">(obligatorio indicarlo en mobiliario y vestimenta)</span></span>
+                        <span>Es un bien usado <span class="text-tinta-tenue">(marcalo en mobiliario y vestimenta usados; si no se marca, se registra como nuevo)</span></span>
                     </label>
                     <div class="sm:col-span-2">
-                        <label for="ing-descripcion" th:class="${etiqueta}">Descripción <span class="font-normal text-tinta-tenue">(opcional)</span></label>
-                        <input id="ing-descripcion" name="descripcion" placeholder="Ej.: 24 paquetes cerrados" th:class="${campo}">
+                        <label for="ing-descripcion" th:class="${etiqueta}">Descripción</label>
+                        <input id="ing-descripcion" name="descripcion" required placeholder="Ej.: 24 paquetes cerrados" th:class="${campo}">
                     </div>
                 </div>
             </section>

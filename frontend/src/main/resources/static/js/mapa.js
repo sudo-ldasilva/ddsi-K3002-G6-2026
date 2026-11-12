@@ -1,16 +1,15 @@
+// Mapa público de donaciones entregadas (Leaflet + OpenStreetMap).
+// Los datos los inyecta Thymeleaf en window.DONACIONES_MAPA (ver mapa-de-donaciones.html).
+document.addEventListener('DOMContentLoaded', () => {
+  const contenedor = document.getElementById('mapa')
+  if (!contenedor || typeof L === 'undefined') return
 
   // Colores de los tokens de diseño (con respaldo por si Tailwind todavía no los generó)
   const css = getComputedStyle(document.documentElement)
   const token = (nombre, respaldo) => css.getPropertyValue(`--color-${nombre}`).trim() || respaldo
   const PRIMARIO = token('primario', '#174e49')
   const TINTA = token('tinta', '#222321')
-  const ACENTO = token('acento', '#a94f16')
   const FONDO = token('fondo', '#fbfaf7')
-// Mapa público de donaciones entregadas (Leaflet + OpenStreetMap).
-// Los datos los inyecta Thymeleaf en window.DONACIONES_MAPA (ver mapa-de-donaciones.html).
-document.addEventListener('DOMContentLoaded', () => {
-  const contenedor = document.getElementById('mapa')
-  if (!contenedor || typeof L === 'undefined') return
 
   const donaciones = (window.DONACIONES_MAPA || []).filter((d) => d.latitud != null && d.longitud != null)
   const mapa = L.map(contenedor, { scrollWheelZoom: true }).setView([-34.64, -58.42], 11)
@@ -43,7 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
     texto('detalle-cantidad', d.cantidad)
     texto('detalle-categoria', d.categoria)
     texto('detalle-entidad', d.entidad)
-    texto('detalle-ubicacion', d.ubicacion)
     texto('detalle-fecha', d.fecha)
     texto('detalle-foto-etiqueta', d.etiquetaFoto)
   }

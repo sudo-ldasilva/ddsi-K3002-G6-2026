@@ -35,7 +35,7 @@ public class DepositosService {
         this.client = client;
     }
 
-    /** Carga en el modelo: depositos, depositosMapa, depositosDeEjemplo y tiposDeBien. */
+    /** Carga en el modelo: depositos, depositosMapa y depositosDeEjemplo. */
     public void cargarEn(Model model) {
         List<Deposito> depositos = DEPOSITOS_DE_EJEMPLO;
         boolean deEjemplo = true;
