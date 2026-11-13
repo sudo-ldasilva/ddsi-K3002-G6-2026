@@ -192,7 +192,7 @@ class GestorIncentivosTest {
         LocalDate inicioMes = hoy.withDayOfMonth(1);
         Donante primero = donanteEn(null);
         Donante segundo = new Donante(UUID.randomUUID(), null, 0, new ArrayList<>(), true);
-        when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue())).thenReturn(null);
+        when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue())).thenReturn(Optional.empty());
         when(donanteRepository.obtenerRankingDonantesMes(inicioMes, inicioMes.plusMonths(1)))
                 .thenReturn(List.of(primero, segundo));
 

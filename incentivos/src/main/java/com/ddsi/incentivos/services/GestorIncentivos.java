@@ -194,10 +194,13 @@ public class GestorIncentivos {
         int mesActual = hoy.getMonthValue();
         int anioActual = hoy.getYear();
 
-        Ranking ranking = rankingRepository.findByAnioAndMes(anioActual, mesActual).orElseGet(() -> {
-            List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1));
-            return rankingRepository.save(new Ranking(anioActual, mesActual, donantesRanking));
-        });
+        Ranking ranking = rankingRepository.findByAnioAndMes(anioActual, mesActual).orElse(null);
+        if (ranking == null) {
+            LocalDate inicioMes = hoy.withDayOfMonth(1);
+            List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(inicioMes, inicioMes.plusMonths(1));
+            ranking = new Ranking(anioActual, mesActual, donantesRanking);
+            rankingRepository.save(ranking);
+        }
 
         return ranking.getDonantes().stream()
                 .map(DonanteResponseDTO::new)

@@ -241,7 +241,7 @@ public class GestorDonaciones {
     public void enviarDonacionesAsignadas(){
         ArrayList<DonacionIndependiente> donacionesAsignadas = new ArrayList<>(donacionIndependienteRepository.findDonacionesEnEstadoAsignada());
 
-        // if (donacionesAsignadas.isEmpty()) return;
+        if (donacionesAsignadas.isEmpty()) return;
 
         ArrayList<DonacionIndependienteLogisticaDTO> request =
             (donacionesAsignadas.isEmpty())

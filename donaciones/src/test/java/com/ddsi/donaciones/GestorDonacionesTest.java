@@ -472,6 +472,7 @@ class GestorDonacionesTest {
     @Test
     void cambiarEstadoDonacionesVencidas_marcaComoVencidaCadaDonacionVencidaEnDeposito() {
         DonacionIndependiente a = independiente();
+        when(donacionIndependienteRepository.findById(a.getUuid())).thenReturn(Optional.of(a));
 
         gestor.cambiarEstadoVencida(a.getUuid());
 
