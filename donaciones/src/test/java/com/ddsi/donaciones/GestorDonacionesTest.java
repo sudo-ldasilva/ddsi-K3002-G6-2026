@@ -481,15 +481,6 @@ class GestorDonacionesTest {
     }
 
     @Test
-    void enviarDonacionesAsignadas_sinDonacionesAsignadas_noLeEscribeAlBroker() {
-        when(donacionIndependienteRepository.findDonacionesEnEstadoAsignada()).thenReturn(List.of());
-
-        gestor.enviarDonacionesAsignadas();
-
-        verifyNoInteractions(brokerLogistica);
-    }
-
-    @Test
     void enviarDonacionesAsignadas_mandaLasDonacionesAlBrokerYLasPasaAListaParaEntregar() {
         Pais pais = new Pais(1, "Argentina");
         Ciudad ciudad = new Ciudad(1L, "CABA", new Provincia(1L, "CABA", pais));

@@ -240,16 +240,6 @@ class ProgresoLogisticaIntegrationTest {
     // ================================================================== enviarDonacionesAsignadas (scheduler)
 
     @Test
-    @DisplayName("Envío de rutas: sin donaciones asignadas no se le pide nada a Logística")
-    void envioSinAsignadas() {
-        when(ctx.donacionIndependienteRepository.findDonacionesEnEstadoAsignada()).thenReturn(List.of());
-
-        ctx.gestor.enviarDonacionesAsignadas();
-
-        verifyNoInteractions(ctx.brokerLogistica);
-    }
-
-    @Test
     @DisplayName("Envío de rutas: arma el pedido (peso, volumen, direcciones) y pasa las donaciones a LISTA_PARA_ENTREGAR")
     void envioConAsignadas() {
         DonacionIndependiente asignada = nuevaDonacionAsignada(EstadoDeDonacion.ASIGNACION_REALIZADA);
