@@ -1,0 +1,25 @@
+info:
+  name: admin-crear-user
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8085/api/admin/usuarios
+  body:
+    type: json
+    data: |-
+      {
+        "email": "usuarioejemplo@gmail.com",
+        "nombre": "Usuario Ejemplo",
+        "rol": "DONANTE",
+        "referenciaId": null
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
