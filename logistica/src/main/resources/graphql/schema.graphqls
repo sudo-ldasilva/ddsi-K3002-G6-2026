@@ -1,0 +1,170 @@
+# Schema GraphQL del servicio de Logística.
+# Expone las mismas operaciones que la API REST (/camiones, /rutas, /entregas, /notificaciones).
+
+enum Estado {
+    PENDIENTE
+    EN_TRASLADO
+    ENTREGADA
+    NO_RECIBIDA
+}
+
+enum TipoNotificacion {
+    INICIO_RUTA
+    ENTREGA_EXITOSA
+    ENTREGA_FALLIDA
+}
+
+type Camion {
+    patente: String!
+    capacidadVolumen: Float!
+    capacidadCarga: Float!
+    altura: Float!
+    disponible: Boolean!
+}
+
+type Direccion {
+    uuid: ID!
+    direccion: String
+    ciudad: String
+    pais: String
+    latitud: Float
+    longitud: Float
+}
+
+type DonacionIndependiente {
+    uuid: ID!
+    peso: Float!
+    volumen: Float!
+    uuidEntidad: ID
+    razonSocial: String
+    direccionEntidad: Direccion
+    direccionDeposito: Direccion
+}
+
+type Parada {
+    uuid: ID!
+    direccion: Direccion!
+    entregas: [Entrega!]!
+    ruta: ID!
+}
+
+type Entrega {
+    uuid: ID!
+    donaciones: [DonacionIndependiente!]!
+    razonSocial: String
+    direccionEntidad: Direccion!
+    direccionDeposito: Direccion!
+    peso: Float!
+    volumen: Float!
+    fotoConfirmacion: String
+    estado: Estado!
+    parada: Parada
+}
+
+type Ruta {
+    uuid: ID!
+    fecha: String!
+    camion: Camion
+    paradas: [Parada!]!
+}
+
+type Notificacion {
+    uuid: ID!
+    tipoNotificacion: TipoNotificacion!
+    donacionesIndependientes: [ID!]!
+    entidadBeneficiaria: [String!]!
+    mapa: String
+    camion: String
+    fechaHora: String!
+    justificacion: String
+}
+
+input CamionInput {
+    patente: String!
+    capacidadVolumen: Float!
+    capacidadCarga: Float!
+    altura: Float!
+    disponible: Boolean!
+}
+
+# La patente viaja como argumento aparte, igual que en PUT /camiones/{patente}
+input CamionUpdateInput {
+    capacidadVolumen: Float!
+    capacidadCarga: Float!
+    altura: Float!
+    disponible: Boolean!
+}
+
+input DireccionInput {
+    uuid: ID!
+    direccion: String!
+    ciudad: String!
+    pais: String!
+    latitud: Float
+    longitud: Float
+}
+
+input DonacionIndependienteInput {
+    uuid: ID!
+    peso: Float!
+    volumen: Float!
+    uuidEntidad: ID!
+    razonSocial: String!
+    direccionEntidad: DireccionInput!
+    direccionDeposito: DireccionInput!
+}
+
+# ---------- Filtros (todos los campos son opcionales; los que no se envían no filtran) ----------
+
+input CamionFiltro {
+    disponible: Boolean
+    capacidadCargaMinima: Float
+    capacidadVolumenMinima: Float
+    alturaMaxima: Float
+    # Por defecto los camiones dados de baja NO se listan
+    incluirInactivos: Boolean
+}
+
+input EntregaFiltro {
+    estado: Estado
+    # Contiene el texto, sin distinguir mayúsculas
+    razonSocial: String
+    # Patente del camión asignado a la ruta de la entrega
+    patente: String
+}
+
+input RutaFiltro {
+    # Día exacto (yyyy-MM-dd). No se combina con fechaDesde/fechaHasta
+    fecha: String
+    # Rango inclusivo (yyyy-MM-dd)
+    fechaDesde: String
+    fechaHasta: String
+    patente: String
+}
+
+type Query {
+    camiones(filtro: CamionFiltro): [Camion!]!
+    camion(patente: String!): Camion!
+    entrega(uuid: ID!): Entrega!
+    entregas(filtro: EntregaFiltro): [Entrega!]!
+    rutas(filtro: RutaFiltro): [Ruta!]!
+    rutasDeHoy: [Ruta!]!
+    mapaDeRuta(uuid: ID!): String!
+}
+
+type Mutation {
+    crearCamion(input: CamionInput!): Camion!
+    actualizarCamion(patente: String!, input: CamionUpdateInput!): Camion!
+    eliminarCamion(patente: String!): Camion!
+
+    generarRutas(donaciones: [DonacionIndependienteInput!]!): [Ruta!]!
+    iniciarRuta(uuid: ID!): Ruta!
+
+    registrarFotoEntrega(uuid: ID!, foto: String!): Entrega!
+    registrarEntregaExitosa(uuid: ID!): Entrega!
+    registrarEntregaFallida(uuid: ID!, justificacion: String!): Entrega!
+
+    # Devuelve las notificaciones pendientes y las BORRA (igual que GET /notificaciones),
+    # por eso es una mutation y no una query.
+    leerNotificaciones: [Notificacion!]!
+}

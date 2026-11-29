@@ -48,7 +48,7 @@ public class Mapper {
 
     // Entrega
     public EntregaDTO toDTO(Entrega e) {
-        return new EntregaDTO(
+        EntregaDTO dto = new EntregaDTO(
             e.getUUID(),
             e.getDonaciones(),
             e.getRazonSocial(),
@@ -59,6 +59,8 @@ public class Mapper {
             e.getEstado(),
             this.toDTO(e.getParada())
         );
+        dto.setFotoConfirmacion(e.getFotoConfirmacion());
+        return dto;
     }
 
     // DonacionIndependiente

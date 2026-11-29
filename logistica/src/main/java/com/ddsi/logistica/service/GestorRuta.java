@@ -83,6 +83,24 @@ public class GestorRuta {
         return rutaRepository.findByFecha(LocalDate.now()).stream().map(r -> mapper.toDTO(r)).toList();
     }
 
+    /**
+     * Búsqueda con filtros dinámicos (los que vienen en null no se aplican).
+     * El rango de fechas es inclusivo en ambos extremos. Orden: fecha más reciente primero.
+     */
+    public List<RutaDTO> buscarRutas(LocalDate desde, LocalDate hasta, String patente) {
+        if (desde != null && hasta != null && desde.isAfter(hasta)) throw new FiltroInvalidoException("fechaDesde es posterior a fechaHasta");
+
+        return rutaRepository.findAll()
+                             .stream()
+                             .filter(r -> desde == null || (r.getFecha() != null && !r.getFecha().isBefore(desde)))
+                             .filter(r -> hasta == null || (r.getFecha() != null && !r.getFecha().isAfter(hasta)))
+                             .filter(r -> patente == null || patente.isBlank()
+                                     || (r.getCamion() != null && patente.trim().equalsIgnoreCase(r.getCamion().getPatente())))
+                             .sorted(Comparator.comparing(Ruta::getFecha, Comparator.nullsLast(Comparator.reverseOrder())))
+                             .map(r -> mapper.toDTO(r))
+                             .toList();
+    }
+
     public RutaDTO registrarInicioDeRuta(UUID uuid) {
         Ruta ruta = rutaRepository.findById(uuid).orElseThrow(RutaNotFoundException::new);
         ruta.getParadas()

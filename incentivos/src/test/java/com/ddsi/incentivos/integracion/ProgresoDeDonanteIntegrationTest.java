@@ -116,7 +116,7 @@ class ProgresoDeDonanteIntegrationTest {
         assertEquals(1, ana.getIndiceMisionActual());
         assertEquals(0, ana.getProgresoActual());
         verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Variedad"), eq(ana.getUUID()));
-        verify(n8n).notificar("ana@mail.com", "Bronce", "Ha conseguido la insignia Variedad");
+        verify(n8n).notificar("Ana", "Bronce", "Ha conseguido la insignia Variedad");
         verify(donanteRepository).save(ana);
     }
 

@@ -27,6 +27,24 @@ public class GestorCamion {
                                .toList();
     }
 
+    /**
+     * Búsqueda con filtros dinámicos. Cada filtro que viene en null simplemente no se aplica.
+     * Por defecto no incluye los camiones dados de baja (eliminado lógico).
+     */
+    public List<CamionDTO> buscarCamiones(Boolean disponible, Double capacidadCargaMinima,
+                                          Double capacidadVolumenMinima, Double alturaMaxima,
+                                          boolean incluirInactivos) {
+        return camionRepository.findAll()
+                               .stream()
+                               .filter(c -> incluirInactivos || c.getActivo())
+                               .filter(c -> disponible == null || c.getDisponible() == disponible)
+                               .filter(c -> capacidadCargaMinima == null || c.getCapacidadCarga() >= capacidadCargaMinima)
+                               .filter(c -> capacidadVolumenMinima == null || c.getCapacidadVolumen() >= capacidadVolumenMinima)
+                               .filter(c -> alturaMaxima == null || c.getAltura() <= alturaMaxima)
+                               .map(c -> mapper.toDTO(c))
+                               .toList();
+    }
+
     public CamionDTO agregarCamion(CamionDTO camion) {
         Camion guardado = camionRepository.findById(camion.getPatente()).orElse(null);
         if (guardado != null && guardado.getActivo()) throw new CamionYaExistenteException();

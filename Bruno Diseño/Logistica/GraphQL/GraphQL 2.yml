@@ -1,0 +1,26 @@
+info:
+  name: GraphQL 2
+  type: graphql
+  seq: 3
+
+graphql:
+  method: POST
+  url: http://localhost:8083/graphql
+  body:
+    query: |-
+      query {
+          camion(patente: "STR4CC14") {
+              patente
+              capacidadCarga
+              capacidadVolumen
+              altura
+              disponible
+          }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -40,6 +40,28 @@ public class GestorEntrega {
         return mapper.toDTO(entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new));
     }
 
+    /**
+     * Búsqueda con filtros dinámicos (los que vienen en null no se aplican).
+     * - estado: coincidencia exacta.
+     * - razonSocial: contiene el texto, sin distinguir mayúsculas.
+     * - patente: patente del camión de la ruta a la que pertenece la entrega.
+     */
+    public List<EntregaDTO> buscarEntregas(Estado estado, String razonSocial, String patente) {
+        List<Entrega> base = (estado != null) ? entregaRepository.findByEstado(estado) : entregaRepository.findAll();
+
+        return base.stream()
+                   .filter(e -> razonSocial == null || razonSocial.isBlank()
+                           || (e.getRazonSocial() != null
+                               && e.getRazonSocial().toLowerCase().contains(razonSocial.trim().toLowerCase())))
+                   .filter(e -> patente == null || patente.isBlank()
+                           || (e.getParada() != null
+                               && e.getParada().getRuta() != null
+                               && e.getParada().getRuta().getCamion() != null
+                               && patente.trim().equalsIgnoreCase(e.getParada().getRuta().getCamion().getPatente())))
+                   .map(e -> mapper.toDTO(e))
+                   .toList();
+    }
+
     public List<Entrega> obtenerEntregasPendientes() {
         return entregaRepository.findAllByEstadoAndParadaIsNull(Estado.PENDIENTE);
     }

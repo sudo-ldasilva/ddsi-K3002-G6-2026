@@ -10,4 +10,5 @@ import com.ddsi.logistica.domain.Entregas.Estado;
 
 public interface EntregaRepository extends MongoRepository<Entrega, UUID> {
     public List<Entrega> findAllByEstadoAndParadaIsNull(Estado estado);
+    public List<Entrega> findByEstado(Estado estado);
 }

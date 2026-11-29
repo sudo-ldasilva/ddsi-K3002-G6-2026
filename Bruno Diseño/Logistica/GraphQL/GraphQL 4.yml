@@ -1,0 +1,29 @@
+info:
+  name: GraphQL 4
+  type: graphql
+  seq: 4
+
+graphql:
+  method: POST
+  url: http://localhost:8083/graphql
+  body:
+    query: |-
+      query {
+          rutas(filtro: { patente: "STR4CC14" }) {
+              uuid
+              fecha
+              camion {
+                  patente
+              }
+              paradas {
+                  uuid
+              }
+          }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

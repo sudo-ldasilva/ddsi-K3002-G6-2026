@@ -1,0 +1,25 @@
+info:
+  name: GraphQL 3
+  type: graphql
+  seq: 3
+
+graphql:
+  method: POST
+  url: http://localhost:8083/graphql
+  body:
+    query: |-
+      query {
+          camiones(filtro: {
+              capacidadCargaMinima: 100
+          }) {
+              patente
+              capacidadCarga
+          }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

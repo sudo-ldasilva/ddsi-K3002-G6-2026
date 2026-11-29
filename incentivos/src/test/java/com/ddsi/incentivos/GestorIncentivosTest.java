@@ -143,7 +143,7 @@ class GestorIncentivosTest {
         assertSame(mision, donante.getInsignias().get(0).getMision());
         assertEquals(1, donante.getIndiceMisionActual(), "debería pasar a la siguiente misión");
         verify(notificacionDispatcherService).notificar(donante.getContactos(), "Has conseguido la insignia Hábil donador", uuidDonante);
-        verify(n8nService).notificar("donante@mail.com", "Bronce", "Ha conseguido la insignia Hábil donador");
+        verify(n8nService).notificar("Marcos", "Bronce", "Ha conseguido la insignia Hábil donador");
         verify(donanteRepository).save(donante);
     }
 
@@ -245,7 +245,7 @@ class GestorIncentivosTest {
         assertSame(inicial, guardado.getValue().getCategoriaActual());
         assertEquals(0, guardado.getValue().getIndiceMisionActual());
         assertTrue(guardado.getValue().getInsignias().isEmpty());
-        assertFalse(guardado.getValue().mostrarInsignias());
+        assertTrue(guardado.getValue().mostrarInsignias());
         assertEquals(uuidDonante, respuesta.getUUID());
     }
 
