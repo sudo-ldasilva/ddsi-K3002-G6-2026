@@ -14,6 +14,4 @@ public interface NotificacionesRepository extends MongoRepository<Notificacion, 
     ArrayList<Notificacion> findByEnProcesoFalseAndEstadoNotIn(
         Collection<EstadoNotificacion> estados
     );
-
-    List<Notificacion> findByDestinatarioOrderByFechaDesc(UUID destinatario);
 }
