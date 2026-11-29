@@ -98,8 +98,8 @@ public class GestorDonantes {
         }
 
         incentivosService.enviarDonante(new DonanteIncentivosDTO(
-            nombre,
             donante.getId(),
+            nombre,
             true // TODO Persistir este atributo. Por ahora hardcodeo :(
         ));
 
