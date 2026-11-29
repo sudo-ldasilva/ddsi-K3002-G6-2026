@@ -77,6 +77,7 @@ class GestorIncentivosTest {
 
     private GestorIncentivos gestor;
 
+    private String nombreDonante;
     private UUID uuidDonante;
     private Contacto contacto;
 
@@ -85,12 +86,13 @@ class GestorIncentivosTest {
         gestor = new GestorIncentivos(donanteRepository, categoriaRepository, misionRepository, rankingRepository,
                 donacionRepository, contactoRepository, notificacionDispatcherService, n8nService);
         uuidDonante = UUID.randomUUID();
+        nombreDonante = "Marcos";
         contacto = new Contacto(1L, "donante@mail.com", "MAIL");
     }
 
     // Donante con contacto, parado en la primera misión de la categoría indicada.
     private Donante donanteEn(Categoria categoria) {
-        Donante donante = new Donante(uuidDonante, categoria, 0, new ArrayList<>(), true);
+        Donante donante = new Donante(uuidDonante, nombreDonante, categoria, 0, new ArrayList<>(), true);
         donante.agregarContacto(contacto);
         return donante;
     }
@@ -172,7 +174,7 @@ class GestorIncentivosTest {
     void rankingMensual_siYaExisteElRankingDelMes_loDevuelveSinRecalcular() {
         LocalDate hoy = LocalDate.now();
         Donante primero = donanteEn(null);
-        Donante segundo = new Donante(UUID.randomUUID(), null, 0, new ArrayList<>(), true);
+        Donante segundo = new Donante(UUID.randomUUID(), nombreDonante, null, 0, new ArrayList<>(), true);
         // La firma del repositorio es findByAnioAndMes(anio, mes)
         when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue()))
                 .thenReturn(Optional.of(new Ranking(hoy.getYear(), hoy.getMonthValue(), List.of(primero, segundo))));
@@ -191,7 +193,7 @@ class GestorIncentivosTest {
         LocalDate hoy = LocalDate.now();
         LocalDate inicioMes = hoy.withDayOfMonth(1);
         Donante primero = donanteEn(null);
-        Donante segundo = new Donante(UUID.randomUUID(), null, 0, new ArrayList<>(), true);
+        Donante segundo = new Donante(UUID.randomUUID(), nombreDonante, null, 0, new ArrayList<>(), true);
         when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue())).thenReturn(Optional.empty());
         when(donanteRepository.obtenerRankingDonantesMes(inicioMes, inicioMes.plusMonths(1)))
                 .thenReturn(List.of(primero, segundo));
@@ -235,7 +237,7 @@ class GestorIncentivosTest {
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(inicial));
         when(donanteRepository.save(any(Donante.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        DonanteResponseDTO respuesta = gestor.crearDonante(new DonanteRequestDTO(uuidDonante, false));
+        DonanteResponseDTO respuesta = gestor.crearDonante(new DonanteRequestDTO(uuidDonante, nombreDonante, false));
 
         ArgumentCaptor<Donante> guardado = ArgumentCaptor.forClass(Donante.class);
         verify(donanteRepository).save(guardado.capture());
@@ -252,7 +254,7 @@ class GestorIncentivosTest {
         when(categoriaRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(CategoriaNotFoundException.class,
-                () -> gestor.crearDonante(new DonanteRequestDTO(uuidDonante, true)));
+                () -> gestor.crearDonante(new DonanteRequestDTO(uuidDonante, nombreDonante, true)));
 
         verify(donanteRepository, never()).save(any());
     }

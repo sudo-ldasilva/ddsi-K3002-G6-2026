@@ -176,7 +176,7 @@ public class GestorIncentivos {
 
         try {
             n8nService.notificar(
-                donante.getContactos().getFirst().getDireccion(),
+                donante.getNombre(),
                 donante.getCategoriaActual().getNombre(),
                 "Ha conseguido la insignia " + insignia.getMision().getNombre()
             );
@@ -218,6 +218,7 @@ public class GestorIncentivos {
     public DonanteResponseDTO crearDonante(DonanteRequestDTO dto) {
         Donante donante = new Donante(
             dto.getUuid(),
+            dto.getNombre(),
             categoriaRepository.findById(1L).orElseThrow(CategoriaNotFoundException::new),
             0,
             new ArrayList<>(),

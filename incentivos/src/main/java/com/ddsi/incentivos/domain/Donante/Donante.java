@@ -22,6 +22,9 @@ public class Donante {
     private Categoria categoriaActual;
 
     @Column
+    private String nombre;
+
+    @Column
     private int indiceMisionActual;
 
     @Column
@@ -46,9 +49,10 @@ public class Donante {
     private boolean activo;
 
     public Donante() { }
-    public Donante(UUID uuid, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
+    public Donante(UUID uuid, String nombre, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
         if (uuid == null) throw new RuntimeException();
         this.uuid = uuid;
+        this.nombre = nombre;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
         this.insignias = insignias;
@@ -60,6 +64,10 @@ public class Donante {
 
     public UUID getUUID() {
         return this.uuid;
+    }
+
+    public String getNombre() {
+        return this.nombre;
     }
 
     public void agregarContacto(Contacto contacto) {

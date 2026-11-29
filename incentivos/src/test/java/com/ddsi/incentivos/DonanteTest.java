@@ -43,14 +43,14 @@ class DonanteTest {
     }
 
     private Donante nuevoDonante(Categoria categoria) {
-        return new Donante(UUID.randomUUID(), categoria, 0, new ArrayList<>(), true);
+        return new Donante(UUID.randomUUID(), "Luciano", categoria, 0, new ArrayList<>(), true);
     }
 
     // ---------------------------------------------------------------- construcción
 
     @Test
     void constructor_sinUuid_lanzaExcepcion() {
-        assertThrows(RuntimeException.class, () -> new Donante(null, bronce, 0, new ArrayList<>(), true));
+        assertThrows(RuntimeException.class, () -> new Donante(null, "Diego", bronce, 0, new ArrayList<>(), true));
     }
 
     @Test

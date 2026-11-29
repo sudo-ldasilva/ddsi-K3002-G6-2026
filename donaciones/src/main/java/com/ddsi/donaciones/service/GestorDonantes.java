@@ -88,7 +88,17 @@ public class GestorDonantes {
             throw new UnprocessableEntityException();
         }
 
+        String nombre;
+        if (donante instanceof PersonaHumana ph) {
+            nombre = ph.getNombreYApellido();
+        } else if (donante instanceof PersonaJuridica pj) {
+            nombre = pj.getRazonSocial();
+        } else {
+            throw new UnprocessableEntityException();
+        }
+
         incentivosService.enviarDonante(new DonanteIncentivosDTO(
+            nombre,
             donante.getId(),
             true // TODO Persistir este atributo. Por ahora hardcodeo :(
         ));
