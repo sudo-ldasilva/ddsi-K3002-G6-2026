@@ -9,6 +9,7 @@ import com.ddsi.incentivos.domain.Incentivos.*;
 import com.ddsi.incentivos.dto.ContactoRequestDTO;
 import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.dto.DonanteRequestDTO;
+import com.ddsi.incentivos.dto.DonanteRequestPutDTO;
 import com.ddsi.incentivos.dto.DonanteResponseDTO;
 import com.ddsi.incentivos.errors.CategoriaNotFoundException;
 import com.ddsi.incentivos.errors.ContactoNotFoundException;
@@ -207,12 +208,26 @@ public class GestorIncentivos {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public Donante getDonante(UUID mail) {
-        return donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new);
+    public Donante getDonante(UUID uuid) {
+        return donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
     }
 
-    public DonanteResponseDTO getDonanteDTO(UUID mail) {
-        return new DonanteResponseDTO(donanteRepository.findById(mail).orElseThrow(DonanteNotFoundException::new));
+    public DonanteResponseDTO getDonanteDTO(UUID uuid) {
+        return new DonanteResponseDTO(donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new));
+    }
+
+    public DonanteResponseDTO actualizarDonanteMostrarInsignias(UUID uuid, Boolean b) {
+        Donante donante = donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
+        donante.setMostrarInsignias(b);
+        return new DonanteResponseDTO(donanteRepository.save(donante));
+    }
+
+    public DonanteResponseDTO actualizarDonante(UUID uuid, DonanteRequestPutDTO dto) {
+        Donante donante = donanteRepository.findById(uuid).orElseThrow(DonanteNotFoundException::new);
+
+        if (dto.getNombre() != null) donante.setNombre(dto.getNombre());
+
+        return new DonanteResponseDTO(donanteRepository.save(donante));
     }
 
     public DonanteResponseDTO crearDonante(DonanteRequestDTO dto) {
@@ -221,8 +236,7 @@ public class GestorIncentivos {
             dto.getNombre(),
             categoriaRepository.findById(1L).orElseThrow(CategoriaNotFoundException::new),
             0,
-            new ArrayList<>(),
-            dto.getMostrarInsignias()
+            new ArrayList<>()
         );
         return new DonanteResponseDTO(donanteRepository.save(donante));
     }

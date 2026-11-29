@@ -1,0 +1,18 @@
+info:
+  name: Donante MostrarInsignias PUT
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://localhost:8082/donantes/eed3d7ff-15ca-43bd-8878-f7f33a078532/mostrarInsignias
+  body:
+    type: json
+    data: "false"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

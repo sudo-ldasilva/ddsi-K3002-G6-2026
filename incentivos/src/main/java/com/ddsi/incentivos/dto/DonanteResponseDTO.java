@@ -9,13 +9,15 @@ import java.util.UUID;
 
 public class DonanteResponseDTO {
     private final UUID uuid;
+    private final String nombre;
     private final Categoria categoriaActual;
     private final int indiceMisionActual;
     private final List<Insignia> insignias;
     private final boolean mostrarInsignias;
 
-    public DonanteResponseDTO(UUID uuid, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
+    public DonanteResponseDTO(UUID uuid, String nombre, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
         this.uuid = uuid;
+        this.nombre = nombre;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
         this.insignias = insignias;
@@ -24,6 +26,7 @@ public class DonanteResponseDTO {
 
     public DonanteResponseDTO(Donante donante) {
         this.uuid = donante.getUUID();
+        this.nombre = donante.getNombre();
         this.categoriaActual = donante.getCategoriaActual();
         this.indiceMisionActual = donante.getIndiceMisionActual();
         this.insignias = donante.getInsignias();
@@ -32,6 +35,10 @@ public class DonanteResponseDTO {
 
     public UUID getUUID() {
         return this.uuid;
+    }
+
+    public String getNombre() {
+        return this.nombre;
     }
 
     public int getIndiceMisionActual() {
@@ -50,7 +57,7 @@ public class DonanteResponseDTO {
         insignias.add(insignia);
     }
 
-    public boolean mostrarInsignias() {
+    public boolean getMostrarInsignias() {
         return this.mostrarInsignias;
     }
 

@@ -88,19 +88,9 @@ public class GestorDonantes {
             throw new UnprocessableEntityException();
         }
 
-        String nombre;
-        if (donante instanceof PersonaHumana ph) {
-            nombre = ph.getNombreYApellido();
-        } else if (donante instanceof PersonaJuridica pj) {
-            nombre = pj.getRazonSocial();
-        } else {
-            throw new UnprocessableEntityException();
-        }
-
         incentivosService.enviarDonante(new DonanteIncentivosDTO(
             donante.getId(),
-            nombre,
-            true // TODO Persistir este atributo. Por ahora hardcodeo :(
+            this.obtenerNombreParaIncentivos(donante)
         ));
 
         donante.getMediosDeContacto().forEach(c ->
@@ -146,6 +136,17 @@ public class GestorDonantes {
         );
     }
 
+    private String obtenerNombreParaIncentivos(Donante donante) {
+        if (donante instanceof PersonaHumana ph) {
+            return ph.getNombreYApellido();
+        } else if (donante instanceof PersonaJuridica pj) {
+            return pj.getRazonSocial();
+        } else {
+            throw new UnprocessableEntityException();
+        }
+    }
+
+
     //PUT
     @Transactional
     public PersonaHumanaResponseDTO actualizarPersonaHumana(UUID id, PersonaHumanaRequestPutDTO dto) {
@@ -167,6 +168,14 @@ public class GestorDonantes {
                   .findFirst()
                   .orElseThrow(ContactoNotFoundException::new)
         );
+
+        // TODO Siempre envía a incentivos, pero puede ser que el cambio no haya sido al nombre
+        // por lo tanto es innecesario enviárselo a incentivos. No se si poner solamente un
+        // if es la manera correcta o solo hard-codeo...
+        incentivosService.actualizarDonante(id, new DonanteIncentivosPutDTO(
+            this.obtenerNombreParaIncentivos(donante)
+        ));
+
         return mapper.toDTO(donanteRepository.save(humana));
     }
 
@@ -191,6 +200,14 @@ public class GestorDonantes {
         juridica.setRazonSocial(dto.getRazonSocial());
         juridica.setTipo(dto.getTipoPersonaJuridica());
         juridica.setRubro(dto.getRubro());
+
+        // TODO Siempre envía a incentivos, pero puede ser que el cambio no haya sido al nombre
+        // por lo tanto es innecesario enviárselo a incentivos. No se si poner solamente un
+        // if es la manera correcta o solo hard-codeo...
+        incentivosService.actualizarDonante(id, new DonanteIncentivosPutDTO(
+            this.obtenerNombreParaIncentivos(juridica)
+        ));
+
         return mapper.toDTO(donanteRepository.save(juridica));
     }
 

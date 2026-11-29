@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.ddsi.incentivos.dto.ContactoRequestDTO;
 import com.ddsi.incentivos.dto.DonanteRequestDTO;
+import com.ddsi.incentivos.dto.DonanteRequestPutDTO;
 import com.ddsi.incentivos.dto.DonanteResponseDTO;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Donante.Contacto;
@@ -46,9 +47,19 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());
     }
 
-    @PostMapping("/{uuid}")
+    @GetMapping("/{uuid}")
     public ResponseEntity<DonanteResponseDTO> getEnEspecifico(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorIncentivos.getDonanteDTO(uuid));
+    }
+
+    @PutMapping("/{uuid}")
+    public ResponseEntity<DonanteResponseDTO> actualizaDonante(@PathVariable UUID uuid, @RequestBody DonanteRequestPutDTO donante) {
+        return ResponseEntity.status(200).body(gestorIncentivos.actualizarDonante(uuid, donante));
+    }
+
+    @PutMapping("/{uuid}/mostrarInsignias")
+    public ResponseEntity<DonanteResponseDTO> actualizaDonanteMostrarInsignias(@PathVariable UUID uuid, @RequestBody Boolean b) {
+        return ResponseEntity.status(200).body(gestorIncentivos.actualizarDonanteMostrarInsignias(uuid, b));
     }
 
     @GetMapping("/{uuid}/insignias")

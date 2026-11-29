@@ -39,6 +39,8 @@ public class GeolocalizadorService {
             if (res.size() == 0) throw new DireccionNoUbicadaException();
             direccion.setLongitud(res.getFirst().getLon());
             direccion.setLatitud(res.getFirst().getLat());
+        } catch (DireccionNoUbicadaException e) {
+            throw e;
         } catch (Exception e) {
             throw new GeolocalizadorCaidoException();
         }

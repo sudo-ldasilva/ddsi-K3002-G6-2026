@@ -1,11 +1,11 @@
 info:
-  name: Contacto DELETE
+  name: "[TEST] Donantes GET"
   type: http
-  seq: 3
+  seq: 5
 
 http:
-  method: DELETE
-  url: http://localhost:8082/contactos/3
+  method: GET
+  url: http://localhost:8082/donantes
   auth: inherit
 
 settings:

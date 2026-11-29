@@ -11,7 +11,7 @@ http:
     data: |-
       {
         "uuid": "96e15c5e-bd56-46a0-9328-138fd9ecdeed",
-        "mostrarInsignias": true
+        "nombre": "Rodolfo"
       }
   auth: inherit
 

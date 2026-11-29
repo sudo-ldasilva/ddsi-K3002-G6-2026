@@ -3,6 +3,7 @@ package com.ddsi.donaciones.service;
 import com.ddsi.donaciones.dto.ContactoIncentivosDTO;
 import com.ddsi.donaciones.dto.DonacionesPorUUIDDTO;
 import com.ddsi.donaciones.dto.DonanteIncentivosDTO;
+import com.ddsi.donaciones.dto.DonanteIncentivosPutDTO;
 import com.ddsi.donaciones.errors.ErrorConexionConIncentivosException;
 
 import org.springframework.stereotype.Service;
@@ -25,7 +26,8 @@ public class IncentivosService {
 
     public void enviarContacto(UUID uuidDonante, ContactoIncentivosDTO contacto) {
         String endpoint = this.direccionBase + "/donantes/" + uuidDonante.toString() + "/contactos";
-        System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
+
+        // System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
 
         try {
             restClient.post()
@@ -50,8 +52,9 @@ public class IncentivosService {
 
     public void enviarDonante(DonanteIncentivosDTO donante) {
         String endpoint = this.direccionBase + "/donantes";
-        System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
-        System.out.println("Envia donante: " + donante.getUuid());
+
+        // System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
+        // System.out.println("Envia donante: " + donante.getUuid());
 
         try {
             restClient.post()
@@ -59,6 +62,23 @@ public class IncentivosService {
                     .body(donante)
                     .retrieve()
                     .toBodilessEntity();
+        } catch (Exception e) {
+            throw new ErrorConexionConIncentivosException();
+        }
+    }
+
+    public void actualizarDonante(UUID uuid, DonanteIncentivosPutDTO dto) {
+        String endpoint = this.direccionBase + "/donantes/" + uuid;
+
+        // System.out.println("ENDPOINT INCENTIVOS: " + endpoint);
+        // System.out.println("Actualiza donante: " + uuid);
+
+        try {
+            restClient.put()
+                      .uri(endpoint)
+                      .body(dto)
+                      .retrieve()
+                      .toBodilessEntity();
         } catch (Exception e) {
             throw new ErrorConexionConIncentivosException();
         }

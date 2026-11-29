@@ -25,7 +25,7 @@ final class IncentivosFixtures {
 
     /** Donante activo, con un contacto de mail, parado en la misión indicada de su categoría. */
     static Donante donante(Categoria categoria, int indiceMisionActual) {
-        Donante donante = new Donante(UUID.randomUUID(), "Ana", categoria, indiceMisionActual, new ArrayList<>(), true);
+        Donante donante = new Donante(UUID.randomUUID(), "Ana", categoria, indiceMisionActual, new ArrayList<>());
         donante.agregarContacto(new Contacto(1L, "ana@mail.com", "MAIL"));
         return donante;
     }

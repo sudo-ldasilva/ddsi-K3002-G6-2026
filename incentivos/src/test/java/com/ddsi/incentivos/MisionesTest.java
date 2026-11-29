@@ -46,7 +46,7 @@ class MisionesTest {
     @BeforeEach
     void setUp() {
         uuidDonante = UUID.randomUUID();
-        donante = new Donante(uuidDonante, "Rodolfo", new Categoria("Colaborador", new ArrayList<>(), null), 0, new ArrayList<>(), true);
+        donante = new Donante(uuidDonante, "Rodolfo", new Categoria("Colaborador", new ArrayList<>(), null), 0, new ArrayList<>());
     }
 
     private DonacionIndependiente donacion(Long categoria, int cantidadBienes, boolean entregada, LocalDate fecha) {

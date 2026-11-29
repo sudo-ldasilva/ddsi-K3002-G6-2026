@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/donantes/humanos/e07c8c90-0c44-41ef-9bc4-224ea239b7be
+  url: http://localhost:8080/donantes/humanos/eed3d7ff-15ca-43bd-8878-f7f33a078532
   body:
     type: json
     data: |-
@@ -19,14 +19,14 @@ http:
         "edad": 20,
         "genero": "FEMENINO",
         "direccion": {
-          "callePrincipal": "string",
-          "calleEntre1": "string",
-          "calleEntre2": "string",
-          "altura": "string",
-          "nroDepartamento": "string",
+          "callePrincipal": "Av. Cordoba",
+          "calleEntre1": "una calle",
+          "calleEntre2": "y otra",
+          "altura": "3728",
+          "nroDepartamento": "no",
           "ciudadId": 1
         },
-        "medioPredeterminado": 3
+        "medioPredeterminado": 2
       }
   auth: inherit
 

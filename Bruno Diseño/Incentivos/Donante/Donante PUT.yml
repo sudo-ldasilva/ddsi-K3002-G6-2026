@@ -1,0 +1,21 @@
+info:
+  name: Donante PUT
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:8082/donantes/96e15c5e-bd56-46a0-9328-138fd9ecdeed
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Soy la sombra"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

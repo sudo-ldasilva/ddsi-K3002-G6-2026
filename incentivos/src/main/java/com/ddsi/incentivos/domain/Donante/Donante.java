@@ -49,14 +49,14 @@ public class Donante {
     private boolean activo;
 
     public Donante() { }
-    public Donante(UUID uuid, String nombre, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias, boolean mostrarInsignias) {
+    public Donante(UUID uuid, String nombre, Categoria categoriaActual, int indiceMisionActual, List<Insignia> insignias) {
         if (uuid == null) throw new RuntimeException();
         this.uuid = uuid;
         this.nombre = nombre;
         this.categoriaActual = categoriaActual;
         this.indiceMisionActual = indiceMisionActual;
         this.insignias = insignias;
-        this.mostrarInsignias = mostrarInsignias;
+        this.mostrarInsignias = true;
         this.donaciones = new ArrayList<>();
         this.contactos = new ArrayList<>();
         this.activo = true;
@@ -154,5 +154,9 @@ public class Donante {
 
     public void setActivo(boolean activo) {
         this.activo = activo;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
     }
 }

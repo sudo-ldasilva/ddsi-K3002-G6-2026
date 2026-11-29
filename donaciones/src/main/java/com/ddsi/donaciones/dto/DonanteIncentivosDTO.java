@@ -6,12 +6,10 @@ import java.util.UUID;
 public class DonanteIncentivosDTO {
     private final UUID uuid;
     private final String nombre;
-    private final boolean mostrarInsignias;
 
-    public DonanteIncentivosDTO(UUID uuid, String nombre, boolean mostrarInsignias) {
+    public DonanteIncentivosDTO(UUID uuid, String nombre) {
         this.uuid = uuid;
         this.nombre = nombre;
-        this.mostrarInsignias = mostrarInsignias;
     }
 
     public UUID getUuid() {
@@ -20,10 +18,6 @@ public class DonanteIncentivosDTO {
 
     public String getNombre() {
         return nombre;
-    }
-
-    public boolean getMostrarInsignias() {
-        return this.mostrarInsignias;
     }
 
 }

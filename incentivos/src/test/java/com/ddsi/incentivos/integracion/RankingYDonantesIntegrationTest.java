@@ -118,20 +118,20 @@ class RankingYDonantesIntegrationTest {
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(inicial));
         UUID uuid = UUID.randomUUID();
 
-        DonanteResponseDTO creado = gestor.crearDonante(new DonanteRequestDTO(uuid, "Javier", true));
+        DonanteResponseDTO creado = gestor.crearDonante(new DonanteRequestDTO(uuid, "Javier"));
 
         assertEquals(uuid, creado.getUUID());
         assertEquals("Bronce", creado.getCategoriaActual().getNombre());
         assertEquals(0, creado.getIndiceMisionActual());
         assertTrue(creado.getInsignias().isEmpty());
-        assertTrue(creado.mostrarInsignias());
+        assertTrue(creado.getMostrarInsignias());
     }
 
     @Test
     @DisplayName("Crear donante: si no existe la categoría inicial -> CategoriaNotFoundException y no se guarda")
     void crearDonanteSinCategoriaInicial() {
         assertThrows(CategoriaNotFoundException.class,
-                () -> gestor.crearDonante(new DonanteRequestDTO(UUID.randomUUID(), "Alberto", true)));
+                () -> gestor.crearDonante(new DonanteRequestDTO(UUID.randomUUID(), "Alberto")));
 
         verify(donanteRepository, never()).save(any(Donante.class));
     }
