@@ -313,4 +313,8 @@ public class GestorDonaciones {
             }
         }
     }
+
+    public List<DireccionResponseDTO> getDepositos() {
+        return donacionRepository.findDepositos().stream().map(mapper::toDTO).toList();
+    }
 }

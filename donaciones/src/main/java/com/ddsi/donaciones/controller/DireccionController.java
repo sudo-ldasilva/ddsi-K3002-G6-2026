@@ -5,6 +5,8 @@ import com.ddsi.donaciones.domain.Locacion.Pais;
 import com.ddsi.donaciones.domain.Locacion.Provincia;
 import com.ddsi.donaciones.dto.DireccionResponseDTO;
 import com.ddsi.donaciones.service.GestorDirecciones;
+import com.ddsi.donaciones.service.GestorDonaciones;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +20,12 @@ import java.util.UUID;
 public class DireccionController {
 
     private final GestorDirecciones gestorDirecciones;
+    private final GestorDonaciones gestorDonaciones;
 
     @Autowired
-    public DireccionController(GestorDirecciones gestorDirecciones) {
+    public DireccionController(GestorDirecciones gestorDirecciones, GestorDonaciones gestorDonaciones) {
         this.gestorDirecciones = gestorDirecciones;
+        this.gestorDonaciones = gestorDonaciones;
     }
 
     @GetMapping("/paises")
@@ -47,5 +51,10 @@ public class DireccionController {
     @GetMapping("/direcciones/{uuid}")
     public ResponseEntity<DireccionResponseDTO> obtenerDireccion(@PathVariable String uuid) {
         return ResponseEntity.status(200).body(gestorDirecciones.obtenerDireccion(UUID.fromString(uuid)));
+    }
+
+    @GetMapping("/direcciones/depositos")
+    public ResponseEntity<List<DireccionResponseDTO>> obtenerDireccionesDeposito() {
+        return ResponseEntity.status(200).body(gestorDonaciones.getDepositos());
     }
 }
