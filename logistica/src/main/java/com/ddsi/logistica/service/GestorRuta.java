@@ -7,6 +7,7 @@ import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.*;
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
+import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.domain.Notificacion.TipoNotificacion;
@@ -79,8 +80,19 @@ public class GestorRuta {
         return rutaRepository.findById(uuid).orElseThrow(RutaNotFoundException::new);
     }
 
+    public List<RutaDTO> getRutasActivas() {
+        List<UUID> ids = entregaRepository.findByEstado(Estado.EN_TRASLADO)
+                                          .stream()
+                                          .map(Entrega::getUUID)
+                                          .toList();
+
+        List<Ruta> rutas = ids.isEmpty() ? List.of() : rutaRepository.findByEntregaIds(ids);
+
+        return rutas.stream().map(mapper::toDTO).toList();
+    }
+
     public List<RutaDTO> getRutasDeHoy() {
-        return rutaRepository.findByFecha(LocalDate.now()).stream().map(r -> mapper.toDTO(r)).toList();
+        return rutaRepository.findByFecha(LocalDate.now()).stream().map(mapper::toDTO).toList();
     }
 
     /**
