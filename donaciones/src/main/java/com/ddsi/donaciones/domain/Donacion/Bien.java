@@ -17,9 +17,6 @@ public class Bien {
     @NotBlank
     private String descripcion;
 
-    @Column
-    private String foto;
-
     @ManyToOne
     @JoinColumn(name = "ID_Subcategoria", nullable = false)
     private Subcategoria subcategoria;
@@ -38,13 +35,12 @@ public class Bien {
     public Bien() {
     }
 
-    public Bien(String descripcion, String foto, Subcategoria subcategoria, double peso, double volumen, Boolean activo) {
+    public Bien(String descripcion, Subcategoria subcategoria, double peso, double volumen, Boolean activo) {
         if(subcategoria==null) throw new UnprocessableEntityException();
         if(descripcion==null) throw new UnprocessableEntityException();
         if(peso<=0) throw new UnprocessableEntityException();
         if(volumen<=0) throw new UnprocessableEntityException();
         this.descripcion = descripcion;
-        this.foto = foto;
         this.subcategoria = subcategoria;
         this.peso = peso;
         this.volumen = volumen;
@@ -58,10 +54,6 @@ public class Bien {
 
     public String getDescripcion() {
         return descripcion;
-    }
-
-    public String getFoto() {
-        return foto;
     }
 
     public Subcategoria getSubcategoria() {
@@ -86,10 +78,6 @@ public class Bien {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
-    }
-
-    public void setFoto(String foto) {
-        this.foto = foto;
     }
 
     public void setSubcategoria(Subcategoria subcategoria) {

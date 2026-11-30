@@ -62,11 +62,11 @@ public class GestorDonaciones {
             Bien bien = bienRepository.findById(bienDonadodto.getBien()).orElseThrow(BienNotFoundException::new);
             Categoria cat = bien.getSubcategoria().getCategoria();
             if (cat.getEsPerecedero()) {
-                bienes.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, bienDonadodto.getFechaVencimiento()));
+                bienes.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, bienDonadodto.getFoto(), bienDonadodto.getFechaVencimiento()));
             } else if (cat.getEsUsable()) {
-                bienes.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, bienDonadodto.getEsUsado()));
+                bienes.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, bienDonadodto.getFoto(), bienDonadodto.getEsUsado()));
             } else {
-                bienes.add(new BienDonado(bienDonadodto.getCantidad(), bien));
+                bienes.add(new BienDonado(bienDonadodto.getCantidad(), bien, bienDonadodto.getFoto()));
             }
         }
 
@@ -78,6 +78,13 @@ public class GestorDonaciones {
             LocalDate.now()
         );
         return mapper.toDTO(donacionRepository.save(donacion));
+    }
+
+    public List<DonacionResponseDTO> getDonacionesConImagenesUltimoMes() {
+        LocalDate desde = LocalDate.now().minusMonths(1);
+        return donacionRepository.findConImagenesDesde(desde).stream()
+                .map(mapper::toDTO)
+                .toList();
     }
 
     public List<DonacionResponseDTO> getDonaciones() {
@@ -103,11 +110,11 @@ public class GestorDonaciones {
             Bien bien = bienRepository.findById(bienDonadodto.getBien()).orElseThrow(BienNotFoundException::new);
             Categoria cat = bien.getSubcategoria().getCategoria();
             if (cat.getEsPerecedero()) {
-                bienesListitos.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, bienDonadodto.getFechaVencimiento()));
+                bienesListitos.add(new BienDonadoPerecedero(bienDonadodto.getCantidad(), bien, null, bienDonadodto.getFechaVencimiento()));
             } else if (cat.getEsUsable()) {
-                bienesListitos.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, bienDonadodto.getEsUsado()));
+                bienesListitos.add(new BienDonadoUsable(bienDonadodto.getCantidad(), bien, null, bienDonadodto.getEsUsado()));
             } else {
-                bienesListitos.add(new BienDonado(bienDonadodto.getCantidad(), bien));
+                bienesListitos.add(new BienDonado(bienDonadodto.getCantidad(), bien, null));
             }
         }
 

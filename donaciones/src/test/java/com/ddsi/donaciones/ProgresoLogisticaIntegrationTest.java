@@ -73,12 +73,12 @@ class ProgresoLogisticaIntegrationTest {
         bienMesa = Fixtures.bien(10, mesa);
         entidad = Fixtures.entidad("Comedor Esperanza", TELEFONO_ENTIDAD);
         necesidad = Fixtures.necesidad(entidad, mesa, 10);
-        donacion = Fixtures.donacion(donante, new BienDonado(2, bienMesa));
+        donacion = Fixtures.donacion(donante, new BienDonado(2, bienMesa, null));
         donacionInd = nuevaDonacionAsignada(EstadoDeDonacion.LISTA_PARA_ENTREGAR);
     }
 
     private DonacionIndependiente nuevaDonacionAsignada(EstadoDeDonacion estado) {
-        return ctx.persistir(Fixtures.independiente(donacion, mesa, necesidad, estado, new BienDonado(2, bienMesa)));
+        return ctx.persistir(Fixtures.independiente(donacion, mesa, necesidad, estado, new BienDonado(2, bienMesa, null)));
     }
 
     private NotificacionLogisticaDTO notificacion(TipoNotificacion tipo, List<UUID> donaciones, String justificacion) {

@@ -56,7 +56,7 @@ final class Fixtures {
     }
 
     static Bien bien(long id, Subcategoria subcategoria) {
-        Bien bien = new Bien("Bien " + subcategoria.getNombre(), null, subcategoria, 2.0, 1.0, true);
+        Bien bien = new Bien("Bien " + subcategoria.getNombre(), subcategoria, 2.0, 1.0, true);
         bien.setId(id);
         return bien;
     }

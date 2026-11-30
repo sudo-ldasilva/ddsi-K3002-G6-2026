@@ -432,7 +432,7 @@ body {
                 const options = {
                     method: 'POST',
                     headers: {'content-type': 'application/json'},
-                    body: `{"direccionDeposito":{"callePrincipal":"Av. Medrano","calleEntre1":"Av. Cordoba","calleEntre2":"No se cual","altura":"951","nroDepartamento":"-","ciudadId":1},"donante": "${donaciones_donante_res.value}","descripcion":"string","bienes":[{"cantidad":10,"bien":${donaciones_bien_res.value}, "esUsado": true}]}`
+                    body: `{"direccionDeposito":{"callePrincipal":"Av. Medrano","calleEntre1":"Av. Cordoba","calleEntre2":"No se cual","altura":"951","nroDepartamento":"-","ciudadId":1},"donante": "${donaciones_donante_res.value}","descripcion":"string","bienes":[{"cantidad":10,"foto": "https://http.cat/images/418.jpg","bien":${donaciones_bien_res.value}, "esUsado": true}]}`
                 };
 
                 try {

@@ -44,6 +44,11 @@ public class DonacionController {
         return ResponseEntity.status(200).body(donacion);
     }
 
+    @GetMapping("/con_imagenes")
+    public ResponseEntity<List<DonacionResponseDTO>> getDonacionesConImagenes() {
+        return ResponseEntity.ok(gestorDonaciones.getDonacionesConImagenesUltimoMes());
+    }
+
     @GetMapping("/independientes")
     public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientes(@RequestParam boolean asignadas) {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes(asignadas));

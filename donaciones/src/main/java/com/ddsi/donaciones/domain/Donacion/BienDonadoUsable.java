@@ -15,9 +15,9 @@ public class BienDonadoUsable extends BienDonado {
     public BienDonadoUsable() {
     }
 
-    public BienDonadoUsable(int cantidad, Bien bien, Boolean esUsado){
+    public BienDonadoUsable(int cantidad, Bien bien, String foto, Boolean esUsado){
         if(!bien.getSubcategoria().getCategoria().getEsUsable() || esUsado == null) throw new UnprocessableEntityException();
-        super(cantidad, bien);
+        super(cantidad, bien, foto);
         this.esUsado = esUsado;
     }
 

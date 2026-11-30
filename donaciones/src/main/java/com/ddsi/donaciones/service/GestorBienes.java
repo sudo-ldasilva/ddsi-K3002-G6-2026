@@ -55,7 +55,6 @@ public class GestorBienes {
 
         Bien bien = new Bien(
             bienDTO.getDescripcion(),
-            bienDTO.getFoto(),
             subcategoriaRepository.findById(bienDTO.getSubcategoria()).orElseThrow(SubcategoriaNotFoundException::new),
             bienDTO.getPeso(),
             bienDTO.getVolumen(),
@@ -68,7 +67,6 @@ public class GestorBienes {
         Bien guardado = this.getBien(id);
         if (!guardado.getActivo()) throw new BienNotFoundException();
         guardado.setDescripcion(bienDTO.getDescripcion());
-        guardado.setFoto(bienDTO.getFoto());
         //No se puede modificar la subcategoria xq puede llevar a errores con las donaciones y necesidades
         guardado.setPeso(bienDTO.getPeso());
         guardado.setVolumen(bienDTO.getVolumen());

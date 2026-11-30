@@ -125,11 +125,11 @@ class GestorDonacionesTest {
         remera = new Subcategoria("Remera", "unidad", ropa);
         remera.setId(30L);
 
-        mesaBien = new Bien("Mesa de madera", "", mesa, 10, 1, true);
+        mesaBien = new Bien("Mesa de madera", mesa, 10, 1, true);
         mesaBien.setId(100L);
-        tomateBien = new Bien("Tomate", "", tomate, 1, 1, true);
+        tomateBien = new Bien("Tomate", tomate, 1, 1, true);
         tomateBien.setId(200L);
-        remeraBien = new Bien("Remera", "", remera, 1, 1, true);
+        remeraBien = new Bien("Remera", remera, 1, 1, true);
         remeraBien.setId(300L);
     }
 
@@ -148,9 +148,9 @@ class GestorDonacionesTest {
         LocalDate vencimiento = LocalDate.now().plusDays(10);
         DireccionRequestDTO direccionDTO = mock(DireccionRequestDTO.class);
         DonacionRequestDTO request = new DonacionRequestDTO(direccionDTO, uuidDonante, "Mix", List.of(
-                new BienDonadoDTO(2, 100L, null, null),          // mueble: común
-                new BienDonadoDTO(3, 200L, vencimiento, null),   // comida: perecedero
-                new BienDonadoDTO(4, 300L, null, true)));        // ropa: usable
+                new BienDonadoDTO(2, null, 100L, null, null),          // mueble: común
+                new BienDonadoDTO(3, null, 200L, vencimiento, null),   // comida: perecedero
+                new BienDonadoDTO(4, null, 300L, null, true)));        // ropa: usable
         // varios findById con distintos argumentos: doReturn evita el choque de "strict stubs" al re-stubear
         doReturn(Optional.of(mesaBien)).when(bienRepository).findById(100L);
         doReturn(Optional.of(tomateBien)).when(bienRepository).findById(200L);
@@ -186,7 +186,7 @@ class GestorDonacionesTest {
     @Test
     void donar_conUnBienInexistente_lanzaBienNotFoundYNoGuardaNada() {
         DonacionRequestDTO request = new DonacionRequestDTO(mock(DireccionRequestDTO.class), uuidDonante, "Mesa",
-                List.of(new BienDonadoDTO(1, 999L, null, null)));
+                List.of(new BienDonadoDTO(1, null, 999L, null, null)));
         when(bienRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(BienNotFoundException.class, () -> gestor.donar(request));
@@ -218,7 +218,7 @@ class GestorDonacionesTest {
 
     @Test
     void actualizarDonacion_siYaFueSegmentada_lanzaExcepcionYNoModificaNada() {
-        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien));
+        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien, null));
         donacion.marcarSegmentada();
         UUID uuid = UUID.randomUUID();
         when(donacionRepository.findById(uuid)).thenReturn(Optional.of(donacion));
@@ -231,11 +231,11 @@ class GestorDonacionesTest {
 
     @Test
     void actualizarDonacion_reemplazaLosBienesYLosDatosDeLaDonacion() {
-        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien));
+        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien, null));
         UUID uuid = UUID.randomUUID();
         DireccionRequestDTO direccionDTO = mock(DireccionRequestDTO.class);
         DonacionRequestDTO request = new DonacionRequestDTO(direccionDTO, uuidDonante, "Descripción nueva",
-                List.of(new BienDonadoDTO(5, 100L, null, null)));
+                List.of(new BienDonadoDTO(5, null, 100L, null, null)));
         when(donacionRepository.findById(uuid)).thenReturn(Optional.of(donacion));
         when(bienRepository.findById(100L)).thenReturn(Optional.of(mesaBien));
         when(gestorDirecciones.registrarDireccion(direccionDTO)).thenReturn(deposito);
@@ -261,7 +261,7 @@ class GestorDonacionesTest {
 
     @Test
     void eliminarDonacionByUUID_siYaFueSegmentada_noSePuedeEliminar() {
-        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien));
+        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien, null));
         donacion.marcarSegmentada();
         UUID uuid = UUID.randomUUID();
         when(donacionRepository.findById(uuid)).thenReturn(Optional.of(donacion));
@@ -273,7 +273,7 @@ class GestorDonacionesTest {
 
     @Test
     void eliminarDonacionByUUID_sinSegmentar_laBorraYDevuelveSuDTO() {
-        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien));
+        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien, null));
         UUID uuid = UUID.randomUUID();
         when(donacionRepository.findById(uuid)).thenReturn(Optional.of(donacion));
         DonacionResponseDTO dto = mock(DonacionResponseDTO.class);
@@ -291,10 +291,10 @@ class GestorDonacionesTest {
         LocalDate vence1 = LocalDate.now().plusDays(30);
         LocalDate vence2 = LocalDate.now().plusDays(31);
         Donacion donacion = donacionConBienes(
-                new BienDonado(2, mesaBien),
-                new BienDonado(2, mesaBien),
-                new BienDonadoPerecedero(1, tomateBien, vence1),
-                new BienDonadoPerecedero(1, tomateBien, vence2));
+                new BienDonado(2, mesaBien, null),
+                new BienDonado(2, mesaBien, null),
+                new BienDonadoPerecedero(1, tomateBien, null, vence1),
+                new BienDonadoPerecedero(1, tomateBien, null, vence2));
         when(mapper.toDTOIncentivos(any())).thenReturn(dtoIncentivos());
 
         List<DonacionIndependiente> independientes = gestor.generarDonacionesIndependientes(donacion);
@@ -315,8 +315,8 @@ class GestorDonacionesTest {
     void generarDonacionesIndependientes_perecederosConElMismoVencimientoVanJuntos() {
         LocalDate vence = LocalDate.now().plusDays(30);
         Donacion donacion = donacionConBienes(
-                new BienDonadoPerecedero(1, tomateBien, vence),
-                new BienDonadoPerecedero(5, tomateBien, vence));
+                new BienDonadoPerecedero(1, tomateBien, null, vence),
+                new BienDonadoPerecedero(5, tomateBien, null, vence));
         when(mapper.toDTOIncentivos(any())).thenReturn(dtoIncentivos());
 
         List<DonacionIndependiente> independientes = gestor.generarDonacionesIndependientes(donacion);
@@ -329,8 +329,8 @@ class GestorDonacionesTest {
     @Test
     void generarDonacionesIndependientes_ignoraLosBienesPerecederosYaVencidos() {
         Donacion donacion = donacionConBienes(
-                new BienDonado(1, mesaBien),
-                new BienDonadoPerecedero(1, tomateBien, LocalDate.now().minusDays(1)));
+                new BienDonado(1, mesaBien, null),
+                new BienDonadoPerecedero(1, tomateBien, null, LocalDate.now().minusDays(1)));
         when(mapper.toDTOIncentivos(any())).thenReturn(dtoIncentivos());
 
         List<DonacionIndependiente> independientes = gestor.generarDonacionesIndependientes(donacion);
@@ -342,7 +342,7 @@ class GestorDonacionesTest {
 
     @Test
     void generarDonacionesIndependientes_leAvisaAIncentivosConElDonanteYSusDonaciones() {
-        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien), new BienDonado(1, remeraBien));
+        Donacion donacion = donacionConBienes(new BienDonado(1, mesaBien, null), new BienDonado(1, remeraBien, null));
         DonacionIndependienteIncentivosDTO dto = dtoIncentivos();
         when(mapper.toDTOIncentivos(any())).thenReturn(dto);
 
@@ -356,8 +356,8 @@ class GestorDonacionesTest {
 
     @Test
     void segmentarDonaciones_procesaTodasLasDonacionesSinSegmentarYDevuelveLasIndependientesGeneradas() {
-        Donacion d1 = donacionConBienes(new BienDonado(1, mesaBien));
-        Donacion d2 = donacionConBienes(new BienDonado(1, remeraBien));
+        Donacion d1 = donacionConBienes(new BienDonado(1, mesaBien, null));
+        Donacion d2 = donacionConBienes(new BienDonado(1, remeraBien, null));
         when(donacionRepository.findByFueSegmentada(false)).thenReturn(List.of(d1, d2));
         when(mapper.toDTOIncentivos(any())).thenReturn(dtoIncentivos());
 
@@ -380,7 +380,7 @@ class GestorDonacionesTest {
     // ================================================================ donaciones independientes
 
     private DonacionIndependiente independiente() {
-        DonacionIndependiente di = new DonacionIndependiente(mesa, null, donacionConBienes(new BienDonado(1, mesaBien)));
+        DonacionIndependiente di = new DonacionIndependiente(mesa, null, donacionConBienes(new BienDonado(1, mesaBien, null)));
         di.setUuid(UUID.randomUUID());
         return di;
     }
@@ -498,7 +498,7 @@ class GestorDonacionesTest {
 
         DonacionIndependiente di = independiente();
         di.setNecesidad(necesidad);
-        di.agregarBien(new BienDonado(2, mesaBien)); // 2 mesas de 10 kg y 1 de volumen
+        di.agregarBien(new BienDonado(2, mesaBien, null)); // 2 mesas de 10 kg y 1 de volumen
         when(donacionIndependienteRepository.findDonacionesEnEstadoAsignada()).thenReturn(List.of(di));
 
         gestor.enviarDonacionesAsignadas();

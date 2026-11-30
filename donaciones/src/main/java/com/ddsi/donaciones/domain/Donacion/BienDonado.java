@@ -23,14 +23,17 @@ public class BienDonado {
     @JoinColumn(name = "ID_Bien", nullable = false)
     private Bien bien;
 
+    @Column
+    private String foto;
 
     public BienDonado() {
     }
 
-    public BienDonado(int cantidad, Bien bien) {
+    public BienDonado(int cantidad, Bien bien, String foto) {
         if(bien==null) throw new UnprocessableEntityException();
         if(cantidad<=0) throw new UnprocessableEntityException();
         this.cantidad = cantidad;
+        this.foto = foto;
         this.bien = bien;
     }
 
@@ -41,6 +44,10 @@ public class BienDonado {
 
     public int getCantidad() {
         return cantidad;
+    }
+
+    public String getFoto() {
+        return foto;
     }
 
     public Bien getBien() {
@@ -68,4 +75,9 @@ public class BienDonado {
     public double volumenTotal() {
         return bien.getVolumen() * cantidad;
     }
+
+    public void setFoto(String foto) {
+        this.foto = foto;
+    }
+
 }

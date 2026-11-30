@@ -16,9 +16,9 @@ public class BienDonadoPerecedero extends BienDonado {
     public BienDonadoPerecedero() {
     }
 
-    public BienDonadoPerecedero(int cantidad, Bien bien, LocalDate fechaVencimiento) {
+    public BienDonadoPerecedero(int cantidad, Bien bien, String foto, LocalDate fechaVencimiento) {
         if(!bien.getSubcategoria().getCategoria().getEsPerecedero() || fechaVencimiento == null) throw new UnprocessableEntityException();
-        super(cantidad, bien);
+        super(cantidad, bien, foto);
         this.fechaVencimiento = fechaVencimiento;
     }
 

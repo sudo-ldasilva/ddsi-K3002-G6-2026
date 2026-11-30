@@ -23,6 +23,7 @@ http:
         "bienes": [
           {
             "cantidad": 3,
+            "foto": "https://http.cat/images/418.jpg",
             "bien": 1
           }
         ]

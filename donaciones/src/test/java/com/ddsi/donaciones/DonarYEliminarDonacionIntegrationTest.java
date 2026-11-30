@@ -82,9 +82,9 @@ class DonarYEliminarDonacionIntegrationTest {
     void donarCreaCadaTipoDeBien() {
         LocalDate vence = LocalDate.now().plusDays(10);
         DonacionRequestDTO request = request(
-                new BienDonadoDTO(2, 1L, null, null),
-                new BienDonadoDTO(3, 2L, null, true),
-                new BienDonadoDTO(4, 3L, vence, null));
+                new BienDonadoDTO(2, null, 1L, null, null),
+                new BienDonadoDTO(3, null, 2L, null, true),
+                new BienDonadoDTO(4, null, 3L, vence, null));
 
         DonacionResponseDTO respuesta = ctx.gestor.donar(request);
 
@@ -108,7 +108,7 @@ class DonarYEliminarDonacionIntegrationTest {
         when(ctx.bienRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(BienNotFoundException.class,
-                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, 1L, null, null), new BienDonadoDTO(1, 99L, null, null))));
+                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, null, 1L, null, null), new BienDonadoDTO(1, null, 99L, null, null))));
 
         verify(ctx.donacionRepository, never()).save(any(Donacion.class));
     }
@@ -119,7 +119,7 @@ class DonarYEliminarDonacionIntegrationTest {
         when(ctx.gestorDonantes.obtenerDonante(any(UUID.class))).thenThrow(new DonanteNotFoundException());
 
         assertThrows(DonanteNotFoundException.class,
-                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, 1L, null, null))));
+                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, null, 1L, null, null))));
 
         verify(ctx.donacionRepository, never()).save(any(Donacion.class));
     }
@@ -131,7 +131,7 @@ class DonarYEliminarDonacionIntegrationTest {
                 .thenThrow(new CiudadNotFoundException());
 
         assertThrows(CiudadNotFoundException.class,
-                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, 1L, null, null))));
+                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, null, 1L, null, null))));
 
         verify(ctx.donacionRepository, never()).save(any(Donacion.class));
     }
@@ -147,14 +147,14 @@ class DonarYEliminarDonacionIntegrationTest {
     @DisplayName("Donar: cantidad 0 o negativa -> UnprocessableEntityException")
     void donarCantidadInvalida() {
         assertThrows(UnprocessableEntityException.class,
-                () -> ctx.gestor.donar(request(new BienDonadoDTO(0, 1L, null, null))));
+                () -> ctx.gestor.donar(request(new BienDonadoDTO(0, null, 1L, null, null))));
     }
 
     @Test
     @DisplayName("Donar: bien perecedero sin fecha de vencimiento -> UnprocessableEntityException")
     void donarPerecederoSinVencimiento() {
         assertThrows(UnprocessableEntityException.class,
-                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, 3L, null, null))));
+                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, null, 3L, null, null))));
     }
 
     /**
@@ -167,7 +167,7 @@ class DonarYEliminarDonacionIntegrationTest {
     @DisplayName("[POSIBLE BUG] Donar: bien usable sin indicar esUsado debería dar UnprocessableEntityException (no NullPointerException)")
     void donarUsableSinEsUsado() {
         assertThrows(UnprocessableEntityException.class,
-                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, 2L, null, null))));
+                () -> ctx.gestor.donar(request(new BienDonadoDTO(1, null, 2L, null, null))));
     }
 
     // ------------------------------------------------------------------ actualizar
@@ -175,11 +175,11 @@ class DonarYEliminarDonacionIntegrationTest {
     @Test
     @DisplayName("Actualizar: reemplaza los bienes y la descripción de una donación no segmentada")
     void actualizarOk() {
-        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal));
+        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal, null));
         when(ctx.donacionRepository.findById(existente.getUuid())).thenReturn(Optional.of(existente));
 
         ctx.gestor.actualizarDonacion(existente.getUuid(),
-                request(new BienDonadoDTO(5, 1L, null, null), new BienDonadoDTO(6, 2L, null, false)));
+                request(new BienDonadoDTO(5, null, 1L, null, null), new BienDonadoDTO(6, null, 2L, null, false)));
 
         assertEquals(2, existente.getBienes().size());
         assertEquals("Una donación", existente.getDescripcion());
@@ -189,12 +189,12 @@ class DonarYEliminarDonacionIntegrationTest {
     @Test
     @DisplayName("Actualizar: donación ya segmentada -> DonacionYaSegmentadaException y no se guarda")
     void actualizarYaSegmentada() {
-        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal));
+        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal, null));
         existente.marcarSegmentada();
         when(ctx.donacionRepository.findById(existente.getUuid())).thenReturn(Optional.of(existente));
 
         assertThrows(DonacionYaSegmentadaException.class,
-                () -> ctx.gestor.actualizarDonacion(existente.getUuid(), request(new BienDonadoDTO(5, 1L, null, null))));
+                () -> ctx.gestor.actualizarDonacion(existente.getUuid(), request(new BienDonadoDTO(5, null, 1L, null, null))));
 
         verify(ctx.donacionRepository, never()).save(any(Donacion.class));
     }
@@ -203,18 +203,18 @@ class DonarYEliminarDonacionIntegrationTest {
     @DisplayName("Actualizar: donación inexistente -> DonacionNotFoundException")
     void actualizarInexistente() {
         assertThrows(DonacionNotFoundException.class,
-                () -> ctx.gestor.actualizarDonacion(UUID.randomUUID(), request(new BienDonadoDTO(5, 1L, null, null))));
+                () -> ctx.gestor.actualizarDonacion(UUID.randomUUID(), request(new BienDonadoDTO(5, null, 1L, null, null))));
     }
 
     @Test
     @DisplayName("Actualizar: si un bien nuevo no existe -> BienNotFoundException y la donación queda intacta")
     void actualizarBienInexistente() {
-        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal));
+        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal, null));
         when(ctx.donacionRepository.findById(existente.getUuid())).thenReturn(Optional.of(existente));
         when(ctx.bienRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         assertThrows(BienNotFoundException.class,
-                () -> ctx.gestor.actualizarDonacion(existente.getUuid(), request(new BienDonadoDTO(5, 77L, null, null))));
+                () -> ctx.gestor.actualizarDonacion(existente.getUuid(), request(new BienDonadoDTO(5, null, 77L, null, null))));
 
         assertEquals(1, existente.getBienes().size());
     }
@@ -224,7 +224,7 @@ class DonarYEliminarDonacionIntegrationTest {
     @Test
     @DisplayName("Eliminar: donación no segmentada se borra y se devuelve su DTO")
     void eliminarOk() {
-        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal));
+        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal, null));
         when(ctx.donacionRepository.findById(existente.getUuid())).thenReturn(Optional.of(existente));
 
         DonacionResponseDTO borrada = ctx.gestor.eliminarDonacionByUUID(existente.getUuid());
@@ -243,7 +243,7 @@ class DonarYEliminarDonacionIntegrationTest {
     @Test
     @DisplayName("[POSIBLE BUG] Eliminar: donación ya segmentada debería dar DonacionYaSegmentadaException y no borrarse")
     void eliminarYaSegmentada() {
-        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal));
+        Donacion existente = Fixtures.donacion(donante, new BienDonado(1, bienNormal, null));
         existente.marcarSegmentada();
         when(ctx.donacionRepository.findById(existente.getUuid())).thenReturn(Optional.of(existente));
 

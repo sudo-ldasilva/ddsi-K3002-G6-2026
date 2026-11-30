@@ -24,6 +24,7 @@ http:
           {
             "cantidad": 10,
             "bien": 1,
+            "foto": "https://http.cat/images/418.jpg",
             "esUsado": true
           }
         ]
