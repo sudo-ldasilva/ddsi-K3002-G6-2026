@@ -12,14 +12,18 @@ public interface BienRepository extends JpaRepository<Bien, Long> {
 
     List<Bien> findByActivo(boolean activo);
 
-    // TODO ¿Es necesario incluir "Asignacion realizada" y "Vencida"?
     @Query("""
         SELECT DISTINCT b
         FROM DonacionIndependiente di
         JOIN di.bienes bd
         JOIN bd.bien b
         JOIN di.historialEstados e
-        WHERE e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.EN_DEPOSITO
+        WHERE (
+                e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.EN_DEPOSITO
+                OR e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.ASIGNACION_REALIZADA
+                OR e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.LISTA_PARA_ENTREGAR
+                OR e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.VENCIDA
+              )
               AND e.fechaInicio = (
                   SELECT MAX(e2.fechaInicio)
                   FROM DonacionIndependiente di2
