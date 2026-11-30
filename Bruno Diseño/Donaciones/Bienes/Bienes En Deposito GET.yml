@@ -1,0 +1,15 @@
+info:
+  name: Bienes En Deposito GET
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8080/bienes/en_deposito
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

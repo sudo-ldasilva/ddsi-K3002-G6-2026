@@ -26,6 +26,15 @@ public interface DonacionIndependienteRepository extends JpaRepository<DonacionI
         FROM DonacionIndependiente di
         JOIN di.historialEstados e
         WHERE e.fechaInicio = (SELECT MAX(e2.fechaInicio) FROM EstadoDonacion e2 WHERE e2 MEMBER OF di.historialEstados) AND
+              e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.EN_DEPOSITO
+    """)
+    List<DonacionIndependiente> findDonacionesEnDeposito();
+
+    @Query("""
+        SELECT di
+        FROM DonacionIndependiente di
+        JOIN di.historialEstados e
+        WHERE e.fechaInicio = (SELECT MAX(e2.fechaInicio) FROM EstadoDonacion e2 WHERE e2 MEMBER OF di.historialEstados) AND
             e.estado = com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion.ASIGNACION_REALIZADA
     """)
     List<DonacionIndependiente> findDonacionesEnEstadoAsignada();

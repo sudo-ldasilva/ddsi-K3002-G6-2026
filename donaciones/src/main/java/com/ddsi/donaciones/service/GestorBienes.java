@@ -35,6 +35,13 @@ public class GestorBienes {
         return mapper.toDTO(this.getBien(id));
     }
 
+    public List<BienResponseDTO> getBienesEnDepositoDTO() {
+        return bienRepository.findEnDeposito()
+                             .stream()
+                             .map(mapper::toDTO)
+                             .toList();
+    }
+
     public List<BienResponseDTO> getBienesDTO() {
         return bienRepository.findByActivo(true).stream().map(mapper::toDTO).toList();
     }

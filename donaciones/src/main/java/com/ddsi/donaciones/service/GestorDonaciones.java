@@ -131,6 +131,10 @@ public class GestorDonaciones {
         return donacionIndependienteRepository.findByAsignada(asignadas).stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    public List<DonacionIndependienteDTO> getDonacionesIndependientesEnDeposito() {
+        return donacionIndependienteRepository.findDonacionesEnDeposito().stream().map(mapper::toDTO).collect(Collectors.toCollection(ArrayList::new));
+    }
+
     public DonacionIndependienteDTO getDonacionIndependienteByUUIDDTO(UUID uuid) {
         return mapper.toDTO(this.getDonacionIndependienteByUUID(uuid));
     }

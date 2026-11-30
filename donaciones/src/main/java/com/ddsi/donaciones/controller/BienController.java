@@ -49,4 +49,9 @@ public class BienController {
     public ResponseEntity<BienResponseDTO> eliminarBien(@PathVariable Long id) {
         return ResponseEntity.status(200).body(gestorBienes.eliminarBien(id));
     }
+
+    @GetMapping("/en_deposito")
+    public ResponseEntity<List<BienResponseDTO>> getBienesEnDeposito() {
+        return ResponseEntity.status(200).body(gestorBienes.getBienesEnDepositoDTO());
+    }
 }

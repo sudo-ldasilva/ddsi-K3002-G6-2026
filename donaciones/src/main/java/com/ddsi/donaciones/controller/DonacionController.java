@@ -49,6 +49,11 @@ public class DonacionController {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientes(asignadas));
     }
 
+    @GetMapping("/independientes/en_deposito")
+    public ResponseEntity<List<DonacionIndependienteDTO>> getDonacionIndependientesEnDeposito() {
+        return ResponseEntity.status(200).body(gestorDonaciones.getDonacionesIndependientesEnDeposito());
+    }
+
     @GetMapping("/independientes/{uuid}")
     public ResponseEntity<DonacionIndependienteDTO> getDonacionIndependiente(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorDonaciones.getDonacionIndependienteByUUIDDTO(uuid));
