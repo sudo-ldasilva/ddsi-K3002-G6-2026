@@ -55,8 +55,8 @@ class EntregasYNotificacionesIntegrationTest {
         camion = ctx.agregarCamion("AB123CD", 100, 100);
         deposito = new Direccion(UUID.randomUUID(), "Deposito Central 100", "CABA", "Argentina", -34.6f, -58.4f);
         direccionEntidad = new Direccion(UUID.randomUUID(), "Calle Entidad 22", "CABA", "Argentina", -34.7f, -58.5f);
-        donacion1 = new DonacionIndependiente(UUID.randomUUID(), 10, 1, UUID.randomUUID(), "Comedor Esperanza", direccionEntidad, deposito);
-        donacion2 = new DonacionIndependiente(UUID.randomUUID(), 20, 2, UUID.randomUUID(), "Comedor Esperanza", direccionEntidad, deposito);
+        donacion1 = new DonacionIndependiente(UUID.randomUUID(), 10, 1, UUID.randomUUID(), UUID.randomUUID(), "Comedor Esperanza", direccionEntidad, deposito);
+        donacion2 = new DonacionIndependiente(UUID.randomUUID(), 20, 2, UUID.randomUUID(), UUID.randomUUID(), "Comedor Esperanza", direccionEntidad, deposito);
         entrega = ctx.rutaConUnaEntrega(camion, deposito, direccionEntidad, "Comedor Esperanza", donacion1, donacion2);
     }
 

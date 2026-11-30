@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8082/donantes/96e15c5e-bd56-46a0-9328-138fd9ecdeed
+  url: http://localhost:8082/donantes/69963e01-9608-4407-b0bc-111800234a17
   auth: inherit
 
 settings:

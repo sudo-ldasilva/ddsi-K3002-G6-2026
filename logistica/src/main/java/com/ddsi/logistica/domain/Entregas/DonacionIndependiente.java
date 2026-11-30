@@ -9,10 +9,11 @@ public class DonacionIndependiente {
     @Id
     private UUID uuid;
 
-    private float peso;
-    private float volumen;
+    private double peso;
+    private double volumen;
     private String razonSocial;
     private UUID uuidEntidad;
+    private UUID uuidDonante;
 
     @DBRef
     private Direccion direccionEntidad;
@@ -22,11 +23,12 @@ public class DonacionIndependiente {
 
     public DonacionIndependiente() { }
 
-    public DonacionIndependiente(UUID uuid, float peso, float volumen, UUID uuidEntidad, String razonSocialEntidad, Direccion direccionEntidad, Direccion direccionDeposito) {
+    public DonacionIndependiente(UUID uuid, double peso, double volumen, UUID uuidEntidad, UUID uuidDonante, String razonSocialEntidad, Direccion direccionEntidad, Direccion direccionDeposito) {
         this.uuid = uuid;
         this.peso = peso;
         this.volumen = volumen;
         this.uuidEntidad = uuidEntidad;
+        this.uuidDonante = uuidDonante;
         this.razonSocial = razonSocialEntidad;
         this.direccionEntidad = direccionEntidad;
         this.direccionDeposito = direccionDeposito;
@@ -40,16 +42,20 @@ public class DonacionIndependiente {
         this.uuid = uuid;
     }
 
-    public float getPeso() {
+    public double getPeso() {
         return peso;
     }
 
-    public float getVolumen() {
+    public double getVolumen() {
         return volumen;
     }
 
     public UUID getUuidEntidad() {
         return uuidEntidad;
+    }
+
+    public UUID getUuidDonante() {
+        return uuidDonante;
     }
 
     public String getRazonSocial() {

@@ -61,7 +61,7 @@ class ArmadorDeRutaTest {
     }
 
     private Entrega entrega(Direccion destino, float peso, float volumen) {
-        return new Entrega(new ArrayList<>(), "Entidad", destino, deposito, peso, volumen);
+        return new Entrega(new ArrayList<>(), "Entidad", UUID.randomUUID(), UUID.randomUUID(), destino, deposito, peso, volumen);
     }
 
     private Camion camion(String patente, float capacidadVolumen, float capacidadCarga) {

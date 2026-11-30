@@ -10,6 +10,8 @@ public class EntregaDTO {
     private UUID uuid;
     private List<DonacionIndependiente> donaciones;
     private String razonSocial;
+    private UUID uuidEntidad;
+    private UUID uuidDonante;
     private UUID direccionEntidad;
     private UUID direccionDeposito;
     private float peso;
@@ -18,10 +20,12 @@ public class EntregaDTO {
     private Estado estado;
     private ParadaDTO parada;
 
-    public EntregaDTO(UUID uuid, List<DonacionIndependiente> donaciones, String razonSocial, UUID direccionEntidad, UUID direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
+    public EntregaDTO(UUID uuid, List<DonacionIndependiente> donaciones, String razonSocial, UUID uuidEntidad, UUID uuidDonante, UUID direccionEntidad, UUID direccionDeposito,float peso, float volumen, Estado estado, ParadaDTO parada) {
         this.uuid = uuid;
         this.donaciones = donaciones;
         this.razonSocial = razonSocial;
+        this.uuidEntidad = uuidEntidad;
+        this.uuidDonante = uuidDonante;
         this.direccionEntidad = direccionEntidad;
         this.direccionDeposito = direccionDeposito;
         this.peso = peso;
@@ -32,6 +36,14 @@ public class EntregaDTO {
 
     public String getRazonSocial() {
         return razonSocial;
+    }
+
+    public UUID getUuidEntidad() {
+        return uuidEntidad;
+    }
+
+    public UUID getUuidDonante() {
+        return uuidDonante;
     }
 
     public String getFotoConfirmacion() {

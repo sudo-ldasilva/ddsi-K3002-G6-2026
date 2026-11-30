@@ -105,7 +105,7 @@ class FiltrosDinamicosTest {
 
     private Entrega entrega(String razonSocial, Estado estado, Camion camion) {
         Direccion dir = new Direccion(UUID.randomUUID(), "Calle 1", "CABA", "AR");
-        Entrega e = new Entrega(new ArrayList<>(), razonSocial, dir, dir, 10f, 1f);
+        Entrega e = new Entrega(new ArrayList<>(), razonSocial, UUID.randomUUID(), UUID.randomUUID(), dir, dir, 10f, 1f);
         e.setEstadoEntrega(estado);
         if (camion != null) {
             Ruta ruta = new Ruta(new ArrayList<>(), camion, LocalDate.now());

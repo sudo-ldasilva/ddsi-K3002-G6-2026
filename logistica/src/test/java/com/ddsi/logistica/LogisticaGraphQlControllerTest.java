@@ -78,7 +78,7 @@ class LogisticaGraphQlControllerTest {
         when(gestorRuta.crearRutas(any())).thenReturn(new ArrayList<>());
 
         controller.generarRutas(List.of(new DonacionIndependienteInput(
-                donacion, 10, 2, entidad, "Entidad SA",
+                donacion, 10, 2, "Entidad SA", entidad, UUID.randomUUID(),
                 new DireccionInput(dirEntidad, "Calle 1", "CABA", "AR", -34.6, -58.4),
                 new DireccionInput(dirDeposito, "Calle 2", "CABA", "AR", null, null))));
 

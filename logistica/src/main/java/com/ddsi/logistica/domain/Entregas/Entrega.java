@@ -19,6 +19,8 @@ public class Entrega {
     private String fotoConfirmacion;
     private List<DonacionIndependiente> donaciones;
     private String razonSocial;
+    private UUID uuidEntidad;
+    private UUID uuidDonante;
 
     private Estado estado;
 
@@ -33,16 +35,26 @@ public class Entrega {
 
     public Entrega() { }
 
-    public Entrega(List<DonacionIndependiente> donaciones, String razonSocial, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen) {
+    public Entrega(List<DonacionIndependiente> donaciones, String razonSocial, UUID uuidEntidad, UUID uuidDonante, Direccion direccionEntidad, Direccion direccionDeposito,float peso, float volumen) {
         this.uuid = UUID.randomUUID();
         this.donaciones = donaciones;
         this.razonSocial = razonSocial;
+        this.uuidEntidad = uuidEntidad;
+        this.uuidDonante = uuidDonante;
         this.direccionEntidad = direccionEntidad;
         this.direccionDeposito = direccionDeposito;
         this.peso = peso;
         this.volumen = volumen;
         this.estado = Estado.PENDIENTE;
         this.parada = null;
+    }
+
+    public UUID getUuidEntidad() {
+        return this.uuidEntidad;
+    }
+
+    public UUID getUuidDonante() {
+        return this.uuidDonante;
     }
 
     public String getRazonSocial() {

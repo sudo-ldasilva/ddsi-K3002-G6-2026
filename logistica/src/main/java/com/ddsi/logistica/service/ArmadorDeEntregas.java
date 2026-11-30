@@ -43,6 +43,8 @@ public class ArmadorDeEntregas {
                 entregas.add(new Entrega(
                     entry.getValue(),
                     entry.getValue().getFirst().getRazonSocial(),
+                    entry.getValue().getFirst().getUuidEntidad(),
+                    entry.getValue().getFirst().getUuidDonante(),
                     entry.getValue().getFirst().getDireccionEntidad(),
                     entry.getValue().getFirst().getDireccionDeposito(),
                     (float) entry.getValue().stream().mapToDouble(DonacionIndependiente::getPeso).sum(),
@@ -56,6 +58,8 @@ public class ArmadorDeEntregas {
                     entregas.add(new Entrega(
                         lista,
                         lista.getFirst().getRazonSocial(),
+                        lista.getFirst().getUuidEntidad(),
+                        lista.getFirst().getUuidDonante(),
                         lista.getFirst().getDireccionEntidad(),
                         entry.getValue().getFirst().getDireccionDeposito(),
                         (float) lista.stream().mapToDouble(DonacionIndependiente::getPeso).sum(),

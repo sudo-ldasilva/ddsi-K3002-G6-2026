@@ -38,7 +38,7 @@ class RutaTest {
     }
 
     private Entrega entregaA() {
-        return new Entrega(new ArrayList<>(), "Entidad A", entidadA, deposito, 10f, 1f);
+        return new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), entidadA, deposito, 10f, 1f);
     }
 
     @Test

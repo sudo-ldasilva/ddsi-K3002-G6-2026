@@ -5,10 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8083/rutas/327e14d9-dff9-4154-a62c-62ca2c05485d/iniciar
-  body:
-    type: json
-    data: '"8407a028-ff65-42bc-a7e2-04162dc00e95"'
+  url: http://localhost:8083/rutas/7efd51f0-1cc3-4c6b-b359-2fd2656ed0dc/iniciar
   auth: inherit
 
 settings:

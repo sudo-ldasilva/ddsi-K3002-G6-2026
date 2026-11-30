@@ -8,8 +8,9 @@ public record DonacionIndependienteInput(
         UUID uuid,
         double peso,
         double volumen,
-        UUID uuidEntidad,
         String razonSocial,
+        UUID uuidEntidad,
+        UUID uuidDonante,
         DireccionInput direccionEntidad,
         DireccionInput direccionDeposito) {
 
@@ -19,6 +20,7 @@ public record DonacionIndependienteInput(
                 (float) peso,
                 (float) volumen,
                 uuidEntidad,
+                uuidDonante,
                 razonSocial,
                 direccionEntidad.toDomain(),
                 direccionDeposito.toDomain());

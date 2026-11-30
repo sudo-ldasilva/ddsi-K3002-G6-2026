@@ -60,6 +60,7 @@ public class GestorRuta {
                                                                         d.getPeso(),
                                                                         d.getVolumen(),
                                                                         d.getUuidEntidad(),
+                                                                        d.getUuidDonante(),
                                                                         d.getRazonSocial(),
                                                                         gestorDireccion.getDireccion(d.getDireccionEntidad()),
                                                                         gestorDireccion.getDireccion(d.getDireccionDeposito())
@@ -80,11 +81,19 @@ public class GestorRuta {
         return rutaRepository.findById(uuid).orElseThrow(RutaNotFoundException::new);
     }
 
-    public List<RutaDTO> getRutasActivas() {
-        List<UUID> ids = entregaRepository.findByEstado(Estado.EN_TRASLADO)
-                                          .stream()
-                                          .map(Entrega::getUUID)
-                                          .toList();
+    public List<RutaDTO> getRutasActivas(UUID donanteUuid, UUID entidadUuid) {
+        List<Entrega> entregas;
+        if (donanteUuid != null) {
+            entregas = entregaRepository.findByEstadoAndUuidDonante(Estado.EN_TRASLADO, donanteUuid);
+        } else if (entidadUuid != null) {
+            entregas = entregaRepository.findByEstadoAndUuidEntidad(Estado.EN_TRASLADO, entidadUuid);
+        } else {
+            entregas = entregaRepository.findByEstado(Estado.EN_TRASLADO);
+        }
+
+        List<UUID> ids = entregas.stream()
+                                 .map(Entrega::getUUID)
+                                 .toList();
 
         List<Ruta> rutas = ids.isEmpty() ? List.of() : rutaRepository.findByEntregaIds(ids);
 

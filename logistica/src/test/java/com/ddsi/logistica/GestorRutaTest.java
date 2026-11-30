@@ -79,7 +79,7 @@ class GestorRutaTest {
     }
 
     private DonacionIndependienteDTO donacionDTO(float peso) {
-        return new DonacionIndependienteDTO(UUID.randomUUID(), peso, 1f, UUID.randomUUID(), "Entidad A", dirA, deposito);
+        return new DonacionIndependienteDTO(UUID.randomUUID(), peso, 1f, UUID.randomUUID(), UUID.randomUUID(), "Entidad A", dirA, deposito);
     }
 
     /** Ruta con una parada a la entidad A que lleva una entrega con las donaciones indicadas. */
@@ -99,7 +99,7 @@ class GestorRutaTest {
         List<Camion> disponibles = List.of(camion);
         when(gestorCamion.getCamionesDisponibles()).thenReturn(disponibles);
 
-        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", dirA, deposito, 30f, 2f);
+        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 30f, 2f);
         ArrayList<Entrega> pendientes = new ArrayList<>(List.of(entrega));
         when(gestorEntrega.obtenerEntregasPendientes()).thenReturn(pendientes);
 
@@ -192,9 +192,9 @@ class GestorRutaTest {
 
     @Test
     void registrarInicioDeRuta_ponenEnTrasladoLasEntregasYGuardaLaNotificacionDeInicio() {
-        DonacionIndependiente d1 = new DonacionIndependiente(UUID.randomUUID(), 10f, 1f, UUID.randomUUID(), "Entidad A", dirA, deposito);
-        DonacionIndependiente d2 = new DonacionIndependiente(UUID.randomUUID(), 5f, 1f, UUID.randomUUID(), "Entidad A", dirA, deposito);
-        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1, d2)), "Entidad A", dirA, deposito, 15f, 2f);
+        DonacionIndependiente d1 = new DonacionIndependiente(UUID.randomUUID(), 10f, 1f, UUID.randomUUID(), UUID.randomUUID(), "Entidad A", dirA, deposito);
+        DonacionIndependiente d2 = new DonacionIndependiente(UUID.randomUUID(), 5f, 1f, UUID.randomUUID(), UUID.randomUUID(), "Entidad A", dirA, deposito);
+        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1, d2)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 15f, 2f);
         Ruta ruta = rutaConUnaEntrega(entrega);
         when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
         RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now());
@@ -219,7 +219,7 @@ class GestorRutaTest {
     @Test
     void registrarInicioDeRuta_ignoraLasParadasSinEntregasAlListarLasEntidades() {
         // Paradas del depósito (sin entregas) no deben figurar como entidad beneficiaria
-        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", dirA, deposito, 1f, 1f);
+        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
                 new Parada(new ArrayList<>(), deposito, null),
                 new Parada(new ArrayList<>(List.of(entrega)), dirA, null),

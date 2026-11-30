@@ -69,7 +69,7 @@ class BrokerLogisticaIntegrationTest {
     private BrokerLogistica broker;
 
     private final List<DonacionIndependienteLogisticaDTO> pedido = List.of(
-            new DonacionIndependienteLogisticaDTO(UUID.randomUUID(), 4.0, 2.0, "entidad-1", "Comedor", null, null));
+            new DonacionIndependienteLogisticaDTO(UUID.randomUUID(), 4.0, 2.0, UUID.randomUUID(), UUID.randomUUID(), "entidad-1", null, null));
 
     @BeforeEach
     void setUp() {

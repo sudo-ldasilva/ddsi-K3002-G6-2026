@@ -68,7 +68,7 @@ class GestorEntregaTest {
     }
 
     private DonacionIndependiente donacion(String entidad, Direccion destino, float peso, float volumen) {
-        return new DonacionIndependiente(UUID.randomUUID(), peso, volumen, UUID.randomUUID(), entidad, destino, deposito);
+        return new DonacionIndependiente(UUID.randomUUID(), peso, volumen, UUID.randomUUID(), UUID.randomUUID(), entidad, destino, deposito);
     }
 
     // ================================================================ armarEntregas
@@ -131,7 +131,7 @@ class GestorEntregaTest {
 
     @Test
     void actualizarEntrega_laGuarda() {
-        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", dirA, deposito, 1f, 1f);
+        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
 
         gestor.actualizarEntrega(entrega);
 
@@ -140,7 +140,7 @@ class GestorEntregaTest {
 
     @Test
     void agregarConfirmacionEntrega_guardaLaFotoDeConfirmacion() {
-        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", dirA, deposito, 1f, 1f);
+        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
         when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
 
@@ -161,14 +161,14 @@ class GestorEntregaTest {
     // ================================================================ notificaciones de entrega
 
     private EntregaDTO dtoDe(Entrega entrega, ParadaDTO parada) {
-        return new EntregaDTO(entrega.getUUID(), entrega.getDonaciones(), entrega.getRazonSocial(), dirA.getUuid(), deposito.getUuid(),
+        return new EntregaDTO(entrega.getUUID(), entrega.getDonaciones(), entrega.getRazonSocial(), entrega.getUuidEntidad(), entrega.getUuidDonante(), dirA.getUuid(), deposito.getUuid(),
                 entrega.getPeso(), entrega.getVolumen(), entrega.getEstado(), parada);
     }
 
     @Test
     void registrarEntregaExitosa_marcaLaEntregaComoEntregadaYGuardaUnaNotificacionDeEntregaExitosa() {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
-        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", dirA, deposito, 10f, 1f);
+        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 10f, 1f);
         Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
         parada.setRuta(ruta);
@@ -200,7 +200,7 @@ class GestorEntregaTest {
     @Test
     void registrarEntregaFallida_marcaLaEntregaComoNoRecibidaYGuardaLaJustificacion() {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
-        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", dirA, deposito, 10f, 1f);
+        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 10f, 1f);
         UUID uuidRuta = UUID.randomUUID();
         Parada parada = new Parada(List.of(entrega), dirA, null);
         EntregaDTO dto = dtoDe(entrega, mapper.toDTO(parada));

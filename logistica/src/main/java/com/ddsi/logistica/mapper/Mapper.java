@@ -52,6 +52,8 @@ public class Mapper {
             e.getUUID(),
             e.getDonaciones(),
             e.getRazonSocial(),
+            e.getUuidEntidad(),
+            e.getUuidDonante(),
             e.getDireccionEntidad().getUuid(),
             e.getDireccionDeposito().getUuid(),
             e.getPeso(),
@@ -70,6 +72,7 @@ public class Mapper {
             e.getPeso(),
             e.getVolumen(),
             e.getUuidEntidad(),
+            e.getUuidDonante(),
             e.getRazonSocial(),
             e.getDireccionEntidad(),
             e.getDireccionDeposito()

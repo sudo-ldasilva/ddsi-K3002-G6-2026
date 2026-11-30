@@ -52,12 +52,12 @@ class CreacionDeRutasIntegrationTest {
 
     /** DTO como el que llega de Donaciones: las direcciones vienen como objetos nuevos (deserializados del JSON). */
     private DonacionIndependienteDTO dto(float peso, float volumen, String razonSocial, Direccion entidad) {
-        return new DonacionIndependienteDTO(UUID.randomUUID(), peso, volumen, UUID.randomUUID(), razonSocial,
+        return new DonacionIndependienteDTO(UUID.randomUUID(), peso, volumen, UUID.randomUUID(), UUID.randomUUID(), razonSocial,
                 ContextoLogistica.copia(entidad), ContextoLogistica.copia(deposito));
     }
 
     private DonacionIndependiente donacion(float peso, float volumen, String razonSocial, Direccion entidad) {
-        return new DonacionIndependiente(UUID.randomUUID(), peso, volumen, UUID.randomUUID(), razonSocial, entidad, deposito);
+        return new DonacionIndependiente(UUID.randomUUID(), peso, volumen, UUID.randomUUID(), UUID.randomUUID(), razonSocial, entidad, deposito);
     }
 
     /** Reemplaza el optimizador de Valhalla: devuelve depósito -> destinos en el orden dado -> depósito. */

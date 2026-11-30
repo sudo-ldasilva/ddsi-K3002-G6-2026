@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,8 +31,12 @@ public class RutasController {
     }
 
     @GetMapping("/activas")
-    public ResponseEntity<List<RutaDTO>> obtenerRutasActivas() {
-        return ResponseEntity.ok(gestorRuta.getRutasActivas());
+    public ResponseEntity<List<RutaDTO>> obtenerRutasActivas(
+            @RequestParam(name = "donante", required = false) UUID donanteUuid,
+            @RequestParam(name = "entidad", required = false) UUID entidadUuid)
+    {
+        if (donanteUuid != null && entidadUuid != null) return ResponseEntity.status(400).build();
+        return ResponseEntity.ok(gestorRuta.getRutasActivas(donanteUuid, entidadUuid));
     }
 
     @GetMapping("/ruta_de_hoy")

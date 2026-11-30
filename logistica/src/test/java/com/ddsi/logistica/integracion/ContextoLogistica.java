@@ -175,7 +175,7 @@ final class ContextoLogistica {
             peso += d.getPeso();
             volumen += d.getVolumen();
         }
-        Entrega entrega = new Entrega(new ArrayList<>(List.of(donaciones)), razonSocial, direccionEntidad, deposito,
+        Entrega entrega = new Entrega(new ArrayList<>(List.of(donaciones)), razonSocial, UUID.randomUUID(), UUID.randomUUID(), direccionEntidad, deposito,
                 (float) peso, (float) volumen);
         Parada paradaDeposito = new Parada(new ArrayList<>(), deposito, null);
         Parada paradaEntidad = new Parada(new ArrayList<>(List.of(entrega)), direccionEntidad, null);

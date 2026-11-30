@@ -263,7 +263,8 @@ public class GestorDonaciones {
                     d.getUuid(),
                     d.pesoTotal(),
                     d.volumenTotal(),
-                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid().toString(),
+                    d.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid(),
+                    d.getDonacion().getDonante().getId(),
                     d.getNecesidad().getCampania().getEntidadBeneficiaria().getRazonSocial(),
                     new DireccionLogisticaDTO(
                         direccionEB.getUuid(),
