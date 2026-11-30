@@ -13,4 +13,5 @@ public interface EntregaRepository extends MongoRepository<Entrega, UUID> {
     public List<Entrega> findByEstado(Estado estado);
     List<Entrega> findByEstadoAndUuidDonante(Estado estado, UUID uuidDonante);
     List<Entrega> findByEstadoAndUuidEntidad(Estado estado, UUID uuidEntidad);
+    List<Entrega> findByUuidEntidad(UUID uuidEntidad);
 }

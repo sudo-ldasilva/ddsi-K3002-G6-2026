@@ -126,17 +126,6 @@ class FiltrosDinamicosTest {
     }
 
     @Test
-    void entregas_razonSocialContieneSinDistinguirMayusculas() {
-        Entrega sol = entrega("Comedor Sol", Estado.PENDIENTE, null);
-        Entrega luna = entrega("Escuela Luna", Estado.PENDIENTE, null);
-        when(entregaRepository.findAll()).thenReturn(List.of(sol, luna));
-
-        List<EntregaDTO> resultado = gestorEntrega.buscarEntregas(null, "comedor", null);
-
-        assertEquals(List.of(sol.getUUID()), resultado.stream().map(EntregaDTO::getUUID).toList());
-    }
-
-    @Test
     void entregas_filtraPorPatenteDelCamionYDescartaLasSinRuta() {
         Camion c1 = new Camion("AAA111", 10f, 500f, 2.5f, true);
         Camion c2 = new Camion("BBB222", 10f, 500f, 2.5f, true);

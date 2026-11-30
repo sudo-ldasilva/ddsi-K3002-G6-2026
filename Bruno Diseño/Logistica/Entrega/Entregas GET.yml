@@ -1,0 +1,25 @@
+info:
+  name: Entregas GET
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:8083/entregas?estado=EN_TRASLADO&entidad=0754d19d-cd2d-4990-8c8e-36a81dd62ffd&patente=ASD123
+  params:
+    - name: estado
+      value: EN_TRASLADO
+      type: query
+    - name: entidad
+      value: 0754d19d-cd2d-4990-8c8e-36a81dd62ffd
+      type: query
+    - name: patente
+      value: ASD123
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

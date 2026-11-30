@@ -67,7 +67,7 @@ public class LogisticaGraphQlController {
     @QueryMapping
     public List<EntregaDTO> entregas(@Argument EntregaFiltro filtro) {
         if (filtro == null) filtro = new EntregaFiltro(null, null, null);
-        return gestorEntrega.buscarEntregas(filtro.estado(), filtro.razonSocial(), filtro.patente());
+        return gestorEntrega.buscarEntregas(filtro.estado(), filtro.uuidEntidad(), filtro.patente());
     }
 
     @QueryMapping
