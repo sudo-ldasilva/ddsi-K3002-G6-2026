@@ -51,6 +51,8 @@ public class GestorDirecciones {
     }
 
     public Direccion registrarDireccion(DireccionRequestDTO dto) {
+        if (dto.getCiudadId() == null) throw new CiudadNotFoundException();
+
         Optional<Direccion> existente = direccionRepository.findByCallePrincipalAndAlturaAndNroDepartamentoAndCiudad(
             dto.getCallePrincipal(),
             dto.getAltura(),
