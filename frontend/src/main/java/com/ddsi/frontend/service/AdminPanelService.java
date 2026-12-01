@@ -103,8 +103,7 @@ public class AdminPanelService {
         if (uuid == null) return Optional.empty();
         Optional<String> token = usuarioActual.tokenDeAcceso();
         if (token.isEmpty()) {
-            return usuarioActual.isLoginHabilitado()
-                    ? Optional.of("No pudimos crear su usuario para ingresar: volvé a iniciar sesión.") : Optional.empty();
+            return Optional.of("No pudimos crear su usuario para ingresar: volvé a iniciar sesión.");
         }
         try {
             autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(alta.email(), nombre, "DONANTE", uuid), token.get());

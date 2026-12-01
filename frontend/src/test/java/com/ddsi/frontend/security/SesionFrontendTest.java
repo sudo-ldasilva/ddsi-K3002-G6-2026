@@ -27,7 +27,7 @@ class SesionFrontendTest {
     private static final String COOKIES = "DONATRACK_AUTH_SESSION=abc";
 
     private final AutenticacionClient autenticacion = mock(AutenticacionClient.class);
-    private final SesionFrontend sesiones = new SesionFrontend(true, autenticacion);
+    private final SesionFrontend sesiones = new SesionFrontend(autenticacion);
 
     @AfterEach
     void limpiarContexto() {

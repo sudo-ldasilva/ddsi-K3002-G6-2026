@@ -29,7 +29,7 @@ public class FiltroSesion extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        SesionUsuario sesion = sesiones.isLoginHabilitado() ? sesiones.leer(request.getSession(false)) : null;
+        SesionUsuario sesion = sesiones.leer(request.getSession(false));
         if (sesion != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             var autenticacion = new UsernamePasswordAuthenticationToken(
                     sesion,

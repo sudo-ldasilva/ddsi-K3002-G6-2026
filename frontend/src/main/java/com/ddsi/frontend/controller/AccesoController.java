@@ -73,13 +73,6 @@ public class AccesoController {
         }
     }
 
-    /** Punto de entrada del botón "Ingresar con Google" en modo demostración (sin login real). */
-    @GetMapping("/iniciar-sesion/google")
-    public String ingresarConGoogle(RedirectAttributes redirect) {
-        redirect.addFlashAttribute("mensaje", "El inicio de sesión con Google todavía no está disponible.");
-        return "redirect:/iniciar-sesion";
-    }
-
     private static String destino(String rol) {
         return switch (rol == null ? "" : rol) {
             case "ADMIN" -> "/admin/deposito";

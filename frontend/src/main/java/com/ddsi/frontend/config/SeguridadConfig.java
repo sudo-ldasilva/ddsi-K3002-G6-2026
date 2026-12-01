@@ -20,10 +20,9 @@ import java.io.IOException;
 
 /**
  * Seguridad del frontend.
- * - frontend.login.habilitado=true: el ingreso se hace en el servicio de autenticación (OIDC con Keycloak).
- *   Al volver a /auth/callback el frontend guarda la sesión (token + rol) y la publica como autenticación
- *   de Spring Security. Cada panel exige su rol.
- * - false (modo demostración): todo es público y los paneles usan los usuarios de frontend.demo.*.
+ * El ingreso se hace en el servicio de autenticación (OIDC con Keycloak). Al volver a /auth/callback
+ * el frontend guarda la sesión (token + rol) y la publica como autenticación de Spring Security.
+ * Cada panel exige su rol.
  */
 @Configuration
 public class SeguridadConfig {
@@ -38,7 +37,6 @@ public class SeguridadConfig {
 
     @Bean
     public SecurityFilterChain cadenaDeSeguridad(HttpSecurity http,
-                                                 @Value("${frontend.login.habilitado:true}") boolean loginHabilitado,
                                                  @Value("${servicios.autenticacion.direccion}") String urlAutenticacion,
                                                  FiltroSesion filtroSesion) throws Exception {
         // El panel marca notificaciones leídas con fetch (sin formulario).
@@ -56,12 +54,6 @@ public class SeguridadConfig {
         }, CsrfFilter.class);
         // Publica la sesión guardada por /auth/callback como autenticación (roles incluidos).
         http.addFilterBefore(filtroSesion, AnonymousAuthenticationFilter.class);
-
-        if (!loginHabilitado) {
-            http.authorizeHttpRequests(a -> a.anyRequest().permitAll())
-                    .logout(l -> l.logoutUrl("/cerrar-sesion").logoutSuccessUrl("/"));
-            return http.build();
-        }
 
         http.authorizeHttpRequests(a -> a
                         .requestMatchers("/donante/**").hasRole("DONANTE")

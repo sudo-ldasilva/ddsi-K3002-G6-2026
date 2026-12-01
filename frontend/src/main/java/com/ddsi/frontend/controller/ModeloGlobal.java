@@ -42,12 +42,6 @@ public class ModeloGlobal {
         return usuarioActual.logueado().orElse(null);
     }
 
-    /** True si el inicio de sesión real (servicio de autenticación) está habilitado. */
-    @ModelAttribute("loginHabilitado")
-    public boolean loginHabilitado(@org.springframework.beans.factory.annotation.Value("${frontend.login.habilitado:true}") boolean habilitado) {
-        return habilitado;
-    }
-
     /** Página principal del usuario logueado (null si no hay sesión): la barra pública muestra "Mi panel". */
     @ModelAttribute("panelUsuario")
     public String panelUsuario() {

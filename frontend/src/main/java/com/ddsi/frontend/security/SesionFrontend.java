@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;
@@ -30,7 +29,6 @@ import java.util.Optional;
  *   <li>la renueva contra {@code GET /sesion} reenviando la cookie del servicio de autenticación,</li>
  *   <li>agrega {@code Authorization: Bearer ...} a las llamadas salientes a los microservicios.</li>
  * </ul>
- * En modo demostración ({@code frontend.login.habilitado=false}) no hay token ni sesión.
  */
 @Component
 public class SesionFrontend implements ClientHttpRequestInterceptor {
@@ -40,17 +38,10 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
     private static final Logger log = LoggerFactory.getLogger(SesionFrontend.class);
     private static final long MARGEN_RENOVACION_SEGUNDOS = 30;
 
-    private final boolean loginHabilitado;
     private final AutenticacionClient autenticacion;
 
-    public SesionFrontend(@Value("${frontend.login.habilitado:true}") boolean loginHabilitado,
-                          AutenticacionClient autenticacion) {
-        this.loginHabilitado = loginHabilitado;
+    public SesionFrontend(AutenticacionClient autenticacion) {
         this.autenticacion = autenticacion;
-    }
-
-    public boolean isLoginHabilitado() {
-        return loginHabilitado;
     }
 
     public void guardar(HttpSession sesionHttp, SesionUsuario sesion) {
@@ -65,7 +56,6 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
 
     /** Sesión actual del pedido (sin renovar el token). */
     public Optional<SesionUsuario> actual() {
-        if (!loginHabilitado) return Optional.empty();
         HttpSession sesionHttp = sesionHttp();
         return Optional.ofNullable(leer(sesionHttp));
     }
@@ -75,7 +65,6 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
      * {@code GET /sesion} reenviando las cookies del navegador (incluye la sesión de autenticación).
      */
     public Optional<String> tokenActual() {
-        if (!loginHabilitado) return Optional.empty();
         HttpServletRequest request = requestActual();
         HttpSession sesionHttp = request == null ? null : request.getSession(false);
         SesionUsuario sesion = leer(sesionHttp);

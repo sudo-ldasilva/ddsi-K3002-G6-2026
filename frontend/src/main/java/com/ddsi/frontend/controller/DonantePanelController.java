@@ -161,7 +161,7 @@ public class DonantePanelController {
 
     // ---------- Auxiliares ----------
 
-    /** UUID del donante del panel (logueado o de demostración). También deja su nombre para la barra superior. */
+    /** UUID del donante logueado. También deja su nombre para la barra superior. */
     private UUID donanteId(Model model) {
         Usuario u = usuarioActual.donante().orElseThrow(() -> new IllegalStateException("No hay un donante para mostrar"));
         model.addAttribute("usuarioPanel", u);
@@ -170,11 +170,7 @@ public class DonantePanelController {
     }
 
     private void usuario(Model model) {
-        try {
-            usuarioActual.donante().ifPresent(u -> model.addAttribute("usuarioPanel", u));
-        } catch (RestClientException ignorada) {
-            // la barra superior usa el nombre de ejemplo
-        }
+        usuarioActual.donante().ifPresent(u -> model.addAttribute("usuarioPanel", u));
     }
 
     private Incentivos incentivosDeEjemplo() {
