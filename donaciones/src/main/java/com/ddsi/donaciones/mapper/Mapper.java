@@ -129,10 +129,18 @@ public class Mapper {
         } else {
             ni = donacionIndependiente.getNecesidad().getUuid();
         }
-        return new DonacionIndependienteDTO(donacionIndependiente.getUuid(),
-                donacionIndependiente.getSubcategoria().getId(), donacionIndependiente.getDonacion().getDonante().getId(),
-                donacionIndependiente.getBienes().size(), donacionIndependiente.getEstadoActual().getEstado(),
-                donacionIndependiente.getFechaCreacion(), donacionIndependiente.getComprobante(), ni, donacionIndependiente.getDonacion().getUuid());
+        return new DonacionIndependienteDTO(
+            donacionIndependiente.getUuid(),
+            donacionIndependiente.getSubcategoria().getId(),
+            donacionIndependiente.getDonacion().getDonante().getId(),
+            donacionIndependiente.getBienes().size(),
+            donacionIndependiente.getEstadoActual().getEstado(),
+            donacionIndependiente.getFechaCreacion(),
+            donacionIndependiente.getComprobante(),
+            ni,
+            donacionIndependiente.getDonacion().getUuid(),
+            donacionIndependiente.getBienes().stream().map(b -> b.getId()).toList()
+        );
     }
 
     //Donante
