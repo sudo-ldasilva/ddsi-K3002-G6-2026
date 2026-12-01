@@ -1,5 +1,6 @@
 package com.ddsi.frontend.client;
 
+import com.ddsi.frontend.security.SesionFrontend;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -59,8 +60,9 @@ public class LogisticaClient {
     private final RestClient restClient;
 
     public LogisticaClient(@Value("${servicios.logistica.direccion}") String direccion,
-                           @Value("${servicios.logistica.timeout:3s}") Duration timeout) {
-        this.restClient = DonacionesClient.crear(direccion, timeout, timeout);
+                           @Value("${servicios.logistica.timeout:3s}") Duration timeout,
+                           SesionFrontend sesiones) {
+        this.restClient = DonacionesClient.crear(direccion, timeout, timeout, sesiones);
     }
 
     // ---------- Camiones (CamionesController) ----------

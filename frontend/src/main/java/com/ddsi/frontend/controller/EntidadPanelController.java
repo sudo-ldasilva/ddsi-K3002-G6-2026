@@ -211,7 +211,7 @@ public class EntidadPanelController {
         return conRespaldo(model, DONACIONES, () -> servicio.asignadas(entidadId(model)), () -> datos.donacionesEntidad);
     }
 
-    /** UUID de la entidad del panel (la del representante logueado o la de demostración). */
+    /** UUID de la entidad del representante logueado. */
     private UUID entidadId(Model model) {
         Usuario u = usuarioActual.entidad().orElseThrow(() -> new IllegalStateException("No hay una entidad para mostrar"));
         model.addAttribute("usuarioPanel", u);

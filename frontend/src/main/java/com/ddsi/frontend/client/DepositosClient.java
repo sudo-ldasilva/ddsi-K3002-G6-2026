@@ -1,6 +1,7 @@
 package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.model.Deposito;
+import com.ddsi.frontend.security.SesionFrontend;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -25,12 +26,13 @@ public class DepositosClient {
     private final RestClient restClient;
 
     public DepositosClient(@Value("${servicios.depositos.endpoint:}") String endpoint,
-                           @Value("${servicios.depositos.timeout:3s}") Duration timeout) {
+                           @Value("${servicios.depositos.timeout:3s}") Duration timeout,
+                           SesionFrontend sesiones) {
         this.endpoint = endpoint;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(timeout);
         requestFactory.setReadTimeout(timeout);
-        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
+        this.restClient = RestClient.builder().requestFactory(requestFactory).requestInterceptor(sesiones).build();
     }
 
     public boolean estaConfigurado() {

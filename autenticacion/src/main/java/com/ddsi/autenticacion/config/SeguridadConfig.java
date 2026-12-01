@@ -73,7 +73,8 @@ public class SeguridadConfig {
                         .authorizationEndpoint(endpoint -> endpoint
                                 .authorizationRequestResolver(resolverConHint(clientes, props)))
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(validador))
-                        .defaultSuccessUrl(props.frontendUrl(), true)
+                        // El frontend guarda la sesión en /auth/callback consultando GET /sesion.
+                        .defaultSuccessUrl(urlFrontendCallback(props), true)
                         .failureHandler(manejadorRechazo()));
         return http.build();
     }
@@ -93,6 +94,13 @@ public class SeguridadConfig {
 
     private static String urlLogin(PropiedadesAutorizacion props) {
         return "/oauth2/authorization/" + props.keycloak().registrationId();
+    }
+
+    /** Página del frontend que recibe la vuelta del login y guarda la sesión. */
+    private static String urlFrontendCallback(PropiedadesAutorizacion props) {
+        String base = props.frontendUrl();
+        if (base != null && base.endsWith("/")) base = base.substring(0, base.length() - 1);
+        return base + "/auth/callback";
     }
 
     /** Agrega PKCE y, si está configurado, kc_idp_hint para que Keycloak vaya directo al proveedor (Google). */

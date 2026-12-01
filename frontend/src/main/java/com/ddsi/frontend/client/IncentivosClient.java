@@ -1,5 +1,6 @@
 package com.ddsi.frontend.client;
 
+import com.ddsi.frontend.security.SesionFrontend;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -41,8 +42,9 @@ public class IncentivosClient {
     private final RestClient restClient;
 
     public IncentivosClient(@Value("${servicios.incentivos.direccion}") String direccion,
-                            @Value("${servicios.incentivos.timeout:3s}") Duration timeout) {
-        this.restClient = DonacionesClient.crear(direccion, timeout, timeout);
+                            @Value("${servicios.incentivos.timeout:3s}") Duration timeout,
+                            SesionFrontend sesiones) {
+        this.restClient = DonacionesClient.crear(direccion, timeout, timeout, sesiones);
     }
 
     /** GET /donantes y busca el donante (no hay GET por UUID). */

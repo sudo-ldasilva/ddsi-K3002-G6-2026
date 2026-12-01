@@ -1,10 +1,12 @@
 package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.*;
+import com.ddsi.frontend.security.SesionFrontend;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
@@ -28,17 +30,30 @@ public class DonacionesClient {
 
     public DonacionesClient(@Value("${servicios.donaciones.direccion}") String direccion,
                             @Value("${servicios.donaciones.timeout:3s}") Duration timeout,
-                            @Value("${servicios.donaciones.timeout-carga-csv:5m}") Duration timeoutCarga) {
-        this.restClient = crear(direccion, timeout, timeout);
-        this.restClientCarga = crear(direccion, timeout, timeoutCarga);
+                            @Value("${servicios.donaciones.timeout-carga-csv:5m}") Duration timeoutCarga,
+                            SesionFrontend sesiones) {
+        this.restClient = crear(direccion, timeout, timeout, sesiones);
+        this.restClientCarga = crear(direccion, timeout, timeoutCarga, sesiones);
     }
 
     /** Cliente con java.net.http (soporta PATCH, que usa incentivos) y tiempos de espera acotados. */
     static RestClient crear(String direccion, Duration conexion, Duration lectura) {
+        return crear(direccion, conexion, lectura, new ClientHttpRequestInterceptor[0]);
+    }
+
+    /** Igual que {@link #crear(String, Duration, Duration)} pero agrega interceptores (por ejemplo, el Bearer). */
+    static RestClient crear(String direccion, Duration conexion, Duration lectura,
+                            ClientHttpRequestInterceptor... interceptores) {
         java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder().connectTimeout(conexion).build();
         org.springframework.http.client.JdkClientHttpRequestFactory requestFactory = new org.springframework.http.client.JdkClientHttpRequestFactory(http);
         requestFactory.setReadTimeout(lectura);
-        return RestClient.builder().baseUrl(direccion).requestFactory(requestFactory).build();
+        RestClient.Builder builder = RestClient.builder().baseUrl(direccion).requestFactory(requestFactory);
+        if (interceptores != null) {
+            for (ClientHttpRequestInterceptor interceptor : interceptores) {
+                if (interceptor != null) builder.requestInterceptor(interceptor);
+            }
+        }
+        return builder.build();
     }
 
     // ---------- Donaciones (DonacionController) ----------
