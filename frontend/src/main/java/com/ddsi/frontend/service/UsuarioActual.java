@@ -3,13 +3,8 @@ package com.ddsi.frontend.service;
 import com.ddsi.frontend.client.DonacionesApiDTOs.DonanteApi;
 import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiaria;
 import com.ddsi.frontend.client.DonacionesClient;
-import com.ddsi.frontend.config.SeguridadConfig;
+import com.ddsi.frontend.security.SesionFrontend;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
@@ -18,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Quién está usando el panel.
- * Con login: datos del token del servicio de autenticación (nombre, email, roles y referencia_id).
+ * Con login: datos de la sesión obtenida del servicio de autenticación (nombre, email, rol y referencia_id).
  * Sin login (demostración): el donante/entidad de frontend.demo.* o el primero que devuelva el servicio de donaciones.
  */
 @Service
@@ -39,18 +34,18 @@ public class UsuarioActual {
     private final String demoDonante;
     private final String demoEntidad;
     private final DonacionesClient donaciones;
-    private final OAuth2AuthorizedClientService clientesAutorizados;
+    private final SesionFrontend sesiones;
 
     public UsuarioActual(@Value("${frontend.login.habilitado:false}") boolean loginHabilitado,
                          @Value("${frontend.demo.donante-id:}") String demoDonante,
                          @Value("${frontend.demo.entidad-id:}") String demoEntidad,
                          DonacionesClient donaciones,
-                         OAuth2AuthorizedClientService clientesAutorizados) {
+                         SesionFrontend sesiones) {
         this.loginHabilitado = loginHabilitado;
         this.demoDonante = demoDonante;
         this.demoEntidad = demoEntidad;
         this.donaciones = donaciones;
-        this.clientesAutorizados = clientesAutorizados;
+        this.sesiones = sesiones;
     }
 
     public boolean isLoginHabilitado() {
@@ -59,13 +54,10 @@ public class UsuarioActual {
 
     /** Usuario logueado (solo con login habilitado). */
     public Optional<Usuario> logueado() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof OidcUser oidc)) return Optional.empty();
-        String nombre = oidc.getClaimAsString("nombre");
-        if (nombre == null) nombre = oidc.getFullName();
-        if (nombre == null) nombre = oidc.getEmail();
-        String referencia = oidc.getClaimAsString("referencia_id");
-        return Optional.of(new Usuario(nombre, oidc.getEmail(), referencia == null ? null : UUID.fromString(referencia)));
+        return sesiones.actual().map(s -> {
+            String nombre = s.nombre() == null || s.nombre().isBlank() ? s.email() : s.nombre();
+            return new Usuario(nombre, s.email(), comoUuid(s.referenciaId()));
+        });
     }
 
     /** Donante del panel: el logueado o, en demostración, el configurado / el primero disponible. */
@@ -96,9 +88,15 @@ public class UsuarioActual {
 
     /** Token de acceso del usuario logueado (para llamar a la API de administración de usuarios). */
     public Optional<String> tokenDeAcceso() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!loginHabilitado || auth == null) return Optional.empty();
-        OAuth2AuthorizedClient cliente = clientesAutorizados.loadAuthorizedClient(SeguridadConfig.REGISTRO, auth.getName());
-        return Optional.ofNullable(cliente).map(c -> c.getAccessToken().getTokenValue());
+        return sesiones.tokenActual();
+    }
+
+    private static UUID comoUuid(String valor) {
+        if (valor == null || valor.isBlank()) return null;
+        try {
+            return UUID.fromString(valor);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }
