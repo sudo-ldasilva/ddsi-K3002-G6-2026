@@ -4,6 +4,7 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 public class DonacionIndependienteDTO {
@@ -16,8 +17,9 @@ public class DonacionIndependienteDTO {
     private final ComprobanteRecepcion comprobante;
     private final UUID necesidad;
     private final UUID donacion;
+    private final List<Long> bienes;
 
-    public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion) {
+    public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion, List<Long> bienes) {
         this.uuid = uuid;
         this.subcategoria = subcategoriaBien;
         this.donante = donante;
@@ -27,10 +29,15 @@ public class DonacionIndependienteDTO {
         this.comprobante = comprobante;
         this.necesidad = necesidad;
         this.donacion = donacion;
+        this.bienes = bienes;
     }
 
     public UUID getUuid() {
         return uuid;
+    }
+
+    public List<Long> getBienes() {
+        return bienes;
     }
 
     public Long getSubcategoria() {

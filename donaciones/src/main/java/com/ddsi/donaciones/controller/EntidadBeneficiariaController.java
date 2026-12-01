@@ -4,8 +4,13 @@ import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.donaciones.dto.*;
+import com.ddsi.donaciones.service.GestorDonaciones;
 import com.ddsi.donaciones.service.GestorEntidadesBeneficiarias;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +20,11 @@ import org.springframework.web.bind.annotation.*;
 public class EntidadBeneficiariaController {
 
     private final GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias;
+    private final GestorDonaciones gestorDonaciones;
 
-    public EntidadBeneficiariaController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias) {
+    public EntidadBeneficiariaController(GestorEntidadesBeneficiarias gestorEntidadesBeneficiarias, GestorDonaciones gestorDonaciones) {
         this.gestorEntidadesBeneficiarias = gestorEntidadesBeneficiarias;
+        this.gestorDonaciones = gestorDonaciones;
     }
 
     @GetMapping
@@ -65,4 +72,13 @@ public class EntidadBeneficiariaController {
         return ResponseEntity.status(201).body(gestorEntidadesBeneficiarias.crearCampaniaNecesidadExtraordinaria(uuid, campania));
     }
 
+    @GetMapping("/{uuid}/donacionesAsignadas")
+    public ResponseEntity<Page<DonacionIndependienteDTO>> getDonacionesDeEntidad(
+            @PathVariable UUID uuid,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("fechaCreacion").descending());
+        return ResponseEntity.ok(gestorDonaciones.buscarDonacionesDeEntidad(uuid, pageable));
+    }
 }

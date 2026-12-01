@@ -15,10 +15,12 @@ import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.BienRepository;
 import com.ddsi.donaciones.repository.DonacionIndependienteRepository;
 import com.ddsi.donaciones.repository.DonacionRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -324,5 +326,20 @@ public class GestorDonaciones {
 
     public List<DireccionResponseDTO> getDepositos() {
         return donacionRepository.findDepositos().stream().map(mapper::toDTO).toList();
+    }
+
+    public Page<DonacionIndependienteDTO> buscarDonacionesDeEntidad(UUID entidadId, Pageable pageable) {
+        return donacionIndependienteRepository
+                .findByEntidadBeneficiaria(entidadId, pageable)
+                .map(mapper::toDTO);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DonacionIndependienteDTO> buscarDonacionesDeDonante(
+            UUID donanteId, EstadoDeDonacion estado, Long categoriaId, Long subcategoriaId, Pageable pageable) {
+
+        return donacionIndependienteRepository
+                .buscarDeDonante(donanteId, estado, categoriaId, subcategoriaId, pageable)
+                .map(mapper::toDTO);
     }
 }

@@ -10,5 +10,5 @@ public class DonacionesApplication {
 	public static void main(String[] args) {
 		System.out.println("Hola, mundo!");
 		SpringApplication.run(DonacionesApplication.class, args);
-	}
+    }
 }

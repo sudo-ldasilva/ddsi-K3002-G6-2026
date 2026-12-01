@@ -112,5 +112,4 @@ public abstract class Donante {
                 .filter(c -> contacto.getTipoContacto() == c.getTipoContacto())
                 .anyMatch(c -> c.getDireccion().equalsIgnoreCase(contacto.getDireccion()));
     }
-
 }

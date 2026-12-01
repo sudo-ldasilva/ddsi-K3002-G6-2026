@@ -1,0 +1,31 @@
+info:
+  name: Donante GET Donaciones independientes
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: http://localhost:8080/donantes/20fa8777-b59c-4742-a94d-7b09a25ce3e1/donacionesIndependientes?categoria=1&subcategoria=1&page=0&size=1&estado=EN_DEPOSITO
+  params:
+    - name: categoria
+      value: "1"
+      type: query
+    - name: subcategoria
+      value: "1"
+      type: query
+    - name: page
+      value: "0"
+      type: query
+    - name: size
+      value: "1"
+      type: query
+    - name: estado
+      value: EN_DEPOSITO
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
