@@ -129,6 +129,12 @@ public class DatosPanel {
             new NecesidadEntidad("NEC-184", "Leche larga vida", "Alimentos", "Bebidas", "24 l", "Cubierta", "Cajas de un litro para desayunos y meriendas."),
             new NecesidadEntidad("NEC-172", "Lavandina", "Higiene", "Limpieza", "8 l", "Abierta", "Botellas cerradas, de uno o dos litros.")));
 
+    {
+        // Ejemplos de necesidades recurrentes (el resto son extraordinarias)
+        necesidades.get(0).periodo = "SEMANAL";
+        necesidades.get(3).periodo = "MENSUAL";
+    }
+
     public final List<DonacionEntidad> donacionesEntidad = List.of(
             new DonacionEntidad("DON-1081", "Fideos secos", "Alimentos · No perecederos", "12 kg", "Martina Suárez", "22 jun 2025", ASIGNACION_REALIZADA, null, null),
             new DonacionEntidad("DON-1075", "Aceite de girasol", "Alimentos · No perecederos", "7 l", "Distribuidora El Molino", "20 jun 2025", EN_TRASLADO, "AF 318 QL", null),

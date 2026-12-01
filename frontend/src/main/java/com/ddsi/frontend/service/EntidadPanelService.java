@@ -44,14 +44,26 @@ public class EntidadPanelService {
 
     // ---------- Mis necesidades ----------
 
-    /** GET /entidadesBeneficiarias/{uuid}/necesidades: una fila por necesidad individual de cada campaña. */
+    /** Períodos que acepta el servicio de donaciones (enum Periodo), en el orden en que se muestran. */
+    public static final List<String> PERIODOS = List.of("SEMANAL", "MENSUAL", "CUATRIMESTRAL", "ANUAL");
+
+    /**
+     * GET /entidadesBeneficiarias/{uuid}/necesidades: una fila por necesidad individual de cada campaña activa.
+     * Las campañas "Periodo" las genera una campaña recurrente; su período sale de GET .../necesidadesRecurrentes.
+     */
     public List<NecesidadEntidad> necesidades(UUID entidad) {
         Catalogo cat = catalogo.cargar();
         Map<UUID, Integer> cantidadPorDonacion = new HashMap<>();
         donaciones.donacionesIndependientes(true).forEach(d -> cantidadPorDonacion.put(d.uuid(), d.cantidadBienes()));
+        Map<UUID, CampaniaRecurrente> recurrentes = new HashMap<>();
+        donaciones.necesidadesRecurrentesDeEntidad(entidad).forEach(r -> recurrentes.put(r.uuid(), r));
         List<NecesidadEntidad> lista = new ArrayList<>();
         for (CampaniaNecesidad c : donaciones.necesidadesDeEntidad(entidad)) {
             if (c.necesidades() == null) continue;
+            CampaniaRecurrente recurrente = c.esDePeriodo() && c.campaniaRecurrente() != null
+                    ? recurrentes.get(c.campaniaRecurrente()) : null;
+            // Una recurrente desactivada ya no se muestra aunque su último período siga abierto
+            if (recurrente != null && Boolean.FALSE.equals(recurrente.activo())) continue;
             for (NecesidadIndividual n : c.necesidades()) {
                 int recibido = n.donaciones() == null ? 0
                         : n.donaciones().stream().mapToInt(d -> cantidadPorDonacion.getOrDefault(d, 0)).sum();
@@ -62,21 +74,51 @@ public class EntidadPanelService {
                         cat.nombreCategoria(n.subcategoria()), cat.nombreSubcategoria(n.subcategoria()),
                         cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), estado, descripcion);
                 vista.campania = c.uuid() == null ? null : c.uuid().toString();
+                if (c.esDePeriodo()) {
+                    vista.campaniaRecurrente = c.campaniaRecurrente() == null ? null : c.campaniaRecurrente().toString();
+                    vista.periodo = recurrente != null && recurrente.periodo() != null ? recurrente.periodo() : "";
+                }
                 lista.add(vista);
             }
         }
         return lista;
     }
 
-    /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias */
-    public void registrarNecesidad(UUID entidad, Long subcategoria, int cantidad, String bien, String descripcion) {
-        String texto = bien == null || bien.isBlank() ? descripcion : bien + ": " + descripcion;
-        donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), texto, texto));
+    /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias: se publica una sola vez. */
+    public void registrarNecesidadExtraordinaria(UUID entidad, Long subcategoria, int cantidad, String bien,
+                                                 String descripcion, String situacionExcepcional) {
+        String texto = textoNecesidad(bien, descripcion);
+        String situacion = situacionExcepcional == null || situacionExcepcional.isBlank() ? texto : situacionExcepcional.trim();
+        donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), texto, situacion));
     }
 
-    /** DELETE /campaniasNecesidad/{uuid}: la entidad da por terminada la necesidad. */
-    public void desactivarNecesidad(UUID campania) {
+    /**
+     * POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes: el servicio de donaciones publica el primer período
+     * en el momento y vuelve a publicarla al empezar cada período nuevo.
+     */
+    public void registrarNecesidadRecurrente(UUID entidad, Long subcategoria, int cantidad, String bien,
+                                             String descripcion, String periodo) {
+        if (!PERIODOS.contains(periodo)) throw new IllegalArgumentException("Período no válido: " + periodo);
+        donaciones.registrarNecesidadRecurrente(entidad, new CampaniaRecurrentePedido(periodo, textoNecesidad(bien, descripcion),
+                List.of(new NecesidadPedido(subcategoria, cantidad)), true));
+    }
+
+    /**
+     * La entidad da por terminada la necesidad: DELETE /campaniasNecesidad/{uuid} la saca de la lista.
+     * Si es recurrente, además se desactiva la campaña recurrente (PUT /campaniasNecesidadRecurrente/{uuid} con
+     * activo=false, conservando el resto de sus datos) para que no se vuelva a publicar en el próximo período.
+     */
+    public void desactivarNecesidad(UUID campania, UUID campaniaRecurrente) {
+        if (campaniaRecurrente != null) {
+            CampaniaRecurrente actual = donaciones.campaniaRecurrente(campaniaRecurrente);
+            donaciones.actualizarCampaniaRecurrente(campaniaRecurrente, new CampaniaRecurrentePedido(actual.periodo(),
+                    actual.descripcion(), actual.necesidadesBase() == null ? List.of() : actual.necesidadesBase(), false));
+        }
         donaciones.eliminarCampania(campania);
+    }
+
+    private static String textoNecesidad(String bien, String descripcion) {
+        return bien == null || bien.isBlank() ? descripcion : bien + ": " + descripcion;
     }
 
     // ---------- Asignaciones, recepción y entregas ----------

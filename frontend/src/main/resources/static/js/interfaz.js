@@ -108,11 +108,16 @@
   let contadorIds = 0
   const idPara = (el) => el.id || (el.id = `campo-${++contadorIds}`)
   const etiquetaDe = (campo) => campo.id ? document.querySelector(`label[for="${campo.id}"]`) : campo.closest('label')
+  // Los radios se tratan como un grupo: un asterisco en el <legend>, un solo error y una sola marca de inválido.
+  const grupoDe = (campo) => campo.type === 'radio' && campo.name && campo.form
+    ? [...campo.form.querySelectorAll(`input[type="radio"][name="${CSS.escape(campo.name)}"]`)]
+    : [campo]
+  const leyendaDe = (campo) => campo.closest('fieldset')?.querySelector('legend') || etiquetaDe(campo)
 
   const marcarObligatorios = (raiz) => {
     raiz.querySelectorAll('input[required], select[required], textarea[required]').forEach((campo) => {
       if (campo.type === 'hidden') return
-      const etiqueta = etiquetaDe(campo)
+      const etiqueta = campo.type === 'radio' ? leyendaDe(campo) : etiquetaDe(campo)
       if (!etiqueta || etiqueta.querySelector('.requerido')) return
       const asterisco = document.createElement('span')
       asterisco.className = 'requerido'
@@ -152,6 +157,7 @@
     const v = campo.validity
     if (v.valueMissing) {
       if (campo.type === 'checkbox') return 'Tenés que marcar esta casilla para continuar.'
+      if (campo.type === 'radio') return 'Elegí una opción.'
       if (campo.type === 'file') return 'Tenés que seleccionar al menos un archivo.'
       if (campo.tagName === 'SELECT') return 'Elegí una opción.'
       return 'Este campo es obligatorio.'
@@ -169,28 +175,36 @@
   }
 
   const limpiarError = (campo) => {
-    campo.removeAttribute('aria-invalid')
-    const error = document.getElementById(`${campo.id}-error`)
-    if (error) {
-      error.remove()
-      const descr = (campo.getAttribute('aria-describedby') || '').split(' ').filter((d) => d && d !== `${campo.id}-error`)
-      descr.length ? campo.setAttribute('aria-describedby', descr.join(' ')) : campo.removeAttribute('aria-describedby')
-    }
+    const grupo = grupoDe(campo)
+    const idError = grupo[0].id ? `${grupo[0].id}-error` : null
+    grupo.forEach((c) => {
+      c.removeAttribute('aria-invalid')
+      if (!idError) return
+      const descr = (c.getAttribute('aria-describedby') || '').split(' ').filter((d) => d && d !== idError)
+      descr.length ? c.setAttribute('aria-describedby', descr.join(' ')) : c.removeAttribute('aria-describedby')
+    })
+    if (idError) document.getElementById(idError)?.remove()
   }
 
   const mostrarError = (campo) => {
     limpiarError(campo)
-    const id = `${idPara(campo)}-error`
+    const grupo = grupoDe(campo)
+    const id = `${idPara(grupo[0])}-error`
     const error = document.createElement('p')
     error.id = id
     error.className = 'error-campo'
     error.innerHTML = ICONO_ERROR_CAMPO
     error.append(mensajeDeError(campo))
-    // El error va debajo del campo (o debajo de su contenedor si el campo está oculto, como los archivos)
-    const ancla = campo.classList.contains('sr-only') ? (etiquetaDe(campo) || campo) : (campo.closest('.relative') || campo.closest('label') || campo)
+    // El error va debajo del campo (o debajo de su contenedor si el campo está oculto, como los archivos;
+    // en los radios, debajo del grupo de opciones)
+    const ancla = campo.type === 'radio' ? (campo.closest('.grupo-opciones') || campo.closest('label') || campo)
+      : campo.classList.contains('sr-only') ? (etiquetaDe(campo) || campo)
+      : (campo.closest('.relative') || campo.closest('label') || campo)
     ancla.after(error)
-    campo.setAttribute('aria-invalid', 'true')
-    campo.setAttribute('aria-describedby', [campo.getAttribute('aria-describedby'), id].filter(Boolean).join(' '))
+    grupo.forEach((c) => {
+      c.setAttribute('aria-invalid', 'true')
+      c.setAttribute('aria-describedby', [c.getAttribute('aria-describedby'), id].filter(Boolean).join(' '))
+    })
   }
 
   const ponerEnCarga = (boton) => {
@@ -229,7 +243,10 @@
     form.addEventListener('change', (e) => { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) limpiarError(e.target) })
 
     form.addEventListener('submit', (e) => {
+      // Un grupo de radios cuenta como un solo campo
+      const gruposVistos = new Set()
       const invalidos = campos().filter((c) => !c.checkValidity())
+        .filter((c) => c.type !== 'radio' || (!gruposVistos.has(c.name) && gruposVistos.add(c.name)))
       campos().forEach(limpiarError)
       if (invalidos.length) {
         e.preventDefault()

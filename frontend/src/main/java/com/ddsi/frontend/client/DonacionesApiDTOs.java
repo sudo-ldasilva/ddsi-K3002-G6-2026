@@ -56,7 +56,18 @@ public final class DonacionesApiDTOs {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CampaniaNecesidad(UUID uuid, String tipo, List<NecesidadIndividual> necesidades, String descripcion,
-                                    LocalDate fechaInicio, String situacionExcepcional, UUID entidadBeneficiaria) {
+                                    LocalDate fechaInicio, String situacionExcepcional, UUID entidadBeneficiaria,
+                                    UUID campaniaRecurrente) {
+        /** tipo "Periodo": la crea una campaña recurrente en cada período. "Extraordinaria": se carga una sola vez. */
+        public boolean esDePeriodo() {
+            return "Periodo".equals(tipo);
+        }
+    }
+
+    /** GET /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes y /campaniasNecesidadRecurrente/{uuid} */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CampaniaRecurrente(UUID uuid, String periodo, List<UUID> campanias, String descripcion, Boolean activo,
+                                     List<NecesidadPedido> necesidadesBase, UUID entidadBeneficiaria) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -150,5 +161,13 @@ public final class DonacionesApiDTOs {
 
     /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias */
     public record CampaniaPedido(List<NecesidadPedido> necesidades, String descripcion, String situacionExcepcional) {
+    }
+
+    /**
+     * POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes y PUT /campaniasNecesidadRecurrente/{uuid}.
+     * periodo: SEMANAL | MENSUAL | CUATRIMESTRAL | ANUAL (enum Periodo del servicio de donaciones).
+     */
+    public record CampaniaRecurrentePedido(String periodo, String descripcion, List<NecesidadPedido> necesidadesBase,
+                                           Boolean activo) {
     }
 }

@@ -72,6 +72,71 @@ textarea:focus {
   opacity: 1;
 }
 
+/* ---------- Opciones grandes: radios como tarjetas clickeables ----------
+   Uso: <div class="grupo-opciones"><label class="opcion-tarjeta"><input type="radio" ...> Texto</label>...</div>
+   Toda la tarjeta es el área de clic (pensado para usar con una mano o en movimiento). El radio queda
+   visible para que el estado elegido no dependa solo del color. */
+.grupo-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+.opcion-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-borde-control);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--color-tinta-fuerte);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.opcion-tarjeta:hover {
+  border-color: var(--color-primario);
+  background: var(--color-primario-suave);
+}
+.opcion-tarjeta:has(input:checked) {
+  border-color: var(--color-primario);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  box-shadow: 0 0 0 1px var(--color-primario);
+}
+.opcion-tarjeta:has(input:focus-visible) {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+.opcion-tarjeta:has(input[aria-invalid='true']) {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+.opcion-tarjeta input[type='radio'] {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-primario);
+  box-shadow: none;
+}
+.opcion-tarjeta-detalle {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-tinta-suave);
+}
+@media (prefers-reduced-motion: reduce) {
+  .opcion-tarjeta {
+    transition: none;
+  }
+}
+
 /* ---------- Formularios: obligatorios, errores y ayudas ---------- */
 .requerido {
   color: var(--color-error);

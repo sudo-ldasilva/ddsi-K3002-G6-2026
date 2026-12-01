@@ -163,6 +163,28 @@ public class DonacionesClient {
                 .body(pedido).retrieve().toBodilessEntity();
     }
 
+    /** GET /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes */
+    public List<CampaniaRecurrente> necesidadesRecurrentesDeEntidad(UUID entidad) {
+        return lista("/entidadesBeneficiarias/{uuid}/necesidadesRecurrentes", new ParameterizedTypeReference<>() {}, entidad);
+    }
+
+    /** POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes: crea la campaña y su primer período. */
+    public void registrarNecesidadRecurrente(UUID entidad, CampaniaRecurrentePedido pedido) {
+        restClient.post().uri("/entidadesBeneficiarias/{uuid}/necesidadesRecurrentes", entidad)
+                .body(pedido).retrieve().toBodilessEntity();
+    }
+
+    /** GET /campaniasNecesidadRecurrente/{uuid} */
+    public CampaniaRecurrente campaniaRecurrente(UUID campania) {
+        return restClient.get().uri("/campaniasNecesidadRecurrente/{uuid}", campania).retrieve().body(CampaniaRecurrente.class);
+    }
+
+    /** PUT /campaniasNecesidadRecurrente/{uuid}: reemplaza período, descripción, necesidades base y estado. */
+    public void actualizarCampaniaRecurrente(UUID campania, CampaniaRecurrentePedido pedido) {
+        restClient.put().uri("/campaniasNecesidadRecurrente/{uuid}", campania)
+                .body(pedido).retrieve().toBodilessEntity();
+    }
+
     /** DELETE /campaniasNecesidad/{uuid}: desactiva (elimina) una campaña de necesidad. */
     public void eliminarCampania(UUID campania) {
         restClient.delete().uri("/campaniasNecesidad/{uuid}", campania).retrieve().toBodilessEntity();
