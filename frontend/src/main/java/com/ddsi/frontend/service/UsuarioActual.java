@@ -36,7 +36,7 @@ public class UsuarioActual {
     private final DonacionesClient donaciones;
     private final SesionFrontend sesiones;
 
-    public UsuarioActual(@Value("${frontend.login.habilitado:false}") boolean loginHabilitado,
+    public UsuarioActual(@Value("${frontend.login.habilitado:true}") boolean loginHabilitado,
                          @Value("${frontend.demo.donante-id:}") String demoDonante,
                          @Value("${frontend.demo.entidad-id:}") String demoEntidad,
                          DonacionesClient donaciones,

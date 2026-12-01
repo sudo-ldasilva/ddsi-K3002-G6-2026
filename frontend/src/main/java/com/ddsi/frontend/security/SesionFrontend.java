@@ -43,7 +43,7 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
     private final boolean loginHabilitado;
     private final AutenticacionClient autenticacion;
 
-    public SesionFrontend(@Value("${frontend.login.habilitado:false}") boolean loginHabilitado,
+    public SesionFrontend(@Value("${frontend.login.habilitado:true}") boolean loginHabilitado,
                           AutenticacionClient autenticacion) {
         this.loginHabilitado = loginHabilitado;
         this.autenticacion = autenticacion;

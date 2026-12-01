@@ -38,7 +38,7 @@ public class SeguridadConfig {
 
     @Bean
     public SecurityFilterChain cadenaDeSeguridad(HttpSecurity http,
-                                                 @Value("${frontend.login.habilitado:false}") boolean loginHabilitado,
+                                                 @Value("${frontend.login.habilitado:true}") boolean loginHabilitado,
                                                  @Value("${servicios.autenticacion.direccion}") String urlAutenticacion,
                                                  FiltroSesion filtroSesion) throws Exception {
         // El panel marca notificaciones leídas con fetch (sin formulario).

@@ -44,7 +44,7 @@ public class ModeloGlobal {
 
     /** True si el inicio de sesión real (servicio de autenticación) está habilitado. */
     @ModelAttribute("loginHabilitado")
-    public boolean loginHabilitado(@org.springframework.beans.factory.annotation.Value("${frontend.login.habilitado:false}") boolean habilitado) {
+    public boolean loginHabilitado(@org.springframework.beans.factory.annotation.Value("${frontend.login.habilitado:true}") boolean habilitado) {
         return habilitado;
     }
 
