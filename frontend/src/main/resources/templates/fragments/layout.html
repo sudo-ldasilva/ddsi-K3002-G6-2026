@@ -58,14 +58,12 @@
                     </svg>
                 </button>
                 <div th:id="'menu-' + ${iter.index}" hidden data-menu-panel
-                     class="absolute left-0 top-[calc(100%+12px)] w-[310px] rounded-xl border border-borde bg-fondo p-2.5">
+                     class="absolute left-0 top-[calc(100%+12px)] w-[220px] rounded-xl border border-borde bg-fondo p-2 shadow-[0_16px_40px_rgba(15,69,64,0.14)]">
                     <a th:each="link : ${item.links}" th:href="@{${link.href}}"
                        th:attr="aria-current=${link.href == rutaActual} ? 'page' : null"
                        th:classappend="${link.href == rutaActual} ? 'bg-primario-suave'"
-                       class="group block rounded-xl px-4 py-3.5 transition-colors hover:bg-primario-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">
-                        <span class="block text-base font-bold text-primario-oscuro group-hover:text-primario-medio" th:text="${link.etiqueta}">Galería</span>
-                        <span class="mt-1 block text-xs leading-5 text-tinta-tenue" th:text="${link.descripcion}">Descripción</span>
-                    </a>
+                       class="group block min-w-0 rounded-lg px-3 py-2.5 text-sm font-bold text-primario-oscuro transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio"
+                       th:text="${link.etiqueta}">Galería</a>
                 </div>
             </div>
         </nav>
@@ -74,7 +72,7 @@
             <!-- Con sesión iniciada: el perfil (arriba a la derecha) lleva al panel del rol -->
             <a th:if="${panelUsuario}" th:href="@{${panelUsuario}}" aria-label="Ir a mi panel"
                class="flex min-h-12 items-center gap-3 rounded-full border border-borde-fuerte bg-white py-1 pl-1 pr-4 transition-colors hover:border-primario focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primario-suave text-xs font-bold text-primario"
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primario-suave text-xs font-bold text-primario"
                       th:text="${usuarioPanel != null} ? ${usuarioPanel.getIniciales()} : '·'">MS</span>
                 <span class="max-w-[180px] truncate text-base font-bold text-tinta-fuerte" th:text="${usuarioPanel != null} ? ${usuarioPanel.nombre()} : 'Mi perfil'">Mi perfil</span>
             </a>

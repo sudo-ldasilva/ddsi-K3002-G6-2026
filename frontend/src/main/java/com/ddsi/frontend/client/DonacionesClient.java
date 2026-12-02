@@ -141,7 +141,7 @@ public class DonacionesClient {
     }
 
     /** POST /donantes/cargaCsv: envía el CSV de donantes para que el servicio los importe. */
-    public ResultadoCargaCsv cargarDonantesCsv(String nombreArchivo, byte[] contenido) {
+    public ResultadoCargaCsv cargarDonantesCsv(String nombreArchivo, byte[] contenido, UUID importId) {
         LinkedMultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
         partes.add("archivo", new ByteArrayResource(contenido) {
             @Override
@@ -149,11 +149,26 @@ public class DonacionesClient {
                 return nombreArchivo;
             }
         });
+        if (importId != null) partes.add("importId", importId.toString());
         return restClientCarga.post().uri("/donantes/cargaCsv")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(partes)
                 .retrieve()
                 .body(ResultadoCargaCsv.class);
+    }
+
+    /** Avance de una importación de CSV en curso (GET /donantes/cargaCsv/progreso/{importId}). */
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    public static class ProgresoCargaCsv {
+        public int procesadas;
+        public int total;
+        public String estado;
+    }
+
+    /** GET /donantes/cargaCsv/progreso/{importId} */
+    public ProgresoCargaCsv progresoCargaCsv(UUID importId) {
+        return restClient.get().uri("/donantes/cargaCsv/progreso/{importId}", importId)
+                .retrieve().body(ProgresoCargaCsv.class);
     }
 
     // ---------- Entidades beneficiarias y necesidades ----------

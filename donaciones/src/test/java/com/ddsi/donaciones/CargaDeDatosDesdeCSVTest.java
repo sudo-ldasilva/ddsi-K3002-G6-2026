@@ -124,6 +124,26 @@ class CargaDeDatosDesdeCSVTest {
     }
 
     @Test
+    void cargarDonantes_avisaElProgresoHastaCompletarElTotal() throws IOException {
+        String ruta = csv(ENCABEZADO,
+                "HUMANA,DNI,1,Ana,ana@mail.com,",
+                "HUMANA,DNI,2,Beto,beto@mail.com,");
+        when(donanteRepository.findAll()).thenReturn(List.of());
+
+        List<int[]> avances = new ArrayList<>();
+        ResultadoCarga resultado = carga.cargarDonantes(ruta,
+                (procesadas, total) -> avances.add(new int[] { procesadas, total }));
+
+        assertEquals(2, resultado.nuevos());
+        assertFalse(avances.isEmpty());
+        for (int i = 1; i < avances.size(); i++) {
+            assertTrue(avances.get(i)[0] >= avances.get(i - 1)[0], "el avance nunca retrocede");
+        }
+        int[] ultimo = avances.get(avances.size() - 1);
+        assertEquals(ultimo[1], ultimo[0], "el último aviso llega al total");
+    }
+
+    @Test
     void cargarDonantes_normalizaElMailAMinusculasYSinEspacios() throws IOException {
         String ruta = csv(ENCABEZADO, "HUMANA,DNI,1,Ana,  ANA@Mail.COM ,");
         when(donanteRepository.findAll()).thenReturn(List.of());
