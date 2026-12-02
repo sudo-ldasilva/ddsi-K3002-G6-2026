@@ -49,6 +49,10 @@ a.underline:not(p a):not(span a) {
 footer a {
   min-width: 48px;
 }
+/* Los ítems de los desplegables van uno debajo del otro, no en línea como los enlaces sueltos. */
+nav [data-menu-panel] a {
+  display: flex;
+}
 .leaflet-bar a,
 .leaflet-touch .leaflet-bar a {
   width: 48px !important;
