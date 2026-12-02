@@ -1,0 +1,219 @@
+services:
+  postgres-donaciones:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ddsi-donaciones
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Clave123*
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_donaciones:/var/lib/postgresql/data
+
+  postgres-incentivos:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ddsi-incentivos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Clave123*
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_incentivos:/var/lib/postgresql/data
+
+  mongo-notificaciones:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_DATABASE: notificaciones
+    volumes:
+      - mongo_notificaciones_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "27017:27017"
+
+  mongo-logistica:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_DATABASE: logistica
+    volumes:
+      - mongo_logistica_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "27018:27017"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # consola web: http://localhost:15672 (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  donaciones:
+    depends_on:
+      postgres-donaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    build:
+      context: ./donaciones
+      network: host
+    ports:
+      - "8080:8080"
+    env_file:
+      - donaciones/.env-docker
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  incentivos:
+    depends_on:
+      postgres-incentivos:
+        condition: service_healthy
+    build:
+      context: ./incentivos
+      network: host
+    ports:
+      - "8082:8082"
+    env_file:
+      - incentivos/.env-docker
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  notificaciones:
+    depends_on:
+      mongo-notificaciones:
+        condition: service_healthy
+    build:
+      context: ./notificaciones
+      network: host
+    ports:
+      - "8081:8081"
+    env_file:
+      - notificaciones/.env-docker
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  logistica:
+    depends_on:
+      mongo-logistica:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    build:
+      context: ./logistica
+      network: host
+    ports:
+      - "8083:8083"
+    env_file:
+      - logistica/.env-docker
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  frontend:
+    build:
+      context: ./frontend
+      network: host
+    ports:
+      - "8084:8084"
+    env_file:
+      - frontend/.env-docker
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  autenticacion:
+    build:
+      context: ./autenticacion
+      network: host
+    ports:
+      - "8085:8085"
+    env_file:
+      - autenticacion/.env-docker
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+volumes:
+  pgdata_donaciones:
+  pgdata_incentivos:
+  mongo_notificaciones_data:
+  mongo_logistica_data:
