@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -112,6 +113,41 @@ public class AdminPanelService {
             log.warn("No se pudo crear el usuario en autenticación: {}", e.getMessage());
             return Optional.of("El donante quedó registrado, pero no pudimos crear su usuario para ingresar con Google.");
         }
+    }
+
+    /**
+     * Tras importar el CSV de donantes, crea en autenticación (Keycloak) el usuario de cada donante cargado, rol DONANTE.
+     * Los que ya tenían usuario (409) se cuentan aparte; cualquier otro fallo se informa sin frenar al resto.
+     * Completa los contadores usuariosCreados / usuariosExistentes / usuariosConError del resultado.
+     */
+    public void crearUsuariosDeDonantes(DonacionesClient.ResultadoCargaCsv resultado) {
+        List<DonacionesClient.DonanteCargado> donantes = resultado.donantes == null ? List.of() : resultado.donantes;
+        if (donantes.isEmpty()) return;
+        List<String> errores = new ArrayList<>();
+        Optional<String> token = usuarioActual.tokenDeAcceso();
+        if (token.isEmpty()) {
+            errores.add("No pudimos crear los usuarios de los donantes: volvé a iniciar sesión e importá el archivo de nuevo.");
+            resultado.usuariosConError = errores;
+            return;
+        }
+        for (DonacionesClient.DonanteCargado d : donantes) {
+            if (d.id() == null || d.email() == null) continue;
+            try {
+                autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id()), token.get());
+                resultado.usuariosCreados++;
+            } catch (RestClientResponseException e) {
+                if (e.getStatusCode().value() == 409) {
+                    resultado.usuariosExistentes++; // ya tenía usuario
+                } else {
+                    log.warn("No se pudo crear el usuario de {} ({}): {}", d.email(), e.getStatusCode(), e.getResponseBodyAsString());
+                    errores.add(d.email() + ": no se pudo crear el usuario (" + e.getStatusCode().value() + ")");
+                }
+            } catch (RestClientException e) {
+                log.warn("No se pudo crear el usuario de {}: {}", d.email(), e.getMessage());
+                errores.add(d.email() + ": no se pudo crear el usuario (autenticación no responde)");
+            }
+        }
+        resultado.usuariosConError = errores;
     }
 
     // ---------- Ingreso al depósito ----------

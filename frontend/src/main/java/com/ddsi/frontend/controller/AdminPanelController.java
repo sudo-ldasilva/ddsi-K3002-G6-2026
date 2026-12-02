@@ -109,6 +109,19 @@ public class AdminPanelController {
             return rechazarDonante(model, "Elegí la provincia y la ciudad de la persona donante.");
         }
         Long ciudadId = ciudad != null && ciudad.matches("\\d+") ? Long.valueOf(ciudad) : null;
+        // POST /donantes/humanos necesita el id de una ciudad cargada en el servicio de donaciones.
+        // Sin id, la ciudad salió de la lista de respaldo (servicio caído): se guarda solo en los datos de ejemplo.
+        if (humana && ciudadId == null) {
+            if (provincia.matches("\\d+")) {
+                return rechazarDonante(model, "Elegí una ciudad de la lista.");
+            }
+            datos.donantes.add(new DonanteBusqueda(datos.siguienteId("D"),
+                    (nombre + " " + (apellido == null ? "" : apellido)).trim(), tipoDocumento + " " + documento, tipo));
+            model.addAttribute("mensaje", "No pudimos conectarnos con el servicio de donaciones: el donante se guardó solo en los datos de ejemplo.");
+            model.addAttribute("mensajeError", true);
+            model.addAttribute("registrado", true);
+            return "admin/registrar-donante";
+        }
         try {
             Optional<String> aviso = servicio.registrarDonante(new AdminPanelService.AltaDonante(tipo, tipoDocumento, documento,
                     nombre, apellido, edad, genero, email, telefono, calle, altura, ciudadId, tipoJuridica, rubro));
@@ -116,8 +129,8 @@ public class AdminPanelController {
             aviso.ifPresent(a -> model.addAttribute("mensajeError", true));
             model.addAttribute("registrado", true);
         } catch (RestClientResponseException e) {
-            log.warn("El servicio de donaciones rechazó el donante: {}", e.getResponseBodyAsString());
-            model.addAttribute("mensaje", "No pudimos registrar al donante: revisá los datos (puede que el email o el documento ya existan).");
+            log.warn("El servicio de donaciones rechazó el donante ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            model.addAttribute("mensaje", "No pudimos registrar al donante: " + motivoRechazoDonante(e));
             model.addAttribute("mensajeError", true);
             cargarProvincias(model);
         } catch (RestClientException e) {
@@ -129,6 +142,22 @@ public class AdminPanelController {
             model.addAttribute("registrado", true);
         }
         return "admin/registrar-donante";
+    }
+
+    /**
+     * Traduce el error de POST /donantes/humanos|juridicos. El ErrorHandler del servicio de donaciones devuelve
+     * {"status", "message", "date"} con el nombre de la excepción en "message".
+     */
+    private static String motivoRechazoDonante(RestClientResponseException e) {
+        String cuerpo = e.getResponseBodyAsString();
+        if (cuerpo.contains("DonanteYaExistente")) return "ya hay un donante activo con ese email.";
+        if (cuerpo.contains("DireccionNoUbicada")) return "no encontramos la dirección en el mapa. Revisá la calle y la altura.";
+        if (cuerpo.contains("GeolocalizadorCaido")) return "el servicio de mapas no respondió. Probá de nuevo en unos minutos.";
+        if (cuerpo.contains("CiudadNotFound")) return "la ciudad elegida no está cargada en el servicio de donaciones.";
+        if (cuerpo.contains("ErrorConexionConIncentivos")) return "el servicio de incentivos no respondió, así que no se guardó el donante. Probá de nuevo cuando esté disponible.";
+        if (cuerpo.contains("Unprocessable") || e.getStatusCode().value() == 422) return "faltan datos obligatorios o tienen un formato inválido.";
+        if (e.getStatusCode().value() == 409) return "el email o el documento ya están registrados.";
+        return "revisá los datos (puede que el email o el documento ya existan).";
     }
 
     private String rechazarDonante(Model model, String mensaje) {
@@ -172,9 +201,9 @@ public class AdminPanelController {
         // Todo es obligatorio salvo el vencimiento y "usado" (si no se marca, se asume nuevo); la unidad solo puede ser kg o l.
         String error = vacio(donante) ? "Seleccioná una persona donante antes de registrar el ingreso."
                 : unidad == null || !EntidadPanelController.UNIDADES.contains(unidad) ? "La unidad tiene que ser kg. o l."
-                : cantidad < 1 ? "La cantidad tiene que ser mayor a cero."
-                : vacio(descripcion) ? "Completá la descripción del bien."
-                : null;
+                  : cantidad < 1 ? "La cantidad tiene que ser mayor a cero."
+                    : vacio(descripcion) ? "Completá la descripción del bien."
+                      : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
@@ -268,17 +297,17 @@ public class AdminPanelController {
 
     /**
      * Ciudades de una provincia para el select dependiente. Si la provincia viene del servicio (id numérico)
-     * se piden con GET /provincias/{id}/ciudades; si el servicio no responde o no tiene ciudades cargadas,
-     * se usan las ciudades principales de {@link UbicacionesArgentina}.
+     * se devuelven sus ciudades con GET /provincias/{id}/ciudades (con id numérico, que es lo que exige
+     * POST /donantes/humanos). Solo si la provincia es de la lista de respaldo (servicio caído) se usan las
+     * ciudades de {@link UbicacionesArgentina}, que sirven únicamente para los datos de ejemplo.
      */
     @GetMapping("/admin/ubicaciones/ciudades")
     @ResponseBody
     public List<Map<String, Object>> ciudades(@RequestParam String provincia, @RequestParam(required = false) String nombre) {
         if (provincia.matches("\\d+")) {
             try {
-                List<Map<String, Object>> ciudades = donaciones.ciudades(Long.valueOf(provincia)).stream()
+                return donaciones.ciudades(Long.valueOf(provincia)).stream()
                         .map(c -> Map.<String, Object>of("id", String.valueOf(c.id()), "nombre", c.nombre())).toList();
-                if (!ciudades.isEmpty()) return ciudades;
             } catch (RestClientException e) {
                 log.warn("No se pudieron consultar las ciudades: {}", e.getMessage());
             }
@@ -287,7 +316,11 @@ public class AdminPanelController {
                 .map(c -> Map.<String, Object>of("id", c, "nombre", c)).toList();
     }
 
-    /** Provincias argentinas: las del servicio de donaciones o, si no hay, la lista completa de respaldo. */
+    /**
+     * Provincias argentinas del servicio de donaciones (con su id). La lista fija de {@link UbicacionesArgentina}
+     * solo se usa si el servicio no responde o no tiene provincias cargadas: sus valores son nombres, no ids,
+     * y el servicio de donaciones no los acepta al registrar un donante.
+     */
     private void cargarProvincias(Model model) {
         List<Opcion> provincias = List.of();
         try {
@@ -302,7 +335,7 @@ public class AdminPanelController {
         } catch (RestClientException e) {
             log.warn("No se pudieron consultar las provincias: {}", e.getMessage());
         }
-        if (provincias.size() < UbicacionesArgentina.CIUDADES_POR_PROVINCIA.size()) {
+        if (provincias.isEmpty()) {
             provincias = UbicacionesArgentina.CIUDADES_POR_PROVINCIA.keySet().stream()
                     .map(p -> new Opcion(p, p, null)).toList();
         }
@@ -415,9 +448,11 @@ public class AdminPanelController {
         }
         try {
             DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes(), importId);
+            servicio.crearUsuariosDeDonantes(resultado); // usuario en Keycloak por cada donante, como en el alta individual
             model.addAttribute("resultado", resultado);
             model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
-                    + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error.");
+                    + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error. Usuarios nuevos: "
+                    + resultado.usuariosCreados + (resultado.usuariosConError.isEmpty() ? "." : " (" + resultado.usuariosConError.size() + " sin poder crearse)."));
             model.addAttribute("archivo", archivo.getOriginalFilename());
         } catch (RestClientResponseException e) {
             model.addAttribute("mensaje", "No pudimos importar el archivo: " + e.getResponseBodyAsString());

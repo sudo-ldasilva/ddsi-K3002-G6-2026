@@ -96,14 +96,17 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
 
         int nuevos = 0;
         int actualizados = 0;
+        List<ResultadoCarga.DonanteCargado> cargados = new ArrayList<>();
         for (Donante d : porEmail.values()) {
             Donante existente = existentes.get(d.getMail());
             if (existente != null) {
                 actualizados++;
                 if (persistir) actualizar(existente, d);
+                cargados.add(new ResultadoCarga.DonanteCargado(existente.getId(), existente.getMail(), nombreDe(existente), false));
             } else {
                 nuevos++;
                 if (persistir) em.persist(d); // persist (no save): el id ya viene asignado y save haría merge
+                cargados.add(new ResultadoCarga.DonanteCargado(d.getId(), d.getMail(), nombreDe(d), true));
             }
             procesadas++;
             if (persistir && procesadas % 250 == 0) em.flush();
@@ -111,7 +114,13 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         }
 
         avisar(progreso, totalTrabajo, totalTrabajo);
-        return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores);
+        return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores, cargados);
+    }
+
+    private String nombreDe(Donante d) {
+        if (d instanceof PersonaHumana h) return h.getNombreYApellido();
+        if (d instanceof PersonaJuridica j) return j.getRazonSocial();
+        return d.getMail();
     }
 
     private void avisar(ProgresoCarga progreso, int procesadas, int total) {

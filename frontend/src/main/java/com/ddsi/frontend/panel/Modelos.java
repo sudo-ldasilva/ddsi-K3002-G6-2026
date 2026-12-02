@@ -284,6 +284,10 @@ public final class Modelos {
         public final String descripcion;
         /** Campaña de necesidad del servicio de donaciones (para desactivarla). Null en los datos de ejemplo. */
         public String campania;
+        /** Campaña recurrente que generó esta necesidad (null si es extraordinaria). Se desactiva para que no se repita. */
+        public String campaniaRecurrente;
+        /** Período de repetición (SEMANAL, MENSUAL, ...) si es recurrente; null si es extraordinaria. */
+        public String periodo;
 
         public NecesidadEntidad(String id, String bien, String categoria, String subcategoria, String cantidad,
                                 String estado, String descripcion) {
@@ -294,6 +298,29 @@ public final class Modelos {
             this.cantidad = cantidad;
             this.estado = estado;
             this.descripcion = descripcion;
+        }
+
+        public boolean isRecurrente() {
+            return periodo != null;
+        }
+
+        /** "Extraordinaria" o "Se repite cada mes", para la columna Tipo. */
+        public String getTipo() {
+            return isRecurrente() ? "Recurrente" : "Extraordinaria";
+        }
+
+        public String getDetalleTipo() {
+            return isRecurrente() ? "Se repite " + textoPeriodo(periodo) : "Una sola vez";
+        }
+
+        public static String textoPeriodo(String periodo) {
+            return switch (periodo == null ? "" : periodo) {
+                case "SEMANAL" -> "cada semana";
+                case "MENSUAL" -> "cada mes";
+                case "CUATRIMESTRAL" -> "cada cuatrimestre";
+                case "ANUAL" -> "cada año";
+                default -> "periódicamente";
+            };
         }
 
         public String getClaseEstado() {

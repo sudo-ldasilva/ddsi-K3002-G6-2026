@@ -70,51 +70,76 @@ public class EntidadPanelController {
         model.addAttribute("necesidades", necesidades);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
+        model.addAttribute("periodos", EntidadPanelService.PERIODOS);
         return "entidad/mis-necesidades";
     }
 
     /**
      * Registra la necesidad en el servicio de donaciones (la subcategoría llega como id).
+     * tipo EXTRAORDINARIA: se publica una sola vez (POST .../necesidadesExtraordinarias).
+     * tipo RECURRENTE: se vuelve a publicar en cada período (POST .../necesidadesRecurrentes).
      * Si el servicio no responde, en modo demostración se agrega a los datos de ejemplo.
      */
     @PostMapping("/entidad/mis-necesidades")
     public String registrarNecesidad(@RequestParam String bien, @RequestParam String categoria,
                                      @RequestParam String subcategoria, @RequestParam String descripcion,
                                      @RequestParam int cantidad, @RequestParam String unidad,
+                                     @RequestParam(defaultValue = "EXTRAORDINARIA") String tipo,
+                                     @RequestParam(required = false) String periodo,
+                                     @RequestParam(required = false) String situacion,
                                      Model model, RedirectAttributes redirect) {
         if (unidad == null || !UNIDADES.contains(unidad) || cantidad < 1) {
             redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero y la unidad, kg. o l.");
             redirect.addFlashAttribute("mensajeError", true);
             return "redirect:/entidad/mis-necesidades";
         }
+        boolean recurrente = "RECURRENTE".equals(tipo);
+        if (recurrente && !EntidadPanelService.PERIODOS.contains(periodo)) {
+            redirect.addFlashAttribute("mensaje", "Elegí cada cuánto se repite la necesidad.");
+            redirect.addFlashAttribute("mensajeError", true);
+            return "redirect:/entidad/mis-necesidades";
+        }
+        String exito = recurrente
+                ? "Necesidad recurrente registrada: se va a publicar de nuevo " + NecesidadEntidad.textoPeriodo(periodo) + "."
+                : "Necesidad registrada correctamente.";
         if (esId(subcategoria)) {
             try {
-                servicio.registrarNecesidad(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion);
-                redirect.addFlashAttribute("mensaje", "Necesidad registrada correctamente.");
-            } catch (RestClientException | IllegalStateException e) {
+                if (recurrente) {
+                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, periodo);
+                } else {
+                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, situacion);
+                }
+                redirect.addFlashAttribute("mensaje", exito);
+            } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
                 log.warn("No se pudo registrar la necesidad: {}", e.getMessage());
                 redirect.addFlashAttribute("mensaje", "No pudimos registrar la necesidad. Intentá de nuevo.");
                 redirect.addFlashAttribute("mensajeError", true);
             }
         } else {
-            datos.necesidades.addFirst(new NecesidadEntidad(datos.siguienteId("NEC"), bien, categoria, subcategoria,
-                    cantidad + " " + unidad, "Abierta", descripcion));
-            redirect.addFlashAttribute("mensaje", "Necesidad registrada correctamente (datos de ejemplo).");
+            NecesidadEntidad nueva = new NecesidadEntidad(datos.siguienteId("NEC"), bien, categoria, subcategoria,
+                    cantidad + " " + unidad, "Abierta", descripcion);
+            if (recurrente) nueva.periodo = periodo;
+            datos.necesidades.addFirst(nueva);
+            redirect.addFlashAttribute("mensaje", exito.replaceAll("\\.$", "") + " (datos de ejemplo).");
         }
         return "redirect:/entidad/mis-necesidades";
     }
 
     /**
      * La entidad da por terminada una necesidad activa (no hay fecha límite: se desactiva a mano).
-     * Con datos reales elimina la campaña en el servicio de donaciones; con datos de ejemplo la quita de la lista.
+     * Con datos reales elimina la campaña en el servicio de donaciones (y, si es recurrente, deja de repetirla);
+     * con datos de ejemplo la quita de la lista.
      */
     @PostMapping("/entidad/mis-necesidades/{id}/desactivar")
     public String desactivarNecesidad(@PathVariable String id, @RequestParam(required = false) String campania,
+                                      @RequestParam(required = false) String campaniaRecurrente,
                                       RedirectAttributes redirect) {
         if (campania != null && !campania.isBlank()) {
             try {
-                servicio.desactivarNecesidad(UUID.fromString(campania));
-                redirect.addFlashAttribute("mensaje", "La necesidad quedó desactivada.");
+                UUID recurrente = campaniaRecurrente == null || campaniaRecurrente.isBlank() ? null : UUID.fromString(campaniaRecurrente);
+                servicio.desactivarNecesidad(UUID.fromString(campania), recurrente);
+                redirect.addFlashAttribute("mensaje", recurrente == null ? "La necesidad quedó desactivada."
+                        : "La necesidad quedó desactivada y no se va a volver a publicar.");
             } catch (RestClientException | IllegalArgumentException e) {
                 log.warn("No se pudo desactivar la necesidad: {}", e.getMessage());
                 redirect.addFlashAttribute("mensaje", "No pudimos desactivar la necesidad. Intentá de nuevo.");

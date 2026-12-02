@@ -128,6 +128,16 @@ public class DonacionesClient {
         public int actualizados;
         public int repetidosEnArchivo;
         public List<String> errores = List.of();
+        /** Donantes procesados (nuevos y actualizados): el panel crea con ellos los usuarios en autenticación. */
+        public List<DonanteCargado> donantes = List.of();
+        /** Los completa el panel de administración tras crear los usuarios (no vienen del servicio de donaciones). */
+        public int usuariosCreados;
+        public int usuariosExistentes;
+        public List<String> usuariosConError = List.of();
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    public record DonanteCargado(UUID id, String email, String nombre, boolean nuevo) {
     }
 
     /** POST /donantes/cargaCsv: envía el CSV de donantes para que el servicio los importe. */
@@ -175,6 +185,28 @@ public class DonacionesClient {
     /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias */
     public void registrarNecesidad(UUID entidad, CampaniaPedido pedido) {
         restClient.post().uri("/entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias", entidad)
+                .body(pedido).retrieve().toBodilessEntity();
+    }
+
+    /** GET /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes */
+    public List<CampaniaRecurrente> necesidadesRecurrentesDeEntidad(UUID entidad) {
+        return lista("/entidadesBeneficiarias/{uuid}/necesidadesRecurrentes", new ParameterizedTypeReference<>() {}, entidad);
+    }
+
+    /** POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes: crea la campaña y su primer período. */
+    public void registrarNecesidadRecurrente(UUID entidad, CampaniaRecurrentePedido pedido) {
+        restClient.post().uri("/entidadesBeneficiarias/{uuid}/necesidadesRecurrentes", entidad)
+                .body(pedido).retrieve().toBodilessEntity();
+    }
+
+    /** GET /campaniasNecesidadRecurrente/{uuid} */
+    public CampaniaRecurrente campaniaRecurrente(UUID campania) {
+        return restClient.get().uri("/campaniasNecesidadRecurrente/{uuid}", campania).retrieve().body(CampaniaRecurrente.class);
+    }
+
+    /** PUT /campaniasNecesidadRecurrente/{uuid}: reemplaza período, descripción, necesidades base y estado. */
+    public void actualizarCampaniaRecurrente(UUID campania, CampaniaRecurrentePedido pedido) {
+        restClient.put().uri("/campaniasNecesidadRecurrente/{uuid}", campania)
                 .body(pedido).retrieve().toBodilessEntity();
     }
 
