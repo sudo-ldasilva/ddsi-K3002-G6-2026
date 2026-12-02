@@ -44,16 +44,31 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
     @Override
     @Transactional // todo o nada: si algo falla se revierte el archivo entero
     public ResultadoCarga cargarDonantes(String origen) {
-        return procesar(origen, true);
+        return procesar(origen, true, null);
+    }
+
+    @Override
+    @Transactional
+    public ResultadoCarga cargarDonantes(String origen, ProgresoCarga progreso) {
+        return procesar(origen, true, progreso);
     }
 
     @Override
     public ResultadoCarga validarDatos(String origen) {
-        return procesar(origen, false);
+        return procesar(origen, false, null);
     }
 
-    private ResultadoCarga procesar(String origen, boolean persistir) {
+    @Override
+    public ResultadoCarga validarDatos(String origen, ProgresoCarga progreso) {
+        return procesar(origen, false, progreso);
+    }
+
+    private ResultadoCarga procesar(String origen, boolean persistir, ProgresoCarga progreso) {
         List<Map<String, String>> filas = leerCSV(origen);
+
+        int totalTrabajo = Math.max(1, filas.size() * 2);
+        int procesadas = 0;
+        avisar(progreso, procesadas, totalTrabajo);
 
         // Un mismo email puede venir varias veces en el archivo: se queda la última fila.
         Map<String, Donante> porEmail = new LinkedHashMap<>();
@@ -72,6 +87,8 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                 errores.add("Línea " + nroLinea + ": "
                         + (e.getMessage() != null ? e.getMessage() : "datos inválidos"));
             }
+            procesadas++;
+            avisar(progreso, procesadas, totalTrabajo);
         }
 
         Map<String, Donante> existentes = repository.findAll().stream()
@@ -88,9 +105,17 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                 nuevos++;
                 if (persistir) em.persist(d); // persist (no save): el id ya viene asignado y save haría merge
             }
+            procesadas++;
+            if (persistir && procesadas % 250 == 0) em.flush();
+            avisar(progreso, procesadas, totalTrabajo);
         }
 
+        avisar(progreso, totalTrabajo, totalTrabajo);
         return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores);
+    }
+
+    private void avisar(ProgresoCarga progreso, int procesadas, int total) {
+        if (progreso != null) progreso.actualizar(procesadas, total);
     }
 
     // si ya existe el mail se actualizan sólo los datos que trae el CSV (documento, nombre y teléfono)
