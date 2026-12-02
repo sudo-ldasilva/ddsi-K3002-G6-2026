@@ -1,4 +1,4 @@
-package com.ddsi.donaciones.RateLimiter;
+package com.ddsi.logistica.RateLimiter;
 
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
