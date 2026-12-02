@@ -58,14 +58,12 @@
                     </svg>
                 </button>
                 <div th:id="'menu-' + ${iter.index}" hidden data-menu-panel
-                     class="absolute left-0 top-[calc(100%+12px)] w-[340px] rounded-xl border border-borde bg-fondo p-2 shadow-[0_16px_40px_rgba(15,69,64,0.14)]">
+                     class="absolute left-0 top-[calc(100%+12px)] w-[220px] rounded-xl border border-borde bg-fondo p-2 shadow-[0_16px_40px_rgba(15,69,64,0.14)]">
                     <a th:each="link : ${item.links}" th:href="@{${link.href}}"
                        th:attr="aria-current=${link.href == rutaActual} ? 'page' : null"
                        th:classappend="${link.href == rutaActual} ? 'bg-primario-suave'"
-                       class="group block min-w-0 rounded-lg px-3 py-2.5 transition-colors hover:bg-primario-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">
-                        <span class="block truncate text-sm font-bold text-primario-oscuro group-hover:text-primario-medio" th:text="${link.etiqueta}">Galería</span>
-                        <span class="mt-0.5 block truncate text-xs leading-5 text-tinta-tenue" th:text="${link.descripcion}">Descripción</span>
-                    </a>
+                       class="group block min-w-0 rounded-lg px-3 py-2.5 text-sm font-bold text-primario-oscuro transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio"
+                       th:text="${link.etiqueta}">Galería</a>
                 </div>
             </div>
         </nav>
