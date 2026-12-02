@@ -12,12 +12,12 @@
 <head th:replace="~{fragments/layout :: head(${titulo})}"></head>
 <body>
 <div class="min-h-screen bg-fondo-panel text-tinta lg:grid lg:grid-cols-[238px_1fr]" th:attr="data-rol=${rol}">
-    <aside class="hidden min-h-screen border-r border-borde-medio bg-fondo lg:flex lg:flex-col">
+    <aside class="hidden border-r border-borde-medio bg-fondo lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <a th:href="@{/}" class="flex h-[72px] items-center gap-2.5 border-b border-borde px-6" aria-label="DonaTrack, inicio">
             <span th:replace="~{fragments/panel :: marca}"></span>
             <span class="text-lg font-bold tracking-titulo text-primario-oscuro">DonaTrack</span>
         </a>
-        <nav class="flex-1 px-3 py-6" th:attr="aria-label='Menú de ' + ${panel.tituloMenu}">
+        <nav class="flex-1 overflow-y-auto px-3 py-6" th:attr="aria-label='Menú de ' + ${panel.tituloMenu}">
             <p class="px-3 text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue" th:text="${panel.tituloMenu}">Cuenta</p>
             <ul class="mt-3 space-y-1">
                 <li th:each="item : ${panel.items}">
