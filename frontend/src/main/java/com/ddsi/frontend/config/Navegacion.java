@@ -15,16 +15,16 @@ public class Navegacion {
 
     private static final List<GrupoNavegacion> ITEMS = List.of(
             new GrupoNavegacion("Entregas", List.of(
-                    new Enlace("Galería de entregas", "Fotos y datos de las donaciones recibidas.", "/donaciones-entregadas"),
-                    new Enlace("Mapa de donaciones", "Ubicá cada entrega y consultá su detalle.", "/mapa-de-donaciones"),
-                    new Enlace("Ranking de donantes", "Quiénes más donaron en cada mes.", "/ranking-donantes"))),
+                    new Enlace("Galería de entregas", "Fotos y datos de cada entrega.", "/donaciones-entregadas"),
+                    new Enlace("Mapa de donaciones", "Ubicá cada entrega en el mapa.", "/mapa-de-donaciones"),
+                    new Enlace("Ranking de donantes", "Quiénes más donaron cada mes.", "/ranking-donantes"))),
             new GrupoNavegacion("Donar", List.of(
-                    new Enlace("Quiero donar", "Pasos a seguir y depósitos donde entregar tus bienes.", "/quiero-donar"),
-                    new Enlace("Requisitos", "Condiciones de los bienes y qué llevar al depósito.", "/requisitos"),
-                    new Enlace("Depósitos", "Ubicación y dirección de cada depósito.", "/depositos"))),
+                    new Enlace("Quiero donar", "Cómo donar y dónde entregar.", "/quiero-donar"),
+                    new Enlace("Requisitos", "Qué se puede donar y qué llevar.", "/requisitos"),
+                    new Enlace("Depósitos", "Ubicación de cada depósito.", "/depositos"))),
             new GrupoNavegacion("Recibir ayuda", List.of(
                     new Enlace("Soy una organización", "Registrá tu entidad y sus necesidades.", "/iniciar-sesion"),
-                    new Enlace("Preguntas frecuentes", "Todo lo que necesitás para comenzar.", "/#accesos"))),
+                    new Enlace("Preguntas frecuentes", "Todo lo que necesitás para empezar.", "/#accesos"))),
             new GrupoNavegacion("Acerca de", List.of(
                     new Enlace("Nuestra misión", "Tecnología al servicio de la solidaridad.", "/#inicio"),
                     new Enlace("Transparencia", "Cómo cuidamos y seguimos cada aporte.", "/donaciones-entregadas")

@@ -17,6 +17,8 @@ import com.ddsi.frontend.service.UbicacionesArgentina;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -436,14 +438,16 @@ public class AdminPanelController {
     }
 
     @PostMapping("/admin/donantes/importar")
-    public String procesarImportacion(@RequestParam("archivo") MultipartFile archivo, Model model) {
+    public String procesarImportacion(@RequestParam("archivo") MultipartFile archivo,
+                                      @RequestParam(value = "importId", required = false) UUID importId,
+                                      Model model) {
         if (archivo.isEmpty()) {
             model.addAttribute("mensaje", "El archivo está vacío. Elegí un CSV con datos.");
             model.addAttribute("mensajeError", true);
             return "admin/importar-donantes";
         }
         try {
-            DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes());
+            DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes(), importId);
             servicio.crearUsuariosDeDonantes(resultado); // usuario en Keycloak por cada donante, como en el alta individual
             model.addAttribute("resultado", resultado);
             model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
@@ -459,5 +463,17 @@ public class AdminPanelController {
             model.addAttribute("mensajeError", true);
         }
         return "admin/importar-donantes";
+    }
+
+    /** Avance real de la importación de CSV en curso (lo consulta el frontend mientras sube el archivo). */
+    @GetMapping("/admin/donantes/importar/progreso/{importId}")
+    @ResponseBody
+    public ResponseEntity<DonacionesClient.ProgresoCargaCsv> progresoImportacion(@PathVariable UUID importId) {
+        try {
+            DonacionesClient.ProgresoCargaCsv avance = donaciones.progresoCargaCsv(importId);
+            return avance == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(avance);
+        } catch (RestClientException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
     }
 }

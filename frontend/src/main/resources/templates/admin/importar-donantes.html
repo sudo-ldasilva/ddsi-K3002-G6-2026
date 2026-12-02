@@ -166,34 +166,83 @@
                 document.getElementById('csv-progreso').hidden = false
                 window.ponerEnCarga?.(boton)
                 const actualizar = (valor) => {
+                    relleno.classList.remove('indeterminada')
                     relleno.style.width = valor + '%'
                     porcentaje.textContent = valor + '%'
                     barra.setAttribute('aria-valuenow', valor)
+                    barra.setAttribute('aria-valuetext', valor + '%')
                 }
+                // Identificador para consultar el avance real mientras el archivo se procesa.
+                const importId = crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+                        const r = Math.random() * 16 | 0
+                        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16)
+                    })
+
+                // Hasta que el servidor informa el total, la barra queda indeterminada.
+                const procesando = () => {
+                    relleno.classList.add('indeterminada')
+                    relleno.style.width = '100%'
+                    porcentaje.textContent = '…'
+                    barra.removeAttribute('aria-valuenow')
+                    barra.setAttribute('aria-valuetext', 'Procesando el archivo')
+                }
+
+                let sondeo = null
+                const detenerSondeo = () => {
+                    if (sondeo !== null) { clearInterval(sondeo); sondeo = null }
+                }
+                const sondearProgreso = () => {
+                    detenerSondeo()
+                    sondeo = setInterval(async () => {
+                        try {
+                            const respuesta = await fetch(`/admin/donantes/importar/progreso/${importId}`, {
+                                headers: { Accept: 'application/json' }
+                            })
+                            if (!respuesta.ok) return
+                            const avance = await respuesta.json()
+                            if (!avance || !(avance.total > 0)) return // el servidor todavía no arrancó
+                            const valor = Math.min(100, Math.round((avance.procesadas / avance.total) * 100))
+                            actualizar(valor)
+                            titulo.textContent = `Procesando las filas… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
+                            detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                        } catch (e) {
+                            // Si falla una consulta seguimos mostrando el último avance conocido.
+                        }
+                    }, 500)
+                }
+
+                actualizar(0)
                 const xhr = new XMLHttpRequest()
                 xhr.open('POST', form.action)
                 xhr.upload.addEventListener('progress', (ev) => {
-                    if (ev.lengthComputable) actualizar(Math.round((ev.loaded / ev.total) * 90))
+                    if (ev.lengthComputable) actualizar(Math.min(100, Math.round((ev.loaded / ev.total) * 100)))
                 })
                 xhr.upload.addEventListener('load', () => {
-                    actualizar(90)
                     titulo.textContent = 'Procesando las filas…'
                     detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                    procesando()
+                    sondearProgreso()
                 })
                 xhr.addEventListener('load', () => {
+                    detenerSondeo()
                     actualizar(100)
                     document.open()
                     document.write(xhr.responseText)
                     document.close()
                 })
                 xhr.addEventListener('error', () => {
+                    detenerSondeo()
                     document.getElementById('csv-progreso').hidden = true
                     boton.innerHTML = boton.dataset.textoOriginal
                     boton.disabled = false
                     boton.removeAttribute('aria-busy')
                     window.mostrarToast?.('No pudimos importar el archivo. Intentá de nuevo.', 'error')
                 })
-                xhr.send(new FormData(form))
+                const datos = new FormData(form)
+                datos.append('importId', importId)
+                xhr.send(datos)
             })
         })()
     </script>
