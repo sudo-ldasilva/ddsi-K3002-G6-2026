@@ -128,6 +128,16 @@ public class DonacionesClient {
         public int actualizados;
         public int repetidosEnArchivo;
         public List<String> errores = List.of();
+        /** Donantes procesados (nuevos y actualizados): el panel crea con ellos los usuarios en autenticación. */
+        public List<DonanteCargado> donantes = List.of();
+        /** Los completa el panel de administración tras crear los usuarios (no vienen del servicio de donaciones). */
+        public int usuariosCreados;
+        public int usuariosExistentes;
+        public List<String> usuariosConError = List.of();
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    public record DonanteCargado(UUID id, String email, String nombre, boolean nuevo) {
     }
 
     /** POST /donantes/cargaCsv: envía el CSV de donantes para que el servicio los importe. */

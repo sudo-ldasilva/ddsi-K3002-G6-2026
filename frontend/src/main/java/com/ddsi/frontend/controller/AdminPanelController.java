@@ -199,9 +199,9 @@ public class AdminPanelController {
         // Todo es obligatorio salvo el vencimiento y "usado" (si no se marca, se asume nuevo); la unidad solo puede ser kg o l.
         String error = vacio(donante) ? "Seleccioná una persona donante antes de registrar el ingreso."
                 : unidad == null || !EntidadPanelController.UNIDADES.contains(unidad) ? "La unidad tiene que ser kg. o l."
-                : cantidad < 1 ? "La cantidad tiene que ser mayor a cero."
-                : vacio(descripcion) ? "Completá la descripción del bien."
-                : null;
+                  : cantidad < 1 ? "La cantidad tiene que ser mayor a cero."
+                    : vacio(descripcion) ? "Completá la descripción del bien."
+                      : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
@@ -444,9 +444,11 @@ public class AdminPanelController {
         }
         try {
             DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes());
+            servicio.crearUsuariosDeDonantes(resultado); // usuario en Keycloak por cada donante, como en el alta individual
             model.addAttribute("resultado", resultado);
             model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
-                    + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error.");
+                    + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error. Usuarios nuevos: "
+                    + resultado.usuariosCreados + (resultado.usuariosConError.isEmpty() ? "." : " (" + resultado.usuariosConError.size() + " sin poder crearse)."));
             model.addAttribute("archivo", archivo.getOriginalFilename());
         } catch (RestClientResponseException e) {
             model.addAttribute("mensaje", "No pudimos importar el archivo: " + e.getResponseBodyAsString());

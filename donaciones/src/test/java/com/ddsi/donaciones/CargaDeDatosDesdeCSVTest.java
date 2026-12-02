@@ -90,7 +90,14 @@ class CargaDeDatosDesdeCSVTest {
 
         ResultadoCarga resultado = carga.cargarDonantes(ruta);
 
-        assertEquals(new ResultadoCarga(3, 3, 0, 0, List.of()), resultado);
+        assertEquals(3, resultado.filasLeidas());
+        assertEquals(3, resultado.nuevos());
+        assertEquals(0, resultado.actualizados());
+        assertTrue(resultado.errores().isEmpty());
+        assertEquals(List.of("ana@mail.com", "benjamin@mail.com", "contacto@fundacion.org"),
+                resultado.donantes().stream().map(ResultadoCarga.DonanteCargado::email).toList());
+        assertEquals(List.of("Ana Navarro", "Benjamín Castro", "Fundación Ayuda"),
+                resultado.donantes().stream().map(ResultadoCarga.DonanteCargado::nombre).toList());
         List<Donante> persistidos = donantesPersistidos(3);
         PersonaHumana ana = assertInstanceOf(PersonaHumana.class, persistidos.get(0));
         assertEquals("Ana Navarro", ana.getNombreYApellido());
@@ -208,7 +215,9 @@ class CargaDeDatosDesdeCSVTest {
 
         ResultadoCarga resultado = carga.validarDatos(ruta);
 
-        assertEquals(new ResultadoCarga(2, 2, 0, 0, List.of()), resultado);
+        assertEquals(2, resultado.filasLeidas());
+        assertEquals(2, resultado.nuevos());
+        assertEquals(0, resultado.actualizados());
         verify(em, never()).persist(any());
     }
 
