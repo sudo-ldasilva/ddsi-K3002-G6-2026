@@ -62,7 +62,7 @@ public class SeguridadConfig {
         http
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(autorizacion -> autorizacion
-                        .requestMatchers("/health", "/acceso-denegado", "/salir", "/error",
+                        .requestMatchers("/health", "/actuator/**", "/acceso-denegado", "/salir", "/error",
                                 "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 // Un fetch a /sesion sin sesión recibe 401 en lugar de ser redirigido a Keycloak

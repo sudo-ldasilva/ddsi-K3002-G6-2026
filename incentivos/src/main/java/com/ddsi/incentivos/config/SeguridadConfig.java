@@ -49,7 +49,7 @@ public class SeguridadConfig {
 
         http.authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/health", "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/health", "/actuator/**", "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
                         // El donante prende/apaga la visibilidad de sus insignias desde su panel.
                         .requestMatchers("/donantes/*/mostrarInsignias").hasAnyRole("DONANTE", "ADMIN")
