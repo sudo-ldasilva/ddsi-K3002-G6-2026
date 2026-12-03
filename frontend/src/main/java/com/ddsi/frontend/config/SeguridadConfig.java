@@ -37,7 +37,7 @@ public class SeguridadConfig {
 
     @Bean
     public SecurityFilterChain cadenaDeSeguridad(HttpSecurity http,
-                                                 @Value("${servicios.autenticacion.direccion}") String urlAutenticacion,
+                                                 @Value("${servicios.autenticacion.direccion_browser}") String urlAutenticacion,
                                                  FiltroSesion filtroSesion) throws Exception {
         // El panel marca notificaciones leídas con fetch (sin formulario).
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/panel/notificaciones"));

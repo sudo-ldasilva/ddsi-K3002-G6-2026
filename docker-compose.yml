@@ -31,6 +31,31 @@ services:
     volumes:
       - pgdata_incentivos:/var/lib/postgresql/data
 
+  postgres-n8n:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: n8n
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${N8N_DB_PASSWORD:-n8n_Clave123}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata_n8n:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    depends_on:
+      postgres-donaciones:
+        condition: service_healthy
+
   mongo-notificaciones:
     image: mongo:7
     environment:
@@ -70,11 +95,64 @@ services:
       timeout: 5s
       retries: 10
 
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"   # Grafana UI (admin/admin)
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    volumes:
+      - grafana_data:/data
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    depends_on:
+      postgres-n8n:
+        condition: service_healthy
+    ports:
+      - "5678:5678"
+    environment:
+      # Base de datos
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres-n8n
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-n8n_Clave123}
+      # Acceso y webhooks
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"       # necesario si accedés por http
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      # Clave para cifrar credenciales (cambiala y no la pierdas)
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-cambiar-esta-clave-larga}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
   donaciones:
     depends_on:
       postgres-donaciones:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+      logistica:
+        condition: service_healthy
+      incentivos:
+        condition: service_healthy
+      notificaciones:
         condition: service_healthy
     build:
       context: ./donaciones
@@ -100,6 +178,12 @@ services:
     depends_on:
       postgres-incentivos:
         condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+      notificaciones:
+        condition: service_healthy
+      n8n:
+        condition: service_healthy
     build:
       context: ./incentivos
       network: host
@@ -124,6 +208,8 @@ services:
     depends_on:
       mongo-notificaciones:
         condition: service_healthy
+      otel-lgtm:
+        condition: service_started
     build:
       context: ./notificaciones
       network: host
@@ -150,6 +236,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      otel-lgtm:
+        condition: service_started
     build:
       context: ./logistica
       network: host
@@ -171,6 +259,15 @@ services:
       - "autoheal=true"
 
   frontend:
+    depends_on:
+      otel-lgtm:
+        condition: service_started
+      donaciones:
+        condition: service_healthy
+      logistica:
+        condition: service_healthy
+      incentivos:
+        condition: service_healthy
     build:
       context: ./frontend
       network: host
@@ -192,6 +289,9 @@ services:
       - "autoheal=true"
 
   autenticacion:
+    depends_on:
+      otel-lgtm:
+        condition: service_started
     build:
       context: ./autenticacion
       network: host
@@ -217,3 +317,6 @@ volumes:
   pgdata_incentivos:
   mongo_notificaciones_data:
   mongo_logistica_data:
+  grafana_data:
+  pgdata_n8n:
+  n8n_data:
