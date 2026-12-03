@@ -30,7 +30,7 @@ public class AccesoController {
 
     public AccesoController(AutenticacionClient autenticacion,
                             SesionFrontend sesiones,
-                            @Value("${servicios.autenticacion.direccion}") String urlAutenticacion,
+                            @Value("${servicios.autenticacion.direccion_browser}") String urlAutenticacion,
                             @Value("${servicios.autenticacion.registration-id:keycloak}") String registrationId) {
         this.autenticacion = autenticacion;
         this.sesiones = sesiones;
@@ -68,6 +68,7 @@ public class AccesoController {
             sesiones.guardar(sesionHttp, sesion);
             return "redirect:" + destino(sesion.rol());
         } catch (RestClientException e) {
+            e.printStackTrace(); // TODO Borrar
             redirect.addFlashAttribute("mensaje", "No pudimos completar el ingreso. Probá de nuevo.");
             return "redirect:/iniciar-sesion?error";
         }
