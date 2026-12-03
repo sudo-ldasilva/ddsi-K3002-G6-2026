@@ -51,7 +51,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 .build();
     }
 
-    /** Health checks, Prometheus y Docker no deben consumir tokens (si no, el autoheal/scrape se auto-bloquean). */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String uri = request.getRequestURI();
