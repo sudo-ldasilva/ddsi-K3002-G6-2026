@@ -49,7 +49,7 @@ public class SeguridadConfig {
 
         http.authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/health", "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/health", "/actuator/**", "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
                         // La entidad beneficiaria administra sus propias necesidades.
                         .requestMatchers(HttpMethod.POST, "/entidadesBeneficiarias/*/necesidadesExtraordinarias",
