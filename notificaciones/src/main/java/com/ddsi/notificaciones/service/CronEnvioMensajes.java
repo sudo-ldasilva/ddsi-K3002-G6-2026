@@ -12,8 +12,8 @@ public class CronEnvioMensajes {
 
     @Scheduled(fixedRate = 60000)
     public void cron() {
-        System.out.println("CRON EJECUTA - INICIO");
+        // System.out.println("CRON EJECUTA - INICIO");
         gestorNotificaciones.procesarNotificaciones();
-        System.out.println("CRON EJECUTA - FIN");
+        // System.out.println("CRON EJECUTA - FIN");
     }
 }
