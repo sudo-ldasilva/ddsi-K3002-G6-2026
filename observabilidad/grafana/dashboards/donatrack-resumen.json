@@ -5,7 +5,7 @@
     "donatrack"
   ],
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -331,7 +331,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (estado) (increase(entregas_total[5m]))",
+          "expr": "round(sum by (estado) (increase(entregas_total[$__range])))",
           "refId": "A",
           "legendFormat": "{{estado}}",
           "datasource": {
@@ -346,7 +346,8 @@
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -376,7 +377,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (canal, resultado) (increase(notificaciones_enviadas_total[5m]))",
+          "expr": "round(sum by (canal, resultado) (increase(notificaciones_enviadas_total[$__range])))",
           "refId": "A",
           "legendFormat": "{{canal}} {{resultado}}",
           "datasource": {
@@ -391,7 +392,8 @@
           "custom": {
             "lineWidth": 2,
             "fillOpacity": 10
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },

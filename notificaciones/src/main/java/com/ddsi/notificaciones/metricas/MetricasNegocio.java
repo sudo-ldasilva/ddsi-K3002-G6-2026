@@ -10,10 +10,11 @@ public class MetricasNegocio {
 
     public MetricasNegocio(MeterRegistry meterRegistry) {
         registro = meterRegistry;
-        // Se registran en 0 al arrancar para que aparezcan en Grafana antes del primer evento
+        //se registran en 0 al arrancar para que aparezcan en Grafana antes del primer evento
         for (String canal : new String[] {"MAIL", "WHATSAPP", "SMS", "TELEFONO"}) {
-            meterRegistry.counter("notificaciones.enviadas", "canal", canal, "resultado", "ENVIADA");
-            meterRegistry.counter("notificaciones.enviadas", "canal", canal, "resultado", "FALLIDA");
+            for (String resultado : new String[] {"ENVIADA", "RECIBIDA", "FALLIDA"}) {
+                meterRegistry.counter("notificaciones.enviadas", "canal", canal, "resultado", resultado);
+            }
         }
     }
 
