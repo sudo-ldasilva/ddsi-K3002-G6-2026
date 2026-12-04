@@ -68,7 +68,7 @@ public class AccesoController {
             sesiones.guardar(sesionHttp, sesion);
             return "redirect:" + destino(sesion.rol());
         } catch (RestClientException e) {
-            e.printStackTrace(); // TODO Borrar
+            // e.printStackTrace(); // TODO Borrar
             redirect.addFlashAttribute("mensaje", "No pudimos completar el ingreso. Probá de nuevo.");
             return "redirect:/iniciar-sesion?error";
         }

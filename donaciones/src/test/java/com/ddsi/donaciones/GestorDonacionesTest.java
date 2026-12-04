@@ -510,7 +510,7 @@ class GestorDonacionesTest {
         DonacionIndependienteLogisticaDTO dto = enviado.getValue().get(0);
         assertEquals(20.0, dto.getPeso());
         assertEquals(2.0, dto.getVolumen());
-        assertEquals(uuidEntidad.toString(), dto.getUuidEntidad());
+        assertEquals(uuidEntidad.toString(), dto.getUuidEntidad().toString());
         assertEquals("Entidad A", dto.getRazonSocial());
         assertEquals("Av. Medrano 951", dto.getDireccionEntidad().getDireccion());
         assertEquals("Mercedes 1951", dto.getDireccionDeposito().getDireccion());
