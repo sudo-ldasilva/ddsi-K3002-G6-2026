@@ -1,6 +1,5 @@
 package com.ddsi.frontend.controller;
 
-import com.ddsi.frontend.client.DonacionesApiDTOs;
 import com.ddsi.frontend.client.DonacionesClient;
 import com.ddsi.frontend.client.LogisticaClient;
 import com.ddsi.frontend.model.EstadoDonacionVista;
@@ -9,11 +8,11 @@ import com.ddsi.frontend.panel.Modelos.AsignacionPendiente;
 import com.ddsi.frontend.panel.Modelos.CamionVista;
 import com.ddsi.frontend.panel.Modelos.DonacionDeposito;
 import com.ddsi.frontend.panel.Modelos.DonanteBusqueda;
-import com.ddsi.frontend.panel.Modelos.Opcion;
 import com.ddsi.frontend.service.AdminPanelService;
 import com.ddsi.frontend.service.CatalogoService;
 import com.ddsi.frontend.service.ChoferService;
-import com.ddsi.frontend.service.UbicacionesArgentina;
+import com.ddsi.frontend.service.UbicacionesService;
+import com.ddsi.frontend.service.UbicacionesService.Ubicacion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -63,10 +62,12 @@ public class AdminPanelController {
     private final AdminPanelService servicio;
     private final CatalogoService catalogo;
     private final ChoferService choferes;
+    private final UbicacionesService ubicaciones;
     private final String nombreDeposito;
 
     public AdminPanelController(DatosPanel datos, LogisticaClient logistica, DonacionesClient donaciones,
                                 AdminPanelService servicio, CatalogoService catalogo, ChoferService choferes,
+                                UbicacionesService ubicaciones,
                                 @Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
         this.datos = datos;
         this.logistica = logistica;
@@ -74,6 +75,7 @@ public class AdminPanelController {
         this.servicio = servicio;
         this.catalogo = catalogo;
         this.choferes = choferes;
+        this.ubicaciones = ubicaciones;
         this.nombreDeposito = nombreDeposito;
     }
 
@@ -87,7 +89,7 @@ public class AdminPanelController {
 
     @GetMapping("/admin/donantes/nuevo")
     public String registrarDonante(Model model) {
-        cargarProvincias(model);
+        cargarUbicaciones(model);
         return "admin/registrar-donante";
     }
 
@@ -108,19 +110,11 @@ public class AdminPanelController {
         if (humana && (vacio(provincia) || vacio(ciudad))) {
             return rechazarDonante(model, "Elegí la provincia y la ciudad de la persona donante.");
         }
+        // POST /donantes/humanos necesita el id de una ciudad del servicio de donaciones (las opciones del
+        // formulario vienen de GET /provincias/{id}/ciudades, así que siempre es un id del servicio).
         Long ciudadId = ciudad != null && ciudad.matches("\\d+") ? Long.valueOf(ciudad) : null;
-        // POST /donantes/humanos necesita el id de una ciudad cargada en el servicio de donaciones.
-        // Sin id, la ciudad salió de la lista de respaldo (servicio caído): se guarda solo en los datos de ejemplo.
         if (humana && ciudadId == null) {
-            if (provincia.matches("\\d+")) {
-                return rechazarDonante(model, "Elegí una ciudad de la lista.");
-            }
-            datos.donantes.add(new DonanteBusqueda(datos.siguienteId("D"),
-                    (nombre + " " + (apellido == null ? "" : apellido)).trim(), tipoDocumento + " " + documento, tipo));
-            model.addAttribute("mensaje", "No pudimos conectarnos con el servicio de donaciones: el donante se guardó solo en los datos de ejemplo.");
-            model.addAttribute("mensajeError", true);
-            model.addAttribute("registrado", true);
-            return "admin/registrar-donante";
+            return rechazarDonante(model, "Elegí una ciudad de la lista.");
         }
         try {
             Optional<String> aviso = servicio.registrarDonante(new AdminPanelService.AltaDonante(tipo, tipoDocumento, documento,
@@ -132,7 +126,7 @@ public class AdminPanelController {
             log.warn("El servicio de donaciones rechazó el donante ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             model.addAttribute("mensaje", "No pudimos registrar al donante: " + motivoRechazoDonante(e));
             model.addAttribute("mensajeError", true);
-            cargarProvincias(model);
+            cargarUbicaciones(model);
         } catch (RestClientException e) {
             // Sin servicio: se guarda en los datos de ejemplo para seguir recorriendo el prototipo
             String nombreCompleto = humana ? nombre + " " + (apellido == null ? "" : apellido) : nombre;
@@ -163,7 +157,7 @@ public class AdminPanelController {
     private String rechazarDonante(Model model, String mensaje) {
         model.addAttribute("mensaje", mensaje);
         model.addAttribute("mensajeError", true);
-        cargarProvincias(model);
+        cargarUbicaciones(model);
         return "admin/registrar-donante";
     }
 
@@ -293,52 +287,30 @@ public class AdminPanelController {
         return "redirect:/admin/asignaciones-pendientes";
     }
 
-    // ---------- Ubicaciones para los formularios (proxy de GET /paises, /provincias/{id}/ciudades) ----------
+    // ---------- Ubicaciones del formulario (GET /paises y /paises/{id}/provincias del servicio de donaciones) ----------
 
     /**
-     * Ciudades de una provincia para el select dependiente. Si la provincia viene del servicio (id numérico)
-     * se devuelven sus ciudades con GET /provincias/{id}/ciudades (con id numérico, que es lo que exige
-     * POST /donantes/humanos). Solo si la provincia es de la lista de respaldo (servicio caído) se usan las
-     * ciudades de {@link UbicacionesArgentina}, que sirven únicamente para los datos de ejemplo.
+     * Países y provincias del país elegido de entrada, con los ids del servicio de donaciones. Las ciudades
+     * las pide el formulario al elegir la provincia (GET /ubicaciones/provincias/{id}/ciudades).
+     * Si el servicio no responde, los selects quedan vacíos y se avisa: no hay una lista propia del frontend.
      */
-    @GetMapping("/admin/ubicaciones/ciudades")
-    @ResponseBody
-    public List<Map<String, Object>> ciudades(@RequestParam String provincia, @RequestParam(required = false) String nombre) {
-        if (provincia.matches("\\d+")) {
-            try {
-                return donaciones.ciudades(Long.valueOf(provincia)).stream()
-                        .map(c -> Map.<String, Object>of("id", String.valueOf(c.id()), "nombre", c.nombre())).toList();
-            } catch (RestClientException e) {
-                log.warn("No se pudieron consultar las ciudades: {}", e.getMessage());
-            }
-        }
-        return UbicacionesArgentina.ciudades(nombre != null ? nombre : provincia).stream()
-                .map(c -> Map.<String, Object>of("id", c, "nombre", c)).toList();
-    }
-
-    /**
-     * Provincias argentinas del servicio de donaciones (con su id). La lista fija de {@link UbicacionesArgentina}
-     * solo se usa si el servicio no responde o no tiene provincias cargadas: sus valores son nombres, no ids,
-     * y el servicio de donaciones no los acepta al registrar un donante.
-     */
-    private void cargarProvincias(Model model) {
-        List<Opcion> provincias = List.of();
+    private void cargarUbicaciones(Model model) {
+        List<Ubicacion> paises = List.of();
+        List<Ubicacion> provincias = List.of();
+        String paisElegido = null;
         try {
-            List<DonacionesApiDTOs.Pais> paises = donaciones.paises();
-            DonacionesApiDTOs.Pais argentina = paises.stream()
-                    .filter(p -> p.nombre() != null && p.nombre().toLowerCase().startsWith("argentin"))
-                    .findFirst().orElse(paises.isEmpty() ? null : paises.getFirst());
-            if (argentina != null) {
-                provincias = donaciones.provincias(argentina.id()).stream()
-                        .map(p -> new Opcion(String.valueOf(p.id()), p.nombre(), null)).toList();
+            paises = ubicaciones.paises();
+            Optional<Ubicacion> porDefecto = ubicaciones.paisPorDefecto(paises);
+            if (porDefecto.isPresent()) {
+                paisElegido = porDefecto.get().id();
+                provincias = ubicaciones.provincias(Integer.valueOf(paisElegido));
             }
         } catch (RestClientException e) {
-            log.warn("No se pudieron consultar las provincias: {}", e.getMessage());
+            log.warn("No se pudieron consultar los países y provincias: {}", e.getMessage());
+            model.addAttribute("ubicacionesNoDisponibles", true);
         }
-        if (provincias.isEmpty()) {
-            provincias = UbicacionesArgentina.CIUDADES_POR_PROVINCIA.keySet().stream()
-                    .map(p -> new Opcion(p, p, null)).toList();
-        }
+        model.addAttribute("paises", paises);
+        model.addAttribute("paisElegido", paisElegido);
         model.addAttribute("provincias", provincias);
     }
 

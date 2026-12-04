@@ -13,6 +13,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,6 +42,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 .addLimit(limit -> limit.capacity(capacity)
                         .refillGreedy(refillTokens, refillPeriod))
                 .build();
+    }
+
+    // Recursos estáticos que pide el navegador con cada página (CSS, JS, imágenes, fotos).
+    // Si contaran, cada pantalla gastaría varios tokens y, tras pocas navegaciones, scripts como
+    // panel.js volverían con 429: los menús (por ejemplo, el del perfil) dejarían de funcionar.
+    private static final List<String> RUTAS_SIN_LIMITE =
+            List.of("/css/", "/js/", "/img/", "/fotos-recepcion/", "/favicon.ico", "/actuator/health");
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String ruta = request.getRequestURI().substring(request.getContextPath().length());
+        return RUTAS_SIN_LIMITE.stream().anyMatch(ruta::startsWith);
     }
 
     @Override

@@ -63,11 +63,22 @@
                     <div><label for="don-calle" th:class="${etiqueta}">Calle</label><input id="don-calle" name="calle" required placeholder="Ej.: Av. Medrano" autocomplete="address-line1" th:class="${campo}"></div>
                     <div><label for="don-altura" th:class="${etiqueta}">Altura</label><input id="don-altura" name="altura" required placeholder="Ej.: 951" th:class="${campo}"></div>
                 </div>
+                <!-- País, provincia y ciudad: opciones e ids del servicio de donaciones (GET /paises, /paises/{id}/provincias, /provincias/{id}/ciudades) -->
+                <p th:if="${ubicacionesNoDisponibles}" data-solo="humana" role="alert" class="error-campo sm:col-span-2">
+                    No pudimos cargar los países y provincias del servicio de donaciones. Para registrar una persona humana, probá de nuevo cuando esté disponible.
+                </p>
+                <div data-solo="humana" class="sm:col-span-2">
+                    <label for="don-pais" th:class="${etiqueta}">País</label>
+                    <select id="don-pais" name="pais" required th:class="${campo}">
+                        <option value="" th:text="${#lists.isEmpty(paises)} ? 'No hay países cargados' : 'Elegí un país'">Elegí un país</option>
+                        <option th:each="p : ${paises}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${p.id == paisElegido}">País</option>
+                    </select>
+                </div>
                 <div data-solo="humana">
                     <label for="don-provincia" th:class="${etiqueta}">Provincia</label>
                     <select id="don-provincia" name="provincia" required th:class="${campo}">
-                        <option value="">Elegí una provincia</option>
-                        <option th:each="p : ${provincias}" th:value="${p.valor}" th:text="${p.nombre}">Provincia</option>
+                        <option value="" th:text="${paisElegido != null and #lists.isEmpty(provincias)} ? 'No hay provincias cargadas' : 'Elegí una provincia'">Elegí una provincia</option>
+                        <option th:each="p : ${provincias}" th:value="${p.id}" th:text="${p.nombre}">Provincia</option>
                     </select>
                 </div>
                 <div data-solo="humana">
@@ -93,7 +104,7 @@
         (() => {
             const tipo = document.getElementById('don-tipo')
             if (!tipo) return
-            const urlCiudades = /*[[@{/admin/ubicaciones/ciudades}]]*/ '/admin/ubicaciones/ciudades'
+            const base = /*[[@{/ubicaciones}]]*/ '/ubicaciones'
 
             // Persona humana: nombre, apellido, edad, género y dirección. Persona jurídica: razón social, tipo y rubro.
             const actualizarTipo = () => {
@@ -102,7 +113,8 @@
                     const visible = (bloque.dataset.solo === 'humana') === humana
                     bloque.hidden = !visible
                     bloque.querySelectorAll('input, select').forEach((c) => {
-                        c.disabled = !visible || (c.id === 'don-ciudad' && !c.options[1])
+                        // Un select dependiente sin opciones queda deshabilitado
+                        c.disabled = !visible || (c.tagName === 'SELECT' && c.id !== 'don-tipo-juridica' && !c.options[1])
                     })
                 })
                 const etiqueta = document.querySelector('label[for="don-nombre"]')
@@ -115,24 +127,41 @@
             tipo.addEventListener('change', actualizarTipo)
             actualizarTipo()
 
-            // Ciudades de la provincia elegida (GET /provincias/{id}/ciudades del servicio de donaciones)
+            // País → Provincia → Ciudad: cada select pide las opciones del anterior al servicio de donaciones
+            const pais = document.getElementById('don-pais')
             const provincia = document.getElementById('don-provincia')
             const ciudad = document.getElementById('don-ciudad')
-            provincia.addEventListener('change', async () => {
-                ciudad.disabled = true
-                ciudad.replaceChildren(new Option('Cargando ciudades…', ''))
-                if (!provincia.value) { ciudad.replaceChildren(new Option('Elegí primero la provincia', '')); return }
+
+            const vaciar = (select, texto) => { select.replaceChildren(new Option(texto, '')); select.disabled = true }
+
+            const cargar = async (select, url, { elegir, vacio, cargando, error }) => {
+                vaciar(select, cargando)
                 try {
-                    const parametros = new URLSearchParams({ provincia: provincia.value, nombre: provincia.selectedOptions[0].text })
-                    const respuesta = await fetch(urlCiudades + '?' + parametros)
-                    const ciudades = await respuesta.json()
-                    ciudad.replaceChildren(new Option(ciudades.length ? 'Elegí una ciudad' : 'No hay ciudades cargadas', ''),
-                        ...ciudades.map((c) => new Option(c.nombre, c.id)))
-                    ciudad.disabled = ciudades.length === 0
+                    const respuesta = await fetch(url, { headers: { Accept: 'application/json' } })
+                    if (!respuesta.ok) throw new Error(respuesta.status)
+                    const opciones = await respuesta.json()
+                    select.replaceChildren(new Option(opciones.length ? elegir : vacio, ''),
+                        ...opciones.map((o) => new Option(o.nombre, o.id)))
+                    select.disabled = opciones.length === 0
                 } catch {
-                    ciudad.replaceChildren(new Option('No pudimos cargar las ciudades', ''))
-                    window.mostrarToast?.('No pudimos cargar las ciudades. Probá de nuevo.', 'error')
+                    vaciar(select, error)
+                    window.mostrarToast?.(error + '. Probá de nuevo.', 'error')
                 }
+            }
+
+            pais.addEventListener('change', () => {
+                vaciar(ciudad, 'Elegí primero la provincia')
+                if (!pais.value) { vaciar(provincia, 'Elegí primero el país'); return }
+                cargar(provincia, `${base}/paises/${encodeURIComponent(pais.value)}/provincias`, {
+                    elegir: 'Elegí una provincia', vacio: 'No hay provincias cargadas',
+                    cargando: 'Cargando provincias…', error: 'No pudimos cargar las provincias' })
+            })
+
+            provincia.addEventListener('change', () => {
+                if (!provincia.value) { vaciar(ciudad, 'Elegí primero la provincia'); return }
+                cargar(ciudad, `${base}/provincias/${encodeURIComponent(provincia.value)}/ciudades`, {
+                    elegir: 'Elegí una ciudad', vacio: 'No hay ciudades cargadas',
+                    cargando: 'Cargando ciudades…', error: 'No pudimos cargar las ciudades' })
             })
         })()
     </script>

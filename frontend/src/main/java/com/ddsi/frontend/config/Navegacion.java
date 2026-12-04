@@ -25,10 +25,10 @@ public class Navegacion {
             new GrupoNavegacion("Recibir ayuda", List.of(
                     new Enlace("Soy una organización", "Registrá tu entidad y sus necesidades.", "/iniciar-sesion"),
                     new Enlace("Preguntas frecuentes", "Todo lo que necesitás para empezar.", "/#accesos"))),
+            // La galería de entregas (/donaciones-entregadas) va solo en "Entregas": si también estuviera acá,
+            // las dos secciones se marcarían como activas en esa página.
             new GrupoNavegacion("Acerca de", List.of(
-                    new Enlace("Nuestra misión", "Tecnología al servicio de la solidaridad.", "/#inicio"),
-                    new Enlace("Transparencia", "Cómo cuidamos y seguimos cada aporte.", "/donaciones-entregadas")
-                    )));
+                    new Enlace("Nuestra misión", "Tecnología al servicio de la solidaridad.", "/#inicio"))));
 
     // Footer: sin "Contacto" (lo reemplazan los íconos de redes sociales).
     // Tres columnas de tres enlaces para que no queden huecos.
