@@ -2,6 +2,8 @@ package com.ddsi.frontend.RateLimiter;
 
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,14 +29,20 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final long capacity;
     private final long refillTokens;
     private final Duration refillPeriod;
+    private final Counter solicitudesRechazadas;
 
     public RateLimitFilter(
             @Value("${rate-limit.capacity}") long capacity,
             @Value("${rate-limit.refill-tokens}") long refillTokens,
-            @Value("${rate-limit.refill-period-seconds}") long refillPeriodSeconds) {
+            @Value("${rate-limit.refill-period-seconds}") long refillPeriodSeconds,
+            MeterRegistry registry) {
         this.capacity = capacity;
         this.refillTokens = refillTokens;
         this.refillPeriod = Duration.ofSeconds(refillPeriodSeconds);
+        // Métrica para Grafana: ratelimit_rejected_total (solicitudes respondidas con 429)
+        this.solicitudesRechazadas = Counter.builder("ratelimit.rejected")
+                .description("Solicitudes rechazadas por el rate limiter (HTTP 429)")
+                .register(registry);
     }
 
     private Bucket newBucket() {
@@ -57,6 +65,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        return uri.startsWith("/actuator") || uri.equals("/health");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain chain)
@@ -75,6 +89,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         } else {
             long waitSeconds = TimeUnit.NANOSECONDS
                     .toSeconds(probe.getNanosToWaitForRefill()) + 1;
+            solicitudesRechazadas.increment();
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setHeader("Retry-After", String.valueOf(waitSeconds));
             response.getWriter().write("Demasiadas solicitudes");
