@@ -1,5 +1,6 @@
 package com.ddsi.logistica.service;
 
+import com.ddsi.logistica.metricas.MetricasNegocio;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 import com.ddsi.logistica.repository.*;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
@@ -53,13 +54,13 @@ public class GestorEntrega {
         }
 
         return base.stream()
-                   .filter(e -> patente == null || patente.isBlank()
-                           || (e.getParada() != null
-                               && e.getParada().getRuta() != null
-                               && e.getParada().getRuta().getCamion() != null
-                               && patente.trim().equalsIgnoreCase(e.getParada().getRuta().getCamion().getPatente())))
-                   .map(e -> mapper.toDTO(e))
-                   .toList();
+                .filter(e -> patente == null || patente.isBlank()
+                        || (e.getParada() != null
+                        && e.getParada().getRuta() != null
+                        && e.getParada().getRuta().getCamion() != null
+                        && patente.trim().equalsIgnoreCase(e.getParada().getRuta().getCamion().getPatente())))
+                .map(e -> mapper.toDTO(e))
+                .toList();
     }
 
     public List<Entrega> obtenerEntregasPendientes() {
@@ -79,21 +80,22 @@ public class GestorEntrega {
         entrega = entregaRepository.save(entrega);
 
         Notificacion notificacion = new Notificacion(
-            TipoNotificacion.ENTREGA_EXITOSA,
+                TipoNotificacion.ENTREGA_EXITOSA,
 
-            entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
+                entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
 
-            new ArrayList<>(List.of(entrega.getRazonSocial())),
+                new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-            gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
+                gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
 
-            gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
+                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
 
-            LocalDateTime.now(),
+                LocalDateTime.now(),
 
-            null
+                null
         );
         notificacionesRepository.save(notificacion);
+        MetricasNegocio.entregaFinalizada("ENTREGADA");
 
         return mapper.toDTO(entrega);
     }
@@ -105,22 +107,23 @@ public class GestorEntrega {
         entrega = entregaRepository.save(entrega);
 
         Notificacion notificacion = new Notificacion(
-            TipoNotificacion.ENTREGA_FALLIDA,
+                TipoNotificacion.ENTREGA_FALLIDA,
 
-            entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
+                entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
 
-            new ArrayList<>(List.of(entrega.getRazonSocial())),
+                new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-            gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
+                gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
 
-            gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
+                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
 
-            LocalDateTime.now(),
+                LocalDateTime.now(),
 
-            justificacion
+                justificacion
         );
 
         notificacionesRepository.save(notificacion);
+        MetricasNegocio.entregaFinalizada("NO_RECIBIDA");
         return mapper.toDTO(entrega);
     }
 }

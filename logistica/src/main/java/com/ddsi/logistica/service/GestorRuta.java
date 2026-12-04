@@ -1,5 +1,6 @@
 package com.ddsi.logistica.service;
 
+import com.ddsi.logistica.metricas.MetricasNegocio;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
 import com.ddsi.logistica.dto.RutaDTO;
@@ -55,17 +56,17 @@ public class GestorRuta {
     @Transactional
     public ArrayList<RutaDTO> crearRutas(List<DonacionIndependienteDTO> donacionesdto) {
         ArrayList<DonacionIndependiente> donaciones = donacionesdto.stream()
-                                                                   .map(d -> new DonacionIndependiente(
-                                                                        d.getUUID(),
-                                                                        d.getPeso(),
-                                                                        d.getVolumen(),
-                                                                        d.getUuidEntidad(),
-                                                                        d.getUuidDonante(),
-                                                                        d.getRazonSocial(),
-                                                                        gestorDireccion.getDireccion(d.getDireccionEntidad()),
-                                                                        gestorDireccion.getDireccion(d.getDireccionDeposito())
-                                                                   ))
-                                                                   .collect(Collectors.toCollection(ArrayList::new));
+                .map(d -> new DonacionIndependiente(
+                        d.getUUID(),
+                        d.getPeso(),
+                        d.getVolumen(),
+                        d.getUuidEntidad(),
+                        d.getUuidDonante(),
+                        d.getRazonSocial(),
+                        gestorDireccion.getDireccion(d.getDireccionEntidad()),
+                        gestorDireccion.getDireccion(d.getDireccionDeposito())
+                ))
+                .collect(Collectors.toCollection(ArrayList::new));
         donacionIndependienteRepository.saveAll(donaciones);
 
         List<Camion> camionesDisponibles = gestorCamion.getCamionesDisponibles();
@@ -73,6 +74,8 @@ public class GestorRuta {
         armadorDeEntregas.armarEntregas(donaciones);
 
         List<Ruta> rutasNuevas = armadorDeRuta.crearRuta(gestorEntrega.obtenerEntregasPendientes(), camionesDisponibles);
+
+        MetricasNegocio.rutasGeneradas(rutasNuevas.size());
 
         return rutasNuevas.stream().map(r -> mapper.toDTO(r)).collect(Collectors.toCollection(ArrayList::new));
     }
@@ -92,8 +95,8 @@ public class GestorRuta {
         }
 
         List<UUID> ids = entregas.stream()
-                                 .map(Entrega::getUUID)
-                                 .toList();
+                .map(Entrega::getUUID)
+                .toList();
 
         List<Ruta> rutas = ids.isEmpty() ? List.of() : rutaRepository.findByEntregaIds(ids);
 
@@ -104,58 +107,54 @@ public class GestorRuta {
         return rutaRepository.findByFecha(LocalDate.now()).stream().map(mapper::toDTO).toList();
     }
 
-    /**
-     * Búsqueda con filtros dinámicos (los que vienen en null no se aplican).
-     * El rango de fechas es inclusivo en ambos extremos. Orden: fecha más reciente primero.
-     */
     public List<RutaDTO> buscarRutas(LocalDate desde, LocalDate hasta, String patente) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) throw new FiltroInvalidoException("fechaDesde es posterior a fechaHasta");
 
         return rutaRepository.findAll()
-                             .stream()
-                             .filter(r -> desde == null || (r.getFecha() != null && !r.getFecha().isBefore(desde)))
-                             .filter(r -> hasta == null || (r.getFecha() != null && !r.getFecha().isAfter(hasta)))
-                             .filter(r -> patente == null || patente.isBlank()
-                                     || (r.getCamion() != null && patente.trim().equalsIgnoreCase(r.getCamion().getPatente())))
-                             .sorted(Comparator.comparing(Ruta::getFecha, Comparator.nullsLast(Comparator.reverseOrder())))
-                             .map(r -> mapper.toDTO(r))
-                             .toList();
+                .stream()
+                .filter(r -> desde == null || (r.getFecha() != null && !r.getFecha().isBefore(desde)))
+                .filter(r -> hasta == null || (r.getFecha() != null && !r.getFecha().isAfter(hasta)))
+                .filter(r -> patente == null || patente.isBlank()
+                        || (r.getCamion() != null && patente.trim().equalsIgnoreCase(r.getCamion().getPatente())))
+                .sorted(Comparator.comparing(Ruta::getFecha, Comparator.nullsLast(Comparator.reverseOrder())))
+                .map(r -> mapper.toDTO(r))
+                .toList();
     }
 
     public RutaDTO registrarInicioDeRuta(UUID uuid) {
         Ruta ruta = rutaRepository.findById(uuid).orElseThrow(RutaNotFoundException::new);
         ruta.getParadas()
-            .stream()
-            .flatMap(p -> p.getEntregas().stream())
-            .forEach(e -> {
-                if (e.getEstado() != Estado.PENDIENTE) throw new TransicionDeEstadoDeEntregaNoValidoException();
-                e.setEstadoEntrega(Estado.EN_TRASLADO);
-                entregaRepository.save(e);
-            });
-
-        Notificacion notificacion = new Notificacion(
-            TipoNotificacion.INICIO_RUTA,
-
-            ruta.getParadas()
                 .stream()
                 .flatMap(p -> p.getEntregas().stream())
-                .flatMap(e -> e.getDonaciones().stream())
-                .map(DonacionIndependiente::getUUID)
-                .collect(Collectors.toCollection(ArrayList::new)),
+                .forEach(e -> {
+                    if (e.getEstado() != Estado.PENDIENTE) throw new TransicionDeEstadoDeEntregaNoValidoException();
+                    e.setEstadoEntrega(Estado.EN_TRASLADO);
+                    entregaRepository.save(e);
+                });
 
-            ruta.getParadas()
-                .stream()
-                .map(p -> (p.getEntregas().isEmpty()) ? null : p.getEntregas().getFirst().getRazonSocial())
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(ArrayList::new)),
+        Notificacion notificacion = new Notificacion(
+                TipoNotificacion.INICIO_RUTA,
 
-            this.getMapa(ruta.getUUID()),
+                ruta.getParadas()
+                        .stream()
+                        .flatMap(p -> p.getEntregas().stream())
+                        .flatMap(e -> e.getDonaciones().stream())
+                        .map(DonacionIndependiente::getUUID)
+                        .collect(Collectors.toCollection(ArrayList::new)),
 
-            ruta.getCamion().getPatente(),
+                ruta.getParadas()
+                        .stream()
+                        .map(p -> (p.getEntregas().isEmpty()) ? null : p.getEntregas().getFirst().getRazonSocial())
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toCollection(ArrayList::new)),
 
-            LocalDateTime.now(),
+                this.getMapa(ruta.getUUID()),
 
-            null
+                ruta.getCamion().getPatente(),
+
+                LocalDateTime.now(),
+
+                null
         );
 
         notificacionesRepository.save(notificacion);

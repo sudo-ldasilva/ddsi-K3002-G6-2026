@@ -1,5 +1,5 @@
-#recibe trazas y logs por OTLP/HTTP (los servicios apuntan a http://otel-collector:4318)
-#y los reenvía a Tempo (trazas) y Loki (logs). Las métricas las scrapea Prometheus*/
+# Recibe trazas y logs por OTLP/HTTP (los servicios apuntan a http://otel-collector:4318)
+# y los reenvía a Tempo (trazas) y Loki (logs). Las métricas las scrapea Prometheus.
 receivers:
   otlp:
     protocols:

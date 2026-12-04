@@ -8,6 +8,7 @@ import com.ddsi.notificaciones.domain.TipoContacto;
 import com.ddsi.notificaciones.domain.ContactoDeNotificacion;
 import com.ddsi.notificaciones.domain.Contacto;
 import com.ddsi.notificaciones.errors.NotificacionStrategyNotFoundException;
+import com.ddsi.notificaciones.metricas.MetricasNegocio;
 import com.ddsi.notificaciones.repository.NotificacionesRepository;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class GestorNotificaciones {
             throw new NotificacionStrategyNotFoundException();
         }
         strategy.enviarMensaje(notificacion, cn);
+        MetricasNegocio.notificacionProcesada(String.valueOf(cn.getContacto().getTipoContacto()), String.valueOf(cn.getEstado()));
     }
 
     public void procesarNotificacionEnviada(Notificacion notificacion) {
@@ -55,14 +57,14 @@ public class GestorNotificaciones {
 
             case EstadoNotificacion.PENDIENTE:
                 // try {
-                    this.procesarNotificacionPendiente(notificacion);
+                this.procesarNotificacionPendiente(notificacion);
                 // } catch (NoMasContactosException e) {
                 // }
                 break;
 
             case EstadoNotificacion.ENVIADA:
                 // try {
-                    this.procesarNotificacionEnviada(notificacion);
+                this.procesarNotificacionEnviada(notificacion);
                 // } catch (NoHayContactoEnviadoException e) {
                 // }
                 break;
@@ -83,10 +85,10 @@ public class GestorNotificaciones {
     // }
     public ArrayList<Notificacion> getNotificacionesAProcesar() {
         ArrayList<Notificacion> ns = repository.findByEnProcesoFalseAndEstadoNotIn(
-            List.of(
-                EstadoNotificacion.RECIBIDA,
-                EstadoNotificacion.FALLIDA
-            )
+                List.of(
+                        EstadoNotificacion.RECIBIDA,
+                        EstadoNotificacion.FALLIDA
+                )
         );
 
         for (Notificacion n : ns) {
@@ -102,7 +104,7 @@ public class GestorNotificaciones {
         }
         repository.saveAll(notificaciones);
 
-        // System.out.println("COMIENZA PROCESAMIENTO");
+        System.out.println("COMIENZA PROCESAMIENTO");
 
         try {
             for (Notificacion notificacion : notificaciones) {
@@ -120,7 +122,7 @@ public class GestorNotificaciones {
             repository.saveAll(notificaciones);
         }
 
-        // System.out.println("TERMINA PROCESAMIENTO");
+        System.out.println("TERMINA PROCESAMIENTO");
     }
 
     public ArrayList<ContactoDeNotificacion> crearContactosNotificacion(Contacto c) {
@@ -146,7 +148,7 @@ public class GestorNotificaciones {
         }
 
         ArrayList<ContactoDeNotificacion> contactos =
-            contactosDTO.stream()
+                contactosDTO.stream()
                         .flatMap(c -> crearContactosNotificacion(c).stream())
                         .collect(Collectors.toCollection(ArrayList::new));
 
