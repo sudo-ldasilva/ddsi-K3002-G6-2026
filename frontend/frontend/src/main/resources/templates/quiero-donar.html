@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quiero donar')}"></head>
+<body class="flex min-h-screen flex-col bg-fondo text-tinta">
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: migas('Quiero donar')}"></nav>
+
+<main class="flex-1">
+    <section class="border-b border-borde">
+        <div class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Donaciones materiales</p>
+            <h1 class="mt-5 font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl lg:text-7xl">Quiero donar</h1>
+            <p class="mt-6 max-w-[680px] text-lg leading-8 text-tinta-suave">
+                Las donaciones se llevan en persona a uno de nuestros depósitos. Elegí el punto que te quede más
+                cómodo.
+            </p>
+        </div>
+    </section>
+
+    <!-- Cartel de advertencia -->
+    <section class="mx-auto max-w-[1280px] px-5 pt-14 sm:px-8 lg:px-10 lg:pt-16">
+        <div class="flex items-start gap-4 rounded-xl border border-acento-borde bg-aviso-fondo p-6 sm:items-center sm:p-7" role="note">
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-acento-borde bg-white text-aviso-texto">
+                <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true"><path d="M12 4 21 19H3L12 4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <div class="text-aviso-texto">
+                <p class="text-base font-bold sm:text-lg">Acordate que las donaciones son solo físicas, no aceptamos dinero.</p>
+                <p class="mt-1 text-base">Consultá los <a th:href="@{/requisitos}" class="font-bold underline underline-offset-4">Requisitos</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mapa de depósitos -->
+    <section>
+        <div class="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Elegí un depósito</p>
+            <h2 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl">Dónde donar</h2>
+
+            <div class="mt-8">
+                <div th:replace="~{fragments/depositos :: mapa(true)}"></div>
+            </div>
+        </div>
+    </section>
+    <!-- ¿Cómo sigue? -->
+    <section class="border-t border-borde">
+        <div class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
+            <div class="grid gap-10 lg:grid-cols-[0.45fr_1fr] lg:gap-16">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Después de elegir</p>
+                    <h2 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-tinta">¿Cómo sigue?</h2>
+                </div>
+                <ol class="border-t border-borde-fuerte">
+                    <li th:each="paso, iter : ${ {'Acercate al depósito con tus bienes y tu documento.', 'Una persona administradora te registra (si todavía no tenés usuario) y carga tu donación.', 'Recibís un email de bienvenida y podés seguir tu donación iniciando sesión.'} }"
+                        class="grid grid-cols-[48px_1fr] gap-4 border-b border-borde py-7 sm:grid-cols-[76px_1fr]">
+                        <span class="font-display text-3xl font-semibold leading-none text-primario" th:text="${iter.count}">1</span>
+                        <p class="text-lg font-bold leading-7 text-tinta-fuerte" th:text="${paso}">Paso</p>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="mt-14 flex flex-col items-start gap-5 border-t border-borde pt-10 sm:flex-row sm:items-center sm:gap-6">
+                <a th:href="@{/iniciar-sesion}"
+                   class="inline-flex min-h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-7 py-3 text-base font-bold text-white transition-colors hover:bg-acento-oscuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2">
+                    Iniciar sesión
+                </a>
+                <a th:href="@{/requisitos#objetos}" class="text-base font-bold text-primario underline underline-offset-4">Ver qué podés donar</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/depositos :: scripts}"></th:block>
+</body>
+</html>

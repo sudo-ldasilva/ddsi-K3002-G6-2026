@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Tokens de diseño de DonaTrack. Única fuente de colores, tipografía, radios, bordes e interletrado.
+  Tailwind (versión navegador) genera las utilidades a partir de @theme: bg-primario, text-tinta-suave,
+  border-borde, text-micro, tracking-etiqueta, etc. El CSS propio (donatrack.css) usa las mismas
+  variables: var(--color-primario).
+  Contrastes verificados (WCAG AA): todos los colores de texto superan 4,5:1 sobre fondo, fondo-panel,
+  fondo-tabla y blanco; borde-control supera 3:1 para componentes de interfaz.
+  Escala de espaciado: la de Tailwind (--spacing = 0,25rem; p-1 = 4px, p-4 = 16px, ...).
+-->
+<body>
+<style th:fragment="tokens" type="text/tailwindcss">
+    @theme static {
+        /* Tipografía */
+        --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+        --font-display: 'Fraunces', ui-serif, Georgia, serif;
+        --text-micro: 0.6875rem;
+        --text-micro--line-height: 1rem;
+
+        /* Interletrado */
+        --tracking-etiqueta: 0.14em;
+        --tracking-chip: 0.08em;
+        --tracking-titulo: -0.04em;
+
+        /* Radios y bordes */
+        --radius-control: 0.5rem;
+        --radius-tarjeta: 0.75rem;
+        --radius-pastilla: 9999px;
+        --default-border-width: 1px;
+
+        /* Color principal (verde) */
+        --color-primario: #174e49;
+        --color-primario-oscuro: #0f4540;
+        --color-primario-medio: #0b6e66;
+        --color-primario-texto: #355d58;
+        --color-primario-suave: #e8efed;
+        --color-primario-borde: #8fa49f;
+        --color-primario-linea: #4f746f;
+        --color-sobre-primario: #d7e3df;
+        --color-sobre-primario-suave: #b9d3cf;
+        --color-crema: #f7f4ed;
+
+        /* Acento (naranja) y aviso */
+        --color-acento: #a94f16;
+        --color-acento-oscuro: #8f4212;
+        --color-acento-borde: #b5622a;
+        --color-aviso-texto: #6b2f0c;
+        --color-aviso-fondo: #f4e6dc;
+
+        /* Neutros: texto */
+        --color-tinta: #222321;
+        --color-tinta-fuerte: #343936;
+        --color-tinta-media: #4f5551;
+        --color-tinta-suave: #5c605c;
+        --color-tinta-tenue: #61655f;
+
+        /* Neutros: bordes */
+        --color-borde: #d8dedb;
+        --color-borde-medio: #cbd2cf;
+        --color-borde-fuerte: #aebbb6;
+        --color-borde-control: #7d8a86;
+
+        /* Neutros: fondos */
+        --color-fondo: #fbfaf7;
+        --color-fondo-panel: #f4f3ef;
+        --color-fondo-tabla: #eeefeb;
+        --color-fondo-apagado: #e9e8e2;
+
+        /* Estados */
+        --color-exito: #2d6a46;
+        --color-exito-texto: #365f47;
+        --color-exito-fondo: #edf4ef;
+        --color-exito-borde: #82a08d;
+        --color-error: #8d332d;
+        --color-error-fondo: #fff4f2;
+        --color-error-borde: #c9827c;
+        --color-foco: #0b6e66;
+    }
+</style>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('ADMIN', 'Importar CSV', 'Importar donantes', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1080px]">
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Gestión masiva</p>
+        <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Importar donantes desde CSV</h1>
+        <p class="mt-3 max-w-[730px] text-base leading-6 text-tinta-suave">
+            Cargá altas masivas desde un archivo CSV. El procesamiento admite archivos con más de 10.000 filas.
+        </p>
+        <th:block th:unless="${resultado}"><div th:replace="~{fragments/panel :: pista('importar-csv', '¿Cómo importar donantes?', 'Usá un CSV en UTF-8 con las columnas TipoPersona, TipoDoc, Documento, Nombre/Razón Social, Email y Teléfono. Revisá la vista previa antes de importar: las filas con errores se informan al final y no frenan el resto.')}"></div></th:block>
+
+        <!-- Resultado devuelto por el servicio de donaciones (POST /donantes/cargaCsv) -->
+        <section th:if="${resultado}" class="mt-8">
+            <div class="rounded-lg border border-borde-fuerte bg-fondo p-6 sm:p-8">
+                <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+                    <div>
+                        <span class="flex h-12 w-11 items-center justify-center rounded-full bg-primario text-white">
+                            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none"><path d="m5 12.5 4 4L19 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h2 class="mt-5 font-display text-3xl font-semibold text-tinta">Importación finalizada</h2>
+                        <p class="mt-2 text-base text-tinta-suave" th:text="${archivo} + ' · ' + ${resultado.filasLeidas} + ' filas leídas'">archivo.csv</p>
+                    </div>
+                    <a th:href="@{/admin/donantes/importar}" class="w-fit rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-base font-bold text-primario">Importar otro archivo</a>
+                </div>
+                <div class="mt-8 grid grid-cols-2 gap-3 border-y border-borde py-6 sm:grid-cols-4">
+                    <div><p class="font-display text-3xl font-semibold text-primario" th:text="${#numbers.formatInteger(resultado.nuevos, 1, 'POINT')}">0</p><p class="mt-1 text-xs text-tinta-tenue">Nuevos</p></div>
+                    <div><p class="font-display text-3xl font-semibold text-tinta" th:text="${#numbers.formatInteger(resultado.actualizados, 1, 'POINT')}">0</p><p class="mt-1 text-xs text-tinta-tenue">Actualizados</p></div>
+                    <div><p class="font-display text-3xl font-semibold text-tinta" th:text="${#numbers.formatInteger(resultado.repetidosEnArchivo, 1, 'POINT')}">0</p><p class="mt-1 text-xs text-tinta-tenue">Omitidos (repetidos)</p></div>
+                    <div><p class="font-display text-3xl font-semibold text-primario" th:text="${#numbers.formatInteger(#lists.size(resultado.errores), 1, 'POINT')}">0</p><p class="mt-1 text-xs text-tinta-tenue">Con errores</p></div>
+                </div>
+                <div th:unless="${#lists.isEmpty(resultado.errores)}" class="mt-7">
+                    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                        <div>
+                            <h3 class="text-base font-bold text-tinta-fuerte">Detalle de errores</h3>
+                            <p class="mt-1 text-xs text-tinta-tenue">Se muestran los primeros 5 errores detectados.</p>
+                        </div>
+                        <button type="button" id="descargar-errores" class="w-fit rounded-lg border border-borde-fuerte bg-white px-4 py-2.5 text-xs font-bold text-primario">Descargar listado de errores</button>
+                    </div>
+                    <ul class="mt-4 divide-y divide-borde overflow-hidden rounded-md border border-borde-medio bg-white text-xs">
+                        <li th:each="error, iter : ${resultado.errores}" th:if="${iter.index < 5}" class="px-4 py-3 text-primario" th:text="${error}">Error</li>
+                    </ul>
+                    <script th:inline="javascript">window.ERRORES_IMPORTACION = /*[[${resultado.errores}]]*/ [];</script>
+                </div>
+            </div>
+        </section>
+
+        <form th:unless="${resultado}" method="post" enctype="multipart/form-data" th:action="@{/admin/donantes/importar}" id="form-csv" data-envio-propio="true">
+            <section class="mt-8 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
+                <label for="csv-archivo" id="csv-zona"
+                       class="flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-primario-borde bg-white px-6 py-10 text-center hover:border-primario">
+                    <svg viewBox="0 0 24 24" class="h-9 w-9 text-primario" fill="none"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 14v6h16v-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="mt-4 text-base font-bold text-tinta-fuerte" id="csv-nombre">Arrastrá el archivo CSV hasta acá</span>
+                    <span class="mt-2 text-base text-tinta-tenue" id="csv-detalle">o hacé clic para seleccionarlo desde tu equipo</span>
+                    <span class="mt-4 rounded-md border border-borde-fuerte px-4 py-2 text-xs font-bold text-primario" id="csv-boton">Seleccionar archivo</span>
+                </label>
+                <input id="csv-archivo" name="archivo" type="file" accept=".csv,text/csv" required class="sr-only">
+                <div class="mt-5 flex flex-col justify-between gap-3 text-xs text-tinta-tenue sm:flex-row">
+                    <p>Columnas esperadas: TipoPersona, TipoDoc, Documento, Nombre/Razón Social, Email, Teléfono.</p>
+                    <p>Codificación recomendada: UTF-8</p>
+                </div>
+            </section>
+
+            <section id="csv-vista-previa" hidden class="mt-5 rounded-lg border border-borde-medio bg-fondo">
+                <div class="flex flex-col justify-between gap-3 border-b border-borde px-5 py-4 sm:flex-row sm:items-center">
+                    <div>
+                        <h2 class="text-base font-bold text-tinta-fuerte">Vista previa</h2>
+                        <p class="mt-1 text-xs text-tinta-tenue">Primeras 5 filas del archivo.</p>
+                    </div>
+                    <p class="text-xs text-tinta-tenue">La validación completa la hace el servicio de donaciones al importar.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[820px] text-left text-xs">
+                        <thead><tr id="csv-encabezado" class="border-b border-borde-medio bg-fondo-tabla text-micro uppercase tracking-chip text-tinta-suave"></tr></thead>
+                        <tbody id="csv-filas" class="divide-y divide-borde"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="csv-progreso" hidden class="mt-5 rounded-lg border border-borde-fuerte bg-fondo p-5 sm:p-6">
+                <div class="flex items-center justify-between text-base">
+                    <p class="font-bold text-tinta-fuerte" id="csv-progreso-titulo">Subiendo el archivo…</p>
+                    <p class="font-bold text-primario" id="csv-progreso-porcentaje" aria-hidden="true">0%</p>
+                </div>
+                <div class="mt-4 h-3 overflow-hidden rounded-full border border-borde-fuerte bg-fondo-apagado" role="progressbar"
+                     aria-labelledby="csv-progreso-titulo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="csv-progreso-barra">
+                    <div class="h-full bg-primario transition-[width] duration-150" style="width: 0%" id="csv-progreso-relleno"></div>
+                </div>
+                <p class="mt-3 text-xs text-tinta-tenue" id="csv-progreso-detalle">No cierres esta pantalla hasta que termine.</p>
+            </section>
+
+            <div id="csv-acciones" hidden class="mt-5 flex justify-end">
+                <button type="submit" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-6 text-base font-bold text-white hover:bg-acento-oscuro">Iniciar importación</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div id="extras">
+    <script>
+        (() => {
+            // Descarga del listado de errores
+            document.getElementById('descargar-errores')?.addEventListener('click', () => {
+                const csv = 'error\n' + (window.ERRORES_IMPORTACION || []).map((e) => `"${String(e).replaceAll('"', '""')}"`).join('\n')
+                const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+                const a = document.createElement('a')
+                a.href = url
+                a.download = 'errores-importacion-donantes.csv'
+                a.click()
+                URL.revokeObjectURL(url)
+            })
+
+            // Vista previa local del archivo antes de enviarlo
+            const input = document.getElementById('csv-archivo')
+            if (!input) return
+            const zona = document.getElementById('csv-zona')
+            const celda = (tag, texto, clase) => {
+                const el = document.createElement(tag)
+                el.textContent = texto || '—'
+                el.className = clase
+                return el
+            }
+            const separar = (linea) => {
+                const delimitador = linea.includes(';') && !linea.includes(',') ? ';' : ','
+                return linea.split(delimitador).map((v) => v.trim().replace(/^"|"$/g, ''))
+            }
+            const mostrar = async (archivo) => {
+                if (!archivo || !archivo.name.toLowerCase().endsWith('.csv')) return
+                const texto = (await archivo.text()).replace(/^﻿/, '')
+                const lineas = texto.split(/\r?\n/).filter((l) => l.trim())
+                const encabezado = separar(lineas[0] || '')
+                document.getElementById('csv-nombre').textContent = archivo.name
+                document.getElementById('csv-detalle').textContent = `${Math.max(0, lineas.length - 1).toLocaleString('es-AR')} filas detectadas`
+                document.getElementById('csv-boton').textContent = 'Cambiar archivo'
+                const thead = document.getElementById('csv-encabezado')
+                thead.replaceChildren(celda('th', 'Fila', 'px-4 py-3'), ...encabezado.map((h) => celda('th', h, 'px-4 py-3')))
+                const tbody = document.getElementById('csv-filas')
+                tbody.replaceChildren(...lineas.slice(1, 6).map((linea, i) => {
+                    const tr = document.createElement('tr')
+                    tr.append(celda('td', String(i + 2), 'px-4 py-3 font-bold'),
+                        ...separar(linea).map((v) => celda('td', v, 'max-w-[180px] truncate px-4 py-3 text-tinta-suave')))
+                    return tr
+                }))
+                document.getElementById('csv-vista-previa').hidden = false
+                document.getElementById('csv-acciones').hidden = false
+            }
+            input.addEventListener('change', () => mostrar(input.files[0]))
+            zona.addEventListener('dragover', (e) => e.preventDefault())
+            zona.addEventListener('drop', (e) => {
+                e.preventDefault()
+                if (!e.dataTransfer.files.length) return
+                input.files = e.dataTransfer.files
+                mostrar(input.files[0])
+            })
+            // Envío con XMLHttpRequest para mostrar el avance real de la subida del archivo.
+            const form = document.getElementById('form-csv')
+            form.addEventListener('submit', (e) => {
+                e.preventDefault()
+                if (!form.checkValidity()) return // interfaz.js ya mostró los errores
+                const relleno = document.getElementById('csv-progreso-relleno')
+                const barra = document.getElementById('csv-progreso-barra')
+                const porcentaje = document.getElementById('csv-progreso-porcentaje')
+                const titulo = document.getElementById('csv-progreso-titulo')
+                const detalle = document.getElementById('csv-progreso-detalle')
+                const boton = form.querySelector('[type=submit]')
+                document.getElementById('csv-progreso').hidden = false
+                window.ponerEnCarga?.(boton)
+                const actualizar = (valor) => {
+                    relleno.classList.remove('indeterminada')
+                    relleno.style.width = valor + '%'
+                    porcentaje.textContent = valor + '%'
+                    barra.setAttribute('aria-valuenow', valor)
+                    barra.setAttribute('aria-valuetext', valor + '%')
+                }
+                // Identificador para consultar el avance real mientras el archivo se procesa.
+                const importId = crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+                        const r = Math.random() * 16 | 0
+                        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16)
+                    })
+
+                // Hasta que el servidor informa el total, la barra queda indeterminada.
+                const procesando = () => {
+                    relleno.classList.add('indeterminada')
+                    relleno.style.width = '100%'
+                    porcentaje.textContent = '…'
+                    barra.removeAttribute('aria-valuenow')
+                    barra.setAttribute('aria-valuetext', 'Procesando el archivo')
+                }
+
+                let sondeo = null
+                const detenerSondeo = () => {
+                    if (sondeo !== null) { clearInterval(sondeo); sondeo = null }
+                }
+                const sondearProgreso = () => {
+                    detenerSondeo()
+                    sondeo = setInterval(async () => {
+                        try {
+                            const respuesta = await fetch(`/admin/donantes/importar/progreso/${importId}`, {
+                                headers: { Accept: 'application/json' }
+                            })
+                            if (!respuesta.ok) return
+                            const avance = await respuesta.json()
+                            if (!avance || !(avance.total > 0)) return // el servidor todavía no arrancó
+                            const valor = Math.min(100, Math.round((avance.procesadas / avance.total) * 100))
+                            actualizar(valor)
+                            titulo.textContent = `Procesando las filas… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
+                            detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                        } catch (e) {
+                            // Si falla una consulta seguimos mostrando el último avance conocido.
+                        }
+                    }, 500)
+                }
+
+                actualizar(0)
+                const xhr = new XMLHttpRequest()
+                xhr.open('POST', form.action)
+                xhr.upload.addEventListener('progress', (ev) => {
+                    if (ev.lengthComputable) actualizar(Math.min(100, Math.round((ev.loaded / ev.total) * 100)))
+                })
+                xhr.upload.addEventListener('load', () => {
+                    titulo.textContent = 'Procesando las filas…'
+                    detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                    procesando()
+                    sondearProgreso()
+                })
+                xhr.addEventListener('load', () => {
+                    detenerSondeo()
+                    actualizar(100)
+                    document.open()
+                    document.write(xhr.responseText)
+                    document.close()
+                })
+                xhr.addEventListener('error', () => {
+                    detenerSondeo()
+                    document.getElementById('csv-progreso').hidden = true
+                    boton.innerHTML = boton.dataset.textoOriginal
+                    boton.disabled = false
+                    boton.removeAttribute('aria-busy')
+                    window.mostrarToast?.('No pudimos importar el archivo. Intentá de nuevo.', 'error')
+                })
+                const datos = new FormData(form)
+                datos.append('importId', importId)
+                xhr.send(datos)
+            })
+        })()
+    </script>
+</div>
+</body>
+</html>

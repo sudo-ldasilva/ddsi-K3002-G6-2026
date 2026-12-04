@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Logo reutilizable (navbar y footer) -->
+<a th:fragment="logo" class="logo" th:href="@{/}">
+    <span class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2 0 3.6 1 5.6 3.2 2-2.2 3.6-3.2 5.6-3.2 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+    </span>
+    <span class="logo-text">Dona<span>Track</span></span>
+</a>
+
+<header th:fragment="navbar" class="navbar" id="navbar">
+    <div class="container navbar-inner">
+        <div th:replace="~{:: logo}"></div>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav-menu" id="navMenu">
+            <ul class="nav-links">
+                <li class="has-sub">
+                    <button type="button">Entregas <i class="chev"></i></button>
+                    <ul class="submenu">
+                        <li><a th:href="@{/entregas}">Ver entregas</a></li>
+                        <li><a th:href="@{/mapa}">Mapa de entregas</a></li>
+                    </ul>
+                </li>
+                <li class="has-sub">
+                    <button type="button">Donar <i class="chev"></i></button>
+                    <ul class="submenu">
+                        <li><a th:href="@{/donar}">Quiero donar</a></li>
+                        <li><a th:href="@{/como-funciona}">Cómo funciona</a></li>
+                        <li><a th:href="@{/que-puedo-donar}">Qué puedo donar</a></li>
+                        <li><a th:href="@{/seguimiento}">Seguimiento</a></li>
+                    </ul>
+                </li>
+                <li class="has-sub">
+                    <button type="button">Recibir ayuda <i class="chev"></i></button>
+                    <ul class="submenu">
+                        <li><a th:href="@{/registrar-organizacion}">Registrar organización</a></li>
+                        <li><a th:href="@{/buscar-donaciones}">Buscar donaciones</a></li>
+                        <li><a th:href="@{/requisitos}">Requisitos</a></li>
+                        <li><a th:href="@{/ayuda}">Centro de ayuda</a></li>
+                    </ul>
+                </li>
+                <li class="has-sub">
+                    <button type="button">Acerca de <i class="chev"></i></button>
+                    <ul class="submenu">
+                        <li><a th:href="@{/mision}">Nuestra misión</a></li>
+                        <li><a th:href="@{/transparencia}">Transparencia</a></li>
+                        <li><a th:href="@{/impacto}">Impacto</a></li>
+                        <li><a th:href="@{/contacto}">Contacto</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                <a class="nav-login" th:href="@{/login}">Iniciar sesión</a>
+            </div>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>

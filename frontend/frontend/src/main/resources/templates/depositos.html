@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Depósitos')}"></head>
+<body class="flex min-h-screen flex-col bg-fondo text-tinta">
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: migas('Depósitos')}"></nav>
+
+<main class="flex-1">
+    <section class="border-b border-borde">
+        <div class="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Información pública</p>
+            <h1 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl">Depósitos</h1>
+            <p class="mt-5 max-w-[700px] text-base leading-6 text-tinta-suave">
+                Ubicación de los depósitos de DonaTrack con su dirección.
+            </p>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
+        <section th:replace="~{fragments/depositos :: mapa(true)}"></section>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/depositos :: scripts}"></th:block>
+</body>
+</html>

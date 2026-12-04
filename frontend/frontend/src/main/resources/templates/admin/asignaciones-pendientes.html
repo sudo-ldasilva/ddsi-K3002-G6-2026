@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('ADMIN', 'Asignar donación', 'Asignar donación', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1280px]">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Selección de destino</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Asignar donación</h1>
+                <p class="mt-3 max-w-[760px] text-base leading-6 text-tinta-suave">Donaciones que están en el depósito sin asignar. Elegí el algoritmo de asignación: devuelve las entidades en orden de prioridad.</p>
+            </div>
+            <form method="get" th:action="@{/admin/asignaciones-pendientes}">
+                <label for="algoritmo" class="mb-2 block text-xs font-bold text-tinta-media">Algoritmo de asignación</label>
+                <select id="algoritmo" name="algoritmo" data-algoritmo-selector
+                        class="h-12 min-w-[260px] rounded-md border border-borde-fuerte bg-white px-3 text-base font-bold text-tinta-fuerte outline-none focus:border-primario">
+                    <option th:each="al : ${algoritmos}" th:value="${al}" th:text="${al}" th:selected="${al == algoritmo}">Algoritmo</option>
+                </select>
+                <noscript><button type="submit" class="ml-2 text-xs font-bold text-primario underline">Ver</button></noscript>
+            </form>
+        </div>
+        <div th:replace="~{fragments/panel :: pista('asignar-entidad', '¿Cómo asignar una entidad?', 'Elegí el algoritmo y una donación de la lista. Las entidades aparecen en el orden de prioridad que devuelve el algoritmo. Tocá “Asignar” en la que elijas y confirmá: esa entidad queda como destino final.')}"></div>
+
+        <th:block th:if="${#lists.isEmpty(asignaciones)}"><section class="mt-8 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('No hay donaciones en el depósito para asignar.', 'Ir al depósito', '/admin/deposito')}"></div></section></th:block>
+        <section th:unless="${#lists.isEmpty(asignaciones)}" class="mt-8 flex flex-col overflow-hidden rounded-lg border border-borde-fuerte bg-fondo lg:grid lg:grid-cols-[340px_1fr]">
+            <aside class="border-b border-borde-fuerte lg:min-h-[560px] lg:border-b-0 lg:border-r">
+                <div class="border-b border-borde px-5 py-4">
+                    <p class="text-xs font-bold uppercase tracking-etiqueta text-tinta-tenue" th:text="${#lists.size(asignaciones)} + ' en depósito sin asignar'">4 pendientes</p>
+                </div>
+                <div class="divide-y divide-borde" data-seleccion-grupo="asignaciones" th:attr="data-inicial=${seleccionada}">
+                    <button th:each="a : ${asignaciones}" type="button" th:attr="data-seleccion=${a.id}" aria-pressed="false"
+                            class="block w-full border-l-4 border-l-transparent p-5 text-left hover:bg-white">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-micro font-bold uppercase tracking-chip text-tinta-tenue" th:text="${a.id}">DEP</p>
+                                <h2 class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${a.bien}">Bien</h2>
+                                <p class="mt-1 text-xs text-tinta-tenue" th:text="${a.cantidad}">1</p>
+                            </div>
+                            <span th:replace="~{fragments/layout :: estado(${a.estado})}"></span>
+                        </div>
+                    </button>
+                </div>
+            </aside>
+
+            <div class="p-5 sm:p-7" data-detalle-grupo="asignaciones">
+                <div th:each="a : ${asignaciones}" th:attr="data-detalle=${a.id}" hidden>
+                    <div class="flex flex-col justify-between gap-4 border-b border-borde pb-6 sm:flex-row sm:items-start">
+                        <div>
+                            <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue" th:text="${a.id} + ' · ' + ${a.categoria}">DEP · Cat</p>
+                            <h2 class="mt-2 font-display text-3xl font-semibold text-tinta" th:text="${a.bien}">Bien</h2>
+                            <p class="mt-2 text-base font-bold text-primario" th:text="${a.cantidad}">1</p>
+                        </div>
+                        <dl class="grid grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-right">
+                            <div><dt class="text-tinta-tenue">Ingreso</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${a.ingreso}">Ingreso</dd></div>
+                            <div><dt class="text-tinta-tenue">Vencimiento</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${a.vencimiento} ?: 'No corresponde'">Venc</dd></div>
+                        </dl>
+                    </div>
+
+                    <!-- Un bloque por algoritmo; se muestra el del selector -->
+                    <div th:each="al : ${algoritmos}" th:attr="data-algoritmo=${al}" th:hidden="${al != algoritmo}">
+                        <div class="mt-7">
+                            <h3 class="font-display text-2xl font-semibold text-tinta">Entidades sugeridas</h3>
+                            <p class="mt-1 text-xs text-tinta-tenue" th:text="'En orden de prioridad según el algoritmo “' + ${al} + '”.'">Orden</p>
+                        </div>
+                        <p th:if="${#lists.isEmpty(a.sugeridas(al))}" class="mt-4 rounded-lg border border-borde-medio bg-white p-5 text-base text-tinta-suave">Este algoritmo no encontró entidades con necesidades compatibles con esta donación.</p>
+                        <div class="mt-4 space-y-3">
+                            <article th:each="s, iter : ${a.sugeridas(al)}" class="rounded-lg border border-borde-medio bg-white p-5">
+                                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-borde-fuerte text-xs font-bold text-primario" th:text="'#' + ${iter.count}">#1</span>
+                                        <h4 class="text-base font-bold text-tinta-fuerte" th:text="${s.entidad}">Entidad</h4>
+                                    </div>
+                                    <form method="post" th:action="@{/admin/asignaciones-pendientes/{id}(id=${a.id})}" data-confirmar-titulo="Confirmar entidad final" data-confirmar-boton="Confirmar" data-cargando="Asignando…" th:attr="data-confirmar='Vas a asignar ' + ${a.bien} + ' (' + ${a.cantidad} + ') a ' + ${s.entidad} + '. Es la entidad final de la donación y no se puede cambiar después.'">
+                                        <input type="hidden" name="entidad" th:value="${s.entidad}">
+                                        <input type="hidden" name="algoritmo" th:value="${al}">
+                                        <input th:if="${s.campania}" type="hidden" name="campania" th:value="${s.campania}">
+                                        <button type="submit" class="h-10 rounded-lg border border-acento-oscuro bg-acento px-4 text-xs font-bold text-white hover:bg-acento-oscuro">Asignar</button>
+                                    </form>
+                                </div>
+                                <ul th:unless="${#lists.isEmpty(s.motivos)}" class="mt-4 grid gap-2 border-t border-borde pt-4 text-xs text-tinta-suave">
+                                    <li th:each="motivo : ${s.motivos}" class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primario"></span><span th:text="${motivo}">Motivo</span></li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div id="extras">
+    <script>
+        // Cambia el algoritmo sin recargar: muestra el bloque de sugerencias de ese algoritmo en cada donación.
+        (() => {
+            const selector = document.querySelector('[data-algoritmo-selector]')
+            if (!selector) return
+            const mostrar = () => {
+                document.querySelectorAll('[data-algoritmo]').forEach((bloque) => {
+                    bloque.hidden = bloque.dataset.algoritmo !== selector.value
+                })
+                const url = new URL(location.href)
+                url.searchParams.set('algoritmo', selector.value)
+                history.replaceState(null, '', url)
+            }
+            selector.addEventListener('change', mostrar)
+        })()
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('CHOFER', 'Mis rutas', 'Mis rutas', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10"
+      th:with="campo='h-12 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario'">
+    <div class="mx-auto max-w-[980px]">
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="'Camión ' + ${chofer.patente()}">Camión</p>
+        <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Mis rutas</h1>
+        <div th:replace="~{fragments/panel :: pista('ruta-chofer', '¿Cómo hago mi recorrido?', 'Antes de salir tocá “Inicié mi recorrido”. Después actualizá cada entrega en orden, como Entregada o Fallida, siempre con una foto de recepción. Al terminar la última, la ruta queda completada y tu camión vuelve a estar disponible.')}"></div>
+
+        <!-- Sin ruta asignada -->
+        <section th:if="${ruta == null}" class="mt-8 rounded-lg border border-borde-medio bg-fondo px-5 py-14 text-center">
+            <p class="font-display text-2xl font-semibold text-tinta-fuerte">No tenés ninguna ruta asignada.</p>
+            <p class="mt-2 text-base text-tinta-tenue">Cuando logística te asigne una, vas a ver acá sus entregas.</p>
+        </section>
+
+        <!-- Ruta asignada -->
+        <section th:unless="${ruta == null}" class="mt-8 rounded-lg border border-borde-fuerte bg-fondo" aria-labelledby="titulo-ruta"
+                 th:with="siguiente=${ruta.siguiente}">
+            <div class="flex flex-col justify-between gap-4 border-b border-borde p-5 sm:flex-row sm:items-center sm:p-7">
+                <div>
+                    <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue" th:text="'Ruta del ' + ${ruta.fechaTexto}">Ruta</p>
+                    <h2 id="titulo-ruta" class="mt-1 font-display text-3xl font-semibold text-tinta"
+                        th:text="${#lists.size(ruta.entregas)} + (${#lists.size(ruta.entregas) == 1} ? ' entrega' : ' entregas')">3 entregas</h2>
+                    <p class="mt-1 text-base text-tinta-suave"
+                       th:text="${ruta.iniciada} ? 'Recorrido en curso: ' + ${#lists.size(ruta.entregas.?[estado != 'PENDIENTE'])} + ' de ' + ${#lists.size(ruta.entregas)} + ' entregas actualizadas.' : 'Todavía no iniciaste el recorrido.'">En curso</p>
+                    <a th:if="${ruta.mapaUrl}" th:href="${ruta.mapaUrl}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm font-bold text-primario underline underline-offset-4">Ver el recorrido en el mapa (se abre en otra pestaña)</a>
+                </div>
+                <form th:unless="${ruta.iniciada}" method="post" th:action="@{/chofer/rutas/{id}/iniciar(id=${ruta.id})}"
+                      data-confirmar-titulo="Iniciar recorrido" data-confirmar-boton="Inicié mi recorrido" data-cargando="Avisando…"
+                      data-confirmar="Vamos a avisar a logística que saliste con el camión. Las donaciones de la ruta pasan a estar en traslado.">
+                    <button type="submit" class="h-12 whitespace-nowrap rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Inicié mi recorrido</button>
+                </form>
+                <span th:if="${ruta.iniciada}" class="pill border-primario-borde bg-primario-suave text-primario">Recorrido iniciado</span>
+            </div>
+
+            <ol class="divide-y divide-borde">
+                <li th:each="e, iter : ${ruta.entregas}" class="p-5 sm:p-7">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-bold"
+                                  th:classappend="${e.pendiente} ? 'border-borde-fuerte text-primario' : 'border-primario bg-primario text-white'" th:text="${iter.count}">1</span>
+                            <div>
+                                <p class="text-base font-bold text-tinta-fuerte" th:text="${e.direccion}">Dirección</p>
+                                <p class="mt-1 text-xs text-tinta-tenue" th:text="${e.entidad}">Entidad</p>
+                                <ul class="mt-3 space-y-1 text-sm text-tinta-suave">
+                                    <li th:each="b : ${e.bienes}" th:text="${b}">Bien</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <span class="pill whitespace-nowrap" th:classappend="${e.claseEstado}" th:text="${e.etiquetaEstado}">Pendiente</span>
+                    </div>
+
+                    <!-- Resultado ya registrado -->
+                    <div th:unless="${e.pendiente}" class="mt-4 pl-14 text-xs text-tinta-suave">
+                        <p th:if="${e.motivo}" th:text="'Motivo: ' + ${e.motivo}">Motivo</p>
+                        <a th:if="${e.foto}" th:href="${e.foto}" target="_blank" rel="noopener" class="font-bold text-primario underline underline-offset-4">Ver foto de recepción</a>
+                    </div>
+
+                    <!-- Próxima entrega: se puede actualizar (con el recorrido iniciado) -->
+                    <form th:if="${ruta.iniciada and siguiente != null and siguiente.id == e.id}" method="post" enctype="multipart/form-data"
+                          th:action="@{/chofer/entregas/{id}(id=${e.id})}" data-cargando="Actualizando…" data-form-entrega
+                          class="mt-5 space-y-5 rounded-lg border border-primario-borde bg-white p-5 sm:ml-14">
+                        <fieldset>
+                            <legend class="mb-2 text-base font-bold text-tinta-fuerte">Estado de la entrega</legend>
+                            <div class="grupo-opciones">
+                                <label class="opcion-tarjeta"><input type="radio" name="estado" value="ENTREGADA" required> Entregada</label>
+                                <label class="opcion-tarjeta"><input type="radio" name="estado" value="FALLIDA" required> Fallida</label>
+                            </div>
+                        </fieldset>
+                        <div>
+                            <label th:for="'foto-' + ${e.id}" class="mb-2 block text-base font-bold text-tinta-fuerte">Foto de recepción</label>
+                            <input th:id="'foto-' + ${e.id}" type="file" name="foto" accept="image/*" capture="environment" required
+                                   class="block w-full text-base text-tinta-suave file:mr-4 file:h-12 file:rounded-lg file:border file:border-borde-fuerte file:bg-white file:px-4 file:font-bold file:text-primario">
+                        </div>
+                        <div data-motivo hidden>
+                            <label th:for="'motivo-' + ${e.id}" class="mb-2 block text-base font-bold text-tinta-fuerte">¿Por qué no se pudo entregar?</label>
+                            <input th:id="'motivo-' + ${e.id}" name="motivo" placeholder="Ej.: no había nadie para recibir" disabled th:class="${campo}">
+                            <p class="mt-2 text-xs text-tinta-tenue">Las donaciones de esta entrega vuelven al depósito.</p>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Actualizar entrega</button>
+                        </div>
+                    </form>
+                    <p th:if="${e.pendiente and (!ruta.iniciada or siguiente.id != e.id)}" class="mt-3 pl-14 text-xs text-tinta-tenue"
+                       th:text="${ruta.iniciada} ? 'Vas a poder actualizarla cuando termines la entrega anterior.' : 'Iniciá el recorrido para actualizar las entregas.'">Espera</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Registro de rutas realizadas -->
+        <section class="mt-12" aria-labelledby="titulo-realizadas">
+            <h2 id="titulo-realizadas" class="font-display text-3xl font-semibold tracking-titulo text-tinta">Rutas realizadas</h2>
+            <p th:if="${#lists.isEmpty(realizadas)}" class="mt-4 rounded-lg border border-borde-medio bg-fondo px-5 py-10 text-center text-base text-tinta-tenue">Todavía no completaste ninguna ruta.</p>
+            <ul th:unless="${#lists.isEmpty(realizadas)}" class="mt-5 divide-y divide-borde overflow-hidden rounded-lg border border-borde-medio bg-fondo">
+                <li th:each="r : ${realizadas}" class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:gap-8">
+                    <p class="w-32 shrink-0 text-base font-bold text-tinta-fuerte" th:text="${r.fechaTexto}">Fecha</p>
+                    <ul class="flex-1 space-y-2 text-base text-tinta-suave">
+                        <li th:each="e : ${r.entregas}" class="flex items-center justify-between gap-4">
+                            <span th:text="${e.direccion}">Dirección</span>
+                            <span class="pill whitespace-nowrap" th:classappend="${e.claseEstado}" th:text="${e.etiquetaEstado}">Entregada</span>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+<div id="extras">
+    <script>
+        // Si la entrega es fallida se pide el motivo (logística lo exige).
+        document.querySelectorAll('[data-form-entrega]').forEach((form) => {
+            const motivo = form.querySelector('[data-motivo]')
+            const campo = motivo.querySelector('input')
+            form.addEventListener('change', () => {
+                const fallida = form.querySelector('input[name="estado"]:checked')?.value === 'FALLIDA'
+                motivo.hidden = !fallida
+                campo.disabled = !fallida
+                campo.required = fallida
+            })
+        })
+    </script>
+</div>
+</body>
+</html>

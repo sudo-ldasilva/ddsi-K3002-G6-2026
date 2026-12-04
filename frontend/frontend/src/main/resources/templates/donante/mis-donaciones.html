@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('DONANTE', 'Mis donaciones', 'Mis donaciones', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1180px]">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Donaciones</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Mis donaciones</h1>
+                <p class="mt-3 text-base leading-6 text-tinta-suave">Consultá el estado y el recorrido de los bienes que donaste en el depósito.</p>
+            </div>
+            <a th:href="@{/donante/depositos}" class="inline-flex min-h-12 w-fit items-center rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Ver dónde donar</a>
+        </div>
+
+        <th:block th:if="${#lists.isEmpty(donaciones)}">
+            <section class="mt-8 rounded-lg border border-borde-medio bg-fondo">
+                <div th:replace="~{fragments/layout :: vacio('Todavía no tenés donaciones registradas.', 'Ver dónde donar', '/donante/depositos')}"></div>
+            </section>
+        </th:block>
+
+        <th:block th:unless="${#lists.isEmpty(donaciones)}">
+        <section class="mt-8 rounded-lg border border-borde-medio bg-fondo" aria-label="Filtros de donaciones" data-filtros="donaciones">
+            <div class="border-b border-borde p-4 sm:p-5">
+                <p id="filtro-estado-etiqueta" class="mb-2 text-xs font-bold text-tinta-media">Estado</p>
+                <div class="flex flex-wrap gap-2" role="group" aria-labelledby="filtro-estado-etiqueta">
+                    <button type="button" class="chip" data-filtro-boton="estado" data-valor="" aria-pressed="true">Todos</button>
+                    <button th:each="e : ${listaEstados}" type="button" class="chip" data-filtro-boton="estado"
+                            th:attr="data-valor=${e.name()}" aria-pressed="false" th:text="${e.etiqueta}">Estado</button>
+                </div>
+            </div>
+            <div class="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                <div>
+                    <label for="filtro-categoria" class="mb-2 block text-xs font-bold text-tinta-media">Categoría</label>
+                    <select id="filtro-categoria" data-filtro="categoria" class="h-10 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none focus:border-primario">
+                        <option value="">Todas las categorías</option>
+                        <option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Categoría</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filtro-subcategoria" class="mb-2 block text-xs font-bold text-tinta-media">Subcategoría</label>
+                    <select id="filtro-subcategoria" data-filtro="subcategoria" data-depende-de="filtro-categoria" class="h-10 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none focus:border-primario">
+                        <option value="">Todas las subcategorías</option>
+                        <th:block th:each="c : ${categorias}">
+                            <option th:each="s : ${c.value}" th:value="${s}" th:text="${s}" th:attr="data-padre=${c.key}">Sub</option>
+                        </th:block>
+                    </select>
+                </div>
+            </div>
+            <div class="border-t border-borde px-5 py-3 text-xs text-tinta-tenue" data-contador="donaciones" data-singular="donación encontrada" data-plural="donaciones encontradas"></div>
+        </section>
+
+        <section class="mt-5 overflow-hidden rounded-lg border border-borde-medio bg-fondo" aria-label="Listado de donaciones">
+            <div class="tabla-scroll hidden md:block" data-con-resultados="donaciones">
+                <table class="w-full border-collapse text-left">
+                    <thead>
+                    <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
+                        <th scope="col" class="px-5 py-3">Bien</th><th scope="col" class="px-5 py-3">Categoría</th><th scope="col" class="px-5 py-3">Cantidad</th>
+                        <th scope="col" class="px-5 py-3">Fecha</th><th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="w-10 px-3 py-3"><span class="sr-only">Abrir</span></th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-borde">
+                    <tr th:each="d : ${donaciones}" tabindex="0" data-item data-grupo="donaciones"
+                        th:attr="data-id=${d.id}, data-estado=${d.estado.name()}, data-categoria=${d.categoria}, data-subcategoria=${d.subcategoria}, data-abrir='detalle-' + ${d.id}"
+                        class="cursor-pointer text-base transition-colors hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primario">
+                        <td class="px-5 py-4">
+                            <p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p>
+                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.id}">DON-1</p>
+                        </td>
+                        <td class="px-5 py-4 text-tinta-suave">
+                            <span class="block" th:text="${d.categoria}">Cat</span>
+                            <span class="mt-1 block text-xs text-tinta-tenue" th:text="${d.subcategoria}">Sub</span>
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${d.fecha}">Fecha</td>
+                        <td class="px-5 py-4"><span th:replace="~{fragments/layout :: estado(${d.estado})}"></span></td>
+                        <td class="px-3 py-4 text-tinta-tenue"><svg viewBox="0 0 16 16" class="h-4 w-4" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="divide-y divide-borde md:hidden">
+                <button th:each="d : ${donaciones}" type="button" data-item data-grupo="donaciones"
+                        th:attr="data-id=${d.id}, data-estado=${d.estado.name()}, data-categoria=${d.categoria}, data-subcategoria=${d.subcategoria}, data-abrir='detalle-' + ${d.id}"
+                        class="block w-full p-4 text-left hover:bg-white">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p>
+                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria} + ' › ' + ${d.subcategoria}">Cat</p>
+                        </div>
+                        <span th:replace="~{fragments/layout :: estado(${d.estado})}"></span>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between text-xs text-tinta-tenue">
+                        <span class="font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</span>
+                        <span th:text="${d.fecha}">Fecha</span>
+                    </div>
+                </button>
+            </div>
+
+            <div hidden data-vacio="donaciones" class="px-5 py-16 text-center">
+                <p class="font-display text-2xl font-semibold text-tinta-fuerte">No hay donaciones con estos filtros.</p>
+                <button type="button" data-limpiar="donaciones" class="mt-4 text-base font-bold text-primario underline underline-offset-4">Limpiar filtros</button>
+            </div>
+            <div data-paginar="donaciones" data-por-pagina="10"></div>
+        </section>
+        </th:block>
+    </div>
+</main>
+
+<div id="extras">
+    <div th:each="d : ${donaciones}" th:id="'detalle-' + ${d.id}" hidden data-dialogo class="fixed inset-0 z-[70] flex justify-end">
+        <aside class="h-full w-full overflow-y-auto border-l border-borde-fuerte bg-fondo sm:max-w-[460px]" role="dialog" aria-modal="true" th:attr="aria-labelledby='titulo-detalle-' + ${d.id}">
+            <div class="flex items-center justify-between border-b border-borde px-5 py-4 sm:px-7">
+                <div>
+                    <nav aria-label="Ruta de navegación"><ol class="flex flex-wrap items-center gap-1 text-sm"><li><a th:href="@{/donante/mis-donaciones}" class="font-bold text-primario underline underline-offset-4">Mis donaciones</a></li><li aria-hidden="true" class="px-1 text-tinta-suave">›</li><li><span aria-current="page" class="font-bold text-tinta-fuerte">Detalle de donación</span></li></ol></nav>
+                    <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.id}">DON</p>
+                </div>
+                <button th:replace="~{fragments/panel :: cerrar('Cerrar detalle')}"></button>
+            </div>
+            <div class="px-5 py-7 sm:px-7">
+                <span th:replace="~{fragments/layout :: estado(${d.estado})}"></span>
+                <h2 th:id="'titulo-detalle-' + ${d.id}" class="mt-5 font-display text-4xl leading-tight font-semibold tracking-titulo text-tinta" th:text="${d.bien}">Bien</h2>
+                <p class="mt-2 text-lg font-bold text-primario" th:text="${d.cantidad}">1</p>
+                <dl class="mt-8 divide-y divide-borde border-y border-borde text-base">
+                    <div class="grid grid-cols-[120px_1fr] gap-4 py-4"><dt class="text-tinta-tenue">Categoría</dt><dd class="font-bold text-tinta-fuerte" th:text="${d.categoria} + ' › ' + ${d.subcategoria}">Cat</dd></div>
+                    <div class="grid grid-cols-[120px_1fr] gap-4 py-4"><dt class="text-tinta-tenue">Ingreso</dt><dd class="font-bold text-tinta-fuerte" th:text="${d.fecha}">Fecha</dd></div>
+                    <div class="grid grid-cols-[120px_1fr] gap-4 py-4"><dt class="text-tinta-tenue">Entidad</dt><dd class="font-bold text-tinta-fuerte" th:text="${d.entidad} ?: 'Todavía sin asignar'">Entidad</dd></div>
+                </dl>
+                <div th:if="${d.coordinacion}" class="mt-6 rounded-lg border border-borde-fuerte bg-white p-4">
+                    <p class="text-micro font-bold uppercase tracking-etiqueta text-primario">Coordinación</p>
+                    <p class="mt-2 text-base leading-6 text-tinta-media" th:text="${d.coordinacion}">Coordinación</p>
+                </div>
+                <div class="mt-7">
+                    <h3 class="text-base font-bold text-tinta-fuerte">Descripción</h3>
+                    <p class="mt-2 text-base leading-6 text-tinta-suave" th:text="${d.nota}">Nota</p>
+                </div>
+                <div class="mt-7 border-t border-borde pt-6">
+                    <h3 class="text-base font-bold text-tinta-fuerte">Historial de estados</h3>
+                    <ol th:replace="~{fragments/panel :: historial(${d.historial})}"></ol>
+                </div>
+                <div class="mt-9 border-t border-borde pt-6">
+                    <a th:href="@{/donante/seguimiento}" class="block w-full rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-center text-base font-bold text-primario hover:border-primario">Ver seguimiento completo</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('ADMIN', 'Camiones', 'Camiones', ~{::main}, ~{::#extras})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+    <div class="mx-auto max-w-[1180px]">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Flota operativa</p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Camiones</h1>
+                <p class="mt-3 text-base leading-6 text-tinta-suave">Administrá la disponibilidad y capacidad de los vehículos del depósito.</p>
+            </div>
+            <button type="button" data-abrir="form-camion-nuevo" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Agregar camión</button>
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-borde-medio py-4 text-xs text-tinta-suave">
+            <p><strong class="text-tinta" th:text="${#lists.size(camiones)}">6</strong> camiones activos</p>
+            <p><strong class="text-tinta" th:text="${disponibles}">3</strong> disponibles</p>
+            <p><strong class="text-tinta" th:text="${#lists.size(camiones) - disponibles}">3</strong> no disponibles</p>
+        </div>
+
+        <section class="mt-5 overflow-hidden rounded-lg border border-borde-medio bg-fondo" aria-label="Listado de camiones">
+            <div class="tabla-scroll">
+                <table class="w-full min-w-[800px] border-collapse text-left">
+                    <thead>
+                    <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
+                        <th scope="col" class="px-5 py-3">Patente</th><th scope="col" class="px-5 py-3">Capacidad de carga</th><th scope="col" class="px-5 py-3">Volumen</th>
+                        <th scope="col" class="px-5 py-3">Altura</th><th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-borde">
+                    <tr th:each="c : ${camiones}" data-item data-grupo="camiones" th:attr="data-id=${c.patente}" class="text-base hover:bg-white">
+                        <td class="px-5 py-4 font-bold text-tinta-fuerte" th:text="${c.patente}">AF318QL</td>
+                        <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${#numbers.formatDecimal(c.capacidadCarga, 1, 'POINT', 0, 'COMMA')} + ' kg'">1.800 kg</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${#numbers.formatDecimal(c.capacidadVolumen, 1, 'POINT', 1, 'COMMA')} + ' m³'">12 m³</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-tinta-suave" th:text="${#numbers.formatDecimal(c.altura, 1, 'POINT', 2, 'COMMA')} + ' m'">2,6 m</td>
+                        <td class="px-5 py-4">
+                            <span class="pill" th:classappend="${c.disponible} ? 'border-primario-borde bg-primario-suave text-primario' : 'border-primario-borde bg-primario text-white'"
+                                  th:text="${c.disponible} ? 'Disponible' : 'No disponible'">Disponible</span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex gap-4">
+                                <button type="button" th:attr="data-abrir='form-camion-' + ${c.patente}" class="text-xs font-bold text-primario underline underline-offset-4">Editar</button>
+                                <button type="button" th:attr="data-abrir='baja-camion-' + ${c.patente}" class="text-xs font-bold text-error underline underline-offset-4">Dar de baja</button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${#lists.isEmpty(camiones)}" class="px-5 py-14 text-center">
+                <p class="font-display text-2xl font-semibold text-tinta-fuerte">Todavía no hay camiones registrados.</p>
+                <button type="button" data-abrir="form-camion-nuevo" class="mt-5 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Agregá el primero</button>
+            </div>
+            <div data-paginar="camiones" data-por-pagina="10"></div>
+        </section>
+    </div>
+</main>
+
+<div id="extras">
+    <th:block th:each="c : ${camionesConNuevo}">
+        <div th:id="'form-camion-' + (${c} ? ${c.patente} : 'nuevo')" hidden data-dialogo class="fixed inset-0 z-[70] flex justify-end"
+             th:with="campo='h-12 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario', etiqueta='mb-2 block text-base font-bold text-tinta-fuerte'">
+            <aside class="h-full w-full overflow-y-auto border-l border-borde-fuerte bg-fondo sm:max-w-[500px]" role="dialog" aria-modal="true" aria-label="Formulario de camión">
+                <div class="flex items-center justify-between border-b border-borde px-5 py-4 sm:px-7">
+                    <div>
+                        <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Flota del depósito</p>
+                        <h2 class="mt-1 font-display text-2xl font-semibold text-tinta" th:text="${c} ? 'Editar camión' : 'Agregar camión'">Agregar camión</h2>
+                    </div>
+                    <button th:replace="~{fragments/panel :: cerrar('Cerrar formulario')}"></button>
+                </div>
+                <form class="space-y-6 px-5 py-7 sm:px-7" method="post" th:action="${c} ? @{/admin/camiones/{p}(p=${c.patente})} : @{/admin/camiones}">
+                    <div>
+                        <label th:for="'patente-' + ${c?.patente}" th:class="${etiqueta}">Patente</label>
+                        <input th:id="'patente-' + ${c?.patente}" name="patente" required placeholder="Ej.: AF318QL" th:value="${c?.patente}" th:readonly="${c != null}" th:class="${campo}">
+                    </div>
+                    <div>
+                        <label th:for="'carga-' + ${c?.patente}" th:class="${etiqueta}">Capacidad de carga</label>
+                        <div class="relative">
+                            <input th:id="'carga-' + ${c?.patente}" name="capacidadCarga" type="number" min="1" step="any" required placeholder="Ej.: 1800" data-ayuda="Peso máximo que puede llevar el camión, en kilos." th:value="${c?.capacidadCarga}" th:class="${campo} + ' pr-12'">
+                            <span class="absolute right-3 top-3 text-xs text-tinta-tenue">kg</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label th:for="'volumen-' + ${c?.patente}" th:class="${etiqueta}">Volumen</label>
+                            <div class="relative">
+                                <input th:id="'volumen-' + ${c?.patente}" name="capacidadVolumen" type="number" min="0" step="any" required placeholder="Ej.: 12" data-ayuda="Espacio de carga disponible, en metros cúbicos." th:value="${c?.capacidadVolumen}" th:class="${campo} + ' pr-12'">
+                                <span class="absolute right-3 top-3 text-xs text-tinta-tenue">m³</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label th:for="'altura-' + ${c?.patente}" th:class="${etiqueta}">Altura</label>
+                            <div class="relative">
+                                <input th:id="'altura-' + ${c?.patente}" name="altura" type="number" min="0" step="any" required placeholder="Ej.: 2.6" th:value="${c?.altura}" th:class="${campo} + ' pr-12'">
+                                <span class="absolute right-3 top-3 text-xs text-tinta-tenue">m</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label th:for="'estado-' + ${c?.patente}" th:class="${etiqueta}">Estado</label>
+                        <select th:id="'estado-' + ${c?.patente}" name="disponible" th:class="${campo}">
+                            <option value="true" th:selected="${c == null or c.disponible}">Disponible</option>
+                            <option value="false" th:selected="${c != null and !c.disponible}">No disponible</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col-reverse gap-3 border-t border-borde pt-6 sm:flex-row sm:justify-end">
+                        <button type="button" data-cerrar class="h-12 rounded-lg border border-borde-fuerte bg-white px-5 text-base font-bold text-tinta-media">Cancelar</button>
+                        <button type="submit" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro" th:text="${c} ? 'Guardar cambios' : 'Agregar camión'">Agregar camión</button>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </th:block>
+
+    <div th:each="c : ${camiones}" th:id="'baja-camion-' + ${c.patente}" hidden data-dialogo class="fixed inset-0 z-[80] flex items-center justify-center px-4">
+        <div class="w-full max-w-[430px] rounded-lg border border-borde-fuerte bg-fondo p-6" role="dialog" aria-modal="true" th:attr="aria-labelledby='titulo-baja-' + ${c.patente}">
+            <h2 th:id="'titulo-baja-' + ${c.patente}" class="font-display text-2xl font-semibold text-tinta">Dar de baja el camión</h2>
+            <p class="mt-3 text-base leading-6 text-tinta-suave">El camión <strong class="text-tinta-fuerte" th:text="${c.patente}">AF</strong> dejará de estar disponible para nuevos recorridos.</p>
+            <form class="mt-6 flex justify-end gap-3" method="post" th:action="@{/admin/camiones/{p}/baja(p=${c.patente})}">
+                <button type="button" data-cerrar class="h-10 rounded-lg border border-borde-fuerte bg-white px-4 text-base font-bold text-tinta-media">Cancelar</button>
+                <button type="submit" class="h-10 rounded-lg border border-error bg-error px-4 text-base font-bold text-white">Confirmar</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

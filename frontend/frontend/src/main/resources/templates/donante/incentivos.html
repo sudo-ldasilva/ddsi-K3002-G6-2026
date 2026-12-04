@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/panel :: pagina('DONANTE', 'Incentivos', 'Incentivos', ~{::main}, ~{})}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10"
+      th:with="actual=${misionActual}, idxActual=${categoriasIncentivos.indexOf(categoriaActual)}">
+    <div class="mx-auto max-w-[1180px]">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Reconocimientos para personas donantes</p>
+            <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Incentivos</h1>
+            <p class="mt-3 max-w-[760px] text-base leading-6 text-tinta-suave">
+                Las misiones se completan en orden. Cada misión terminada desbloquea la siguiente y entrega una única insignia.
+            </p>
+        </div>
+
+        <section class="mt-8 overflow-hidden rounded-lg border border-borde-fuerte bg-fondo">
+            <div class="grid lg:grid-cols-[0.7fr_1.3fr]">
+                <div class="border-b border-borde bg-primario p-6 text-white sm:p-8 lg:border-b-0 lg:border-r">
+                    <p class="text-micro font-bold uppercase tracking-etiqueta text-sobre-primario">Categoría actual</p>
+                    <span class="mt-4 inline-flex rounded-full border border-sobre-primario px-3 py-1.5 text-xs font-bold uppercase tracking-chip" th:text="${categoriaActual}">Sostenedor</span>
+                    <p class="mt-5 text-base leading-6 text-sobre-primario" th:text="'Llevás ' + ${insigniasObtenidas} + (${insigniasObtenidas == 1} ? ' misión completada.' : ' misiones completadas.')">Llevás 4 misiones completadas.</p>
+                </div>
+                <div class="p-6 sm:p-8">
+                    <p class="text-xs font-bold uppercase tracking-etiqueta text-tinta-tenue">Recorrido de categorías</p>
+                    <div class="mt-5 grid grid-cols-3">
+                        <div th:each="cat, iter : ${categoriasIncentivos}" class="relative text-center">
+                            <span th:if="${iter.index > 0}" class="absolute right-1/2 top-4 h-px w-full"
+                                  th:classappend="${iter.index <= idxActual} ? 'bg-primario' : 'bg-borde-medio'"></span>
+                            <span class="relative mx-auto flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold"
+                                  th:classappend="${iter.index < idxActual} ? 'border-primario bg-primario text-white' : (${iter.index == idxActual} ? 'border-primario bg-white text-primario' : 'border-borde-medio bg-fondo-tabla text-tinta-tenue')"
+                                  th:text="${iter.count}">1</span>
+                            <p class="mt-2 text-xs font-bold" th:classappend="${iter.index == idxActual} ? 'text-primario' : 'text-tinta-suave'" th:text="${cat}">Cat</p>
+                        </div>
+                    </div>
+                    <div class="mt-7 border-t border-borde pt-5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-tinta-tenue" th:text="'Progreso en ' + ${categoriaActual}">Progreso</span>
+                            <span class="font-bold text-tinta-fuerte" th:text="${completadasEnCategoria} + ' de ' + ${misionesEnCategoria} + ' misiones'">1 de 3</span>
+                        </div>
+                        <div class="mt-2 h-2.5 overflow-hidden rounded-full border border-borde-fuerte bg-fondo-apagado">
+                            <div class="h-full bg-primario" th:style="'width:' + ${completadasEnCategoria * 100 / misionesEnCategoria} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <th:block th:unless="${actual}"><section class="mt-8 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('No tenés misiones en curso: completaste todas las disponibles.', 'Ver mis donaciones', '/donante/mis-donaciones')}"></div></section></th:block>
+        <section th:if="${actual}" class="mt-8 rounded-lg border border-primario-borde bg-primario-suave p-5 sm:p-7">
+            <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-12 w-11 shrink-0 items-center justify-center rounded-full border border-primario-borde bg-white text-primario">
+                        <svg th:replace="~{donante/incentivos :: icono-mision(${actual.tipo})}"></svg>
+                    </span>
+                    <div>
+                        <p class="text-micro font-bold uppercase tracking-etiqueta text-primario" th:text="'Misión actual · ' + ${actual.categoria}">Misión actual</p>
+                        <h2 class="mt-2 font-display text-3xl font-semibold text-tinta" th:text="${actual.titulo}">Título</h2>
+                        <p class="mt-2 max-w-[650px] text-base leading-6 text-tinta-suave" th:text="${actual.descripcion}">Descripción</p>
+                    </div>
+                </div>
+                <span th:replace="~{donante/incentivos :: estado-mision(${actual.estado})}"></span>
+            </div>
+            <div class="mt-6 sm:pl-[60px]">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-primario" th:text="'Te faltan ' + ${actual.total - actual.progreso} + ' de ' + ${actual.total} + ' ' + ${actual.unidad}">Te faltan</span>
+                    <span class="text-tinta-tenue" th:text="${actual.progreso} + ' de ' + ${actual.total}">2 de 4</span>
+                </div>
+                <div class="mt-2 h-3 overflow-hidden rounded-full border border-primario-borde bg-white" role="progressbar"
+                     th:attr="aria-valuenow=${actual.progreso}, aria-valuemax=${actual.total}" aria-valuemin="0">
+                    <div class="h-full bg-primario" th:style="'width:' + ${actual.porcentaje} + '%'"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-12">
+            <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Perfil público</p>
+                    <h2 class="mt-2 font-display text-3xl font-semibold tracking-titulo text-tinta">Mis insignias</h2>
+                    <p th:if="${mostrarInsignias}" class="mt-2 text-base text-tinta-suave" th:text="${insigniasObtenidas} + ' de ' + ${#lists.size(misiones)} + ' insignias obtenidas.'">4 de 9</p>                </div>
+                <!-- PATCH /donantes/{uuid}/mostrarInsignias del servicio de incentivos -->
+                <form method="post" th:action="@{/donante/incentivos/mostrar-insignias}" data-sin-nota="true">
+                <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-borde-medio bg-fondo px-4 py-3">
+                    <span class="text-base font-bold text-tinta-fuerte">Mostrar en mi perfil</span>
+                    <input type="checkbox" name="mostrar" value="true" th:checked="${mostrarInsignias}" class="sr-only" onchange="this.form.requestSubmit()">
+                    <span class="interruptor relative h-6 w-11 rounded-full border border-borde-fuerte bg-fondo-apagado">
+                        <span class="absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full bg-white transition-transform"></span>
+                    </span>
+                </label>
+                </form>
+            </div>
+            <div th:if="${mostrarInsignias}" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <article th:each="m : ${misiones}" class="min-h-[190px] rounded-lg border p-5"
+                         th:classappend="${m.completada} ? 'border-borde-fuerte bg-fondo' : 'border-borde bg-fondo-apagado text-tinta-tenue'">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-full border"
+                         th:classappend="${m.completada} ? 'border-primario-borde bg-white text-primario' : 'border-borde-medio bg-fondo-apagado text-borde-control'">
+                        <svg th:replace="~{donante/incentivos :: icono-mision(${m.tipo})}"></svg>
+                    </div>
+                    <div class="mt-4 flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-micro font-bold uppercase tracking-chip" th:text="'Misión ' + ${m.id}">Misión</p>
+                            <h3 class="mt-1 text-base font-bold" th:classappend="${m.completada} ? 'text-tinta-fuerte' : 'text-tinta-tenue'" th:text="${m.insignia}">Insignia</h3>
+                        </div>
+                        <svg th:unless="${m.completada}" viewBox="0 0 16 16" class="h-4 w-4 shrink-0" fill="none" aria-label="No obtenida"><rect x="3.5" y="7" width="9" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.2"/></svg>
+                    </div>
+                    <p class="mt-2 text-xs leading-5" th:text="${m.completada} ? 'Obtenida en ' + ${m.mesObtenida} + '.' : 'Completá “' + ${m.titulo} + '” para obtenerla.'">Obtenida</p>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Fragmentos locales -->
+<svg th:fragment="icono-mision(tipo)" viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.4"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" th:switch="${tipo}">
+    <g th:case="'exitosa'"><path d="m4 8 8-4 8 4-8 4-8-4Zm0 0v9l8 4 8-4V8M12 12v9"/><path d="m8 15 2 2 5-5"/></g>
+    <g th:case="'completitud'"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="m14 17 2 2 4-5"/></g>
+    <path th:case="'racha'" d="M13 3c1 4-3 5-1 9 1-2 3-2 4-4 3 3 4 8 1 11-3 3-8 3-11 0-4-4-1-9 3-12 0 3 1 4 2 5"/>
+    <g th:case="*"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 7 4.5-2 4.5 2-1-7M9.5 9l1.5 1.5 3-3"/></g>
+</svg>
+<span th:fragment="estado-mision(estado)" class="pill" th:text="${estado}"
+      th:classappend="${estado == 'Completada'} ? 'border-primario-borde bg-primario text-white' : (${estado == 'En curso'} ? 'border-primario-borde bg-primario-suave text-primario' : 'border-borde-medio bg-fondo-tabla text-tinta-tenue')">Estado</span>
+</body>
+</html>
