@@ -42,11 +42,14 @@ public class GestorNotificaciones {
     public void procesarNotificacionEnviada(Notificacion notificacion) {
         ContactoDeNotificacion cn = notificacion.getContactoEnviado();
         NotificadorStrategy strategy = strategies.get(cn.getContacto().getTipoContacto());
-        if (strategy == null) {
-            cn.setEstado(EstadoNotificacion.FALLIDA);
-            throw new NotificacionStrategyNotFoundException();
-        }
+        if (strategy == null) { ... }
         strategy.confirmarRecepcion(cn);
+        // solo contar cuando el estado cambió a algo final, si no se cuenta en cada vuelta del cron
+        if (cn.getEstado() == EstadoNotificacion.RECIBIDA || cn.getEstado() == EstadoNotificacion.FALLIDA) {
+            MetricasNegocio.notificacionProcesada(
+                    String.valueOf(cn.getContacto().getTipoContacto()),
+                    String.valueOf(cn.getEstado()));
+        }
     }
 
     public void procesarNotificacion(Notificacion notificacion) {
