@@ -37,8 +37,8 @@ public class Paneles {
                     new ItemMenu("Entidades beneficiarias", "/donante/entidades-beneficiarias", "building"),
                     new ItemMenu("Dónde donar", "/donante/depositos", "pin"),
                     new ItemMenu("Mi perfil", "/donante/perfil", "user")), 6,
-                    "Martina Suárez", "Martina Suárez", "MS", "Persona donante", "Persona donante", "Sostenedor",
-                    "Panel de donante", false, datos.notificacionesDonante, "/donante/notificaciones",
+                    "Donante", "Donante", "D", "Persona donante", "Persona donante", null,
+                    "Panel de donante", false, null, null,
                     "/donante/mis-donaciones", "/donante/mis-donaciones", "Mis donaciones");
             case "ENTIDAD" -> new PanelRol(rol, "Entidad beneficiaria", List.of(
                     new ItemMenu("Mis necesidades", "/entidad/mis-necesidades", "list"),

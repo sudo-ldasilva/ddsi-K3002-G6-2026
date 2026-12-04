@@ -1,4 +1,4 @@
-# AGENTS.md
+g# AGENTS.md
 
 DonaTrack: a donation-management platform built as a set of independent Spring Boot 4 microservices (UTN DDSI group project). Code, domain names, and docs are in Spanish.
 

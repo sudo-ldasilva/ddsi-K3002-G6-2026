@@ -105,6 +105,16 @@ public class DonacionesClient {
         return lista("/donantes", new ParameterizedTypeReference<>() {});
     }
 
+    /** GET /donantes/{uuid} */
+    public DonanteDetalle donante(UUID uuid) {
+        return restClient.get().uri("/donantes/{uuid}", uuid).retrieve().body(DonanteDetalle.class);
+    }
+
+    /** GET /donantes/{uuid}/contactos */
+    public List<Contacto> contactos(UUID donante) {
+        return lista("/donantes/{uuid}/contactos", new ParameterizedTypeReference<>() {}, donante);
+    }
+
     /** POST /donantes/humanos */
     public DonanteApi crearPersonaHumana(PersonaHumanaPedido pedido) {
         return restClient.post().uri("/donantes/humanos").body(pedido).retrieve().body(DonanteApi.class);

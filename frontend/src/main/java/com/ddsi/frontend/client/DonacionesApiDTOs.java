@@ -105,6 +105,28 @@ public final class DonacionesApiDTOs {
         }
     }
 
+    /** GET /donantes/{uuid}: detalle (persona humana expone nombreYApellido y direccion). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record DonanteDetalle(UUID uuid, String mail, Documento documento, String tipo,
+                                 String nombreYApellido, String razonSocial, UUID direccion) {
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public String getNombre() {
+            if (nombreYApellido != null && !nombreYApellido.isBlank()) return nombreYApellido;
+            if (razonSocial != null && !razonSocial.isBlank()) return razonSocial;
+            return mail;
+        }
+
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        public String getDocumentoTexto() {
+            return documento == null ? "" : (documento.tipoDocumento() + " " + documento.numeroDocumento()).trim();
+        }
+    }
+
+    /** GET /donantes/{uuid}/contactos */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Contacto(Long id, String direccion, String tipoContacto) {
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Direccion(UUID uuid, String callePrincipal, String calleEntre1, String calleEntre2, String altura,
                             String nroDepartamento, Long ciudadId) {
