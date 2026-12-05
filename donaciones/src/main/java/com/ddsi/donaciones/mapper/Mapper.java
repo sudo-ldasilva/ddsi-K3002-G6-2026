@@ -85,6 +85,8 @@ public class Mapper {
     //Direccion
     public DireccionResponseDTO toDTO(Direccion direccion) {
         if(direccion == null) return null;
+        // latitud/longitud son float primitivos: 0,0 significa que la dirección nunca se geolocalizó
+        boolean geolocalizada = direccion.getLatitud() != 0 || direccion.getLongitud() != 0;
         return new DireccionResponseDTO(
             direccion.getUuid(),
             direccion.getCallePrincipal(),
@@ -92,7 +94,9 @@ public class Mapper {
             direccion.getCalleEntre2(),
             direccion.getAltura(),
             direccion.getNroDepartamento(),
-            direccion.getCiudad().getId()
+            direccion.getCiudad().getId(),
+            geolocalizada ? direccion.getLatitud() : null,
+            geolocalizada ? direccion.getLongitud() : null
         );
     }
 

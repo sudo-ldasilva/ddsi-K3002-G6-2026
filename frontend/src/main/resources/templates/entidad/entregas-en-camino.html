@@ -15,7 +15,7 @@
             </div>
         </div>
 
-        <th:block th:if="${#lists.isEmpty(traslados)}"><section class="mt-8 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('No hay entregas en camino en este momento.', 'Ver asignaciones realizadas', '/entidad/donaciones-asignadas')}"></div></section></th:block>
+        <th:block th:if="${#lists.isEmpty(traslados) and avisoPanel == null}"><section class="mt-8 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('No hay entregas en camino en este momento.', 'Ver asignaciones realizadas', '/entidad/donaciones-asignadas')}"></div></section></th:block>
 
         <section th:unless="${#lists.isEmpty(traslados)}" class="mt-8 flex flex-col overflow-hidden rounded-lg border border-borde-fuerte bg-fondo lg:grid lg:grid-cols-[370px_1fr]">
             <aside class="order-2 border-t border-borde-fuerte lg:min-h-[650px] lg:order-1 lg:border-t-0 lg:border-r">

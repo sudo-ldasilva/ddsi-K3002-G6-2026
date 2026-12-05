@@ -1,7 +1,6 @@
 package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.model.EstadoDonacionVista;
-import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Historial;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
@@ -25,16 +24,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.util.*;
-
-import static com.ddsi.frontend.controller.Respaldo.conRespaldo;
-import static com.ddsi.frontend.controller.Respaldo.esDemostracion;
+import java.util.function.Supplier;
 
 /**
- * Panel de la entidad beneficiaria.
+ * Panel de la entidad beneficiaria (siempre con datos reales de la entidad logueada).
  * - Mis necesidades: GET/POST de necesidades del servicio de donaciones.
- * - Asignaciones y entregas: donaciones independientes + recorridos y entregas de logística.
+ * - Asignaciones y entregas: GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas + recorridos y entregas de logística.
  * - Confirmar recepción: foto y estado "entregada" de la entrega en logística.
- * Si un servicio no responde se muestran (y modifican en memoria) los datos de ejemplo de {@link DatosPanel}.
+ * Si el servicio de donaciones no responde o el usuario no tiene entidad, la página lo avisa y queda vacía.
  */
 @Controller
 public class EntidadPanelController {
@@ -44,14 +41,12 @@ public class EntidadPanelController {
     /** Únicas unidades de medida admitidas para las necesidades. */
     public static final List<String> UNIDADES = List.of("kg", "l");
 
-    private final DatosPanel datos;
     private final EntidadPanelService servicio;
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
 
-    public EntidadPanelController(DatosPanel datos, EntidadPanelService servicio, CatalogoService catalogo,
+    public EntidadPanelController(EntidadPanelService servicio, CatalogoService catalogo,
                                   UsuarioActual usuarioActual) {
-        this.datos = datos;
         this.servicio = servicio;
         this.catalogo = catalogo;
         this.usuarioActual = usuarioActual;
@@ -59,14 +54,12 @@ public class EntidadPanelController {
 
     @GetMapping("/entidad/mis-necesidades")
     public String misNecesidades(Model model) {
-        List<NecesidadEntidad> necesidades = conRespaldo(model, DONACIONES,
-                () -> servicio.necesidades(entidadId(model)), () -> datos.necesidades);
+        List<NecesidadEntidad> necesidades = cargar(model, () -> servicio.necesidades(entidadId(model)), List.of());
         Map<String, Long> resumen = new LinkedHashMap<>();
         resumen.put("Abiertas", contar(necesidades, "Abierta"));
         resumen.put("Parciales", contar(necesidades, "Parcialmente cubierta"));
         resumen.put("Cubiertas", contar(necesidades, "Cubierta"));
-        Map<String, List<Opcion>> categorias = esDemostracion(model) ? CatalogoService.opcionesDeEjemplo()
-                : conRespaldo(model, DONACIONES, () -> catalogo.cargar().opcionesSubcategorias(), CatalogoService::opcionesDeEjemplo);
+        Map<String, List<Opcion>> categorias = cargar(model, () -> catalogo.cargar().opcionesSubcategorias(), Map.of());
         model.addAttribute("necesidades", necesidades);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
@@ -116,19 +109,15 @@ public class EntidadPanelController {
                 redirect.addFlashAttribute("mensajeError", true);
             }
         } else {
-            NecesidadEntidad nueva = new NecesidadEntidad(datos.siguienteId("NEC"), bien, categoria, subcategoria,
-                    cantidad + " " + unidad, "Abierta", descripcion);
-            if (recurrente) nueva.periodo = periodo;
-            datos.necesidades.addFirst(nueva);
-            redirect.addFlashAttribute("mensaje", exito.replaceAll("\\.$", "") + " (datos de ejemplo).");
+            redirect.addFlashAttribute("mensaje", "Elegí la categoría y la subcategoría del bien.");
+            redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";
     }
 
     /**
      * La entidad da por terminada una necesidad activa (no hay fecha límite: se desactiva a mano).
-     * Con datos reales elimina la campaña en el servicio de donaciones (y, si es recurrente, deja de repetirla);
-     * con datos de ejemplo la quita de la lista.
+     * Elimina la campaña en el servicio de donaciones (y, si es recurrente, deja de repetirla).
      */
     @PostMapping("/entidad/mis-necesidades/{id}/desactivar")
     public String desactivarNecesidad(@PathVariable String id, @RequestParam(required = false) String campania,
@@ -146,22 +135,42 @@ public class EntidadPanelController {
                 redirect.addFlashAttribute("mensajeError", true);
             }
         } else {
-            datos.necesidades.removeIf(n -> n.id.equals(id));
-            redirect.addFlashAttribute("mensaje", "La necesidad quedó desactivada (datos de ejemplo).");
+            redirect.addFlashAttribute("mensaje", "No pudimos identificar la necesidad. Actualizá la página e intentá de nuevo.");
+            redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";
     }
 
-    /** Perfil de la entidad (por ahora con datos fijos de ejemplo). */
+    /**
+     * Perfil de la entidad: GET /entidadesBeneficiarias/{uuid} del servicio de donaciones (sin datos de ejemplo).
+     * Si el usuario no está vinculado a una entidad o el servicio no responde, se muestra el motivo.
+     */
     @GetMapping("/entidad/perfil")
     public String perfil(Model model) {
+        UUID entidad;
         try {
-            usuarioActual.entidad().ifPresent(u -> model.addAttribute("usuarioPanel", u));
-        } catch (RestClientException ignorada) {
-            // la barra superior usa el nombre de ejemplo
+            entidad = entidadId(model);
+        } catch (IllegalStateException e) {
+            model.addAttribute("perfilError", "Tu usuario no está vinculado a ninguna entidad beneficiaria registrada. "
+                    + "Pedile a la administración de DonaTrack que revise tu cuenta.");
+            return "entidad/perfil";
+        } catch (RestClientException e) {
+            log.warn("No se pudo consultar la entidad: {}", e.getMessage());
+            model.addAttribute("perfilError", "No pudimos conectarnos con el servicio de donaciones. Probá de nuevo en unos minutos.");
+            return "entidad/perfil";
         }
-        model.addAttribute("perfil", datos.perfilEntidad);
-        model.addAttribute("necesidadesActivas", datos.necesidades.size());
+        try {
+            model.addAttribute("perfil", servicio.perfil(entidad));
+        } catch (RestClientException | IllegalStateException e) {
+            log.warn("No se pudo armar el perfil de la entidad: {}", e.getMessage());
+            model.addAttribute("perfilError", "No pudimos cargar el perfil de la entidad. Probá de nuevo en unos minutos.");
+            return "entidad/perfil";
+        }
+        try {
+            model.addAttribute("necesidadesActivas", servicio.necesidades(entidad).size());
+        } catch (RestClientException e) {
+            log.warn("No se pudieron contar las necesidades de la entidad: {}", e.getMessage());
+        }
         return "entidad/perfil";
     }
 
@@ -203,15 +212,13 @@ public class EntidadPanelController {
         if (donacion == null) {
             return confirmarRecepcion(null, model);
         }
-        if (!esDemostracion(model)) {
-            try {
-                servicio.confirmarRecepcion(donacion, fotos);
-            } catch (RestClientException | IOException e) {
-                log.warn("No se pudo confirmar la recepción: {}", e.getMessage());
-                model.addAttribute("mensaje", "No pudimos confirmar la recepción. Intentá de nuevo.");
-                model.addAttribute("mensajeError", true);
-                return confirmarRecepcion(id, model);
-            }
+        try {
+            servicio.confirmarRecepcion(donacion, fotos);
+        } catch (RestClientException | IOException e) {
+            log.warn("No se pudo confirmar la recepción: {}", e.getMessage());
+            model.addAttribute("mensaje", "No pudimos confirmar la recepción. Intentá de nuevo.");
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
         }
         donacion.recepcionConfirmada = true;
         model.addAttribute("mensaje", "Recepción confirmada.");
@@ -223,8 +230,7 @@ public class EntidadPanelController {
 
     @GetMapping("/entidad/entregas-en-camino")
     public String entregasEnCamino(Model model) {
-        List<Traslado> traslados = conRespaldo(model, DONACIONES,
-                () -> servicio.entregasEnCamino(entidadId(model)), () -> datos.trasladosEntidad);
+        List<Traslado> traslados = cargar(model, () -> servicio.entregasEnCamino(entidadId(model)), List.of());
         model.addAttribute("traslados", traslados);
         model.addAttribute("trasladosMapa", DonantePanelController.paraMapa(traslados, true));
         return "entidad/entregas-en-camino";
@@ -233,7 +239,25 @@ public class EntidadPanelController {
     // ---------- Auxiliares ----------
 
     private List<DonacionEntidad> asignadas(Model model) {
-        return conRespaldo(model, DONACIONES, () -> servicio.asignadas(entidadId(model)), () -> datos.donacionesEntidad);
+        return cargar(model, () -> servicio.asignadas(entidadId(model)), List.of());
+    }
+
+    /**
+     * Pide los datos reales; si la entidad no se puede identificar o el servicio de donaciones no responde,
+     * deja el motivo en "avisoPanel" (lo muestra el shell del panel) y devuelve el valor vacío. No hay datos de ejemplo.
+     */
+    private <T> T cargar(Model model, Supplier<T> real, T vacio) {
+        try {
+            return real.get();
+        } catch (IllegalStateException e) {
+            log.warn("Panel de entidad sin entidad vinculada: {}", e.getMessage());
+            model.addAttribute("avisoPanel", "Tu usuario no está vinculado a ninguna entidad beneficiaria registrada. "
+                    + "Pedile a la administración de DonaTrack que revise tu cuenta.");
+        } catch (RestClientException e) {
+            log.warn("Sin datos de {}: {}", DONACIONES, e.getMessage());
+            model.addAttribute("avisoPanel", "No pudimos conectarnos con " + DONACIONES + ". Probá de nuevo en unos minutos.");
+        }
+        return vacio;
     }
 
     /** UUID de la entidad del representante logueado. */

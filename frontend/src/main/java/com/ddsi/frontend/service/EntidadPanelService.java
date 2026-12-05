@@ -6,7 +6,9 @@ import com.ddsi.frontend.client.LogisticaClient;
 import com.ddsi.frontend.model.EstadoDonacionVista;
 import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
+import com.ddsi.frontend.panel.Modelos.ContactoVista;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
+import com.ddsi.frontend.panel.Modelos.PerfilEntidad;
 import com.ddsi.frontend.panel.Modelos.Traslado;
 import com.ddsi.frontend.service.CatalogoService.Catalogo;
 import com.ddsi.frontend.service.TrasladosService.InfoTraslado;
@@ -22,7 +24,8 @@ import static com.ddsi.frontend.service.DonantePanelService.estado;
 
 /**
  * Datos del panel de la entidad beneficiaria, armados con los servicios de donaciones y logística.
- * Los métodos lanzan RestClientException si un servicio no responde (el controlador muestra datos de ejemplo).
+ * Los métodos lanzan RestClientException si el servicio de donaciones no responde (el controlador avisa; no hay datos de ejemplo).
+ * Si logística no responde, las donaciones se muestran igual, sin camión ni recorrido.
  */
 @Service
 public class EntidadPanelService {
@@ -32,14 +35,61 @@ public class EntidadPanelService {
     private final CatalogoService catalogo;
     private final TrasladosService traslados;
     private final AlmacenFotos fotos;
+    private final UbicacionesService ubicaciones;
 
     public EntidadPanelService(DonacionesClient donaciones, LogisticaClient logistica, CatalogoService catalogo,
-                               TrasladosService traslados, AlmacenFotos fotos) {
+                               TrasladosService traslados, AlmacenFotos fotos, UbicacionesService ubicaciones) {
+        this.ubicaciones = ubicaciones;
         this.donaciones = donaciones;
         this.logistica = logistica;
         this.catalogo = catalogo;
         this.traslados = traslados;
         this.fotos = fotos;
+    }
+
+    // ---------- Perfil ----------
+
+    /**
+     * Perfil de la entidad: GET /entidadesBeneficiarias/{uuid} y su dirección (GET /direcciones/{uuid} + ciudad).
+     * Si la dirección no se puede consultar, el perfil se muestra igual con la dirección vacía.
+     */
+    public PerfilEntidad perfil(UUID entidad) {
+        EntidadBeneficiaria e = donaciones.entidadBeneficiaria(entidad);
+        if (e == null) throw new IllegalStateException("El servicio de donaciones no devolvió la entidad");
+        String direccion = "";
+        if (e.direccion() != null) {
+            try {
+                Direccion d = donaciones.direccion(e.direccion());
+                List<String> partes = new ArrayList<>();
+                String calle = String.join(" ", Objects.requireNonNullElse(d.callePrincipal(), ""),
+                        Objects.requireNonNullElse(d.altura(), "")).trim();
+                if (!calle.isEmpty()) partes.add(calle);
+                if (d.nroDepartamento() != null && !d.nroDepartamento().isBlank()) partes.add("Depto. " + d.nroDepartamento().trim());
+                String ciudad = ubicaciones.nombreCiudad(d.ciudadId());
+                if (!ciudad.isBlank()) partes.add(ciudad);
+                direccion = String.join(", ", partes);
+            } catch (RestClientException ignorada) {
+                // la dirección queda vacía
+            }
+        }
+        List<ContactoVista> representantes = e.representantes() == null ? List.of() : e.representantes().stream()
+                .filter(r -> r != null && r.contacto() != null && r.contacto().direccion() != null)
+                .map(r -> new ContactoVista(tipoContacto(r.contacto().tipoContacto()), r.contacto().direccion()))
+                .toList();
+        String nombre = e.razonSocial() == null || e.razonSocial().isBlank() ? "Entidad beneficiaria" : e.razonSocial();
+        return new PerfilEntidad(nombre, new UsuarioActual.Usuario(nombre, null, null).getIniciales(),
+                e.tipo(), e.telefono(), direccion, representantes);
+    }
+
+    private static String tipoContacto(String tipo) {
+        if (tipo == null) return "Contacto";
+        return switch (tipo) {
+            case "MAIL" -> "Email";
+            case "TELEFONO" -> "Teléfono";
+            case "WHATSAPP" -> "WhatsApp";
+            case "SMS" -> "SMS";
+            default -> tipo;
+        };
     }
 
     // ---------- Mis necesidades ----------
@@ -54,7 +104,7 @@ public class EntidadPanelService {
     public List<NecesidadEntidad> necesidades(UUID entidad) {
         Catalogo cat = catalogo.cargar();
         Map<UUID, Integer> cantidadPorDonacion = new HashMap<>();
-        donaciones.donacionesIndependientes(true).forEach(d -> cantidadPorDonacion.put(d.uuid(), d.cantidadBienes()));
+        donaciones.donacionesAsignadasAEntidad(entidad).forEach(d -> cantidadPorDonacion.put(d.uuid(), d.cantidadBienes()));
         Map<UUID, CampaniaRecurrente> recurrentes = new HashMap<>();
         donaciones.necesidadesRecurrentesDeEntidad(entidad).forEach(r -> recurrentes.put(r.uuid(), r));
         List<NecesidadEntidad> lista = new ArrayList<>();
@@ -123,16 +173,13 @@ public class EntidadPanelService {
 
     // ---------- Asignaciones, recepción y entregas ----------
 
-    /** Donaciones asignadas a necesidades de la entidad (GET /donaciones/independientes?asignadas=true). */
+    /** Donaciones asignadas a necesidades de la entidad (GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas). */
     public List<DonacionEntidad> asignadas(UUID entidad) {
         Catalogo cat = catalogo.cargar();
-        Set<UUID> necesidades = necesidadesIds(entidad);
-        Map<UUID, String> nombresDonantes = new HashMap<>();
-        donaciones.donantes().forEach(d -> nombresDonantes.put(d.uuid(), d.getNombre()));
+        Map<UUID, String> nombresDonantes = nombresDonantes();
         Map<UUID, InfoTraslado> enViaje = traslados.porDonacion();
         List<DonacionEntidad> lista = new ArrayList<>();
-        for (DonacionIndependiente d : donaciones.donacionesIndependientes(true)) {
-            if (d.necesidad() == null || !necesidades.contains(d.necesidad())) continue;
+        for (DonacionIndependiente d : donaciones.donacionesAsignadasAEntidad(entidad)) {
             InfoTraslado t = enViaje.get(d.uuid());
             EstadoDonacionVista estado = estado(d.estadoActual());
             String entregada = d.comprobante() != null && d.comprobante().fechaHora() != null
@@ -171,14 +218,11 @@ public class EntidadPanelService {
     /** Donaciones de la entidad que están viajando, con camión y destino de logística. */
     public List<Traslado> entregasEnCamino(UUID entidad) {
         Catalogo cat = catalogo.cargar();
-        Set<UUID> necesidades = necesidadesIds(entidad);
-        Map<UUID, String> nombresDonantes = new HashMap<>();
-        donaciones.donantes().forEach(d -> nombresDonantes.put(d.uuid(), d.getNombre()));
+        Map<UUID, String> nombresDonantes = nombresDonantes();
         Map<UUID, InfoTraslado> enViaje = traslados.porDonacion();
         List<Traslado> lista = new ArrayList<>();
-        for (DonacionIndependiente d : donaciones.donacionesIndependientes(true)) {
-            if (d.necesidad() == null || !necesidades.contains(d.necesidad())
-                    || estado(d.estadoActual()) != EstadoDonacionVista.EN_TRASLADO) continue;
+        for (DonacionIndependiente d : donaciones.donacionesAsignadasAEntidad(entidad)) {
+            if (estado(d.estadoActual()) != EstadoDonacionVista.EN_TRASLADO) continue;
             InfoTraslado t = enViaje.get(d.uuid());
             Traslado traslado = new Traslado(corto(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
                     cat.cantidad(d.cantidadBienes(), d.subcategoria()), t == null || t.camion() == null ? "Sin asignar" : t.camion(),
@@ -191,11 +235,14 @@ public class EntidadPanelService {
         return lista;
     }
 
-    private Set<UUID> necesidadesIds(UUID entidad) {
-        Set<UUID> ids = new HashSet<>();
-        for (CampaniaNecesidad c : donaciones.necesidadesDeEntidad(entidad)) {
-            if (c.necesidades() != null) c.necesidades().forEach(n -> ids.add(n.uuid()));
+    /** Nombre de cada donante; si el listado de donantes no responde, las tarjetas dicen "Donante". */
+    private Map<UUID, String> nombresDonantes() {
+        Map<UUID, String> nombres = new HashMap<>();
+        try {
+            donaciones.donantes().forEach(d -> nombres.put(d.uuid(), d.getNombre()));
+        } catch (RestClientException ignorada) {
+            // se muestran sin nombre
         }
-        return ids;
+        return nombres;
     }
 }

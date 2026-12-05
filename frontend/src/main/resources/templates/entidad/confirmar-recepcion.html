@@ -15,7 +15,7 @@
             <a th:href="@{/entidad/donaciones-asignadas}" class="mt-7 inline-block rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-base font-bold text-primario">Volver al listado</a>
         </section>
 
-        <section th:if="${!confirmada and donacion == null}" class="mt-8 rounded-lg border border-borde-medio bg-fondo px-5 py-16 text-center">
+        <section th:if="${!confirmada and donacion == null and avisoPanel == null}" class="mt-8 rounded-lg border border-borde-medio bg-fondo px-5 py-16 text-center">
             <p class="font-display text-2xl font-semibold text-tinta-fuerte">No hay entregas pendientes de confirmación.</p>
             <a th:href="@{/entidad/donaciones-asignadas}" class="mt-4 inline-block text-base font-bold text-primario underline underline-offset-4">Ver asignaciones</a>
         </section>

@@ -4,14 +4,12 @@ import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.DonacionDonante;
 import com.ddsi.frontend.panel.Modelos.EntidadDirectorio;
 import com.ddsi.frontend.panel.Modelos.Mision;
-import com.ddsi.frontend.panel.Modelos.Notificacion;
 import com.ddsi.frontend.panel.Modelos.Traslado;
 import com.ddsi.frontend.service.DepositosService;
 import com.ddsi.frontend.service.DonantePanelService;
 import com.ddsi.frontend.service.DonantePanelService.Incentivos;
 import com.ddsi.frontend.service.UsuarioActual;
 import com.ddsi.frontend.service.UsuarioActual.Usuario;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +32,6 @@ import static com.ddsi.frontend.controller.Respaldo.conRespaldo;
  * - Mis donaciones y Seguimiento: servicio de donaciones (+ recorridos de logística).
  * - Incentivos: servicio de incentivos.
  * - Entidades beneficiarias: servicio de donaciones.
- * - Notificaciones: datos de ejemplo (ningún servicio expone todavía las notificaciones de un donante).
  * Si un servicio no responde se muestran los datos de ejemplo de {@link DatosPanel}.
  */
 @Controller
@@ -140,23 +137,6 @@ public class DonantePanelController {
         List<EntidadDirectorio> entidades = conRespaldo(model, DONACIONES, servicio::entidades, () -> datos.entidades);
         model.addAttribute("entidades", entidades);
         return "donante/entidades-beneficiarias";
-    }
-
-    @GetMapping("/donante/notificaciones")
-    public String notificaciones(Model model) {
-        usuario(model);
-        model.addAttribute("notificaciones", datos.notificacionesDonante);
-        return "donante/notificaciones";
-    }
-
-    /** Guarda el estado leído/no leído de las notificaciones (lo llama panel.js). */
-    @PostMapping("/panel/notificaciones")
-    public ResponseEntity<Void> marcarNotificacion(@RequestParam String rol,
-                                                   @RequestParam(required = false) Integer id,
-                                                   @RequestParam boolean leida) {
-        List<Notificacion> lista = "ENTIDAD".equals(rol) ? datos.notificacionesEntidad : datos.notificacionesDonante;
-        lista.stream().filter(n -> id == null || n.id == id).forEach(n -> n.leida = leida);
-        return ResponseEntity.noContent().build();
     }
 
     // ---------- Auxiliares ----------

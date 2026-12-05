@@ -116,7 +116,7 @@ public class PaginasPublicasController {
         List<DonacionEntregada> donaciones = resultado.donaciones();
         model.addAttribute("destacadas", donaciones.subList(0, Math.min(4, donaciones.size())));
         model.addAttribute("totalEntregadas", donaciones.size());
-        model.addAttribute("datosDeDemostracion", resultado.datosDeDemostracion());
+        model.addAttribute("entregasNoDisponibles", resultado.servicioNoDisponible());
         model.addAttribute("accesos", ACCESOS);
         return "index";
     }
@@ -125,7 +125,7 @@ public class PaginasPublicasController {
     public String donacionesEntregadas(Model model) {
         ResultadoDonaciones resultado = donacionesService.donacionesEntregadas();
         model.addAttribute("donaciones", resultado.donaciones());
-        model.addAttribute("datosDeDemostracion", resultado.datosDeDemostracion());
+        model.addAttribute("entregasNoDisponibles", resultado.servicioNoDisponible());
         return "donaciones-entregadas";
     }
 
@@ -134,7 +134,7 @@ public class PaginasPublicasController {
         ResultadoDonaciones resultado = donacionesService.donacionesEntregadas();
         model.addAttribute("donaciones", resultado.donaciones());
         model.addAttribute("donacionesMapa", resultado.donaciones().stream().map(DonacionEntregada::paraMapa).toList());
-        model.addAttribute("datosDeDemostracion", resultado.datosDeDemostracion());
+        model.addAttribute("entregasNoDisponibles", resultado.servicioNoDisponible());
         return "mapa-de-donaciones";
     }
 

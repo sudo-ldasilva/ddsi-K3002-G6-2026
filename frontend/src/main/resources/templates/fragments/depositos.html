@@ -3,7 +3,7 @@
 <!--
   Mapa de depósitos + listado lateral scrolleable.
   Lo usan /depositos y /quiero-donar (con buscador) y el panel del donante /donante/depositos.
-  Requiere en el modelo: depositos, depositosMapa y depositosDeEjemplo (ver DepositosService).
+  Requiere en el modelo: depositos, depositosMapa, depositosDeEjemplo y depositosConMapa (ver DepositosService).
     <section th:replace="~{fragments/depositos :: mapa(true)}"></section>   (true = con buscador por nombre o dirección)
     <th:block th:replace="~{fragments/depositos :: scripts}"></th:block>
 -->
@@ -11,7 +11,7 @@
 
 <section th:fragment="mapa(conFiltros)">
     <p th:if="${depositosDeEjemplo}" class="mb-4 rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error">
-        Se muestran depósitos de ejemplo hasta conectar el listado real.
+        No pudimos conectarnos con el servicio de donaciones. Se muestran depósitos de ejemplo.
     </p>
 
     <div th:if="${conFiltros}" class="mb-4 rounded-lg border border-borde-medio bg-fondo p-4 sm:p-5" role="search" aria-label="Buscar depósitos">
@@ -20,9 +20,12 @@
                class="min-h-11 w-full rounded-lg border border-borde-fuerte bg-white px-3 text-base text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario">
     </div>
 
-    <div class="flex flex-col overflow-hidden rounded-xl border border-borde-fuerte bg-fondo lg:grid lg:grid-cols-[370px_1fr]">
+    <!-- Sin coordenadas de ningún depósito, el mapa se oculta y el listado ocupa todo el ancho -->
+    <div class="flex flex-col overflow-hidden rounded-xl border border-borde-fuerte bg-fondo"
+         th:classappend="${depositosConMapa} ? 'lg:grid lg:grid-cols-[370px_1fr]'">
         <!-- Listado lateral -->
-        <aside class="order-2 border-t border-borde-fuerte lg:order-1 lg:border-r lg:border-t-0">
+        <aside class="order-2 lg:order-1"
+               th:classappend="${depositosConMapa} ? 'border-t border-borde-fuerte lg:border-r lg:border-t-0'">
             <div class="flex items-center justify-between border-b border-borde px-5 py-4">
                 <p class="text-xs font-bold uppercase tracking-etiqueta text-tinta-tenue">Depósitos</p>
                 <p class="text-xs text-tinta-tenue" id="contador-depositos"
@@ -50,7 +53,7 @@
         </aside>
 
         <!-- Mapa -->
-        <div class="relative order-1 min-h-[420px] lg:order-2 lg:min-h-[600px]">
+        <div class="relative order-1 min-h-[420px] lg:order-2 lg:min-h-[600px]" th:hidden="${!depositosConMapa}">
             <div id="mapa-depositos" class="absolute inset-0 z-0 h-full w-full"></div>
             <div class="cargando-mapa" data-cargando-mapa role="status"><span class="spinner" aria-hidden="true"></span> Cargando mapa…</div>
         </div>

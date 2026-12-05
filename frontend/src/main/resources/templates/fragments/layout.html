@@ -229,7 +229,13 @@
 </div>
 
 <!-- Aviso cuando el servicio de donaciones no respondió -->
-<div th:fragment="aviso-demo" class="mx-auto max-w-[1280px] px-5 pt-8 sm:px-8 lg:px-10">
+<div th:fragment="aviso-entregas" class="mx-auto max-w-[1280px] px-5 pt-8 sm:px-8 lg:px-10">
+    <p role="alert" class="rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error">
+        No pudimos conectarnos con el servicio de logística para mostrar las entregas realizadas. Probá de nuevo en unos minutos.
+    </p>
+</div>
+
+<div th:fragment="aviso-demo"class="mx-auto max-w-[1280px] px-5 pt-8 sm:px-8 lg:px-10">
     <p class="rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error">
         No pudimos conectarnos con el servicio de donaciones. Se muestran datos de ejemplo.
     </p>

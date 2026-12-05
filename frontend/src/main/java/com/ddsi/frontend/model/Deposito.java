@@ -7,8 +7,8 @@ import java.util.Map;
 
 /**
  * Depósito donde se reciben donaciones en persona.
- * Es también el formato esperado del endpoint de depósitos (ver DepositosClient):
- * [{ "id": "...", "nombre": "...", "direccion": "...", "latitud": -34.6, "longitud": -58.4 }]
+ * DepositosService lo arma a partir de GET /direcciones/depositos del servicio de donaciones
+ * (latitud y longitud pueden ser null: ese depósito no aparece en el mapa, solo en el listado).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Deposito {
