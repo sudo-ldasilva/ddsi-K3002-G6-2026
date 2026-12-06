@@ -28,7 +28,7 @@ public class AutenticacionClient {
     private final RestClient restClient;
 
     public AutenticacionClient(@Value("${servicios.autenticacion.direccion}") String direccion,
-                               @Value("${servicios.autenticacion.timeout:3s}") Duration timeout) {
+                               @Value("${servicios.autenticacion.timeout}") Duration timeout) {
         this.restClient = DonacionesClient.crear(direccion, timeout, timeout);
     }
 
