@@ -110,7 +110,7 @@ public class GestorNotificaciones {
         }
         repository.saveAll(notificaciones);
 
-        System.out.println("COMIENZA PROCESAMIENTO");
+        // System.out.println("COMIENZA PROCESAMIENTO");
 
         try {
             for (Notificacion notificacion : notificaciones) {
@@ -128,7 +128,7 @@ public class GestorNotificaciones {
             repository.saveAll(notificaciones);
         }
 
-        System.out.println("TERMINA PROCESAMIENTO");
+        // System.out.println("TERMINA PROCESAMIENTO");
     }
 
     public ArrayList<ContactoDeNotificacion> crearContactosNotificacion(Contacto c) {
