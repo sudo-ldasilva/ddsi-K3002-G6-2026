@@ -26,7 +26,7 @@ import java.util.Optional;
  * {@code /auth/callback}. Ahí se guarda el token en la sesión HTTP del frontend. Este componente:
  * <ul>
  *   <li>lee/guarda esa sesión,</li>
- *   <li>la renueva contra {@code GET /sesion} reenviando la cookie del servicio de autenticación,</li>
+ *   <li>la renueva contra {@code GET /sesion} con la cookie de autenticación guardada en el servidor,</li>
  *   <li>agrega {@code Authorization: Bearer ...} a las llamadas salientes a los microservicios.</li>
  * </ul>
  */
@@ -34,6 +34,8 @@ import java.util.Optional;
 public class SesionFrontend implements ClientHttpRequestInterceptor {
 
     public static final String ATRIBUTO = "DONATRACK_SESION_FRONTEND";
+    /** Cookie de la sesión del servicio de autenticación; vive sólo en la sesión del servidor, nunca en el navegador. */
+    public static final String ATRIBUTO_COOKIE_AUTH = "DONATRACK_COOKIE_AUTENTICACION";
 
     private static final Logger log = LoggerFactory.getLogger(SesionFrontend.class);
     private static final long MARGEN_RENOVACION_SEGUNDOS = 30;
@@ -46,6 +48,10 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
 
     public void guardar(HttpSession sesionHttp, SesionUsuario sesion) {
         if (sesionHttp != null && sesion != null) sesionHttp.setAttribute(ATRIBUTO, sesion);
+    }
+
+    public void guardarCookieAutenticacion(HttpSession sesionHttp, String cookie) {
+        if (sesionHttp != null && cookie != null && !cookie.isBlank()) sesionHttp.setAttribute(ATRIBUTO_COOKIE_AUTH, cookie);
     }
 
     public SesionUsuario leer(HttpSession sesionHttp) {
@@ -62,7 +68,7 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
 
     /**
      * Token vigente para llamar a los microservicios. Si venció, se pide uno nuevo a
-     * {@code GET /sesion} reenviando las cookies del navegador (incluye la sesión de autenticación).
+     * {@code GET /sesion} con la cookie de la sesión de autenticación que se guardó al ingresar.
      */
     public Optional<String> tokenActual() {
         HttpServletRequest request = requestActual();
@@ -72,7 +78,8 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
 
         if (vigente(sesion)) return Optional.of(sesion.accessToken());
 
-        String cookies = request.getHeader(HttpHeaders.COOKIE);
+        // La cookie de autenticación la guardó /auth/callback; el navegador no la envía a este dominio.
+        String cookies = sesionHttp.getAttribute(ATRIBUTO_COOKIE_AUTH) instanceof String c ? c : null;
         if (cookies == null || cookies.isBlank()) return Optional.empty();
         try {
             SesionUsuario renovada = autenticacion.sesion(cookies);
@@ -85,7 +92,9 @@ public class SesionFrontend implements ClientHttpRequestInterceptor {
     }
 
     public void cerrar(HttpSession sesionHttp) {
-        if (sesionHttp != null) sesionHttp.removeAttribute(ATRIBUTO);
+        if (sesionHttp == null) return;
+        sesionHttp.removeAttribute(ATRIBUTO);
+        sesionHttp.removeAttribute(ATRIBUTO_COOKIE_AUTH);
     }
 
     /** Propaga el token del usuario a las llamadas que hace el frontend a las APIs. */
