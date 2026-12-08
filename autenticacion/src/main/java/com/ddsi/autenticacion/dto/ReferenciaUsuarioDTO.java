@@ -1,7 +1,5 @@
 package com.ddsi.autenticacion.dto;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
-import java.util.UUID;
-
-public record ReferenciaUsuarioDTO(@NotNull UUID referenciaId) { }
+public record ReferenciaUsuarioDTO(@NotBlank String referenciaId) { }

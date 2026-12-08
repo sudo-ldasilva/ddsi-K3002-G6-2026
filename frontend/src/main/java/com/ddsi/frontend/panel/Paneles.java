@@ -14,12 +14,9 @@ import java.util.List;
 @Component("paneles")
 public class Paneles {
 
-    private final DatosPanel datos;
     private final String nombreDeposito;
 
-    public Paneles(DatosPanel datos,
-                   @org.springframework.beans.factory.annotation.Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
-        this.datos = datos;
+    public Paneles(@org.springframework.beans.factory.annotation.Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
         this.nombreDeposito = nombreDeposito;
     }
 
@@ -63,7 +60,7 @@ public class Paneles {
             case "CHOFER" -> new PanelRol(rol, "Chofer", List.of(
                     new ItemMenu("Mis rutas", "/chofer/mis-rutas", "route"),
                     new ItemMenu("Mi perfil", "/chofer/perfil", "user")), 2,
-                    datos.chofer.nombre(), datos.chofer.nombre(), datos.chofer.iniciales(), "Chofer", "Chofer", null,
+                    "Chofer", "Chofer", "C", "Chofer", "Chofer", null,
                     "Panel de chofer", false, "/chofer/mis-rutas",
                     "/chofer/mis-rutas", "Mis rutas");
             default -> throw new IllegalArgumentException("Rol desconocido: " + rol);

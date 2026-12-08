@@ -264,8 +264,8 @@ public class EntidadPanelController {
     private UUID entidadId(Model model) {
         Usuario u = usuarioActual.entidad().orElseThrow(() -> new IllegalStateException("No hay una entidad para mostrar"));
         model.addAttribute("usuarioPanel", u);
-        if (u.referenciaId() == null) throw new IllegalStateException("El usuario no está vinculado a una entidad");
-        return u.referenciaId();
+        if (u.referenciaUuid() == null) throw new IllegalStateException("El usuario no está vinculado a una entidad");
+        return u.referenciaUuid();
     }
 
     private static boolean esId(String valor) {

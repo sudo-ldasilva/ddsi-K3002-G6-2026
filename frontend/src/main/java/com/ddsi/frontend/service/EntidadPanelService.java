@@ -77,7 +77,7 @@ public class EntidadPanelService {
                 .map(r -> new ContactoVista(tipoContacto(r.contacto().tipoContacto()), r.contacto().direccion()))
                 .toList();
         String nombre = e.razonSocial() == null || e.razonSocial().isBlank() ? "Entidad beneficiaria" : e.razonSocial();
-        return new PerfilEntidad(nombre, new UsuarioActual.Usuario(nombre, null, null).getIniciales(),
+        return new PerfilEntidad(nombre, new UsuarioActual.Usuario(nombre, null, null, null).getIniciales(),
                 e.tipo(), e.telefono(), direccion, representantes);
     }
 

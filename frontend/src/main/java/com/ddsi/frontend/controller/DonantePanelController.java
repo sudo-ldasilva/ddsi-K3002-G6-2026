@@ -172,8 +172,8 @@ public class DonantePanelController {
     private UUID donanteId(Model model) {
         Usuario u = usuarioActual.donante().orElseThrow(() -> new IllegalStateException("No hay un donante para mostrar"));
         model.addAttribute("usuarioPanel", u);
-        if (u.referenciaId() == null) throw new IllegalStateException("El usuario no está vinculado a un donante");
-        return u.referenciaId();
+        if (u.referenciaUuid() == null) throw new IllegalStateException("El usuario no está vinculado a un donante");
+        return u.referenciaUuid();
     }
 
     private java.util.Optional<Usuario> usuario(Model model) {

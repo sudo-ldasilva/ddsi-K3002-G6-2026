@@ -17,7 +17,7 @@ import java.util.UUID;
 @Service
 public class UsuarioActual {
 
-    public record Usuario(String nombre, String email, UUID referenciaId) {
+    public record Usuario(String nombre, String email, String referencia, UUID referenciaUuid) {
         public String getIniciales() {
             if (nombre == null || nombre.isBlank()) return "?";
             StringBuilder ini = new StringBuilder();
@@ -40,7 +40,7 @@ public class UsuarioActual {
     public Optional<Usuario> logueado() {
         return sesiones.actual().map(s -> {
             String nombre = s.nombre() == null || s.nombre().isBlank() ? s.email() : s.nombre();
-            return new Usuario(nombre, s.email(), comoUuid(s.referenciaId()));
+            return new Usuario(nombre, s.email(), s.referenciaId(), comoUuid(s.referenciaId()));
         });
     }
 
@@ -55,11 +55,11 @@ public class UsuarioActual {
      */
     public Optional<Usuario> entidad() throws RestClientException {
         Optional<Usuario> u = logueado();
-        if (u.isEmpty() || u.get().referenciaId() == null) return Optional.empty();
-        UUID id = u.get().referenciaId();
+        if (u.isEmpty() || u.get().referenciaUuid() == null) return Optional.empty();
+        UUID id = u.get().referenciaUuid();
         try {
             EntidadBeneficiaria e = donaciones.entidadBeneficiaria(id);
-            return e == null ? Optional.empty() : Optional.of(new Usuario(e.razonSocial(), null, id));
+            return e == null ? Optional.empty() : Optional.of(new Usuario(e.razonSocial(), null, id.toString(), id));
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         }

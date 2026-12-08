@@ -130,7 +130,8 @@ public class ChoferPanelController {
     }
 
     private static String patente(UsuarioActual.Usuario u) {
-        return "";
+        if (u == null || u.referencia() == null) return "";
+        return u.referencia().trim();
     }
 
     private static String error(RedirectAttributes redirect, String mensaje) {
