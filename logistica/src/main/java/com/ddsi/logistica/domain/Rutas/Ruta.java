@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Rutas;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,7 @@ public class Ruta {
         this.fecha = fecha;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

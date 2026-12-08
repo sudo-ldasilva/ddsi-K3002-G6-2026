@@ -145,13 +145,26 @@ class ProgresoLogisticaIntegrationTest {
     }
 
     @Test
-    @DisplayName("ENTREGA_EXITOSA: si el servicio de Notificaciones está caído el error se propaga")
+    @DisplayName("ENTREGA_EXITOSA: si el servicio de Notificaciones está caído el estado se actualiza igual")
     void entregaExitosaConNotificacionesCaido() {
         doThrow(new RestClientException("notificaciones caído"))
                 .when(ctx.dispatcher).notificar(any(), any(String.class), any());
 
-        assertThrows(RestClientException.class, () ->
-                ctx.gestor.procesarNotificacion(notificacion(TipoNotificacion.ENTREGA_EXITOSA, List.of(donacionInd.getUuid()), null)));
+        // Logística borra la notificación al entregarla: si el aviso fallido cortara el procesamiento, el cambio se perdería
+        ctx.gestor.procesarNotificacion(notificacion(TipoNotificacion.ENTREGA_EXITOSA, List.of(donacionInd.getUuid()), null));
+
+        assertEquals(EstadoDeDonacion.ENTREGADA, donacionInd.getEstadoActual().getEstado());
+    }
+
+    @Test
+    @DisplayName("INICIO_RUTA: si el servicio de Notificaciones está caído la donación queda EN_TRASLADO igual")
+    void inicioRutaConNotificacionesCaido() {
+        doThrow(new RestClientException("notificaciones caído"))
+                .when(ctx.dispatcher).notificar(any(), any(String.class), any());
+
+        ctx.gestor.procesarNotificacion(notificacion(TipoNotificacion.INICIO_RUTA, List.of(donacionInd.getUuid()), null));
+
+        assertEquals(EstadoDeDonacion.EN_TRASLADO, donacionInd.getEstadoActual().getEstado());
     }
 
     // ================================================================== ENTREGA_FALLIDA

@@ -1,5 +1,6 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,6 +37,7 @@ public class Ranking {
         this.donantes = donantes;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.id;
     }

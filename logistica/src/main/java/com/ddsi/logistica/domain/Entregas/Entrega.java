@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Entregas;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.UUID;
 
@@ -73,6 +74,7 @@ public class Entrega {
         return estado;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return uuid;
     }

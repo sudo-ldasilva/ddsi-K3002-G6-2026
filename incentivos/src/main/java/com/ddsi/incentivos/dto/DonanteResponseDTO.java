@@ -3,6 +3,7 @@ package com.ddsi.incentivos.dto;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
 import com.ddsi.incentivos.domain.Donante.Donante;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,6 +34,8 @@ public class DonanteResponseDTO {
         this.mostrarInsignias = donante.mostrarInsignias();
     }
 
+    // Sin @JsonProperty, Jackson 3 lo serializa como "UUID" y el front (que lee "uuid") no encuentra al donante
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

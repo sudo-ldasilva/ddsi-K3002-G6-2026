@@ -26,7 +26,8 @@ public class IncentivosClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Categoria(String nombre, List<Mision> misionesACompletar, Categoria categoriaSiguiente) {
+    public record Categoria(String nombre, List<Mision> misionesACompletar,
+                            Categoria categoriaSiguiente) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

@@ -1,5 +1,6 @@
 package com.ddsi.incentivos.domain.Donante;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.errors.ContactoNotFoundException;
 import com.ddsi.incentivos.domain.Incentivos.Categoria;
@@ -62,6 +63,7 @@ public class Donante {
         this.activo = true;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

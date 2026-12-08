@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Rutas;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,6 +34,7 @@ public class Parada {
         this.ruta = ruta;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

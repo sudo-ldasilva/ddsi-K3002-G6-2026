@@ -85,7 +85,11 @@ public class DonantePanelService {
                     t != null && t.destino() != null ? t.destino() : entidadPorNecesidad.getOrDefault(d.necesidad(), "Entidad beneficiaria"),
                     t == null ? null : t.direccion(), null, t == null ? null : t.direccion(), null, null, null,
                     t == null ? null : t.latitud(), t == null ? null : t.longitud());
-            traslado.recorridoUrl = t == null ? null : t.recorridoUrl();
+            if (t != null) {
+                traslado.recorridoUrl = t.recorridoUrl();
+                traslado.recorrido = t.recorrido();
+                traslado.posicionCamion = t.posicionCamion();
+            }
             lista.add(traslado);
         }
         return lista;

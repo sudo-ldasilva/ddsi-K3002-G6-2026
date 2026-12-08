@@ -163,7 +163,9 @@ public class GestorRuta {
 
     public ArrayList<Notificacion> leerNotificaciones() {
         ArrayList<Notificacion> notificaciones = new ArrayList<>(notificacionesRepository.findAll());
-        notificacionesRepository.deleteAll();
+        // Solo se borran las que se leyeron: un deleteAll() también borraba las guardadas entre la lectura y el
+        // borrado (p. ej. un inicio de ruta en ese instante), y ese cambio de estado nunca llegaba a Donaciones.
+        notificacionesRepository.deleteAll(notificaciones);
         return notificaciones;
     }
 }

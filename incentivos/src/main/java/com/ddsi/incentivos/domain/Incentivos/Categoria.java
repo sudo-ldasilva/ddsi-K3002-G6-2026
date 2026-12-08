@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ddsi.incentivos.domain.Donante.Donante;
 import com.ddsi.incentivos.errors.MisionNotFoundException;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
 
@@ -51,7 +52,17 @@ public class Categoria {
         return misionesACompletar.get(indice);
     }
 
+    @JsonIgnore
     public Categoria getSiguiente() {
+        return categoriaSiguiente;
+    }
+
+    // Expuestos en el JSON: el panel del donante arma la misión en curso con esta lista
+    public List<Mision> getMisionesACompletar() {
+        return misionesACompletar;
+    }
+
+    public Categoria getCategoriaSiguiente() {
         return categoriaSiguiente;
     }
 

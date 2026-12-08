@@ -229,7 +229,11 @@ public class EntidadPanelService {
                     null, null, null, nombresDonantes.getOrDefault(d.donante(), "Donante"),
                     t == null || t.direccion() == null ? "Sin ubicación informada" : t.direccion(), null, null, null,
                     t == null ? null : t.latitud(), t == null ? null : t.longitud());
-            traslado.recorridoUrl = t == null ? null : t.recorridoUrl();
+            if (t != null) {
+                traslado.recorridoUrl = t.recorridoUrl();
+                traslado.recorrido = t.recorrido();
+                traslado.posicionCamion = t.posicionCamion();
+            }
             lista.add(traslado);
         }
         return lista;

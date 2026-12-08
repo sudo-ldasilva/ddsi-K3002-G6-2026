@@ -1,5 +1,6 @@
 package com.ddsi.logistica.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.UUID;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
@@ -27,6 +28,7 @@ public class DonacionIndependienteDTO {
         this.direccionDeposito = direccionDeposito;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return uuid;
     }

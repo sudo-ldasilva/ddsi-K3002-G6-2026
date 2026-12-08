@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Notificacion;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +33,7 @@ public class Notificacion {
         this.justificacion = justificacion;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

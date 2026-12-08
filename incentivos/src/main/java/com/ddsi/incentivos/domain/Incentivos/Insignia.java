@@ -1,5 +1,6 @@
 package com.ddsi.incentivos.domain.Incentivos;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -25,6 +26,7 @@ public class Insignia {
         this.mision = mision;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

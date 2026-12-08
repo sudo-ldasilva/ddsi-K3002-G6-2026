@@ -1,5 +1,6 @@
 package com.ddsi.logistica.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.UUID;
 
@@ -58,6 +59,7 @@ public class EntregaDTO {
         return estado;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return uuid;
     }

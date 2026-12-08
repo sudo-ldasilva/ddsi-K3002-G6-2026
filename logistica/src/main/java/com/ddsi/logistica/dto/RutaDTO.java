@@ -1,5 +1,6 @@
 package com.ddsi.logistica.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -24,6 +25,7 @@ public class RutaDTO {
         return this.fecha;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

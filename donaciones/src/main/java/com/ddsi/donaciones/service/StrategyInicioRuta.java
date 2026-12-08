@@ -34,15 +34,17 @@ public class StrategyInicioRuta implements StrategyNotificacionLogistica {
             gestorDonaciones.cambiarEstado(uuid, EstadoDeDonacion.EN_TRASLADO);
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
-            notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(),
-                    "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa(),
-                    donacionInd.getDonacion().getDonante().getId());
-            ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.WHATSAPP));
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.SMS));
-            notificacionDispatcherService.notificar(contactosEntidad,
-                    "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa(),
-                    donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid());
+            avisarSinInterrumpir("el inicio de ruta de " + uuid, () -> {
+                notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(),
+                        "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa(),
+                        donacionInd.getDonacion().getDonante().getId());
+                ArrayList<Contacto> contactosEntidad = new ArrayList<>();
+                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.WHATSAPP));
+                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.SMS));
+                notificacionDispatcherService.notificar(contactosEntidad,
+                        "Su donación está en camino! Mapa: " + notificacionLogisticaDTO.getMapa(),
+                        donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid());
+            });
         }
     }
 }

@@ -29,7 +29,7 @@ public class DonacionIndependienteLogisticaDTO {
         return uuid;
     }
 
-    public void setUUID(UUID uuid) {
+    public void setUuid(UUID uuid) {
         this.uuid = uuid;
     }
 

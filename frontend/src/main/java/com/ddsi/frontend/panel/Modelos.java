@@ -120,6 +120,16 @@ public final class Modelos {
                                 String direccion, String donanteDesde) {
     }
 
+    /**
+     * Punto del recorrido de un camión. {@code orden} es 0 para el depósito y 1..n para las paradas;
+     * {@code visitada} indica que el camión ya registró ahí sus entregas (entregadas o no recibidas).
+     */
+    public record PuntoRecorrido(int orden, String nombre, String direccion, Double latitud, Double longitud,
+                                 boolean visitada) {
+        public boolean esDeposito() { return orden == 0; }
+        public boolean tieneCoordenadas() { return latitud != null && longitud != null; }
+    }
+
     /** Camión en recorrido (seguimiento del donante y entregas en traslado de la entidad). */
     public static class Traslado {
         public final String id;
@@ -138,6 +148,17 @@ public final class Modelos {
         public final Double longitud;
         /** Enlace al recorrido del camión (logística: GET /rutas/{uuid}/mapa), si se conoce. */
         public String recorridoUrl;
+        /** Recorrido de esta donación: depósito, paradas previas y su destino (las paradas posteriores no se muestran). */
+        public List<PuntoRecorrido> recorrido = List.of();
+        /** Ubicación real del camión: la última parada visitada, o el depósito si todavía no visitó ninguna. */
+        public PuntoRecorrido posicionCamion;
+
+        /** Texto de la ubicación del camión para las tarjetas. */
+        public String getTextoPosicionCamion() {
+            if (posicionCamion == null) return null;
+            return posicionCamion.esDeposito() ? "En el depósito (todavía no visitó ninguna parada)"
+                    : "Última parada visitada: " + posicionCamion.nombre();
+        }
 
         public Traslado(String id, String bien, String cantidad, String camion, String unidad, String destino,
                         String localidad, String donante, String ubicacion, Integer minutosDesdeActualizacion,

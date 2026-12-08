@@ -1,5 +1,6 @@
 package com.ddsi.logistica.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -18,6 +19,7 @@ public class ParadaDTO {
         this.ruta = ruta;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

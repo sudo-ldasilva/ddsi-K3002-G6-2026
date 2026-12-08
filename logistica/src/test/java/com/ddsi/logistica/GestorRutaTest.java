@@ -247,6 +247,6 @@ class GestorRutaTest {
         assertEquals(List.of(n), leidas);
         InOrder orden = inOrder(notificacionesRepository);
         orden.verify(notificacionesRepository).findAll();
-        orden.verify(notificacionesRepository).deleteAll();
+        orden.verify(notificacionesRepository).deleteAll(List.of(n));
     }
 }

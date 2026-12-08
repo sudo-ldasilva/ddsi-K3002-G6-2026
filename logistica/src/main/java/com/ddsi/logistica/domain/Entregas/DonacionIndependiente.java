@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Entregas;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
@@ -34,6 +35,7 @@ public class DonacionIndependiente {
         this.direccionDeposito = direccionDeposito;
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return uuid;
     }

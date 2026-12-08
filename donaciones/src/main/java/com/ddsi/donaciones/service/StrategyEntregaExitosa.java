@@ -37,15 +37,17 @@ public class StrategyEntregaExitosa implements StrategyNotificacionLogistica {
 
             incentivosService.marcarEntregada(uuid);
 
-            notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(),
-                    "Su donación fue entregada! Comprobante: " + notificacionLogistica.getCamion() + " " + notificacionLogistica.getFechaHora(),
-                    donacionInd.getDonacion().getDonante().getId());
-            ArrayList<Contacto> contactosEntidad = new ArrayList<>();
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.WHATSAPP));
-            contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.SMS));
-            notificacionDispatcherService.notificar(contactosEntidad,
-                    "Su donación fue entregada! Comprobante: " + notificacionLogistica.getCamion() + " " + notificacionLogistica.getFechaHora(),
-                    donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid());
+            avisarSinInterrumpir("la entrega exitosa de " + uuid, () -> {
+                notificacionDispatcherService.notificar(donacionInd.getDonacion().getDonante().getMediosDeContacto(),
+                        "Su donación fue entregada! Comprobante: " + notificacionLogistica.getCamion() + " " + notificacionLogistica.getFechaHora(),
+                        donacionInd.getDonacion().getDonante().getId());
+                ArrayList<Contacto> contactosEntidad = new ArrayList<>();
+                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.WHATSAPP));
+                contactosEntidad.add(new Contacto(donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getTelefono(), TipoContacto.SMS));
+                notificacionDispatcherService.notificar(contactosEntidad,
+                        "Su donación fue entregada! Comprobante: " + notificacionLogistica.getCamion() + " " + notificacionLogistica.getFechaHora(),
+                        donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid());
+            });
         }
     }
 }

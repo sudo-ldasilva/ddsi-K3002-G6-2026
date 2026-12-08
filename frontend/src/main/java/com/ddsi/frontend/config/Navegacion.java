@@ -13,6 +13,8 @@ import java.util.List;
 @Component("navegacion")
 public class Navegacion {
 
+    private static final String PREGUNTAS_FRECUENTES = "/requisitos#preguntas-frecuentes";
+
     private static final List<GrupoNavegacion> ITEMS = List.of(
             new GrupoNavegacion("Entregas", List.of(
                     new Enlace("Galería de entregas", "Fotos y datos de cada entrega.", "/donaciones-entregadas"),
@@ -22,9 +24,8 @@ public class Navegacion {
                     new Enlace("Quiero donar", "Cómo donar y dónde entregar.", "/quiero-donar"),
                     new Enlace("Requisitos", "Qué se puede donar y qué llevar.", "/requisitos"),
                     new Enlace("Depósitos", "Ubicación de cada depósito.", "/depositos"))),
-            new GrupoNavegacion("Recibir ayuda", List.of(
-                    new Enlace("Soy una organización", "Registrá tu entidad y sus necesidades.", "/iniciar-sesion"),
-                    new Enlace("Preguntas frecuentes", "Todo lo que necesitás para empezar.", "/#accesos"))),
+            // Enlace directo (sin desplegable) a las preguntas frecuentes de /requisitos.
+            GrupoNavegacion.enlaceDirecto("Preguntas frecuentes", PREGUNTAS_FRECUENTES),
             // La galería de entregas (/donaciones-entregadas) va solo en "Entregas": si también estuviera acá,
             // las dos secciones se marcarían como activas en esa página.
             new GrupoNavegacion("Acerca de", List.of(
@@ -37,8 +38,8 @@ public class Navegacion {
                     new Enlace("Quiero donar", null, "/quiero-donar"),
                     new Enlace("Requisitos", null, "/requisitos"),
                     new Enlace("Depósitos", null, "/depositos"))),
-            new GrupoNavegacion("Recibir ayuda", List.of(
-                    new Enlace("Soy una organización", null, "/iniciar-sesion"),
+            new GrupoNavegacion("Ayuda", List.of(
+                    new Enlace("Preguntas frecuentes", null, PREGUNTAS_FRECUENTES),
                     new Enlace("Buscar donaciones", null, "/donaciones-entregadas"),
                     new Enlace("Centro de ayuda", null, "/#accesos"))),
             new GrupoNavegacion("DonaTrack", List.of(
@@ -57,6 +58,8 @@ public class Navegacion {
 
     /** True si alguna opción del menú apunta a la página actual (para resaltar la sección activa). */
     public boolean esActivo(GrupoNavegacion grupo, String rutaActual) {
-        return rutaActual != null && grupo.links().stream().anyMatch(l -> l.href().equals(rutaActual));
+        if (rutaActual == null) return false;
+        if (grupo.isDirecto()) return grupo.href().equals(rutaActual);
+        return grupo.links().stream().anyMatch(l -> l.href().equals(rutaActual));
     }
 }

@@ -146,6 +146,12 @@ final class ContextoLogistica {
         when(notificacionesRepository.findAll()).thenAnswer(inv -> new ArrayList<>(notificaciones));
         org.mockito.Mockito.doAnswer(inv -> { notificaciones.clear(); return null; })
                 .when(notificacionesRepository).deleteAll();
+        org.mockito.Mockito.doAnswer(inv -> {
+                    Iterable<Notificacion> leidas = inv.getArgument(0);
+                    leidas.forEach(leida -> notificaciones.removeIf(n -> n == leida));
+                    return null;
+                })
+                .when(notificacionesRepository).deleteAll(org.mockito.ArgumentMatchers.<Iterable<Notificacion>>any());
     }
 
     static Direccion copia(Direccion d) {

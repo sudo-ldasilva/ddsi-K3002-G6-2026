@@ -1,6 +1,7 @@
 package com.ddsi.notificaciones.domain;
 
 // import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -37,6 +38,7 @@ public class Notificacion {
         this.fecha = LocalDate.now();
     }
 
+    @JsonProperty("uuid")
     public UUID getUUID() {
         return this.uuid;
     }

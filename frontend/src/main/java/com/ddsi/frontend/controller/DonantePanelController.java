@@ -4,6 +4,7 @@ import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.DonacionDonante;
 import com.ddsi.frontend.panel.Modelos.EntidadDirectorio;
 import com.ddsi.frontend.panel.Modelos.Mision;
+import com.ddsi.frontend.panel.Modelos.PuntoRecorrido;
 import com.ddsi.frontend.panel.Modelos.Traslado;
 import com.ddsi.frontend.service.DepositosService;
 import com.ddsi.frontend.service.DonantePanelService;
@@ -172,7 +173,23 @@ public class DonantePanelController {
             m.put("detalle", detalleConActualizacion && t.minutosDesdeActualizacion != null
                     ? "Última actualización hace " + t.minutosDesdeActualizacion + " min"
                     : t.bien);
+            // Recorrido hasta el destino de esta donación y posición actual del camión (si logística los informó)
+            m.put("recorrido", t.recorrido.stream().filter(PuntoRecorrido::tieneCoordenadas)
+                    .map(DonantePanelController::puntoParaMapa).toList());
+            m.put("camionEn", t.posicionCamion != null && t.posicionCamion.tieneCoordenadas()
+                    ? puntoParaMapa(t.posicionCamion) : null);
             return m;
         }).toList();
+    }
+
+    private static Map<String, Object> puntoParaMapa(PuntoRecorrido p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("orden", p.orden());
+        m.put("nombre", p.nombre());
+        m.put("direccion", p.direccion());
+        m.put("latitud", p.latitud());
+        m.put("longitud", p.longitud());
+        m.put("visitada", p.visitada());
+        return m;
     }
 }
