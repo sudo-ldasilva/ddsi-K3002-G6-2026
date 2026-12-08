@@ -38,6 +38,7 @@ import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
+import com.ddsi.donaciones.service.IncentivosService;
 import com.ddsi.donaciones.repository.DonanteRepository;
 
 import jakarta.persistence.EntityManager;
@@ -55,13 +56,14 @@ class CargaDeDatosDesdeCSVTest {
     Path directorio;
 
     @Mock private DonanteRepository donanteRepository;
+    @Mock private IncentivosService incentivosService;
     @Mock private EntityManager em;
 
     private CargaDeDatosDesdeCSV carga;
 
     @BeforeEach
     void setUp() {
-        carga = new CargaDeDatosDesdeCSV(donanteRepository);
+        carga = new CargaDeDatosDesdeCSV(donanteRepository, incentivosService);
         ReflectionTestUtils.setField(carga, "em", em); // en la app lo inyecta JPA con @PersistenceContext
     }
 

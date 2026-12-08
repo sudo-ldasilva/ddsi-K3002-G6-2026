@@ -12,6 +12,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+
 import jakarta.transaction.Transactional;
 import com.ddsi.donaciones.repository.DonanteRepository;
 import java.util.stream.Collectors;
@@ -26,19 +30,25 @@ import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
 import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Locacion.TipoContacto;
+import com.ddsi.donaciones.dto.ContactoIncentivosDTO;
+import com.ddsi.donaciones.dto.DonanteIncentivosDTO;
+import com.ddsi.donaciones.dto.DonanteIncentivosPutDTO;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
+import com.ddsi.donaciones.errors.ErrorConexionConIncentivosException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 @Service
 public class CargaDeDatosDesdeCSV implements CargaDeDatos {
 
-    private final DonanteRepository  repository;
+    private final DonanteRepository repository;
+    private final IncentivosService incentivosService;
 
     @PersistenceContext
     private EntityManager em;
 
-    public CargaDeDatosDesdeCSV(DonanteRepository  repository) {
+    public CargaDeDatosDesdeCSV(DonanteRepository repository, IncentivosService incentivosService) {
         this.repository = repository;
+        this.incentivosService = incentivosService;
     }
 
     @Override
@@ -101,11 +111,14 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
             Donante existente = existentes.get(d.getMail());
             if (existente != null) {
                 actualizados++;
-                if (persistir) actualizar(existente, d);
+                if (persistir) actualizarYNotificar(existente, d, errores);
                 cargados.add(new ResultadoCarga.DonanteCargado(existente.getId(), existente.getMail(), nombreDe(existente), false));
             } else {
                 nuevos++;
-                if (persistir) em.persist(d); // persist (no save): el id ya viene asignado y save haría merge
+                if (persistir) {
+                    em.persist(d); // IDENTITY: los ids de los contactos ya existen tras el persist
+                    notificarAlta(d, errores);
+                }
                 cargados.add(new ResultadoCarga.DonanteCargado(d.getId(), d.getMail(), nombreDe(d), true));
             }
             procesadas++;
@@ -115,6 +128,51 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
 
         avisar(progreso, totalTrabajo, totalTrabajo);
         return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores, cargados);
+    }
+
+    private void notificarAlta(Donante d, List<String> errores) {
+        try {
+            incentivosService.enviarDonante(new DonanteIncentivosDTO(d.getId(), nombreDe(d)));
+            for (Contacto c : d.getMediosDeContacto()) {
+                enviarContacto(d.getId(), c);
+            }
+        } catch (ErrorConexionConIncentivosException e) {
+            errores.add("Donante " + d.getMail() + ": no se pudo avisar el alta a incentivos");
+        }
+    }
+
+    private void actualizarYNotificar(Donante existente, Donante nuevo, List<String> errores) {
+        String nombreAntes = nombreDe(existente);
+        Set<Long> idsAntes = existente.getMediosDeContacto().stream()
+                .map(Contacto::getId).collect(Collectors.toSet());
+
+        actualizar(existente, nuevo);
+
+        // los contactos nuevos recién tienen id después del flush
+        if (existente.getMediosDeContacto().stream().anyMatch(c -> c.getId() == null)) em.flush();
+
+        Set<Long> idsDespues = existente.getMediosDeContacto().stream()
+                .map(Contacto::getId).collect(Collectors.toSet());
+        String nombreDespues = nombreDe(existente);
+
+        try {
+            if (!Objects.equals(nombreAntes, nombreDespues)) {
+                incentivosService.actualizarDonante(existente.getId(), new DonanteIncentivosPutDTO(nombreDespues));
+            }
+            for (Long id : idsAntes) {
+                if (!idsDespues.contains(id)) incentivosService.eliminarContacto(id);
+            }
+            for (Contacto c : existente.getMediosDeContacto()) {
+                if (!idsAntes.contains(c.getId())) enviarContacto(existente.getId(), c);
+            }
+        } catch (ErrorConexionConIncentivosException e) {
+            errores.add("Donante " + existente.getMail() + ": no se pudo sincronizar la modificación con incentivos");
+        }
+    }
+
+    private void enviarContacto(UUID idDonante, Contacto c) {
+        incentivosService.enviarContacto(idDonante,
+                new ContactoIncentivosDTO(c.getId(), c.getDireccion(), c.getTipoContacto().toString()));
     }
 
     private String nombreDe(Donante d) {
