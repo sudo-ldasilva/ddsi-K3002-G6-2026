@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Contrato JSON con el front y con Donaciones (RabbitMQ): el identificador viaja siempre como "uuid".
- * Con Jackson 3 un getter getUUID() sin @JsonProperty("uuid") sale como "UUID" y el otro lado lo recibe null.
+ * Con Jackson 3 un getter getuuid() sin @JsonProperty("uuid") sale como "UUID" y el otro lado lo recibe null.
  */
 class ContratoJsonUuidTest {
 
@@ -48,6 +48,6 @@ class ContratoJsonUuidTest {
 
         DonacionIndependienteDTO[] recibidas = mapper.readValue(json, DonacionIndependienteDTO[].class);
 
-        assertEquals(id, recibidas[0].getUUID());
+        assertEquals(id, recibidas[0].getUuid());
     }
 }

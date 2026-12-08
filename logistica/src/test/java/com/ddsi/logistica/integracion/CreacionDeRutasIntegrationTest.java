@@ -204,6 +204,6 @@ class CreacionDeRutasIntegrationTest {
         armadas.get(0).setEstadoEntrega(Estado.ENTREGADA);
 
         assertTrue(ctx.gestorEntrega.obtenerEntregasPendientes().isEmpty());
-        assertNotNull(ctx.entregas.get(armadas.get(0).getUUID()));
+        assertNotNull(ctx.entregas.get(armadas.get(0).getUuid()));
     }
 }

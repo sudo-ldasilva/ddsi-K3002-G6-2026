@@ -61,7 +61,7 @@ class EntregasYNotificacionesIntegrationTest {
     }
 
     private UUID rutaId() {
-        return entrega.getParada().getRuta().getUUID();
+        return entrega.getParada().getRuta().getUuid();
     }
 
     // ================================================================== inicio de ruta
@@ -75,7 +75,7 @@ class EntregasYNotificacionesIntegrationTest {
         assertEquals(1, ctx.notificaciones.size());
         Notificacion n = ctx.notificaciones.get(0);
         assertEquals(TipoNotificacion.INICIO_RUTA, n.getTipoNotificacion());
-        assertEquals(List.of(donacion1.getUUID(), donacion2.getUUID()), n.getDonacionesIndependientes());
+        assertEquals(List.of(donacion1.getUuid(), donacion2.getUuid()), n.getDonacionesIndependientes());
         assertEquals(List.of("Comedor Esperanza"), n.getEntidadBeneficiaria());
         assertEquals("AB123CD", n.getCamion());
         assertTrue(n.getMapa().startsWith("https://www.google.com/maps/dir/"), n.getMapa());
@@ -98,13 +98,13 @@ class EntregasYNotificacionesIntegrationTest {
     @DisplayName("Entrega exitosa: pasa a ENTREGADA y se guarda una notificación ENTREGA_EXITOSA con el camión")
     void entregaExitosa() {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
-        EntregaDTO dto = ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID());
+        EntregaDTO dto = ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid());
 
         assertEquals(Estado.ENTREGADA, entrega.getEstado());
         assertEquals(Estado.ENTREGADA, dto.getEstado());
         Notificacion n = ctx.notificaciones.get(0);
         assertEquals(TipoNotificacion.ENTREGA_EXITOSA, n.getTipoNotificacion());
-        assertEquals(List.of(donacion1.getUUID(), donacion2.getUUID()), n.getDonacionesIndependientes());
+        assertEquals(List.of(donacion1.getUuid(), donacion2.getUuid()), n.getDonacionesIndependientes());
         assertEquals("AB123CD", n.getCamion());
         assertNull(n.getJustificacion());
     }
@@ -113,7 +113,7 @@ class EntregasYNotificacionesIntegrationTest {
     @DisplayName("Entrega fallida: pasa a NO_RECIBIDA y la notificación ENTREGA_FALLIDA lleva la justificación")
     void entregaFallida() {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
-        ctx.gestorEntrega.registrarEntregaFallida(entrega.getUUID(), "No había nadie en la entidad");
+        ctx.gestorEntrega.registrarEntregaFallida(entrega.getUuid(), "No había nadie en la entidad");
 
         assertEquals(Estado.NO_RECIBIDA, entrega.getEstado());
         Notificacion n = ctx.notificaciones.get(0);
@@ -134,7 +134,7 @@ class EntregasYNotificacionesIntegrationTest {
     @Test
     @DisplayName("Confirmación de entrega: se guarda la foto; entrega inexistente -> EntregaNotFoundException")
     void confirmacionConFoto() {
-        ctx.gestorEntrega.agregarConfirmacionEntrega(entrega.getUUID(), "foto-base64");
+        ctx.gestorEntrega.agregarConfirmacionEntrega(entrega.getUuid(), "foto-base64");
 
         assertEquals("foto-base64", entrega.getFotoConfirmacion());
         assertThrows(EntregaNotFoundException.class, () -> ctx.gestorEntrega.agregarConfirmacionEntrega(UUID.randomUUID(), "x"));
@@ -148,9 +148,9 @@ class EntregasYNotificacionesIntegrationTest {
     @Test
     @DisplayName("[POSIBLE BUG] El EntregaDTO debería tener el mismo uuid que la entrega")
     void dtoConElUuidDeLaEntrega() {
-        EntregaDTO dto = ctx.gestorEntrega.buscarEntrega(entrega.getUUID());
+        EntregaDTO dto = ctx.gestorEntrega.buscarEntrega(entrega.getUuid());
 
-        assertEquals(entrega.getUUID(), dto.getUUID());
+        assertEquals(entrega.getUuid(), dto.getUuid());
     }
 
     /**
@@ -162,9 +162,9 @@ class EntregasYNotificacionesIntegrationTest {
     @DisplayName("[A REVISAR] Registrar dos veces la entrega exitosa no debería generar dos notificaciones")
     void entregaExitosaDosVeces() {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
-        ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID());
+        ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid());
         try {
-            assertThrows(TransicionDeEstadoDeEntregaNoValidoException.class, () -> ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUUID()));
+            assertThrows(TransicionDeEstadoDeEntregaNoValidoException.class, () -> ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid()));
         } catch (RuntimeException tolerada) {
             // rechazar el segundo registro también es válido
         }
@@ -192,7 +192,7 @@ class EntregasYNotificacionesIntegrationTest {
     void progresoLeeYBorra() {
         ProgresoListener listener = new ProgresoListener(ctx.gestorRuta, "A");
         ctx.gestorRuta.registrarInicioDeRuta(rutaId());
-        ctx.gestorEntrega.registrarEntregaFallida(entrega.getUUID(), "Cerrado");
+        ctx.gestorEntrega.registrarEntregaFallida(entrega.getUuid(), "Cerrado");
 
         List<NotificacionLogisticaDTO> progreso = listener.obtenerProgreso(new Message(new byte[0]));
 

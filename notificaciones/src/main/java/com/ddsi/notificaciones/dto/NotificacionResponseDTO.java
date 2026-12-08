@@ -14,7 +14,7 @@ public record NotificacionResponseDTO(
 ) {
     public static NotificacionResponseDTO de(Notificacion n) {
         return new NotificacionResponseDTO(
-                n.getUUID(),
+                n.getUuid(),
                 n.getMensaje(),
                 n.getEstado(),
                 n.getFecha()

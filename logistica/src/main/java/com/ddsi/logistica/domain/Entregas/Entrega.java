@@ -75,7 +75,7 @@ public class Entrega {
     }
 
     @JsonProperty("uuid")
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

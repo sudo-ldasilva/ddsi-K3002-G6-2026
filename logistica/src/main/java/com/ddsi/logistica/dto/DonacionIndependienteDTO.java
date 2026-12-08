@@ -29,7 +29,7 @@ public class DonacionIndependienteDTO {
     }
 
     @JsonProperty("uuid")
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

@@ -106,7 +106,7 @@ class GestorRutaTest {
         Ruta ruta = rutaConUnaEntrega(entrega);
         Parada _ = ruta.getParadas().get(0);
         when(armadorDeRuta.crearRuta(pendientes, disponibles)).thenReturn(List.of(ruta));
-        RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now());
+        RutaDTO rutaDTO = new RutaDTO(ruta.getUuid(), new ArrayList<>(), camion, LocalDate.now());
         when(mapper.toDTO(ruta)).thenReturn(rutaDTO);
 
         ArrayList<RutaDTO> resultado = gestor.crearRutas(List.of(dto1, dto2));
@@ -120,7 +120,7 @@ class GestorRutaTest {
         List<DonacionIndependiente> donaciones = new ArrayList<>();
         guardadas.getValue().forEach(donaciones::add);
         assertEquals(2, donaciones.size());
-        assertEquals(dto1.getUUID(), donaciones.get(0).getUUID());
+        assertEquals(dto1.getUuid(), donaciones.get(0).getUuid());
         assertEquals(20f, donaciones.get(1).getPeso());
 
         // Las entregas se arman ANTES de pedir las pendientes, y recién después se calculan las rutas
@@ -152,9 +152,9 @@ class GestorRutaTest {
     @Test
     void buscarRuta_existente_laDevuelve() {
         Ruta ruta = new Ruta(new ArrayList<>(), camion, LocalDate.now());
-        when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
+        when(rutaRepository.findById(ruta.getUuid())).thenReturn(Optional.of(ruta));
 
-        assertSame(ruta, gestor.buscarRuta(ruta.getUUID()));
+        assertSame(ruta, gestor.buscarRuta(ruta.getUuid()));
     }
 
     @Test
@@ -171,9 +171,9 @@ class GestorRutaTest {
                 new Parada(new ArrayList<>(), deposito, null),
                 new Parada(new ArrayList<>(), dirA, null),
                 new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
-        when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
+        when(rutaRepository.findById(ruta.getUuid())).thenReturn(Optional.of(ruta));
 
-        String mapa = gestor.getMapa(ruta.getUUID());
+        String mapa = gestor.getMapa(ruta.getUuid());
 
         assertEquals("https://www.google.com/maps/dir/Mercedes+1951/Av.+Medrano+951/Mercedes+1951", mapa);
     }
@@ -196,11 +196,11 @@ class GestorRutaTest {
         DonacionIndependiente d2 = new DonacionIndependiente(UUID.randomUUID(), 5f, 1f, UUID.randomUUID(), UUID.randomUUID(), "Entidad A", dirA, deposito);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1, d2)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 15f, 2f);
         Ruta ruta = rutaConUnaEntrega(entrega);
-        when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
-        RutaDTO rutaDTO = new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now());
+        when(rutaRepository.findById(ruta.getUuid())).thenReturn(Optional.of(ruta));
+        RutaDTO rutaDTO = new RutaDTO(ruta.getUuid(), new ArrayList<>(), camion, LocalDate.now());
         when(mapper.toDTO(ruta)).thenReturn(rutaDTO);
 
-        RutaDTO resultado = gestor.registrarInicioDeRuta(ruta.getUUID());
+        RutaDTO resultado = gestor.registrarInicioDeRuta(ruta.getUuid());
 
         assertSame(rutaDTO, resultado);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
@@ -209,7 +209,7 @@ class GestorRutaTest {
         verify(notificacionesRepository).save(captor.capture());
         Notificacion n = captor.getValue();
         assertEquals(TipoNotificacion.INICIO_RUTA, n.getTipoNotificacion());
-        assertEquals(List.of(d1.getUUID(), d2.getUUID()), n.getDonacionesIndependientes());
+        assertEquals(List.of(d1.getUuid(), d2.getUuid()), n.getDonacionesIndependientes());
         assertEquals(List.of("Entidad A"), n.getEntidadBeneficiaria());
         assertEquals("AAA111", n.getCamion());
         assertEquals("https://www.google.com/maps/dir/Av.+Medrano+951", n.getMapa());
@@ -224,10 +224,10 @@ class GestorRutaTest {
                 new Parada(new ArrayList<>(), deposito, null),
                 new Parada(new ArrayList<>(List.of(entrega)), dirA, null),
                 new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
-        when(rutaRepository.findById(ruta.getUUID())).thenReturn(Optional.of(ruta));
-        when(mapper.toDTO(ruta)).thenReturn(new RutaDTO(ruta.getUUID(), new ArrayList<>(), camion, LocalDate.now()));
+        when(rutaRepository.findById(ruta.getUuid())).thenReturn(Optional.of(ruta));
+        when(mapper.toDTO(ruta)).thenReturn(new RutaDTO(ruta.getUuid(), new ArrayList<>(), camion, LocalDate.now()));
 
-        gestor.registrarInicioDeRuta(ruta.getUUID());
+        gestor.registrarInicioDeRuta(ruta.getUuid());
 
         ArgumentCaptor<Notificacion> captor = ArgumentCaptor.forClass(Notificacion.class);
         verify(notificacionesRepository).save(captor.capture());

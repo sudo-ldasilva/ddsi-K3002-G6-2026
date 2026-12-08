@@ -86,7 +86,7 @@ class LogisticaGraphQlControllerTest {
         ArgumentCaptor<List<DonacionIndependienteDTO>> captor = ArgumentCaptor.forClass(List.class);
         verify(gestorRuta).crearRutas(captor.capture());
         DonacionIndependienteDTO dto = captor.getValue().getFirst();
-        assertEquals(donacion, dto.getUUID());
+        assertEquals(donacion, dto.getUuid());
         assertEquals(10f, dto.getPeso());
         assertEquals("Entidad SA", dto.getRazonSocial());
         assertEquals(dirEntidad, dto.getDireccionEntidad().getUuid());

@@ -26,7 +26,7 @@ public class RutaDTO {
     }
 
     @JsonProperty("uuid")
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

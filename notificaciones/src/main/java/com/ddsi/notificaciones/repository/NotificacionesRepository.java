@@ -2,7 +2,6 @@ package com.ddsi.notificaciones.repository;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 
 import com.ddsi.notificaciones.domain.EstadoNotificacion;

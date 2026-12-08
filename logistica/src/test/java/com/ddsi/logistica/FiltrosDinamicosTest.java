@@ -122,7 +122,7 @@ class FiltrosDinamicosTest {
         List<EntregaDTO> resultado = gestorEntrega.buscarEntregas(Estado.EN_TRASLADO, null, null);
 
         assertEquals(1, resultado.size());
-        assertEquals(enTraslado.getUUID(), resultado.getFirst().getUUID());
+        assertEquals(enTraslado.getUuid(), resultado.getFirst().getUuid());
     }
 
     @Test
@@ -136,7 +136,7 @@ class FiltrosDinamicosTest {
 
         List<EntregaDTO> resultado = gestorEntrega.buscarEntregas(null, null, "aaa111");
 
-        assertEquals(List.of(deC1.getUUID()), resultado.stream().map(EntregaDTO::getUUID).toList());
+        assertEquals(List.of(deC1.getUuid()), resultado.stream().map(EntregaDTO::getUuid).toList());
     }
 
     // ---------- rutas ----------
@@ -155,10 +155,10 @@ class FiltrosDinamicosTest {
 
         List<RutaDTO> rango = gestorRuta.buscarRutas(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 10), null);
         assertEquals(3, rango.size());
-        assertEquals(r1.getUUID(), rango.getLast().getUUID()); // la más vieja al final
+        assertEquals(r1.getUuid(), rango.getLast().getUuid()); // la más vieja al final
 
         List<RutaDTO> conPatente = gestorRuta.buscarRutas(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 10), "AAA111");
-        assertEquals(List.of(r2.getUUID(), r1.getUUID()), conPatente.stream().map(RutaDTO::getUUID).toList());
+        assertEquals(List.of(r2.getUuid(), r1.getUuid()), conPatente.stream().map(RutaDTO::getUuid).toList());
     }
 
     @Test

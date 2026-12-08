@@ -20,11 +20,29 @@ public class Mapper {
     public BienDonadoDTO toDTO(BienDonado bienDonado) {
         return switch (bienDonado){
             case null -> null;
-            case BienDonadoPerecedero bienDonadoPerecedero -> new BienDonadoDTO(bienDonadoPerecedero.getCantidad(), bienDonadoPerecedero.getFoto(), bienDonadoPerecedero.getBien().getId(),
-                    bienDonadoPerecedero.getFechaVencimiento(), null);
-            case BienDonadoUsable bienDonadoUsable -> new BienDonadoDTO(bienDonadoUsable.getCantidad(), bienDonadoUsable.getFoto(), bienDonadoUsable.getBien().getId(),
-                    null, bienDonadoUsable.getEsUsado());
-            default -> new BienDonadoDTO(bienDonado.getCantidad(), bienDonado.getFoto(), bienDonado.getBien().getId(), null, null);
+            case BienDonadoPerecedero bienDonadoPerecedero -> new BienDonadoDTO(
+                bienDonadoPerecedero.getCantidad(),
+                bienDonado.getFoto(),
+                bienDonadoPerecedero.getBien().getId(),
+                bienDonadoPerecedero.getFechaVencimiento(),
+                null
+            );
+
+            case BienDonadoUsable bienDonadoUsable -> new BienDonadoDTO(
+                bienDonadoUsable.getCantidad(),
+                bienDonado.getFoto(),
+                bienDonadoUsable.getBien().getId(),
+                null,
+                bienDonadoUsable.getEsUsado()
+            );
+
+            default -> new BienDonadoDTO(
+                bienDonado.getCantidad(),
+                bienDonado.getFoto(),
+                bienDonado.getBien().getId(),
+                null,
+                null
+            );
         };
     }
 

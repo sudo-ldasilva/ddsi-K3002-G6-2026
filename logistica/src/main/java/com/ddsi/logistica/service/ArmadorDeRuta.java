@@ -84,7 +84,7 @@ public class ArmadorDeRuta {
                             );
 
                             for (Entrega e : entregasDeLaParada) {
-                                System.out.println("Entrega " + e.getUUID() + " se le setea la parada " + parada.getUUID());
+                                System.out.println("Entrega " + e.getUuid() + " se le setea la parada " + parada.getUuid());
                                 e.setParada(parada);
                                 entregaRepository.save(e);
                             }

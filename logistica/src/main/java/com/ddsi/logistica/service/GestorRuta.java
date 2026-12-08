@@ -57,7 +57,7 @@ public class GestorRuta {
     public ArrayList<RutaDTO> crearRutas(List<DonacionIndependienteDTO> donacionesdto) {
         ArrayList<DonacionIndependiente> donaciones = donacionesdto.stream()
                 .map(d -> new DonacionIndependiente(
-                        d.getUUID(),
+                        d.getUuid(),
                         d.getPeso(),
                         d.getVolumen(),
                         d.getUuidEntidad(),
@@ -95,7 +95,7 @@ public class GestorRuta {
         }
 
         List<UUID> ids = entregas.stream()
-                .map(Entrega::getUUID)
+                .map(Entrega::getUuid)
                 .toList();
 
         List<Ruta> rutas = ids.isEmpty() ? List.of() : rutaRepository.findByEntregaIds(ids);
@@ -139,7 +139,7 @@ public class GestorRuta {
                         .stream()
                         .flatMap(p -> p.getEntregas().stream())
                         .flatMap(e -> e.getDonaciones().stream())
-                        .map(DonacionIndependiente::getUUID)
+                        .map(DonacionIndependiente::getUuid)
                         .collect(Collectors.toCollection(ArrayList::new)),
 
                 ruta.getParadas()
@@ -148,7 +148,7 @@ public class GestorRuta {
                         .filter(Objects::nonNull)
                         .collect(Collectors.toCollection(ArrayList::new)),
 
-                this.getMapa(ruta.getUUID()),
+                this.getMapa(ruta.getUuid()),
 
                 ruta.getCamion().getPatente(),
 

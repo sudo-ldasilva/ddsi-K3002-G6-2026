@@ -26,7 +26,7 @@ public class DonanteResponseDTO {
     }
 
     public DonanteResponseDTO(Donante donante) {
-        this.uuid = donante.getUUID();
+        this.uuid = donante.getUuid();
         this.nombre = donante.getNombre();
         this.categoriaActual = donante.getCategoriaActual();
         this.indiceMisionActual = donante.getIndiceMisionActual();
@@ -36,7 +36,7 @@ public class DonanteResponseDTO {
 
     // Sin @JsonProperty, Jackson 3 lo serializa como "UUID" y el front (que lee "uuid") no encuentra al donante
     @JsonProperty("uuid")
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 
