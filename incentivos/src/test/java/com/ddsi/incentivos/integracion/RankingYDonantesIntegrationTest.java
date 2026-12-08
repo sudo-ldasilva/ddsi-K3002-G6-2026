@@ -82,7 +82,7 @@ class RankingYDonantesIntegrationTest {
 
         List<DonanteResponseDTO> ranking = gestor.rankingMensual();
 
-        assertEquals(List.of(primero.getUUID(), segundo.getUUID()), ranking.stream().map(DonanteResponseDTO::getUUID).toList());
+        assertEquals(List.of(primero.getUuid(), segundo.getUuid()), ranking.stream().map(DonanteResponseDTO::getUuid).toList());
         ArgumentCaptor<Ranking> guardado = ArgumentCaptor.forClass(Ranking.class);
         verify(rankingRepository).save(guardado.capture());
         assertEquals(hoy.getYear(), guardado.getValue().getAnio());
@@ -120,7 +120,7 @@ class RankingYDonantesIntegrationTest {
 
         DonanteResponseDTO creado = gestor.crearDonante(new DonanteRequestDTO(uuid, "Javier"));
 
-        assertEquals(uuid, creado.getUUID());
+        assertEquals(uuid, creado.getUuid());
         assertEquals("Bronce", creado.getCategoriaActual().getNombre());
         assertEquals(0, creado.getIndiceMisionActual());
         assertTrue(creado.getInsignias().isEmpty());
@@ -140,9 +140,9 @@ class RankingYDonantesIntegrationTest {
     @DisplayName("Eliminar donante: baja lógica (queda inactivo y se guarda)")
     void eliminarDonante() {
         Donante ana = donante(categoria(1, "Bronce", null), 0);
-        when(donanteRepository.findById(ana.getUUID())).thenReturn(Optional.of(ana));
+        when(donanteRepository.findById(ana.getUuid())).thenReturn(Optional.of(ana));
 
-        gestor.eliminarDonante(ana.getUUID());
+        gestor.eliminarDonante(ana.getUuid());
 
         assertFalse(ana.isActivo());
         verify(donanteRepository).save(ana);
@@ -164,9 +164,9 @@ class RankingYDonantesIntegrationTest {
     @DisplayName("Cambiar preferencia de mostrar insignias")
     void cambiarMostrarInsignias() {
         Donante ana = donante(categoria(1, "Bronce", null), 0);
-        when(donanteRepository.findById(ana.getUUID())).thenReturn(Optional.of(ana));
+        when(donanteRepository.findById(ana.getUuid())).thenReturn(Optional.of(ana));
 
-        gestor.cambiarMostrarInsignia(ana.getUUID(), false);
+        gestor.cambiarMostrarInsignia(ana.getUuid(), false);
 
         assertFalse(ana.mostrarInsignias());
         verify(donanteRepository).save(ana);
@@ -176,9 +176,9 @@ class RankingYDonantesIntegrationTest {
     @DisplayName("Agregar contacto: se suma a los del donante y se guarda")
     void agregarContacto() {
         Donante ana = donante(categoria(1, "Bronce", null), 0);
-        when(donanteRepository.findById(ana.getUUID())).thenReturn(Optional.of(ana));
+        when(donanteRepository.findById(ana.getUuid())).thenReturn(Optional.of(ana));
 
-        Contacto agregado = gestor.agregarContacto(ana.getUUID(), new ContactoRequestDTO(2L, "1155550000", "WHATSAPP"));
+        Contacto agregado = gestor.agregarContacto(ana.getUuid(), new ContactoRequestDTO(2L, "1155550000", "WHATSAPP"));
 
         assertEquals(2, ana.getContactos().size());
         assertEquals("1155550000", agregado.getDireccion());

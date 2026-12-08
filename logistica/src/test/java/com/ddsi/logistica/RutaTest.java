@@ -47,7 +47,7 @@ class RutaTest {
 
         assertSame(camion, ruta.getCamion());
         assertEquals(0, ruta.getParadas().size());
-        assertEquals(false, ruta.getUUID() == null);
+        assertEquals(false, ruta.getUuid() == null);
     }
 
     @Test

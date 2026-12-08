@@ -34,7 +34,7 @@ public class DonacionIndependiente {
         this.direccionDeposito = direccionDeposito;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

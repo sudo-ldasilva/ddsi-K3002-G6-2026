@@ -35,7 +35,7 @@ public class MisionRacha extends Mision {
     // en el mes actual se cuenta desde el anterior.
     @Override
     public int calcularProgreso(Donante donante, DonacionIndependiente donacion) {
-        Set<YearMonth> mesesConDonaciones = donacionRepository.obtenerMesesConDonaciones(donante.getUUID())
+        Set<YearMonth> mesesConDonaciones = donacionRepository.obtenerMesesConDonaciones(donante.getUuid())
                 .stream().map(r -> YearMonth.of(((Number) r[0]).intValue(), ((Number) r[1]).intValue()))
                 .collect(Collectors.toSet());
 

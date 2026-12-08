@@ -33,7 +33,7 @@ public interface DonacionRepository extends JpaRepository<Donacion, UUID> {
         JOIN d.bienes bd
         WHERE d.fecha >= :desde
           AND bd.foto IS NOT NULL
-          AND bd.foto <> ''
+          AND TRIM(bd.foto) <> ''
         ORDER BY d.fecha DESC
     """)
     List<Donacion> findConImagenesDesde(@Param("desde") LocalDate desde);

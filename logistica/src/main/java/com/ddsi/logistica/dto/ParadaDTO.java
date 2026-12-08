@@ -18,7 +18,7 @@ public class ParadaDTO {
         this.ruta = ruta;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

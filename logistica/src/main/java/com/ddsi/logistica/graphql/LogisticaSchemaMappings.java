@@ -18,7 +18,7 @@ import com.ddsi.logistica.service.GestorEntrega;
 /**
  * Resolvers de campos que no se pueden leer "solos" del objeto:
  * <ul>
- *   <li>los getters {@code getUUID()} de los DTOs/dominio no coinciden con el nombre {@code uuid}
+ *   <li>los getters {@code getUuid()} de los DTOs/dominio no coinciden con el nombre {@code uuid}
  *       que espera GraphQL (graphql-java busca {@code getUuid()}), así que se mapean a mano;</li>
  *   <li>las direcciones y entregas de {@code Parada}/{@code Entrega} viajan como UUID en los DTOs
  *       y acá se resuelven a su objeto completo, sólo si el cliente las pide;</li>
@@ -40,27 +40,27 @@ public class LogisticaSchemaMappings {
 
     @SchemaMapping(typeName = "Ruta", field = "uuid")
     public UUID uuid(RutaDTO ruta) {
-        return ruta.getUUID();
+        return ruta.getUuid();
     }
 
     @SchemaMapping(typeName = "Parada", field = "uuid")
     public UUID uuid(ParadaDTO parada) {
-        return parada.getUUID();
+        return parada.getUuid();
     }
 
     @SchemaMapping(typeName = "Entrega", field = "uuid")
     public UUID uuid(EntregaDTO entrega) {
-        return entrega.getUUID();
+        return entrega.getUuid();
     }
 
     @SchemaMapping(typeName = "DonacionIndependiente", field = "uuid")
     public UUID uuid(DonacionIndependiente donacion) {
-        return donacion.getUUID();
+        return donacion.getUuid();
     }
 
     @SchemaMapping(typeName = "Notificacion", field = "uuid")
     public UUID uuid(Notificacion notificacion) {
-        return notificacion.getUUID();
+        return notificacion.getUuid();
     }
 
     // ---------- fechas ----------

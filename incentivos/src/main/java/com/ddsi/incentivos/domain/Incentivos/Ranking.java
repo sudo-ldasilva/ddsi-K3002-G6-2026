@@ -36,7 +36,7 @@ public class Ranking {
         this.donantes = donantes;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.id;
     }
 

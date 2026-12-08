@@ -141,10 +141,10 @@ class GestorEntregaTest {
     @Test
     void agregarConfirmacionEntrega_guardaLaFotoDeConfirmacion() {
         Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
-        when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
+        when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
 
-        gestor.agregarConfirmacionEntrega(entrega.getUUID(), "foto-base64");
+        gestor.agregarConfirmacionEntrega(entrega.getUuid(), "foto-base64");
 
         assertEquals("foto-base64", entrega.getFotoConfirmacion());
         verify(entregaRepository).save(entrega);
@@ -161,7 +161,7 @@ class GestorEntregaTest {
     // ================================================================ notificaciones de entrega
 
     private EntregaDTO dtoDe(Entrega entrega, ParadaDTO parada) {
-        return new EntregaDTO(entrega.getUUID(), entrega.getDonaciones(), entrega.getRazonSocial(), entrega.getUuidEntidad(), entrega.getUuidDonante(), dirA.getUuid(), deposito.getUuid(),
+        return new EntregaDTO(entrega.getUuid(), entrega.getDonaciones(), entrega.getRazonSocial(), entrega.getUuidEntidad(), entrega.getUuidDonante(), dirA.getUuid(), deposito.getUuid(),
                 entrega.getPeso(), entrega.getVolumen(), entrega.getEstado(), parada);
     }
 
@@ -176,13 +176,13 @@ class GestorEntregaTest {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);   // simula que la ruta ya inició
         EntregaDTO dto = dtoDe(entrega, null);
 
-        when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
+        when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
         when(mapper.toDTO(entrega)).thenReturn(dto);
-        when(gestorRuta.getMapa(ruta.getUUID())).thenReturn("https://mapa");
-        when(gestorRuta.buscarRuta(ruta.getUUID())).thenReturn(ruta);
+        when(gestorRuta.getMapa(ruta.getUuid())).thenReturn("https://mapa");
+        when(gestorRuta.buscarRuta(ruta.getUuid())).thenReturn(ruta);
 
-        EntregaDTO resultado = gestor.registrarEntregaExitosa(entrega.getUUID());
+        EntregaDTO resultado = gestor.registrarEntregaExitosa(entrega.getUuid());
 
         assertSame(dto, resultado);
         assertEquals(Estado.ENTREGADA, entrega.getEstado());
@@ -190,7 +190,7 @@ class GestorEntregaTest {
         verify(notificacionesRepository).save(captor.capture());
         Notificacion n = captor.getValue();
         assertEquals(TipoNotificacion.ENTREGA_EXITOSA, n.getTipoNotificacion());
-        assertEquals(List.of(d1.getUUID()), n.getDonacionesIndependientes());
+        assertEquals(List.of(d1.getUuid()), n.getDonacionesIndependientes());
         assertEquals(List.of("Entidad A"), n.getEntidadBeneficiaria());
         assertEquals("https://mapa", n.getMapa());
         assertEquals("AAA111", n.getCamion());
@@ -209,14 +209,14 @@ class GestorEntregaTest {
         entrega.setParada(parada);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
 
-        when(entregaRepository.findById(entrega.getUUID())).thenReturn(Optional.of(entrega));
+        when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
         when(mapper.toDTO(entrega)).thenReturn(dto);
-        when(gestorRuta.getMapa(ruta.getUUID())).thenReturn("https://mapa/");
-        when(gestorRuta.buscarRuta(ruta.getUUID())).thenReturn(ruta);
+        when(gestorRuta.getMapa(ruta.getUuid())).thenReturn("https://mapa/");
+        when(gestorRuta.buscarRuta(ruta.getUuid())).thenReturn(ruta);
 
         gestorRuta.registrarInicioDeRuta(uuidRuta);
-        gestor.registrarEntregaFallida(entrega.getUUID(), "vencida");
+        gestor.registrarEntregaFallida(entrega.getUuid(), "vencida");
 
         assertEquals(Estado.NO_RECIBIDA, entrega.getEstado());
         ArgumentCaptor<Notificacion> captor = ArgumentCaptor.forClass(Notificacion.class);

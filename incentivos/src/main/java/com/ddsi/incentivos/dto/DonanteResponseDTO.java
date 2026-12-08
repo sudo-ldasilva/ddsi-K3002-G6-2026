@@ -25,7 +25,7 @@ public class DonanteResponseDTO {
     }
 
     public DonanteResponseDTO(Donante donante) {
-        this.uuid = donante.getUUID();
+        this.uuid = donante.getUuid();
         this.nombre = donante.getNombre();
         this.categoriaActual = donante.getCategoriaActual();
         this.indiceMisionActual = donante.getIndiceMisionActual();
@@ -33,7 +33,7 @@ public class DonanteResponseDTO {
         this.mostrarInsignias = donante.mostrarInsignias();
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

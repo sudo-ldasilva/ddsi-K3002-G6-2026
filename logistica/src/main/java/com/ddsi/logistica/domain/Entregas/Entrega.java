@@ -73,7 +73,7 @@ public class Entrega {
         return estado;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

@@ -35,7 +35,7 @@ final class IncentivosFixtures {
     }
 
     static DonacionesPorUUIDDTO paquete(Donante donante, DonacionIndependienteDTO... donaciones) {
-        return new DonacionesPorUUIDDTO(donante.getUUID(), List.of(donaciones));
+        return new DonacionesPorUUIDDTO(donante.getUuid(), List.of(donaciones));
     }
 
     static DonacionIndependiente donacionEntidad(Donante donante, long categoriaBien) {

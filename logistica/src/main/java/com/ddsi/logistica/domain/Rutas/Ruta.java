@@ -39,7 +39,7 @@ public class Ruta {
         this.fecha = fecha;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

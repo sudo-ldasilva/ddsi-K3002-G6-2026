@@ -25,7 +25,7 @@ public class Insignia {
         this.mision = mision;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

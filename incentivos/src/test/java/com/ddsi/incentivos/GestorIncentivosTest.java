@@ -182,8 +182,8 @@ class GestorIncentivosTest {
         List<DonanteResponseDTO> ranking = gestor.rankingMensual();
 
         assertEquals(2, ranking.size());
-        assertEquals(primero.getUUID(), ranking.get(0).getUUID());
-        assertEquals(segundo.getUUID(), ranking.get(1).getUUID());
+        assertEquals(primero.getUuid(), ranking.get(0).getUuid());
+        assertEquals(segundo.getUuid(), ranking.get(1).getUuid());
         verify(donanteRepository, never()).obtenerRankingDonantesMes(any(), any());
         verify(rankingRepository, never()).save(any());
     }
@@ -201,8 +201,8 @@ class GestorIncentivosTest {
         List<DonanteResponseDTO> ranking = gestor.rankingMensual();
 
         assertEquals(2, ranking.size());
-        assertEquals(primero.getUUID(), ranking.get(0).getUUID());
-        assertEquals(segundo.getUUID(), ranking.get(1).getUUID());
+        assertEquals(primero.getUuid(), ranking.get(0).getUuid());
+        assertEquals(segundo.getUuid(), ranking.get(1).getUuid());
 
         ArgumentCaptor<Ranking> guardado = ArgumentCaptor.forClass(Ranking.class);
         verify(rankingRepository).save(guardado.capture());
@@ -221,7 +221,7 @@ class GestorIncentivosTest {
         List<DonanteResponseDTO> donantes = gestor.getDonantes();
 
         assertEquals(1, donantes.size());
-        assertEquals(uuidDonante, donantes.get(0).getUUID());
+        assertEquals(uuidDonante, donantes.get(0).getUuid());
     }
 
     @Test
@@ -241,12 +241,12 @@ class GestorIncentivosTest {
 
         ArgumentCaptor<Donante> guardado = ArgumentCaptor.forClass(Donante.class);
         verify(donanteRepository).save(guardado.capture());
-        assertEquals(uuidDonante, guardado.getValue().getUUID());
+        assertEquals(uuidDonante, guardado.getValue().getUuid());
         assertSame(inicial, guardado.getValue().getCategoriaActual());
         assertEquals(0, guardado.getValue().getIndiceMisionActual());
         assertTrue(guardado.getValue().getInsignias().isEmpty());
         assertTrue(guardado.getValue().mostrarInsignias());
-        assertEquals(uuidDonante, respuesta.getUUID());
+        assertEquals(uuidDonante, respuesta.getUuid());
     }
 
     @Test

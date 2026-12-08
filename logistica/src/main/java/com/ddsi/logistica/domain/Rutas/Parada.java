@@ -33,7 +33,7 @@ public class Parada {
         this.ruta = ruta;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

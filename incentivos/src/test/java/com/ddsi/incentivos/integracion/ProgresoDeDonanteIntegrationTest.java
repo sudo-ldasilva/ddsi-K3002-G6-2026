@@ -84,7 +84,7 @@ class ProgresoDeDonanteIntegrationTest {
     }
 
     private Donante persistido(Donante donante) {
-        bd.put(donante.getUUID(), donante);
+        bd.put(donante.getUuid(), donante);
         return donante;
     }
 
@@ -95,7 +95,7 @@ class ProgresoDeDonanteIntegrationTest {
     void progresoParcial() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Variedad", 2, "categorias")), 0));
 
-        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
+        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L)));
 
         assertEquals(1, ana.getProgresoActual());
         assertTrue(ana.getInsignias().isEmpty());
@@ -109,13 +109,13 @@ class ProgresoDeDonanteIntegrationTest {
     void completaMision() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Variedad", 2, "categorias")), 0));
 
-        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L), donacionDTO(ana.getUUID(), 2L)));
+        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L), donacionDTO(ana.getUuid(), 2L)));
 
         assertEquals(1, ana.getInsignias().size());
         assertEquals("Variedad", ana.getInsignias().get(0).getMision().getNombre());
         assertEquals(1, ana.getIndiceMisionActual());
         assertEquals(0, ana.getProgresoActual());
-        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Variedad"), eq(ana.getUUID()));
+        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Variedad"), eq(ana.getUuid()));
         verify(n8n).notificar("Ana", "Bronce", "Ha conseguido la insignia Variedad");
         verify(donanteRepository).save(ana);
     }
@@ -125,7 +125,7 @@ class ProgresoDeDonanteIntegrationTest {
     void mismaCategoriaNoSuma() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Variedad", 2, "categorias")), 0));
 
-        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L), donacionDTO(ana.getUUID(), 1L)));
+        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L), donacionDTO(ana.getUuid(), 1L)));
 
         assertEquals(1, ana.getProgresoActual());
         assertTrue(ana.getInsignias().isEmpty());
@@ -135,7 +135,7 @@ class ProgresoDeDonanteIntegrationTest {
     @DisplayName("Reenviar la misma donación no cambia el progreso (idempotencia)")
     void reenvioNoDuplicaProgreso() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Variedad", 3, "categorias")), 0));
-        var paquete = paquete(ana, donacionDTO(ana.getUUID(), 1L));
+        var paquete = paquete(ana, donacionDTO(ana.getUuid(), 1L));
 
         gestor.actualizarProgreso(paquete);
         gestor.actualizarProgreso(paquete);
@@ -151,7 +151,7 @@ class ProgresoDeDonanteIntegrationTest {
                 new MisionCompletitud("Segunda", 1, "categorias"),
                 new MisionCompletitud("Tercera", 2, "categorias")), 0));
 
-        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
+        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L)));
 
         assertEquals(2, ana.getInsignias().size());
         assertEquals(2, ana.getIndiceMisionActual());
@@ -166,11 +166,11 @@ class ProgresoDeDonanteIntegrationTest {
         Donante ana = persistido(donante(
                 categoria(1, "Bronce", plata, new MisionCompletitud("Variedad", 1, "categorias")), 0));
 
-        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
+        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L)));
 
         assertEquals("Plata", ana.getCategoriaActual().getNombre());
         assertEquals(0, ana.getIndiceMisionActual());
-        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has sido promovido a la categoría Plata"), eq(ana.getUUID()));
+        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has sido promovido a la categoría Plata"), eq(ana.getUuid()));
     }
 
     @Test
@@ -178,7 +178,7 @@ class ProgresoDeDonanteIntegrationTest {
     void sinMasMisiones() {
         Donante ana = persistido(donante(categoria(1, "Oro", null, new MisionCompletitud("Variedad", 1, "categorias")), 1));
 
-        assertDoesNotThrow(() -> gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L))));
+        assertDoesNotThrow(() -> gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L))));
 
         verifyNoInteractions(dispatcher, n8n);
         verify(donanteRepository).save(ana);
@@ -201,7 +201,7 @@ class ProgresoDeDonanteIntegrationTest {
         Donante fantasma = donante(categoria(1, "Bronce", null), 0);   // nunca se persiste
 
         assertThrows(DonanteNotFoundException.class,
-                () -> gestor.actualizarProgreso(paquete(fantasma, donacionDTO(fantasma.getUUID(), 1L))));
+                () -> gestor.actualizarProgreso(paquete(fantasma, donacionDTO(fantasma.getUuid(), 1L))));
 
         verify(donanteRepository, never()).save(any(Donante.class));
     }
@@ -230,7 +230,7 @@ class ProgresoDeDonanteIntegrationTest {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionCompletitud("Primera", 1, "categorias")), 0));
         ana.getContactos().clear();
 
-        assertDoesNotThrow(() -> gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L))));
+        assertDoesNotThrow(() -> gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L))));
     }
 
 
@@ -245,7 +245,7 @@ class ProgresoDeDonanteIntegrationTest {
         doThrow(new RestClientException("notificaciones caído")).when(dispatcher).notificar(any(), anyString(), any());
 
         try {
-            gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
+            gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L)));
         } catch (RuntimeException tolerada) {
             // propagar el error al final sería aceptable; perder el progreso no
         }
@@ -260,7 +260,7 @@ class ProgresoDeDonanteIntegrationTest {
         doThrow(new RestClientException("n8n caído")).when(n8n).notificar(anyString(), anyString(), anyString());
 
         try {
-            gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
+            gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L)));
         } catch (RuntimeException tolerada) {
             // idem
         }
@@ -275,7 +275,7 @@ class ProgresoDeDonanteIntegrationTest {
     void sinEntregarNoSuma() {
         Donante ana = persistido(donante(categoria(1, "Bronce", null, new MisionDonacionExitosa("Entregas", 2, "entregas")), 0));
 
-        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUUID(), 1L)));
+        gestor.actualizarProgreso(paquete(ana, donacionDTO(ana.getUuid(), 1L)));
 
         assertEquals(0, ana.getProgresoActual());
     }
@@ -296,7 +296,7 @@ class ProgresoDeDonanteIntegrationTest {
 
         gestor.marcarEntregada(segunda.getUuid());
         assertEquals(1, ana.getInsignias().size());
-        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Entregas"), eq(ana.getUUID()));
+        verify(dispatcher).notificar(eq(ana.getContactos()), eq("Has conseguido la insignia Entregas"), eq(ana.getUuid()));
         verify(donacionRepository).save(primera);
         verify(donacionRepository).save(segunda);
     }

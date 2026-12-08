@@ -24,7 +24,7 @@ public class RutaDTO {
         return this.fecha;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

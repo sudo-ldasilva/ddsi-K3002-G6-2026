@@ -37,7 +37,7 @@ public class Notificacion {
         this.fecha = LocalDate.now();
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

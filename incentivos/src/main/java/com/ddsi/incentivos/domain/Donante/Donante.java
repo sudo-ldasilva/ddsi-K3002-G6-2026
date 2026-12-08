@@ -62,7 +62,7 @@ public class Donante {
         this.activo = true;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

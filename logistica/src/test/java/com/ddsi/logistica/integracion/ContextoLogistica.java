@@ -103,13 +103,13 @@ final class ContextoLogistica {
                 Optional.ofNullable(entregas.get(inv.<UUID>getArgument(0))));
         when(entregaRepository.save(any(Entrega.class))).thenAnswer(inv -> {
             Entrega e = inv.getArgument(0);
-            entregas.put(e.getUUID(), e);
+            entregas.put(e.getUuid(), e);
             return e;
         });
         when(entregaRepository.saveAll(anyIterable())).thenAnswer(inv -> {
             Iterable<Entrega> aGuardar = inv.getArgument(0);
             List<Entrega> guardadas = new ArrayList<>();
-            aGuardar.forEach(e -> { entregas.put(e.getUUID(), e); guardadas.add(e); });
+            aGuardar.forEach(e -> { entregas.put(e.getUuid(), e); guardadas.add(e); });
             return guardadas;
         });
         when(entregaRepository.findAllByEstadoAndParadaIsNull(any(Estado.class))).thenAnswer(inv ->
@@ -122,7 +122,7 @@ final class ContextoLogistica {
         when(rutaRepository.saveAll(anyIterable())).thenAnswer(inv -> {
             Iterable<Ruta> aGuardar = inv.getArgument(0);
             List<Ruta> guardadas = new ArrayList<>();
-            aGuardar.forEach(r -> { rutas.put(r.getUUID(), r); guardadas.add(r); });
+            aGuardar.forEach(r -> { rutas.put(r.getUuid(), r); guardadas.add(r); });
             return guardadas;
         });
 
@@ -183,8 +183,8 @@ final class ContextoLogistica {
         paradaDeposito.setRuta(ruta);
         paradaEntidad.setRuta(ruta);
         entrega.setParada(paradaEntidad);
-        entregas.put(entrega.getUUID(), entrega);
-        rutas.put(ruta.getUUID(), ruta);
+        entregas.put(entrega.getUuid(), entrega);
+        rutas.put(ruta.getUuid(), ruta);
         return entrega;
     }
 }

@@ -58,7 +58,7 @@ public class EntregaDTO {
         return estado;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return uuid;
     }
 

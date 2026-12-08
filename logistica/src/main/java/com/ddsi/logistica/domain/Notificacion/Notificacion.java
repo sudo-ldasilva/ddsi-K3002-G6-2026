@@ -32,7 +32,7 @@ public class Notificacion {
         this.justificacion = justificacion;
     }
 
-    public UUID getUUID() {
+    public UUID getUuid() {
         return this.uuid;
     }
 

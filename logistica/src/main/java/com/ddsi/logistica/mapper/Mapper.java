@@ -27,17 +27,17 @@ public class Mapper {
     public ParadaDTO toDTO(Parada p) {
         if(p == null) return null;
         return new ParadaDTO(
-            p.getUUID(),
-            p.getEntregas().stream().map(e -> e.getUUID()).collect(Collectors.toCollection(ArrayList::new)),
+            p.getUuid(),
+            p.getEntregas().stream().map(e -> e.getUuid()).collect(Collectors.toCollection(ArrayList::new)),
             p.getDireccion().getUuid(),
-            p.getRuta().getUUID()
+            p.getRuta().getUuid()
         );
     }
 
     // Ruta
     public RutaDTO toDTO(Ruta r) {
         return new RutaDTO(
-            r.getUUID(),
+            r.getUuid(),
             r.getParadas().stream()
                           .map(p -> this.toDTO(p))
                           .collect(Collectors.toCollection(ArrayList::new)),
@@ -49,7 +49,7 @@ public class Mapper {
     // Entrega
     public EntregaDTO toDTO(Entrega e) {
         EntregaDTO dto = new EntregaDTO(
-            e.getUUID(),
+            e.getUuid(),
             e.getDonaciones(),
             e.getRazonSocial(),
             e.getUuidEntidad(),
@@ -68,7 +68,7 @@ public class Mapper {
     // DonacionIndependiente
     public DonacionIndependienteDTO toDTO(DonacionIndependiente e) {
         return new DonacionIndependienteDTO(
-            e.getUUID(),
+            e.getUuid(),
             e.getPeso(),
             e.getVolumen(),
             e.getUuidEntidad(),

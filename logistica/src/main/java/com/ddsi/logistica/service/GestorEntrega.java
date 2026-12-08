@@ -82,13 +82,13 @@ public class GestorEntrega {
         Notificacion notificacion = new Notificacion(
                 TipoNotificacion.ENTREGA_EXITOSA,
 
-                entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
+                entrega.getDonaciones().stream().map(DonacionIndependiente::getUuid).collect(Collectors.toCollection(ArrayList::new)),
 
                 new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-                gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
+                gestorRuta.getMapa(entrega.getParada().getRuta().getUuid()),
 
-                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
+                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUuid()).getCamion().getPatente(),
 
                 LocalDateTime.now(),
 
@@ -109,13 +109,13 @@ public class GestorEntrega {
         Notificacion notificacion = new Notificacion(
                 TipoNotificacion.ENTREGA_FALLIDA,
 
-                entrega.getDonaciones().stream().map(DonacionIndependiente::getUUID).collect(Collectors.toCollection(ArrayList::new)),
+                entrega.getDonaciones().stream().map(DonacionIndependiente::getUuid).collect(Collectors.toCollection(ArrayList::new)),
 
                 new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-                gestorRuta.getMapa(entrega.getParada().getRuta().getUUID()),
+                gestorRuta.getMapa(entrega.getParada().getRuta().getUuid()),
 
-                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUUID()).getCamion().getPatente(),
+                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUuid()).getCamion().getPatente(),
 
                 LocalDateTime.now(),
 
