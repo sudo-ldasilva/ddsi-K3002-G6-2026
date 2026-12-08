@@ -143,6 +143,42 @@ public class DonantePanelService {
         incentivos.mostrarInsignias(donante, mostrar);
     }
 
+    // ---------- Perfil ----------
+
+    /** Datos del donante desde el servicio de donaciones (sin datos de demostración). */
+    public PerfilDonante perfil(UUID donante, String emailSesion) {
+        DonanteDetalle d = donaciones.donante(donante);
+        if (d == null) throw new RestClientException("No se encontró el donante");
+        String nombre = d.getNombre();
+        String documento = d.getDocumentoTexto();
+        String direccion = null;
+        try {
+            if (d.direccion() != null) direccion = texto(donaciones.direccion(d.direccion()));
+        } catch (RestClientException ignorada) {
+            // se muestra sin dirección
+        }
+        String telefono = null;
+        try {
+            for (Contacto c : donaciones.contactos(donante)) {
+                if (c == null || c.direccion() == null || c.direccion().isBlank()) continue;
+                String tipo = c.tipoContacto() == null ? "" : c.tipoContacto().toUpperCase();
+                if ("TELEFONO".equals(tipo) || "WHATSAPP".equals(tipo)) {
+                    telefono = c.direccion();
+                    break;
+                }
+            }
+        } catch (RestClientException ignorada) {
+            // se muestra sin teléfono
+        }
+        String email = (d.mail() != null && !d.mail().isBlank()) ? d.mail() : emailSesion;
+        return new PerfilDonante(nombre, iniciales(nombre), valorODefault(documento), valorODefault(email),
+                valorODefault(telefono), valorODefault(direccion), "—");
+    }
+
+    private static String valorODefault(String valor) {
+        return (valor == null || valor.isBlank()) ? "No informado" : valor;
+    }
+
     // ---------- Entidades beneficiarias ----------
 
     /** GET /entidadesBeneficiarias, sus necesidades y su dirección exacta (calle y altura). */

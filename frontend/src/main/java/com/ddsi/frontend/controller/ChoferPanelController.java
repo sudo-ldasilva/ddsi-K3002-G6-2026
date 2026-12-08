@@ -1,9 +1,9 @@
 package com.ddsi.frontend.controller;
 
-import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.EntregaRuta;
 import com.ddsi.frontend.panel.Modelos.RutaChofer;
 import com.ddsi.frontend.service.ChoferService;
+import com.ddsi.frontend.service.UsuarioActual;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -17,23 +17,20 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.util.List;
 
-/**
- * Panel del chofer: "Mis rutas" (ruta asignada a su camión, entregas en orden y rutas realizadas) y "Mi perfil".
- * Cómo ingresa el chofer se define más adelante (rol CHOFER).
- */
 @Controller
 public class ChoferPanelController {
 
     private static final Logger log = LoggerFactory.getLogger(ChoferPanelController.class);
     private static final String MIS_RUTAS = "redirect:/chofer/mis-rutas";
 
-    private final DatosPanel datos;
     private final ChoferService servicio;
+    private final UsuarioActual usuarioActual;
 
-    public ChoferPanelController(DatosPanel datos, ChoferService servicio) {
-        this.datos = datos;
+    public ChoferPanelController(ChoferService servicio, UsuarioActual usuarioActual) {
         this.servicio = servicio;
+        this.usuarioActual = usuarioActual;
     }
 
     @GetMapping({"/chofer", "/chofer/"})
@@ -43,16 +40,26 @@ public class ChoferPanelController {
 
     @GetMapping("/chofer/mis-rutas")
     public String misRutas(Model model) {
-        model.addAttribute("chofer", datos.chofer);
-        model.addAttribute("ruta", servicio.rutaActual());
-        model.addAttribute("realizadas", datos.rutasRealizadas);
+        UsuarioActual.Usuario chofer = usuario(model);
+        String patente = patente(chofer);
+        RutaChofer ruta = null;
+        List<RutaChofer> realizadas = List.of();
+        try {
+            ruta = servicio.rutaActual(patente);
+            realizadas = servicio.rutasRealizadas(patente);
+        } catch (RestClientException e) {
+            log.warn("No se pudo consultar la ruta del chofer: {}", e.getMessage());
+            model.addAttribute("avisoDemostracion", "No pudimos cargar tus rutas en este momento.");
+        }
+        model.addAttribute("ruta", ruta);
+        model.addAttribute("realizadas", realizadas);
+        model.addAttribute("patente", patente);
         return "chofer/mis-rutas";
     }
 
-    /** "Inicié mi recorrido": notifica a logística (POST /rutas/{uuid}/iniciar). */
     @PostMapping("/chofer/rutas/{id}/iniciar")
     public String iniciar(@PathVariable String id, RedirectAttributes redirect) {
-        RutaChofer ruta = servicio.rutaActual();
+        RutaChofer ruta = rutaActual();
         if (ruta == null || !ruta.id.equals(id)) return error(redirect, "La ruta ya no está asignada a tu camión.");
         if (ruta.iniciada) return error(redirect, "El recorrido ya estaba iniciado.");
         try {
@@ -65,15 +72,11 @@ public class ChoferPanelController {
         return MIS_RUTAS;
     }
 
-    /**
-     * Actualiza el estado de una entrega. Solo se puede actualizar la próxima entrega pendiente (en orden),
-     * con el recorrido iniciado y una foto de recepción.
-     */
     @PostMapping("/chofer/entregas/{id}")
     public String actualizarEntrega(@PathVariable String id, @RequestParam String estado,
                                     @RequestParam(name = "foto", required = false) MultipartFile foto,
                                     @RequestParam(required = false) String motivo, RedirectAttributes redirect) {
-        RutaChofer ruta = servicio.rutaActual();
+        RutaChofer ruta = rutaActual();
         if (ruta == null) return error(redirect, "No tenés ninguna ruta asignada.");
         if (!ruta.iniciada) return error(redirect, "Primero marcá “Inicié mi recorrido”.");
         EntregaRuta siguiente = ruta.getSiguiente();
@@ -91,18 +94,44 @@ public class ChoferPanelController {
             return error(redirect, "No pudimos actualizar la entrega. Intentá de nuevo.");
         }
         redirect.addFlashAttribute("mensaje", ruta.isCompletada()
-                ? "Ruta completada. Tu camión vuelve a estar disponible."
+                ? "Ruta completada."
                 : "Entrega " + (entregada ? "entregada" : "marcada como fallida") + ". Seguí con la próxima.");
         return MIS_RUTAS;
     }
 
     @GetMapping("/chofer/perfil")
     public String perfil(Model model) {
-        model.addAttribute("chofer", datos.chofer);
-        model.addAttribute("camion", datos.camionesDeEjemplo.stream()
-                .filter(c -> c.patente.equalsIgnoreCase(datos.chofer.patente())).findFirst().orElse(null));
-        model.addAttribute("disponible", !servicio.camionOcupado(datos.chofer.patente()));
+        UsuarioActual.Usuario chofer = usuario(model);
+        String patente = patente(chofer);
+        RutaChofer ruta = null;
+        try {
+            ruta = servicio.rutaActual(patente);
+        } catch (RestClientException e) {
+            log.warn("No se pudo consultar la ruta del chofer: {}", e.getMessage());
+        }
+        model.addAttribute("patente", patente);
+        model.addAttribute("disponible", ruta == null);
+        model.addAttribute("camion", null);
         return "chofer/perfil";
+    }
+
+    private RutaChofer rutaActual() {
+        try {
+            return servicio.rutaActual(patente(usuarioActual.logueado().orElse(null)));
+        } catch (RestClientException e) {
+            return null;
+        }
+    }
+
+    private UsuarioActual.Usuario usuario(Model model) {
+        UsuarioActual.Usuario u = usuarioActual.logueado().orElse(null);
+        if (u != null) model.addAttribute("usuarioPanel", u);
+        return u;
+    }
+
+    private static String patente(UsuarioActual.Usuario u) {
+        if (u == null || u.referencia() == null) return "";
+        return u.referencia().trim();
     }
 
     private static String error(RedirectAttributes redirect, String mensaje) {

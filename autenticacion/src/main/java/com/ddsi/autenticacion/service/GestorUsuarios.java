@@ -140,6 +140,25 @@ public class GestorUsuarios {
         cambiarEstado(id, false);
     }
 
+    /** Vincula el usuario de Keycloak con la referencia del donante/entidad (UUID) o del chofer (patente). */
+    public UsuarioResponseDTO actualizarReferencia(UUID id, String referenciaId) {
+        return llamar(() -> {
+            Map<String, Object> usuario = new LinkedHashMap<>(usuario(id));
+            Map<String, Object> atributos = new LinkedHashMap<>();
+            if (usuario.get("attributes") instanceof Map<?, ?> existentes) {
+                existentes.forEach((k, v) -> atributos.put(String.valueOf(k), v));
+            }
+            atributos.put(ATRIBUTO_REFERENCIA, List.of(referenciaId.trim()));
+            usuario.put("attributes", atributos);
+            http.put().uri(urlAdmin + "/users/" + id)
+                    .headers(h -> h.setBearerAuth(token()))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(usuario)
+                    .retrieve().toBodilessEntity();
+            return aDto(usuario(id), rolDe(id));
+        });
+    }
+
     // ------------------------------------------------------------------ Keycloak
 
     private void cambiarEstado(UUID id, boolean activo) {

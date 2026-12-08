@@ -1,6 +1,7 @@
 package com.ddsi.autenticacion.controller;
 
 import com.ddsi.autenticacion.dto.CambioRolDTO;
+import com.ddsi.autenticacion.dto.ReferenciaUsuarioDTO;
 import com.ddsi.autenticacion.dto.UsuarioRequestDTO;
 import com.ddsi.autenticacion.dto.UsuarioResponseDTO;
 import com.ddsi.autenticacion.service.GestorUsuarios;
@@ -41,6 +42,11 @@ public class UsuarioAdminController {
     @PutMapping("/{id}/rol")
     public UsuarioResponseDTO cambiarRol(@PathVariable UUID id, @Valid @RequestBody CambioRolDTO dto) {
         return gestorUsuarios.cambiarRol(id, dto.rol());
+    }
+
+    @PutMapping("/{id}/referencia")
+    public UsuarioResponseDTO actualizarReferencia(@PathVariable UUID id, @Valid @RequestBody ReferenciaUsuarioDTO dto) {
+        return gestorUsuarios.actualizarReferencia(id, dto.referenciaId());
     }
 
     /** Baja lógica: el usuario deja de poder ingresar y de renovar tokens. */
