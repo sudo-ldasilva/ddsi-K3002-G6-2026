@@ -4,7 +4,7 @@
 <main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10"
       th:with="campo='h-12 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario'">
     <div class="mx-auto max-w-[980px]">
-        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="'Camión ' + ${chofer.patente()}">Camión</p>
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="${patente != null and !patente.isBlank()} ? 'Camión ' + ${patente} : 'Chofer'">Chofer</p>
         <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Mis rutas</h1>
         <div th:replace="~{fragments/panel :: pista('ruta-chofer', '¿Cómo hago mi recorrido?', 'Antes de salir tocá “Inicié mi recorrido”. Después actualizá cada entrega en orden, como Entregada o Fallida, siempre con una foto de recepción. Al terminar la última, la ruta queda completada y tu camión vuelve a estar disponible.')}"></div>
 
