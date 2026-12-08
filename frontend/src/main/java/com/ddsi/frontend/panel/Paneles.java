@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Configuración del shell (menú lateral, barra superior y notificaciones) de cada rol.
+ * Configuración del shell (menú lateral y barra superior) de cada rol.
  * Las plantillas lo usan como ${@paneles.de('DONANTE')}.
  * TODO: tomar el usuario de la sesión cuando exista el servicio de autenticación.
  */
@@ -38,7 +38,7 @@ public class Paneles {
                     new ItemMenu("Dónde donar", "/donante/depositos", "pin"),
                     new ItemMenu("Mi perfil", "/donante/perfil", "user")), 6,
                     "Donante", "Donante", "D", "Persona donante", "Persona donante", null,
-                    "Panel de donante", false, null, null,
+                    "Panel de donante", false,
                     "/donante/mis-donaciones", "/donante/mis-donaciones", "Mis donaciones");
             case "ENTIDAD" -> new PanelRol(rol, "Entidad beneficiaria", List.of(
                     new ItemMenu("Mis necesidades", "/entidad/mis-necesidades", "list"),
@@ -46,8 +46,8 @@ public class Paneles {
                     new ItemMenu("Entregas en traslado", "/entidad/entregas-en-camino", "truck"),
                     new ItemMenu("Confirmar recepción", "/entidad/confirmar-recepcion", "truck"),
                     new ItemMenu("Perfil de la entidad", "/entidad/perfil", "building")), 5,
-                    "Comedor Los Pibes de Lugano", "Los Pibes de Lugano", "LP", "Comedor", "Entidad beneficiaria", null,
-                    "Panel de entidad beneficiaria", false, datos.notificacionesEntidad, null, "/",
+                    "Entidad beneficiaria", "Entidad beneficiaria", "EB", "Entidad beneficiaria", "Entidad beneficiaria", null,
+                    "Panel de entidad beneficiaria", false, "/",
                     "/entidad/mis-necesidades", "Mis necesidades");
             // La página principal de la administración es el depósito.
             case "ADMIN" -> new PanelRol(rol, "Administración", List.of(
@@ -58,13 +58,13 @@ public class Paneles {
                     new ItemMenu("Importar CSV", "/admin/donantes/importar", "upload"),
                     new ItemMenu("Camiones", "/admin/camiones", "truck")), 6,
                     "Sofía Romero", "Sofía Romero", "SR", "Administradora", "Persona administradora", null,
-                    nombreDeposito, true, null, null, "/admin/deposito",
+                    nombreDeposito, true, "/admin/deposito",
                     "/admin/deposito", "Depósito");
             case "CHOFER" -> new PanelRol(rol, "Chofer", List.of(
                     new ItemMenu("Mis rutas", "/chofer/mis-rutas", "route"),
                     new ItemMenu("Mi perfil", "/chofer/perfil", "user")), 2,
                     datos.chofer.nombre(), datos.chofer.nombre(), datos.chofer.iniciales(), "Chofer", "Chofer", null,
-                    "Panel de chofer", false, null, null, "/chofer/mis-rutas",
+                    "Panel de chofer", false, "/chofer/mis-rutas",
                     "/chofer/mis-rutas", "Mis rutas");
             default -> throw new IllegalArgumentException("Rol desconocido: " + rol);
         };

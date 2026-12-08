@@ -303,22 +303,8 @@ textarea:focus {
 
 /* ---------- Paneles ---------- */
 
-/* Notificaciones: leídas / no leídas (además del color: punto, etiqueta "Nueva" y texto "No leída") */
-.notif .notif-icono { border-color: var(--color-borde-medio); color: var(--color-tinta-tenue); }
-.notif .notif-titulo { font-weight: 600; color: var(--color-tinta-media); }
-.notif .notif-punto,
-.notif .notif-nueva { display: none; }
-.notif.notif-no-leida { background: var(--color-primario-suave); }
-.notif.notif-no-leida .notif-icono { border-color: var(--color-primario-borde); background: #fff; color: var(--color-primario); }
-.notif.notif-no-leida .notif-titulo { font-weight: 700; color: var(--color-tinta); }
-.notif.notif-no-leida .notif-punto { display: block; }
-.notif.notif-no-leida .notif-nueva { display: inline-block; }
-.notif .notif-estado::after { content: 'Leída'; }
-.notif.notif-no-leida .notif-estado::after { content: 'No leída'; }
-
 /* Paneles laterales y diálogos */
 [data-dialogo] { background: rgb(15 69 64 / 0.35); }
-#panel-notificaciones[data-dialogo] { background: transparent; }
 
 /* Listas con selección (seguimiento, asignaciones): borde grueso + fondo, no solo color */
 [data-seleccion].seleccionado { border-left-color: var(--color-primario); background: #fff; }

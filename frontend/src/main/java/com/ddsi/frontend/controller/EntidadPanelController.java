@@ -1,4 +1,4 @@
-﻿package com.ddsi.frontend.controller;
+package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.model.EstadoDonacionVista;
 import com.ddsi.frontend.panel.Historial;
@@ -24,14 +24,21 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.function.Supplier;
 
 /**
- * Panel de la entidad beneficiaria.
+ * Panel de la entidad beneficiaria (siempre con datos reales de la entidad logueada).
+ * - Mis necesidades: GET/POST de necesidades del servicio de donaciones.
+ * - Asignaciones y entregas: GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas + recorridos y entregas de logística.
+ * - Confirmar recepción: foto y estado "entregada" de la entrega en logística.
+ * Si el servicio de donaciones no responde o el usuario no tiene entidad, la página lo avisa y queda vacía.
  */
 @Controller
 public class EntidadPanelController {
 
     private static final Logger log = LoggerFactory.getLogger(EntidadPanelController.class);
+    private static final String DONACIONES = "el servicio de donaciones";
+    /** Únicas unidades de medida admitidas para las necesidades. */
     public static final List<String> UNIDADES = List.of("kg", "l");
 
     private final EntidadPanelService servicio;
@@ -47,23 +54,12 @@ public class EntidadPanelController {
 
     @GetMapping("/entidad/mis-necesidades")
     public String misNecesidades(Model model) {
-        List<NecesidadEntidad> necesidades = List.of();
-        Map<String, List<Opcion>> categorias = Map.of();
-        try {
-            necesidades = servicio.necesidades(entidadId(model));
-        } catch (RestClientException | IllegalStateException e) {
-            log.warn("No se pudieron cargar las necesidades: {}", e.getMessage());
-            model.addAttribute("avisoDemostracion", "No pudimos cargar tus necesidades en este momento.");
-        }
-        try {
-            categorias = catalogo.cargar().opcionesSubcategorias();
-        } catch (RestClientException e) {
-            log.warn("No se pudo cargar el catálogo: {}", e.getMessage());
-        }
+        List<NecesidadEntidad> necesidades = cargar(model, () -> servicio.necesidades(entidadId(model)), List.of());
         Map<String, Long> resumen = new LinkedHashMap<>();
         resumen.put("Abiertas", contar(necesidades, "Abierta"));
         resumen.put("Parciales", contar(necesidades, "Parcialmente cubierta"));
         resumen.put("Cubiertas", contar(necesidades, "Cubierta"));
+        Map<String, List<Opcion>> categorias = cargar(model, () -> catalogo.cargar().opcionesSubcategorias(), Map.of());
         model.addAttribute("necesidades", necesidades);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
@@ -71,6 +67,12 @@ public class EntidadPanelController {
         return "entidad/mis-necesidades";
     }
 
+    /**
+     * Registra la necesidad en el servicio de donaciones (la subcategoría llega como id).
+     * tipo EXTRAORDINARIA: se publica una sola vez (POST .../necesidadesExtraordinarias).
+     * tipo RECURRENTE: se vuelve a publicar en cada período (POST .../necesidadesRecurrentes).
+     * Si el servicio no responde, en modo demostración se agrega a los datos de ejemplo.
+     */
     @PostMapping("/entidad/mis-necesidades")
     public String registrarNecesidad(@RequestParam String bien, @RequestParam String categoria,
                                      @RequestParam String subcategoria, @RequestParam String descripcion,
@@ -90,72 +92,85 @@ public class EntidadPanelController {
             redirect.addFlashAttribute("mensajeError", true);
             return "redirect:/entidad/mis-necesidades";
         }
-        if (!esId(subcategoria)) {
-            redirect.addFlashAttribute("mensaje", "No pudimos registrar la necesidad. Intentá de nuevo.");
-            redirect.addFlashAttribute("mensajeError", true);
-            return "redirect:/entidad/mis-necesidades";
-        }
         String exito = recurrente
                 ? "Necesidad recurrente registrada: se va a publicar de nuevo " + NecesidadEntidad.textoPeriodo(periodo) + "."
                 : "Necesidad registrada correctamente.";
-        try {
-            if (recurrente) {
-                servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, periodo);
-            } else {
-                servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, situacion);
+        if (esId(subcategoria)) {
+            try {
+                if (recurrente) {
+                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, periodo);
+                } else {
+                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, situacion);
+                }
+                redirect.addFlashAttribute("mensaje", exito);
+            } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
+                log.warn("No se pudo registrar la necesidad: {}", e.getMessage());
+                redirect.addFlashAttribute("mensaje", "No pudimos registrar la necesidad. Intentá de nuevo.");
+                redirect.addFlashAttribute("mensajeError", true);
             }
-            redirect.addFlashAttribute("mensaje", exito);
-        } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
-            log.warn("No se pudo registrar la necesidad: {}", e.getMessage());
-            redirect.addFlashAttribute("mensaje", "No pudimos registrar la necesidad. Intentá de nuevo.");
+        } else {
+            redirect.addFlashAttribute("mensaje", "Elegí la categoría y la subcategoría del bien.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";
     }
 
+    /**
+     * La entidad da por terminada una necesidad activa (no hay fecha límite: se desactiva a mano).
+     * Elimina la campaña en el servicio de donaciones (y, si es recurrente, deja de repetirla).
+     */
     @PostMapping("/entidad/mis-necesidades/{id}/desactivar")
     public String desactivarNecesidad(@PathVariable String id, @RequestParam(required = false) String campania,
                                       @RequestParam(required = false) String campaniaRecurrente,
                                       RedirectAttributes redirect) {
-        if (campania == null || campania.isBlank()) {
-            redirect.addFlashAttribute("mensaje", "No pudimos desactivar la necesidad. Intentá de nuevo.");
-            redirect.addFlashAttribute("mensajeError", true);
-            return "redirect:/entidad/mis-necesidades";
-        }
-        try {
-            UUID recurrente = campaniaRecurrente == null || campaniaRecurrente.isBlank() ? null : UUID.fromString(campaniaRecurrente);
-            servicio.desactivarNecesidad(UUID.fromString(campania), recurrente);
-            redirect.addFlashAttribute("mensaje", recurrente == null ? "La necesidad quedó desactivada."
-                    : "La necesidad quedó desactivada y no se va a volver a publicar.");
-        } catch (RestClientException | IllegalArgumentException e) {
-            log.warn("No se pudo desactivar la necesidad: {}", e.getMessage());
-            redirect.addFlashAttribute("mensaje", "No pudimos desactivar la necesidad. Intentá de nuevo.");
+        if (campania != null && !campania.isBlank()) {
+            try {
+                UUID recurrente = campaniaRecurrente == null || campaniaRecurrente.isBlank() ? null : UUID.fromString(campaniaRecurrente);
+                servicio.desactivarNecesidad(UUID.fromString(campania), recurrente);
+                redirect.addFlashAttribute("mensaje", recurrente == null ? "La necesidad quedó desactivada."
+                        : "La necesidad quedó desactivada y no se va a volver a publicar.");
+            } catch (RestClientException | IllegalArgumentException e) {
+                log.warn("No se pudo desactivar la necesidad: {}", e.getMessage());
+                redirect.addFlashAttribute("mensaje", "No pudimos desactivar la necesidad. Intentá de nuevo.");
+                redirect.addFlashAttribute("mensajeError", true);
+            }
+        } else {
+            redirect.addFlashAttribute("mensaje", "No pudimos identificar la necesidad. Actualizá la página e intentá de nuevo.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";
     }
 
+    /**
+     * Perfil de la entidad: GET /entidadesBeneficiarias/{uuid} del servicio de donaciones (sin datos de ejemplo).
+     * Si el usuario no está vinculado a una entidad o el servicio no responde, se muestra el motivo.
+     */
     @GetMapping("/entidad/perfil")
     public String perfil(Model model) {
-        Usuario u = null;
+        UUID entidad;
         try {
-            u = usuarioActual.entidad().orElse(null);
-            if (u != null) model.addAttribute("usuarioPanel", u);
+            entidad = entidadId(model);
+        } catch (IllegalStateException e) {
+            model.addAttribute("perfilError", "Tu usuario no está vinculado a ninguna entidad beneficiaria registrada. "
+                    + "Pedile a la administración de DonaTrack que revise tu cuenta.");
+            return "entidad/perfil";
         } catch (RestClientException e) {
-            log.warn("No se pudo cargar la entidad: {}", e.getMessage());
+            log.warn("No se pudo consultar la entidad: {}", e.getMessage());
+            model.addAttribute("perfilError", "No pudimos conectarnos con el servicio de donaciones. Probá de nuevo en unos minutos.");
+            return "entidad/perfil";
         }
-        String nombre = u == null || u.nombre() == null || u.nombre().isBlank() ? "Entidad beneficiaria" : u.nombre();
-        String iniciales = nombre.equals("Entidad beneficiaria") ? "?" : u.getIniciales();
-        model.addAttribute("perfil", new com.ddsi.frontend.panel.Modelos.PerfilEntidad(nombre, iniciales,
-                "No informado", "No informado", "No informado", "No informado", "No informado", "No informado", "No informado"));
-        int necesidadesActivas = 0;
         try {
-            UUID id = u != null ? u.referenciaId() : null;
-            if (id != null) necesidadesActivas = servicio.necesidades(id).size();
+            model.addAttribute("perfil", servicio.perfil(entidad));
         } catch (RestClientException | IllegalStateException e) {
-            log.warn("No se pudo contar necesidades: {}", e.getMessage());
+            log.warn("No se pudo armar el perfil de la entidad: {}", e.getMessage());
+            model.addAttribute("perfilError", "No pudimos cargar el perfil de la entidad. Probá de nuevo en unos minutos.");
+            return "entidad/perfil";
         }
-        model.addAttribute("necesidadesActivas", necesidadesActivas);
+        try {
+            model.addAttribute("necesidadesActivas", servicio.necesidades(entidad).size());
+        } catch (RestClientException e) {
+            log.warn("No se pudieron contar las necesidades de la entidad: {}", e.getMessage());
+        }
         return "entidad/perfil";
     }
 
@@ -215,28 +230,37 @@ public class EntidadPanelController {
 
     @GetMapping("/entidad/entregas-en-camino")
     public String entregasEnCamino(Model model) {
-        List<Traslado> traslados = List.of();
-        try {
-            traslados = servicio.entregasEnCamino(entidadId(model));
-        } catch (RestClientException | IllegalStateException e) {
-            log.warn("No se pudieron cargar las entregas en camino: {}", e.getMessage());
-            model.addAttribute("avisoDemostracion", "No pudimos cargar las entregas en camino en este momento.");
-        }
+        List<Traslado> traslados = cargar(model, () -> servicio.entregasEnCamino(entidadId(model)), List.of());
         model.addAttribute("traslados", traslados);
         model.addAttribute("trasladosMapa", DonantePanelController.paraMapa(traslados, true));
         return "entidad/entregas-en-camino";
     }
 
+    // ---------- Auxiliares ----------
+
     private List<DonacionEntidad> asignadas(Model model) {
-        try {
-            return servicio.asignadas(entidadId(model));
-        } catch (RestClientException | IllegalStateException e) {
-            log.warn("No se pudieron cargar las asignaciones: {}", e.getMessage());
-            model.addAttribute("avisoDemostracion", "No pudimos cargar las donaciones asignadas en este momento.");
-            return List.of();
-        }
+        return cargar(model, () -> servicio.asignadas(entidadId(model)), List.of());
     }
 
+    /**
+     * Pide los datos reales; si la entidad no se puede identificar o el servicio de donaciones no responde,
+     * deja el motivo en "avisoPanel" (lo muestra el shell del panel) y devuelve el valor vacío. No hay datos de ejemplo.
+     */
+    private <T> T cargar(Model model, Supplier<T> real, T vacio) {
+        try {
+            return real.get();
+        } catch (IllegalStateException e) {
+            log.warn("Panel de entidad sin entidad vinculada: {}", e.getMessage());
+            model.addAttribute("avisoPanel", "Tu usuario no está vinculado a ninguna entidad beneficiaria registrada. "
+                    + "Pedile a la administración de DonaTrack que revise tu cuenta.");
+        } catch (RestClientException e) {
+            log.warn("Sin datos de {}: {}", DONACIONES, e.getMessage());
+            model.addAttribute("avisoPanel", "No pudimos conectarnos con " + DONACIONES + ". Probá de nuevo en unos minutos.");
+        }
+        return vacio;
+    }
+
+    /** UUID de la entidad del representante logueado. */
     private UUID entidadId(Model model) {
         Usuario u = usuarioActual.entidad().orElseThrow(() -> new IllegalStateException("No hay una entidad para mostrar"));
         model.addAttribute("usuarioPanel", u);
@@ -248,6 +272,7 @@ public class EntidadPanelController {
         return valor != null && valor.matches("\\d+");
     }
 
+    /** "Confirmar recepción" se alcanza desde "Asignaciones realizadas": Inicio > Asignaciones realizadas > Confirmar recepción. */
     private static void migaAsignaciones(Model model) {
         model.addAttribute("migaPadreTitulo", "Asignaciones realizadas");
         model.addAttribute("migaPadreHref", "/entidad/donaciones-asignadas");

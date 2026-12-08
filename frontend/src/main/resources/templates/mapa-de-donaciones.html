@@ -5,7 +5,7 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <nav th:replace="~{fragments/layout :: migas('Mapa de donaciones')}"></nav>
 
-<th:block th:if="${datosDeDemostracion}"><div th:replace="~{fragments/layout :: aviso-demo}"></div></th:block>
+<th:block th:if="${entregasNoDisponibles}"><div th:replace="~{fragments/layout :: aviso-entregas}"></div></th:block>
 
 <main class="flex-1">
     <section class="border-b border-borde">

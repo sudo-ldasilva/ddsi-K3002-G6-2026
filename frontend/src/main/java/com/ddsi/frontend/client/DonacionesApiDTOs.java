@@ -1,5 +1,6 @@
 package com.ddsi.frontend.client;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.LocalDate;
@@ -50,8 +51,19 @@ public final class DonacionesApiDTOs {
     public record Subcategoria(Long id, String nombre, String unidadDeConteo, Long categoria) {
     }
 
+    /** GET /entidadesBeneficiarias y /entidadesBeneficiarias/{uuid} (EntidadBeneficiariaResponseDTO: el id llega como "uuid"). */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record EntidadBeneficiaria(UUID id, String razonSocial, String tipo, String telefono, UUID direccion) {
+    public record EntidadBeneficiaria(@JsonAlias("uuid") UUID id, String razonSocial, String tipo, String telefono, UUID direccion,
+                                      List<RepresentanteApi> representantes) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record RepresentanteApi(ContactoApi contacto) {
+    }
+
+    /** Contacto del servicio de donaciones: tipoContacto MAIL, SMS, WHATSAPP o TELEFONO. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record ContactoApi(String direccion, String tipoContacto) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

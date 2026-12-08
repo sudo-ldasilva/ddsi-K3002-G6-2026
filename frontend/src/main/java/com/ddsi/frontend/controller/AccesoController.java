@@ -6,10 +6,12 @@ import com.ddsi.frontend.security.SesionUsuario;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.client.RestClientException;
 
@@ -18,11 +20,13 @@ import org.springframework.web.client.RestClientException;
  * <p>
  * El frontend es un "proxy" del servicio de autenticación: el botón lleva al login OIDC de
  * {@code autenticacion} (que habla con Keycloak). Al terminar, autenticación redirige a
- * {@code /auth/callback}; ahí se pide {@code GET /sesion} reenviando las cookies del navegador y se
- * guarda el token + rol en la sesión del frontend.
+ * {@code /auth/callback}; ahí se canjea el código
+ * de un solo uso que viene en la URL ({@code GET /sesion/canje}) y se guarda el token + rol en la sesión del frontend.
  */
 @Controller
 public class AccesoController {
+
+    private static final Logger log = LoggerFactory.getLogger(AccesoController.class);
 
     private final AutenticacionClient autenticacion;
     private final SesionFrontend sesiones;
@@ -48,27 +52,29 @@ public class AccesoController {
         return "acceso-denegado";
     }
 
-    /** Vuelta del login del servicio de autenticación: guarda la sesión en el frontend. */
+    /** Vuelta del login del servicio de autenticación: canjea el código y guarda la sesión en el frontend. */
     @GetMapping("/auth/callback")
-    public String callback(HttpServletRequest request, RedirectAttributes redirect) {
-        HttpSession sesionHttp = request.getSession(true);
-        sesiones.cerrar(sesionHttp);
-        String cookies = request.getHeader(HttpHeaders.COOKIE);
-        if (cookies == null || cookies.isBlank()) {
-            redirect.addFlashAttribute("mensaje", "No se recibió la sesión del servicio de autenticación.");
+    public String callback(@RequestParam(required = false) String codigo,
+                           HttpServletRequest request, RedirectAttributes redirect) {
+        if (codigo == null || codigo.isBlank()) {
+            redirect.addFlashAttribute("mensaje", "No se recibió el código de ingreso del servicio de autenticación.");
             return "redirect:/iniciar-sesion?error";
         }
+        HttpSession sesionHttp = request.getSession(true);
+        sesiones.cerrar(sesionHttp);
         try {
-            SesionUsuario sesion = autenticacion.sesion(cookies);
+            AutenticacionClient.CanjeIngreso canje = autenticacion.canjear(codigo);
+            SesionUsuario sesion = canje == null ? null : canje.sesion();
             if (sesion == null || sesion.accessToken() == null) {
                 redirect.addFlashAttribute("mensaje", "El servicio de autenticación no devolvió un token.");
                 return "redirect:/iniciar-sesion?error";
             }
             request.changeSessionId();
             sesiones.guardar(sesionHttp, sesion);
+            sesiones.guardarCookieAutenticacion(sesionHttp, canje.cookieSesion());
             return "redirect:" + destino(sesion.rol());
         } catch (RestClientException e) {
-            // e.printStackTrace(); // TODO Borrar
+            log.warn("No se pudo canjear el código de ingreso: {}", e.getMessage());
             redirect.addFlashAttribute("mensaje", "No pudimos completar el ingreso. Probá de nuevo.");
             return "redirect:/iniciar-sesion?error";
         }

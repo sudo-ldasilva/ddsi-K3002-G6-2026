@@ -4,7 +4,7 @@
 <body class="flex min-h-screen flex-col bg-fondo text-tinta">
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<th:block th:if="${datosDeDemostracion}"><div th:replace="~{fragments/layout :: aviso-demo}"></div></th:block>
+<th:block th:if="${entregasNoDisponibles}"><div th:replace="~{fragments/layout :: aviso-entregas}"></div></th:block>
 
 <main id="inicio" class="flex-1">
     <section class="border-b border-borde">
@@ -58,7 +58,7 @@
                 </div>
             </div>
 
-            <th:block th:if="${#lists.isEmpty(destacadas)}"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones entregadas.', 'Ver cómo donar', '/quiero-donar')}"></div></th:block>
+            <th:block th:if="${#lists.isEmpty(destacadas) and !entregasNoDisponibles}"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones entregadas.', 'Ver cómo donar', '/quiero-donar')}"></div></th:block>
 
             <div class="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                 <article th:each="donacion : ${destacadas}" class="group">

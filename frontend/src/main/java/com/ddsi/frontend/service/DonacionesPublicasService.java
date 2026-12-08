@@ -2,11 +2,13 @@ package com.ddsi.frontend.service;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.Categoria;
 import com.ddsi.frontend.client.DonacionesApiDTOs.DonacionIndependiente;
-import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiaria;
 import com.ddsi.frontend.client.DonacionesApiDTOs.Subcategoria;
 import com.ddsi.frontend.client.DonacionesClient;
+import com.ddsi.frontend.client.LogisticaClient;
+import com.ddsi.frontend.client.LogisticaClient.DireccionLogistica;
+import com.ddsi.frontend.client.LogisticaClient.DonacionEnEntrega;
+import com.ddsi.frontend.client.LogisticaClient.Entrega;
 import com.ddsi.frontend.model.DonacionEntregada;
-import com.ddsi.frontend.model.EstadoDonacionVista;
 import com.ddsi.frontend.model.ResultadoDonaciones;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +17,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -23,8 +26,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Arma el registro público de donaciones entregadas a partir del servicio de donaciones.
- * Si el servicio no responde, devuelve datos de ejemplo para que las páginas sigan funcionando.
+ * Registro público de entregas realizadas (inicio, galería y mapa).
+ * Las entregas salen de GET /entregas?estado=ENTREGADA del servicio de logística: ahí queda registrado
+ * cuando el chofer o la entidad confirman la recepción. Cada donación de la entrega es una tarjeta, con la
+ * foto de confirmación y la ubicación de la entidad.
+ * El servicio de donaciones solo completa el bien, la cantidad y la fecha; si no responde, se muestran igual.
+ * Si logística no responde, la lista queda vacía y la página avisa (no hay datos de ejemplo).
  */
 @Service
 public class DonacionesPublicasService {
@@ -33,80 +40,97 @@ public class DonacionesPublicasService {
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-AR"));
 
-    private final DonacionesClient client;
+    private final LogisticaClient logistica;
+    private final DonacionesClient donaciones;
 
-    public DonacionesPublicasService(DonacionesClient client) {
-        this.client = client;
+    public DonacionesPublicasService(LogisticaClient logistica, DonacionesClient donaciones) {
+        this.logistica = logistica;
+        this.donaciones = donaciones;
     }
 
     public ResultadoDonaciones donacionesEntregadas() {
+        List<Entrega> entregas;
         try {
-            return new ResultadoDonaciones(consultarEntregadas(), false);
+            entregas = logistica.entregas("ENTREGADA");
         } catch (RestClientException e) {
-            log.warn("No se pudo consultar el servicio de donaciones: {}", e.getMessage());
-            return new ResultadoDonaciones(DatosDeEjemplo.DONACIONES_ENTREGADAS, true);
+            log.warn("No se pudieron consultar las entregas realizadas en logística: {}", e.getMessage());
+            return new ResultadoDonaciones(List.of(), true);
         }
+        if (entregas.isEmpty()) return new ResultadoDonaciones(List.of(), false);
+
+        Map<UUID, DonacionIndependiente> detalle = new HashMap<>();
+        Map<Long, Subcategoria> subcategorias = new HashMap<>();
+        try {
+            donaciones.todasLasIndependientes().forEach(d -> detalle.put(d.uuid(), d));
+            subcategorias = subcategoriasPorId();
+        } catch (RestClientException e) {
+            log.warn("Sin detalle del servicio de donaciones para las entregas: {}", e.getMessage());
+        }
+
+        record Tarjeta(DonacionEntregada vista, LocalDate fecha) {
+        }
+        List<Tarjeta> tarjetas = new ArrayList<>();
+        for (Entrega entrega : entregas) {
+            if (entrega.donaciones() == null) continue;
+            for (DonacionEnEntrega d : entrega.donaciones()) {
+                if (d == null || d.uuid() == null) continue;
+                DonacionIndependiente info = detalle.get(d.uuid());
+                LocalDate fecha = fecha(info);
+                tarjetas.add(new Tarjeta(aVista(entrega, d, info, info == null ? null : subcategorias.get(info.subcategoria()), fecha), fecha));
+            }
+        }
+        // Las más recientes primero (las que no tienen fecha, al final)
+        tarjetas.sort(Comparator.comparing(Tarjeta::fecha, Comparator.nullsLast(Comparator.reverseOrder())));
+        return new ResultadoDonaciones(tarjetas.stream().map(Tarjeta::vista).toList(), false);
     }
 
-    private List<DonacionEntregada> consultarEntregadas() {
-        List<DonacionIndependiente> entregadas = client.donacionesIndependientes(true).stream()
-                .filter(d -> EstadoDonacionVista.ENTREGADA.name().equals(d.estadoActual()))
-                .sorted(Comparator.comparing(DonacionIndependiente::fecha,
-                        Comparator.nullsLast(Comparator.reverseOrder())))
-                .toList();
-        if (entregadas.isEmpty()) {
-            return List.of();
-        }
-
-        Map<Long, Subcategoria> subcategorias = subcategoriasPorId();
-        Map<UUID, String> entidadPorNecesidad = entidadPorNecesidad();
-
-        return entregadas.stream()
-                .map(d -> aVista(d, subcategorias.get(d.subcategoria()), entidadPorNecesidad.get(d.necesidad())))
-                .toList();
-    }
-
-    private DonacionEntregada aVista(DonacionIndependiente donacion, Subcategoria subcategoria, String entidad) {
+    private DonacionEntregada aVista(Entrega entrega, DonacionEnEntrega donacion, DonacionIndependiente info,
+                                     Subcategoria subcategoria, LocalDate fecha) {
         String nombreBien = subcategoria != null ? subcategoria.nombre() : "Bien donado";
-        String unidad = subcategoria != null && subcategoria.unidadDeConteo() != null
-                ? " " + subcategoria.unidadDeConteo().toLowerCase(Locale.ROOT) : "";
-        String cantidad = donacion.cantidadBienes() + unidad + " de " + nombreBien.toLowerCase(Locale.ROOT);
-
-        LocalDate fecha = donacion.comprobante() != null && donacion.comprobante().fechaHora() != null
-                ? donacion.comprobante().fechaHora().toLocalDate()
-                : donacion.fecha();
-        String foto = donacion.comprobante() != null && donacion.comprobante().fotos() != null
-                && !donacion.comprobante().fotos().isEmpty()
-                ? donacion.comprobante().fotos().getFirst() : null;
-
+        String cantidad;
+        if (info != null) {
+            String unidad = subcategoria != null && subcategoria.unidadDeConteo() != null
+                    ? " " + subcategoria.unidadDeConteo().toLowerCase(Locale.ROOT) : "";
+            cantidad = info.cantidadBienes() + unidad + " de " + nombreBien.toLowerCase(Locale.ROOT);
+        } else {
+            cantidad = "Donación entregada";
+        }
+        String entidad = primeroConTexto(donacion.razonSocial(), entrega.razonSocial(), "Entidad beneficiaria");
+        DireccionLogistica destino = donacion.direccionEntidad();
+        boolean conUbicacion = destino != null && destino.latitud() != null && destino.longitud() != null
+                && (destino.latitud() != 0 || destino.longitud() != 0);
+        String foto = entrega.fotoConfirmacion() != null && !entrega.fotoConfirmacion().isBlank()
+                ? entrega.fotoConfirmacion().trim() : null;
         return new DonacionEntregada(
                 donacion.uuid().toString(),
                 nombreBien,
                 cantidad,
-                entidad != null ? entidad : "Entidad beneficiaria",
+                entidad,
                 fecha != null ? FORMATO_FECHA.format(fecha) : "",
-                "Foto de la entrega de " + nombreBien.toLowerCase(Locale.ROOT),
+                "Foto de la entrega a " + entidad,
                 foto,
-                null, // El servicio de donaciones todavía no expone coordenadas de entrega.
-                null);
+                conUbicacion ? destino.latitud() : null,
+                conUbicacion ? destino.longitud() : null);
+    }
+
+    /** Fecha de la entrega: la del comprobante si existe; si no, la de la donación. */
+    private static LocalDate fecha(DonacionIndependiente info) {
+        if (info == null) return null;
+        if (info.comprobante() != null && info.comprobante().fechaHora() != null) {
+            return info.comprobante().fechaHora().toLocalDate();
+        }
+        return info.fecha();
+    }
+
+    private static String primeroConTexto(String... opciones) {
+        for (String o : opciones) if (o != null && !o.isBlank()) return o;
+        return "";
     }
 
     private Map<Long, Subcategoria> subcategoriasPorId() {
         Map<Long, Subcategoria> resultado = new HashMap<>();
-        for (Categoria categoria : client.categorias()) {
-            client.subcategorias(categoria.id()).forEach(s -> resultado.put(s.id(), s));
-        }
-        return resultado;
-    }
-
-    private Map<UUID, String> entidadPorNecesidad() {
-        Map<UUID, String> resultado = new HashMap<>();
-        for (EntidadBeneficiaria entidad : client.entidadesBeneficiarias()) {
-            client.necesidadesDeEntidad(entidad.id()).forEach(campania -> {
-                if (campania.necesidades() != null) {
-                    campania.necesidades().forEach(n -> resultado.put(n.uuid(), entidad.razonSocial()));
-                }
-            });
+        for (Categoria categoria : donaciones.categorias()) {
+            donaciones.subcategorias(categoria.id()).forEach(s -> resultado.put(s.id(), s));
         }
         return resultado;
     }

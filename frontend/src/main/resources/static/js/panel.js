@@ -5,10 +5,7 @@
 //   data-item data-grupo="grupo" data-<campo>="valor" data-texto="..." -> elementos filtrables
 //   data-seleccion-grupo / data-seleccion / data-detalle -> lista con detalle seleccionable
 //   data-depende-de="idSelect" + option[data-padre] -> selects dependientes (categoría > subcategoría)
-//   data-notif="id" -> notificaciones (marcar como leídas)
 (() => {
-  const rol = document.querySelector('[data-rol]')?.dataset.rol
-
   // ---------- Menú de usuario ----------
   const botonUsuario = document.querySelector('[data-menu-usuario]')
   const menuUsuario = document.getElementById('menu-usuario')
@@ -218,50 +215,4 @@
     const inicial = lista.dataset.inicial || lista.querySelector('[data-seleccion]')?.dataset.seleccion
     if (inicial) seleccionar(grupo, inicial)
   })
-
-  // ---------- Notificaciones ----------
-  const guardarLeida = (id, leida) => {
-    const cuerpo = new URLSearchParams({ rol, leida: String(leida) })
-    if (id) cuerpo.set('id', id)
-    fetch('/panel/notificaciones', { method: 'POST', body: cuerpo }).catch(() => {})
-  }
-  const actualizarContadores = () => {
-    const ids = new Set()
-    const noLeidas = new Set()
-    document.querySelectorAll('[data-notif]').forEach((n) => {
-      ids.add(n.dataset.notif)
-      if (n.classList.contains('notif-no-leida')) noLeidas.add(n.dataset.notif)
-    })
-    const cantidad = noLeidas.size
-    document.querySelectorAll('[data-notif-contador]').forEach((c) => {
-      c.textContent = cantidad
-      c.hidden = cantidad === 0
-    })
-    document.querySelectorAll('[data-notif-resumen]').forEach((r) => {
-      r.textContent = cantidad === 0 ? 'No tenés novedades sin leer' : `${cantidad} sin leer`
-    })
-    document.querySelectorAll('[data-notif-todas]').forEach((b) => (b.disabled = cantidad === 0))
-    document.querySelectorAll('[data-notif-no-leidas]').forEach((s) => (s.textContent = cantidad ? ` (${cantidad})` : ''))
-    document.querySelectorAll('[data-notif]').forEach((n) => (n.dataset.leida = String(!n.classList.contains('notif-no-leida'))))
-    document.querySelectorAll('[data-filtros]').forEach((c) => aplicarFiltros(c.dataset.filtros))
-  }
-  const marcar = (id, leida) => {
-    document.querySelectorAll(`[data-notif="${id}"]`).forEach((n) => n.classList.toggle('notif-no-leida', !leida))
-  }
-  document.addEventListener('click', (e) => {
-    const notif = e.target.closest('[data-notif]')
-    if (notif) {
-      const leida = notif.dataset.notifModo === 'alternar' ? notif.classList.contains('notif-no-leida') : true
-      marcar(notif.dataset.notif, leida)
-      guardarLeida(notif.dataset.notif, leida)
-      actualizarContadores()
-    }
-    if (e.target.closest('[data-notif-todas]')) {
-      document.querySelectorAll('[data-notif]').forEach((n) => n.classList.remove('notif-no-leida'))
-      guardarLeida(null, true)
-      actualizarContadores()
-      window.mostrarToast?.('Marcaste todas las notificaciones como leídas.')
-    }
-  })
-  actualizarContadores()
 })()

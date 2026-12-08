@@ -44,20 +44,6 @@ public class DatosPanel {
         return CATEGORIAS;
     }
 
-    // ---------- Notificaciones ----------
-
-    public final List<Notificacion> notificacionesDonante = new CopyOnWriteArrayList<>(List.of(
-            new Notificacion(1, "assignment", "Asignación realizada", "La asignación de las 6 frazadas al Hogar San José fue realizada. Estado actual: Asignación realizada.", "Hace 18 minutos", false),
-            new Notificacion(2, "mission", "Cumpliste la misión “Hábil Donador”", "Completaste una donación de más de 20 bienes.", "Ayer", false),
-            new Notificacion(3, "category", "Subiste a la categoría Sostenedor", "Completaste las tres misiones de Colaborador.", "Hace 2 días", false),
-            new Notificacion(4, "delivery", "Parroquia San Cayetano recibió tu donación", "La entidad confirmó la recepción de las 23 camperas. Estado actual: Entregada.", "16 may", true),
-            new Notificacion(5, "delivery", "Comedor Los Pibes de Lugano recibió tu donación", "La entrega de 9 kg de arroz fue confirmada. Estado actual: Entregada.", "27 mar", true),
-            new Notificacion(6, "assignment", "Donación lista para entregar", "El camión AF 318 QL retirará los 18 l de leche mañana. Estado actual: Lista para entregar.", "26 may", true)));
-
-    public final List<Notificacion> notificacionesEntidad = new CopyOnWriteArrayList<>(List.of(
-            new Notificacion(7, "assignment", "Asignación realizada", "Recibirás 12 kg de fideos. Estado actual: Asignación realizada.", "Hace 9 minutos", false),
-            new Notificacion(8, "receipt", "Donación entregada", "Confirmaste 40 kg de frutas y verduras. Estado actual: Entregada.", "Ayer", true)));
-
     // ---------- Donante ----------
 
     public final List<DonacionDonante> donacionesDonante = List.of(
@@ -113,40 +99,6 @@ public class DatosPanel {
                     List.of(new NecesidadResumen("Camperas para adultos", "26 kg", "Indumentaria"), new NecesidadResumen("Zapatillas infantiles", "19 kg", "Indumentaria"))),
             new EntidadDirectorio("8", "Casa del Niño Esperanza", "NE", "Av. Calchaquí 1450", "Centro de día para 43 chicos y chicas en edad escolar.", "Entidad verificada desde mayo de 2023",
                     List.of(new NecesidadResumen("Mochilas escolares", "19 kg", "Útiles escolares"), new NecesidadResumen("Juegos de sábanas", "11 kg", "Hogar"))));
-
-    // ---------- Entidad beneficiaria ----------
-
-    /** Perfil fijo de la entidad de demostración. TODO: tomarlo del servicio de donaciones. */
-    public final PerfilEntidad perfilEntidad = new PerfilEntidad("Comedor Los Pibes de Lugano", "LP",
-            "Prepara almuerzos y meriendas para 84 familias, de lunes a sábado.",
-            "30-71523648-9", "Av. Riestra 6120", "11 4602 3381", "contacto@lospibesdelugano.org",
-            "Graciela Méndez", "Agosto de 2023");
-
-    public final List<NecesidadEntidad> necesidades = new CopyOnWriteArrayList<>(List.of(
-            new NecesidadEntidad("NEC-208", "Fideos secos", "Alimentos", "No perecederos", "18 kg", "Abierta", "Paquetes cerrados de 500 g o 1 kg para preparar los almuerzos de la semana."),
-            new NecesidadEntidad("NEC-203", "Aceite de girasol", "Alimentos", "No perecederos", "12 l", "Parcialmente cubierta", "Botellas de 900 ml o 1,5 l. Ya recibimos 5 de los 12 litros solicitados."),
-            new NecesidadEntidad("NEC-197", "Arroz largo fino", "Alimentos", "No perecederos", "25 kg", "Abierta", "Paquetes cerrados de 1 kg."),
-            new NecesidadEntidad("NEC-184", "Leche larga vida", "Alimentos", "Bebidas", "24 l", "Cubierta", "Cajas de un litro para desayunos y meriendas."),
-            new NecesidadEntidad("NEC-172", "Lavandina", "Higiene", "Limpieza", "8 l", "Abierta", "Botellas cerradas, de uno o dos litros.")));
-
-    {
-        // Ejemplos de necesidades recurrentes (el resto son extraordinarias)
-        necesidades.get(0).periodo = "SEMANAL";
-        necesidades.get(3).periodo = "MENSUAL";
-    }
-
-    public final List<DonacionEntidad> donacionesEntidad = List.of(
-            new DonacionEntidad("DON-1081", "Fideos secos", "Alimentos · No perecederos", "12 kg", "Martina Suárez", "22 jun 2025", ASIGNACION_REALIZADA, null, null),
-            new DonacionEntidad("DON-1075", "Aceite de girasol", "Alimentos · No perecederos", "7 l", "Distribuidora El Molino", "20 jun 2025", EN_TRASLADO, "AF 318 QL", null),
-            new DonacionEntidad("DON-1064", "Frutas y verduras", "Alimentos · Frescos", "8 kg", "Mercado Sur SRL", "18 jun 2025", ENTREGADA, "AE 905 MN", "18 de junio de 2025, 10:47"),
-            new DonacionEntidad("DON-1058", "Platos hondos", "Bazar · Vajilla", "24 kg", "Lucía Fernández", "17 jun 2025", ENTREGADA, "AA 742 XK", "17 de junio de 2025, 14:12"),
-            new DonacionEntidad("DON-1049", "Arroz largo fino", "Alimentos · No perecederos", "15 kg", "Cooperativa La Esquina", "16 jun 2025", ENTREGADA, "AF 318 QL", "16 de junio de 2025, 12:36"),
-            new DonacionEntidad("DON-1041", "Lavandina", "Higiene · Limpieza", "6 l", "Mariano Rossi", "24 jun 2025", LISTA_PARA_ENTREGAR, null, null),
-            new DonacionEntidad("DON-1036", "Leche larga vida", "Alimentos · Bebidas", "18 l", "Fundación Compartir", "21 jun 2025", EN_TRASLADO, "AC 611 TZ", null));
-
-    public final List<Traslado> trasladosEntidad = List.of(
-            new Traslado("DON-1075", "Aceite de girasol", "7 l", "AF 318 QL", null, null, null, "Distribuidora El Molino", "Av. Montes de Oca y Suárez", 6, null, "11:20", -34.6518, -58.3927),
-            new Traslado("DON-1036", "Leche larga vida", "18 l", "AC 611 TZ", null, null, null, "Fundación Compartir", "Av. Caseros y Entre Ríos", 14, null, "12:05", -34.6267, -58.4115));
 
     // ---------- Administración ----------
 
@@ -276,7 +228,4 @@ public class DatosPanel {
         return fecha == null ? null : FECHA_CORTA.format(fecha).replace(".", "");
     }
 
-    public void marcarLeidas(List<Notificacion> notificaciones, Integer id) {
-        notificaciones.stream().filter(n -> id == null || n.id == id).forEach(n -> n.leida = true);
-    }
 }

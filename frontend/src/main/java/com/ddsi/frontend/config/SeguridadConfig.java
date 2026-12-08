@@ -39,8 +39,6 @@ public class SeguridadConfig {
     public SecurityFilterChain cadenaDeSeguridad(HttpSecurity http,
                                                  @Value("${servicios.autenticacion.direccion_browser}") String urlAutenticacion,
                                                  FiltroSesion filtroSesion) throws Exception {
-        // El panel marca notificaciones leídas con fetch (sin formulario).
-        http.csrf(csrf -> csrf.ignoringRequestMatchers("/panel/notificaciones"));
         // Genera el token CSRF al empezar el pedido: si se genera recién al dibujar un formulario,
         // la respuesta ya empezó a enviarse y no se puede crear la sesión que lo guarda.
         http.addFilterAfter(new OncePerRequestFilter() {

@@ -5,7 +5,7 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <nav th:replace="~{fragments/layout :: migas('Donaciones entregadas')}"></nav>
 
-<th:block th:if="${datosDeDemostracion}"><div th:replace="~{fragments/layout :: aviso-demo}"></div></th:block>
+<th:block th:if="${entregasNoDisponibles}"><div th:replace="~{fragments/layout :: aviso-entregas}"></div></th:block>
 
 <main class="flex-1">
     <section class="border-b border-borde">
@@ -31,7 +31,7 @@
     </section>
 
     <section class="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <th:block th:if="${#lists.isEmpty(donaciones)}"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones entregadas.', 'Ver cómo donar', '/quiero-donar')}"></div></th:block>
+        <th:block th:if="${#lists.isEmpty(donaciones) and !entregasNoDisponibles}"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones entregadas.', 'Ver cómo donar', '/quiero-donar')}"></div></th:block>
 
         <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             <article th:each="donacion, iter : ${donaciones}" th:classappend="${iter.first} ? 'sm:col-span-2 lg:col-span-2'">

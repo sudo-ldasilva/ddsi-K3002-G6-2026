@@ -73,9 +73,9 @@ class SesionFrontendTest {
 
     private MockHttpServletRequest requestConSesion(SesionUsuario sesion) {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader(HttpHeaders.COOKIE, COOKIES);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         sesiones.guardar(request.getSession(true), sesion);
+        sesiones.guardarCookieAutenticacion(request.getSession(), COOKIES);
         return request;
     }
 

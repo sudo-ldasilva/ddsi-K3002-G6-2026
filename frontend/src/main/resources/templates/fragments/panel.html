@@ -64,16 +64,6 @@
                         <path data-icon-close hidden d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
                 </button>
-                <button th:if="${panel.notificaciones != null}" type="button" data-abrir="panel-notificaciones"
-                        class="relative flex h-12 w-12 items-center justify-center rounded-full border border-borde-fuerte bg-white text-tinta-media hover:border-primario hover:text-primario"
-                        aria-label="Abrir notificaciones">
-                    <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true">
-                        <path d="M4 15h12l-1.7-2.7V8.5a4.3 4.3 0 0 0-8.6 0v3.8L4 15Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-                        <path d="M8.3 17.2h3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-                    </svg>
-                    <span data-notif-contador th:hidden="${panel.noLeidas == 0}" th:text="${panel.noLeidas}"
-                          class="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-fondo bg-primario px-1 text-micro font-bold text-white">3</span>
-                </button>
                 <div class="hidden items-center gap-2 sm:flex">
                     <span class="max-w-[210px] truncate text-base font-bold text-tinta-fuerte" th:text="${nombreUsuario}">Usuario</span>
                     <span th:if="${insigniaUsuario}" th:text="${insigniaUsuario}"
@@ -134,53 +124,12 @@
         <div th:if="${avisoDemostracion}" class="px-4 pt-4 sm:px-7 lg:px-10">
             <p class="mx-auto max-w-[1280px] rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error" role="status" th:text="${avisoDemostracion}">Aviso</p>
         </div>
+        <div th:if="${avisoPanel}" class="px-4 pt-4 sm:px-7 lg:px-10">
+            <p class="mx-auto max-w-[1280px] rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error" role="status" th:text="${avisoPanel}">Aviso</p>
+        </div>
         <div th:if="${mensaje}" hidden data-toast-inicial th:attr="data-tipo=${mensajeError} ? 'error' : 'exito'" th:text="${mensaje}">Mensaje</div>
 
         <th:block th:replace="${contenido}"></th:block>
-    </div>
-
-    <!-- Panel de notificaciones -->
-    <div th:if="${panel.notificaciones != null}" id="panel-notificaciones" hidden data-dialogo class="fixed inset-0 z-[80]">
-        <aside class="absolute bottom-0 right-0 top-0 w-full overflow-y-auto border-l border-borde-fuerte bg-fondo sm:bottom-auto sm:right-5 sm:top-[64px] sm:max-h-[calc(100vh-84px)] sm:max-w-[420px] sm:rounded-lg sm:border lg:right-8 lg:top-[72px]"
-               role="dialog" aria-modal="true" aria-labelledby="titulo-notificaciones">
-            <div class="flex items-start justify-between gap-4 border-b border-borde px-5 py-5">
-                <div>
-                    <h2 id="titulo-notificaciones" class="font-display text-2xl font-semibold tracking-titulo text-tinta">Notificaciones</h2>
-                    <p class="mt-1 text-xs text-tinta-tenue" data-notif-resumen
-                       th:text="${panel.noLeidas == 0} ? 'No tenés novedades sin leer' : ${panel.noLeidas} + ' sin leer'">3 sin leer</p>
-                </div>
-                <button type="button" data-cerrar class="flex h-9 w-9 items-center justify-center rounded-lg border border-borde-medio text-tinta-fuerte hover:bg-white" aria-label="Cerrar notificaciones">
-                    <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                </button>
-            </div>
-            <div class="flex items-center justify-between border-b border-borde px-5 py-3">
-                <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Últimas novedades</p>
-                <button type="button" data-notif-todas th:disabled="${panel.noLeidas == 0}"
-                        class="text-xs font-bold text-primario underline underline-offset-4 disabled:cursor-default disabled:text-tinta-tenue disabled:no-underline">
-                    Marcar todas como leídas
-                </button>
-            </div>
-            <div class="divide-y divide-borde">
-                <button th:each="n, iter : ${panel.notificaciones}" th:if="${iter.index < 5}" type="button"
-                        th:attr="data-notif=${n.id}" th:classappend="${n.leida} ? '' : 'notif-no-leida'"
-                        class="notif grid w-full grid-cols-[40px_1fr_auto] gap-3 px-5 py-4 text-left transition-colors hover:bg-white">
-                    <span class="notif-icono flex h-10 w-10 items-center justify-center rounded-full border">
-                        <svg th:replace="~{fragments/panel :: icono-notificacion(${n.tipo})}"></svg>
-                    </span>
-                    <span>
-                        <span class="notif-titulo block text-base leading-5" th:text="${n.titulo}">Título</span>
-                        <span class="mt-1 block text-xs leading-5 text-tinta-suave" th:text="${n.mensaje}">Mensaje</span>
-                        <span class="mt-2 block text-xs text-tinta-tenue" th:text="${n.fechaRelativa}">Hace 1 hora</span>
-                    </span>
-                    <span class="notif-punto mt-2 h-2 w-2 rounded-full bg-primario" aria-label="No leída"></span>
-                </button>
-            </div>
-            <div th:if="${panel.verTodasHref}" class="border-t border-borde p-4">
-                <a th:href="@{${panel.verTodasHref}}" class="block rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-center text-base font-bold text-primario hover:border-primario">
-                    Ver todas las notificaciones
-                </a>
-            </div>
-        </aside>
     </div>
 </div>
 
@@ -206,7 +155,6 @@
     <g th:case="'award'"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 7 4.5-2 4.5 2-1-7M9.5 9l1.5 1.5 3-3"/></g>
     <path th:case="'building'" d="M4 21V7l8-4 8 4v14M8 10h2m4 0h2M8 14h2m4 0h2M9 21v-3h6v3"/>
     <path th:case="'plus'" d="M12 5v14M5 12h14"/>
-    <g th:case="'bell'"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Z"/><path d="M10 20h4"/></g>
     <path th:case="'message'" d="M4 5h16v11H9l-5 4V5Z"/>
     <g th:case="'user'"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.7-4.2 3.2-6.5 7.5-6.5s6.8 2.3 7.5 6.5"/></g>
     <g th:case="'list'"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></g>
@@ -214,15 +162,6 @@
     <path th:case="'upload'" d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 14v6h16v-6"/>
     <g th:case="'route'"><circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="2"/><path d="M8 17h3c4 0 1-10 5-10"/></g>
     <g th:case="'pin'"><path d="M12 21s7-6.2 7-11.7A7 7 0 0 0 5 9.3C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></g>
-</svg>
-
-<svg th:fragment="icono-notificacion(tipo)" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5"
-     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" th:switch="${tipo}">
-    <g th:case="'assignment'"><path d="M4 7h10v10H4zM14 10h4l3 3v4h-7z"/><circle cx="8" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></g>
-    <g th:case="'mission'"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m15 9 5-5M17 4h3v3"/></g>
-    <g th:case="'category'"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 7 4.5-2 4.5 2-1-7M9.5 9l1.5 1.5 3-3"/></g>
-    <g th:case="'delivery'"><path d="m4 8 8-4 8 4-8 4-8-4Zm0 0v9l8 4 8-4V8M12 12v9"/><path d="m8 15 2 2 5-5"/></g>
-    <g th:case="*"><path d="M5 3h14v18H5zM8 7h8M8 11h8"/><path d="m9 16 2 2 4-4"/></g>
 </svg>
 
 <!-- Historial de estados: recibe una lista de Modelos.EventoEstado -->

@@ -40,8 +40,6 @@ public final class Modelos {
         public final String insignia;
         public final String encabezado;
         public final boolean encabezadoConPunto;
-        public final List<Notificacion> notificaciones;
-        public final String verTodasHref;
         /** Destino del logo (página principal del rol). */
         public final String inicio;
         /** Página principal del rol (raíz "Inicio" de las migas de pan). */
@@ -50,8 +48,7 @@ public final class Modelos {
 
         public PanelRol(String rol, String tituloMenu, List<ItemMenu> items, int itemsMovil, String usuario,
                         String usuarioCorto, String iniciales, String subtitulo, String subtituloMenu, String insignia,
-                        String encabezado, boolean encabezadoConPunto, List<Notificacion> notificaciones,
-                        String verTodasHref, String inicio, String paginaPrincipal, String paginaPrincipalTitulo) {
+                        String encabezado, boolean encabezadoConPunto, String inicio, String paginaPrincipal, String paginaPrincipalTitulo) {
             this.rol = rol;
             this.tituloMenu = tituloMenu;
             this.items = items;
@@ -64,33 +61,9 @@ public final class Modelos {
             this.insignia = insignia;
             this.encabezado = encabezado;
             this.encabezadoConPunto = encabezadoConPunto;
-            this.notificaciones = notificaciones;
-            this.verTodasHref = verTodasHref;
             this.inicio = inicio;
             this.paginaPrincipal = paginaPrincipal;
             this.paginaPrincipalTitulo = paginaPrincipalTitulo;
-        }
-
-        public long getNoLeidas() {
-            return notificaciones == null ? 0 : notificaciones.stream().filter(n -> !n.leida).count();
-        }
-    }
-
-    public static class Notificacion {
-        public final int id;
-        public final String tipo;
-        public final String titulo;
-        public final String mensaje;
-        public final String fechaRelativa;
-        public boolean leida;
-
-        public Notificacion(int id, String tipo, String titulo, String mensaje, String fechaRelativa, boolean leida) {
-            this.id = id;
-            this.tipo = tipo;
-            this.titulo = titulo;
-            this.mensaje = mensaje;
-            this.fechaRelativa = fechaRelativa;
-            this.leida = leida;
         }
     }
 
@@ -334,8 +307,12 @@ public final class Modelos {
     }
 
     /** Perfil de la entidad beneficiaria (página "Perfil de la entidad"). */
-    public record PerfilEntidad(String nombre, String iniciales, String descripcion, String cuit, String direccion,
-                                String telefono, String email, String representante, String registradaDesde) {
+    public record PerfilEntidad(String nombre, String iniciales, String tipo, String telefono, String direccion,
+                                List<ContactoVista> representantes) {
+    }
+
+    /** Contacto de un representante de la entidad: tipo legible ("Email", "Teléfono"...) y valor. */
+    public record ContactoVista(String tipo, String valor) {
     }
 
     public static class DonacionEntidad {

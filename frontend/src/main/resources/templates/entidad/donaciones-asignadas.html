@@ -15,7 +15,7 @@
             <p><strong class="text-tinta" th:text="${pendientes}">1</strong> pendiente de confirmación</p>
         </div>
 
-        <th:block th:if="${#lists.isEmpty(donaciones)}"><section class="mt-5 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('Todavía no tenés donaciones asignadas.', 'Ver mis necesidades', '/entidad/mis-necesidades')}"></div></section></th:block>
+        <th:block th:if="${#lists.isEmpty(donaciones) and avisoPanel == null}"><section class="mt-5 rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('Todavía no tenés donaciones asignadas.', 'Ver mis necesidades', '/entidad/mis-necesidades')}"></div></section></th:block>
         <section th:unless="${#lists.isEmpty(donaciones)}" class="mt-5 overflow-hidden rounded-lg border border-borde-medio bg-fondo" aria-label="Listado de asignaciones realizadas">
             <div class="tabla-scroll hidden md:block">
                 <table class="w-full border-collapse text-left">

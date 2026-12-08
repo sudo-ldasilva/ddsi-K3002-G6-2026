@@ -187,6 +187,34 @@ public class DonacionesClient {
         return lista("/entidadesBeneficiarias", new ParameterizedTypeReference<>() {});
     }
 
+    /** GET /entidadesBeneficiarias/{uuid} (404 EntidadBeneficiariaNotFoundException si no existe) */
+    public EntidadBeneficiaria entidadBeneficiaria(UUID uuid) {
+        return restClient.get().uri("/entidadesBeneficiarias/{uuid}", uuid).retrieve().body(EntidadBeneficiaria.class);
+    }
+
+    /** Página de GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas (Page de Spring: solo se lee el contenido). */
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    record PaginaDonaciones(List<DonacionIndependiente> content) {
+    }
+
+    /**
+     * GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas: todas las donaciones asignadas a necesidades de la
+     * entidad, de la más nueva a la más vieja (recorre las páginas hasta que una viene incompleta).
+     */
+    public List<DonacionIndependiente> donacionesAsignadasAEntidad(UUID entidad) {
+        final int tamanio = 100;
+        List<DonacionIndependiente> todas = new java.util.ArrayList<>();
+        for (int pagina = 0; pagina < 100; pagina++) {
+            PaginaDonaciones respuesta = restClient.get()
+                    .uri("/entidadesBeneficiarias/{uuid}/donacionesAsignadas?page={p}&size={s}", entidad, pagina, tamanio)
+                    .retrieve().body(PaginaDonaciones.class);
+            List<DonacionIndependiente> contenido = respuesta == null || respuesta.content() == null ? List.of() : respuesta.content();
+            contenido.stream().filter(Objects::nonNull).forEach(todas::add);
+            if (contenido.size() < tamanio) break;
+        }
+        return todas;
+    }
+
     /** GET /entidadesBeneficiarias/{uuid}/necesidades */
     public List<CampaniaNecesidad> necesidadesDeEntidad(UUID entidad) {
         return lista("/entidadesBeneficiarias/{uuid}/necesidades", new ParameterizedTypeReference<>() {}, entidad);

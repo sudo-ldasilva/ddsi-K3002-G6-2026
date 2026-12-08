@@ -47,6 +47,12 @@ public class GestorNotificaciones {
             throw new NotificacionStrategyNotFoundException();
         }
         strategy.confirmarRecepcion(cn);
+        // solo contar cuando el estado cambió a algo final, si no se cuenta en cada vuelta del cron
+        if (cn.getEstado() == EstadoNotificacion.RECIBIDA || cn.getEstado() == EstadoNotificacion.FALLIDA) {
+            MetricasNegocio.notificacionProcesada(
+                    String.valueOf(cn.getContacto().getTipoContacto()),
+                    String.valueOf(cn.getEstado()));
+        }
     }
 
     public void procesarNotificacion(Notificacion notificacion) {
@@ -104,7 +110,7 @@ public class GestorNotificaciones {
         }
         repository.saveAll(notificaciones);
 
-        System.out.println("COMIENZA PROCESAMIENTO");
+        // System.out.println("COMIENZA PROCESAMIENTO");
 
         try {
             for (Notificacion notificacion : notificaciones) {
@@ -122,7 +128,7 @@ public class GestorNotificaciones {
             repository.saveAll(notificaciones);
         }
 
-        System.out.println("TERMINA PROCESAMIENTO");
+        // System.out.println("TERMINA PROCESAMIENTO");
     }
 
     public ArrayList<ContactoDeNotificacion> crearContactosNotificacion(Contacto c) {

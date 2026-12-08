@@ -1,6 +1,7 @@
 package com.ddsi.autenticacion.config;
 
 import com.ddsi.autenticacion.security.ConvertidorRolKeycloak;
+import com.ddsi.autenticacion.security.ManejadorIngresoExitoso;
 import com.ddsi.autenticacion.security.ValidadorIdentidadKeycloak;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -57,13 +58,15 @@ public class SeguridadConfig {
     public SecurityFilterChain cadenaLogin(HttpSecurity http,
                                            ClientRegistrationRepository clientes,
                                            ValidadorIdentidadKeycloak validador,
+                                           ManejadorIngresoExitoso ingresoExitoso,
                                            PropiedadesAutorizacion props) throws Exception {
         RequestMatcher esSesion = request -> request.getRequestURI().equals(request.getContextPath() + "/sesion");
         http
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(autorizacion -> autorizacion
                         .requestMatchers("/health", "/actuator/**", "/acceso-denegado", "/salir", "/error",
-                                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                                "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
+                                "/sesion/canje").permitAll() // el frontend lo llama servidor a servidor, con un código de un solo uso
                         .anyRequest().authenticated())
                 // Un fetch a /sesion sin sesión recibe 401 en lugar de ser redirigido a Keycloak
                 .exceptionHandling(excepciones -> excepciones.defaultAuthenticationEntryPointFor(
@@ -73,8 +76,8 @@ public class SeguridadConfig {
                         .authorizationEndpoint(endpoint -> endpoint
                                 .authorizationRequestResolver(resolverConHint(clientes, props)))
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(validador))
-                        // El frontend guarda la sesión en /auth/callback consultando GET /sesion.
-                        .defaultSuccessUrl(urlFrontendCallback(props), true)
+                        // Redirige a /auth/callback del frontend con un código de un solo uso (GET /sesion/canje).
+                        .successHandler(ingresoExitoso)
                         .failureHandler(manejadorRechazo()));
         return http.build();
     }
@@ -94,13 +97,6 @@ public class SeguridadConfig {
 
     private static String urlLogin(PropiedadesAutorizacion props) {
         return "/oauth2/authorization/" + props.keycloak().registrationId();
-    }
-
-    /** Página del frontend que recibe la vuelta del login y guarda la sesión. */
-    private static String urlFrontendCallback(PropiedadesAutorizacion props) {
-        String base = props.frontendUrl();
-        if (base != null && base.endsWith("/")) base = base.substring(0, base.length() - 1);
-        return base + "/auth/callback";
     }
 
     /** Agrega PKCE y, si está configurado, kc_idp_hint para que Keycloak vaya directo al proveedor (Google). */

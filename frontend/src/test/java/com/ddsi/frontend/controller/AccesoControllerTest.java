@@ -55,37 +55,35 @@ class AccesoControllerTest {
     })
     void callbackGuardaLaSesionYRedirigeSegunElRol(String rol, String destino) {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader("Cookie", COOKIES);
         SesionUsuario sesion = new SesionUsuario("token", "Bearer", Instant.now().plusSeconds(300),
                 "id-1", "ana@mail.com", "Ana", rol, null);
-        when(autenticacion.sesion(COOKIES)).thenReturn(sesion);
+        when(autenticacion.canjear("codigo-1")).thenReturn(new AutenticacionClient.CanjeIngreso(sesion, COOKIES));
 
-        String vista = controlador.callback(request, new RedirectAttributesModelMap());
+        String vista = controlador.callback("codigo-1", request, new RedirectAttributesModelMap());
 
         assertEquals("redirect:" + destino, vista);
         verify(sesiones).guardar(eq(request.getSession(false)), eq(sesion));
+        verify(sesiones).guardarCookieAutenticacion(eq(request.getSession(false)), eq(COOKIES));
     }
 
     @Test
-    void callbackSinCookieVuelveAlLoginConMensaje() {
+    void callbackSinCodigoVuelveAlLoginConMensaje() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String vista = controlador.callback(request, redirect);
+        String vista = controlador.callback(null, request, redirect);
 
         assertEquals("redirect:/iniciar-sesion?error", vista);
         assertTrue(redirect.getFlashAttributes().containsKey("mensaje"));
-        verify(sesiones).cerrar(request.getSession(false));
     }
 
     @Test
     void callbackQueFallaContraAutenticacionVuelveAlLogin() {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader("Cookie", COOKIES);
-        when(autenticacion.sesion(COOKIES)).thenThrow(new RestClientException("sin sesión"));
+        when(autenticacion.canjear("vencido")).thenThrow(new RestClientException("código inválido"));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String vista = controlador.callback(request, redirect);
+        String vista = controlador.callback("vencido", request, redirect);
 
         assertEquals("redirect:/iniciar-sesion?error", vista);
         assertTrue(redirect.getFlashAttributes().containsKey("mensaje"));

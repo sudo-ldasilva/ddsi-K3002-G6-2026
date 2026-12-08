@@ -10,8 +10,15 @@ public class DireccionResponseDTO {
     private final String altura;
     private final String nroDepartamento;
     private final Long ciudadId;
+    // Coordenadas que guarda el geolocalizador al registrar la dirección (null si no se geolocalizó)
+    private final Float latitud;
+    private final Float longitud;
 
     public DireccionResponseDTO(UUID uuid, String callePrincipal, String calleEntre1, String calleEntre2, String altura, String nroDepartamento, Long ciudadId) {
+        this(uuid, callePrincipal, calleEntre1, calleEntre2, altura, nroDepartamento, ciudadId, null, null);
+    }
+
+    public DireccionResponseDTO(UUID uuid, String callePrincipal, String calleEntre1, String calleEntre2, String altura, String nroDepartamento, Long ciudadId, Float latitud, Float longitud) {
         this.uuid = uuid;
         this.callePrincipal = callePrincipal;
         this.calleEntre1 = calleEntre1;
@@ -19,6 +26,16 @@ public class DireccionResponseDTO {
         this.altura = altura;
         this.nroDepartamento = nroDepartamento;
         this.ciudadId = ciudadId;
+        this.latitud = latitud;
+        this.longitud = longitud;
+    }
+
+    public Float getLatitud() {
+        return latitud;
+    }
+
+    public Float getLongitud() {
+        return longitud;
     }
 
     public UUID getUuid() {

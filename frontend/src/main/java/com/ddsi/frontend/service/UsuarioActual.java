@@ -4,6 +4,7 @@ import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiaria;
 import com.ddsi.frontend.client.DonacionesClient;
 import com.ddsi.frontend.security.SesionFrontend;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
 import java.util.Optional;
@@ -48,15 +49,20 @@ public class UsuarioActual {
         return logueado();
     }
 
-    /** Entidad beneficiaria del panel: la del representante logueado. */
+    /**
+     * Entidad beneficiaria del panel: la del representante logueado (referencia_id del token),
+     * pedida directamente con GET /entidadesBeneficiarias/{uuid}. Vacío si no tiene referencia o no existe (404).
+     */
     public Optional<Usuario> entidad() throws RestClientException {
         Optional<Usuario> u = logueado();
         if (u.isEmpty() || u.get().referenciaId() == null) return Optional.empty();
         UUID id = u.get().referenciaId();
-        for (EntidadBeneficiaria e : donaciones.entidadesBeneficiarias()) {
-            if (e.id().equals(id)) return Optional.of(new Usuario(e.razonSocial(), null, e.id()));
+        try {
+            EntidadBeneficiaria e = donaciones.entidadBeneficiaria(id);
+            return e == null ? Optional.empty() : Optional.of(new Usuario(e.razonSocial(), null, id));
+        } catch (HttpClientErrorException.NotFound e) {
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     /** Token de acceso del usuario logueado (para llamar a la API de administración de usuarios). */

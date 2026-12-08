@@ -20,7 +20,7 @@
             </div>
         </div>
 
-        <th:block th:if="${#lists.isEmpty(necesidades)}">
+        <th:block th:if="${#lists.isEmpty(necesidades) and avisoPanel == null}">
         <section class="mt-5 rounded-lg border border-borde-medio bg-fondo px-5 py-14 text-center">
             <p class="font-display text-2xl font-semibold text-tinta-fuerte">Todavía no registraste necesidades.</p>
             <button type="button" data-abrir="form-necesidad" class="mt-5 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrá la primera</button>

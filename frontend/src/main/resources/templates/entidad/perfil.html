@@ -1,41 +1,55 @@
 <!DOCTYPE html>
 <html th:replace="~{fragments/panel :: pagina('ENTIDAD', 'Perfil de la entidad', 'Perfil de la entidad', ~{::main}, ~{})}" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!-- Perfil de la entidad beneficiaria. Por ahora con datos fijos (DatosPanel.perfilEntidad). -->
+<!-- Perfil de la entidad beneficiaria: GET /entidadesBeneficiarias/{uuid} del servicio de donaciones (EntidadPanelService.perfil). -->
 <main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
     <div class="mx-auto max-w-[900px]">
         <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Entidad beneficiaria</p>
         <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Perfil de la entidad</h1>
         <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Datos con los que la entidad figura para las personas donantes y para la administración.</p>
 
-        <section class="mt-8 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
-            <div class="flex items-start gap-4">
-                <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-borde-fuerte bg-white font-display text-xl font-semibold text-primario" th:text="${perfil.iniciales}">LP</span>
-                <div>
-                    <h2 class="font-display text-3xl leading-8 font-semibold tracking-titulo text-tinta" th:text="${perfil.nombre}">Nombre</h2>
-                    <p class="mt-2 text-base leading-6 text-tinta-suave" th:text="${perfil.descripcion}">Descripción</p>
+        <p th:if="${perfilError}" role="alert" th:text="${perfilError}"
+           class="mt-8 rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-base text-error">No pudimos cargar el perfil.</p>
+
+        <th:block th:if="${perfil}">
+            <section class="mt-8 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-borde-fuerte bg-white font-display text-xl font-semibold text-primario" th:text="${perfil.iniciales}">LP</span>
+                    <div>
+                        <h2 class="font-display text-3xl leading-8 font-semibold tracking-titulo text-tinta" th:text="${perfil.nombre}">Nombre</h2>
+                        <p th:if="${perfil.tipo}" class="mt-2 text-base leading-6 text-tinta-suave" th:text="${perfil.tipo}">Tipo</p>
+                    </div>
                 </div>
-            </div>
 
-            <dl class="mt-7 grid gap-x-8 gap-y-5 border-t border-borde pt-6 text-base sm:grid-cols-2">
-                <div><dt class="text-xs text-tinta-tenue">CUIT</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.cuit}">CUIT</dd></div>
-                <div><dt class="text-xs text-tinta-tenue">Dirección</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.direccion}">Dirección</dd></div>
-                <div><dt class="text-xs text-tinta-tenue">Teléfono</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.telefono}">Teléfono</dd></div>
-                <div><dt class="text-xs text-tinta-tenue">Email</dt><dd class="mt-1 break-all font-bold text-tinta-fuerte" th:text="${perfil.email}">Email</dd></div>
-                <div><dt class="text-xs text-tinta-tenue">Representante</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.representante}">Representante</dd></div>
-                <div><dt class="text-xs text-tinta-tenue">Registrada desde</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${perfil.registradaDesde}">Fecha</dd></div>
-            </dl>
-        </section>
+                <dl class="mt-7 grid gap-x-8 gap-y-5 border-t border-borde pt-6 text-base sm:grid-cols-2">
+                    <div><dt class="text-xs text-tinta-tenue">Dirección</dt>
+                        <dd class="mt-1 font-bold text-tinta-fuerte" th:text="${#strings.isEmpty(perfil.direccion)} ? 'Sin informar' : ${perfil.direccion}">Dirección</dd></div>
+                    <div><dt class="text-xs text-tinta-tenue">Teléfono</dt>
+                        <dd class="mt-1 font-bold text-tinta-fuerte" th:text="${#strings.isEmpty(perfil.telefono)} ? 'Sin informar' : ${perfil.telefono}">Teléfono</dd></div>
+                    <div class="sm:col-span-2"><dt class="text-xs text-tinta-tenue">Contacto de representantes</dt>
+                        <dd class="mt-1 text-tinta-fuerte">
+                            <p th:if="${#lists.isEmpty(perfil.representantes)}" class="font-bold">Sin informar</p>
+                            <ul th:unless="${#lists.isEmpty(perfil.representantes)}" class="space-y-1">
+                                <li th:each="r : ${perfil.representantes}">
+                                    <span class="text-tinta-tenue" th:text="${r.tipo} + ':'">Email:</span>
+                                    <span class="break-all font-bold" th:text="${r.valor}">contacto</span>
+                                </li>
+                            </ul>
+                        </dd></div>
+                </dl>
+            </section>
 
-        <section class="mt-5 flex flex-col justify-between gap-4 rounded-lg border border-borde-medio bg-fondo p-5 sm:flex-row sm:items-center sm:p-7">
-            <div>
-                <p class="font-display text-3xl font-semibold text-tinta" th:text="${necesidadesActivas}">5</p>
-                <p class="mt-1 text-xs text-tinta-tenue">necesidades activas publicadas</p>
-            </div>
-            <a th:href="@{/entidad/mis-necesidades}" class="inline-flex h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Ver mis necesidades</a>
-        </section>
+            <section class="mt-5 flex flex-col justify-between gap-4 rounded-lg border border-borde-medio bg-fondo p-5 sm:flex-row sm:items-center sm:p-7">
+                <div th:if="${necesidadesActivas != null}">
+                    <p class="font-display text-3xl font-semibold text-tinta" th:text="${necesidadesActivas}">5</p>
+                    <p class="mt-1 text-xs text-tinta-tenue" th:text="${necesidadesActivas == 1} ? 'necesidad activa publicada' : 'necesidades activas publicadas'">necesidades activas publicadas</p>
+                </div>
+                <p th:if="${necesidadesActivas == null}" class="text-base text-tinta-suave">Tus necesidades publicadas están en “Mis necesidades”.</p>
+                <a th:href="@{/entidad/mis-necesidades}" class="inline-flex h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Ver mis necesidades</a>
+            </section>
 
-        <p class="mt-4 text-xs leading-5 text-tinta-tenue">Para modificar estos datos, comunicate con la administración de DonaTrack.</p>
+            <p class="mt-4 text-xs leading-5 text-tinta-tenue">Para modificar estos datos, comunicate con la administración de DonaTrack.</p>
+        </th:block>
     </div>
 </main>
 </body>

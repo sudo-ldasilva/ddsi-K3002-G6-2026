@@ -100,6 +100,13 @@ public class LogisticaClient {
         return restClient.get().uri("/rutas/{uuid}/mapa", ruta).retrieve().body(String.class);
     }
 
+    /** GET /entregas?estado=...: entregas en ese estado (PENDIENTE, EN_TRASLADO, ENTREGADA o NO_RECIBIDA). */
+    public List<Entrega> entregas(String estado) {
+        List<Entrega> entregas = restClient.get().uri(b -> b.path("/entregas").queryParam("estado", estado).build())
+                .retrieve().body(new ParameterizedTypeReference<List<Entrega>>() {});
+        return entregas == null ? List.of() : entregas.stream().filter(Objects::nonNull).toList();
+    }
+
     public Entrega entrega(UUID uuid) {
         return restClient.get().uri("/entregas/{uuid}", uuid).retrieve().body(Entrega.class);
     }

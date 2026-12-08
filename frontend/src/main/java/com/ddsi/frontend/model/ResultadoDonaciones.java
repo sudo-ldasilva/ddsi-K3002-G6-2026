@@ -3,8 +3,8 @@ package com.ddsi.frontend.model;
 import java.util.List;
 
 /**
- * Donaciones entregadas y si provienen del servicio real o de los datos de ejemplo
- * (cuando el servicio de donaciones no está disponible).
+ * Entregas realizadas (GET /entregas?estado=ENTREGADA del servicio de logística).
+ * servicioNoDisponible: logística no respondió; la lista queda vacía (no hay datos de ejemplo).
  */
-public record ResultadoDonaciones(List<DonacionEntregada> donaciones, boolean datosDeDemostracion) {
+public record ResultadoDonaciones(List<DonacionEntregada> donaciones, boolean servicioNoDisponible) {
 }

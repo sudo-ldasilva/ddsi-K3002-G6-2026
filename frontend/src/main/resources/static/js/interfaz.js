@@ -92,7 +92,7 @@
   // ---------- Foco atrapado en diálogos abiertos (modal y paneles laterales) ----------
   const enfocables = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
   document.addEventListener('keydown', (e) => {
-    const abierto = !modal.hidden ? modal : [...document.querySelectorAll('[data-dialogo]')].find((d) => !d.hidden && d.id !== 'panel-notificaciones')
+    const abierto = !modal.hidden ? modal : [...document.querySelectorAll('[data-dialogo]')].find((d) => !d.hidden)
     if (!abierto) return
     if (e.key === 'Escape' && abierto === modal) { cerrarModal(); return }
     if (e.key !== 'Tab') return
