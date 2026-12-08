@@ -172,7 +172,31 @@ public class DonantePanelService {
         }
         String email = (d.mail() != null && !d.mail().isBlank()) ? d.mail() : emailSesion;
         return new PerfilDonante(nombre, iniciales(nombre), valorODefault(documento), valorODefault(email),
-                valorODefault(telefono), valorODefault(direccion), "—");
+                valorODefault(telefono), valorODefault(direccion), valorODefault(donanteDesde(donante, d.donanteDesde())));
+    }
+
+    private static final DateTimeFormatter MES_Y_ANIO =
+            DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.forLanguageTag("es-AR"));
+
+    /**
+     * "Donante desde" (por ejemplo "Marzo de 2025"): la fecha de alta que registra donaciones. Los donantes dados de
+     * alta antes de que se guardara no la tienen: para ellos se usa la fecha de su primera donación.
+     */
+    private String donanteDesde(UUID donante, LocalDate fechaAlta) {
+        LocalDate desde = fechaAlta;
+        if (desde == null) {
+            try {
+                desde = donaciones.todasLasIndependientes().stream()
+                        .filter(di -> donante.equals(di.donante()) && di.fecha() != null)
+                        .map(DonacionIndependiente::fecha)
+                        .min(Comparator.naturalOrder()).orElse(null);
+            } catch (RestClientException ignorada) {
+                // queda sin fecha
+            }
+        }
+        if (desde == null) return null;
+        String texto = MES_Y_ANIO.format(desde);
+        return Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
     }
 
     private static String valorODefault(String valor) {

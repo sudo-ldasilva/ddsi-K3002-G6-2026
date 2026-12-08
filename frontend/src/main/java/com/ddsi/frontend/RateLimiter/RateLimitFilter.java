@@ -56,7 +56,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     // Si contaran, cada pantalla gastaría varios tokens y, tras pocas navegaciones, scripts como
     // panel.js volverían con 429: los menús (por ejemplo, el del perfil) dejarían de funcionar.
     private static final List<String> RUTAS_SIN_LIMITE =
-            List.of("/css/", "/js/", "/img/", "/fotos-recepcion/", "/favicon.ico", "/actuator/health");
+            List.of("/css/", "/js/", "/img/", "/favicon.ico", "/actuator/health");
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {

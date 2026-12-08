@@ -103,7 +103,7 @@ public class ChoferService {
                         case "NO_RECIBIDA" -> "FALLIDA";
                         default -> "PENDIENTE";
                     };
-                    vista.foto = e.fotoConfirmacion();
+                    vista.foto = AlmacenFotos.paraMostrar(e.fotoConfirmacion());
                     iniciada |= !"PENDIENTE".equals(e.estado());
                     entregas.add(vista);
                 }

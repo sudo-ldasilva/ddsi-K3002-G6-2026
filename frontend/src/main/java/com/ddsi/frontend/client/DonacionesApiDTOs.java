@@ -22,7 +22,7 @@ public final class DonacionesApiDTOs {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DonacionIndependiente(UUID uuid, Long subcategoria, UUID donante, int cantidadBienes,
                                         String estadoActual, LocalDate fecha, Comprobante comprobante,
-                                        UUID necesidad, UUID donacion) {
+                                        UUID necesidad, UUID donacion, List<String> fotos) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -117,10 +117,10 @@ public final class DonacionesApiDTOs {
         }
     }
 
-    /** GET /donantes/{uuid}: detalle (persona humana expone nombreYApellido y direccion). */
+    /** GET /donantes/{uuid}: detalle (persona humana expone nombreYApellido y direccion; donanteDesde = fecha de alta). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DonanteDetalle(UUID uuid, String mail, Documento documento, String tipo,
-                                 String nombreYApellido, String razonSocial, UUID direccion) {
+                                 String nombreYApellido, String razonSocial, UUID direccion, LocalDate donanteDesde) {
         @com.fasterxml.jackson.annotation.JsonIgnore
         public String getNombre() {
             if (nombreYApellido != null && !nombreYApellido.isBlank()) return nombreYApellido;

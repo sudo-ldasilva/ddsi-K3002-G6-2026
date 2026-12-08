@@ -70,7 +70,7 @@
                         </fieldset>
                         <div>
                             <label th:for="'foto-' + ${e.id}" class="mb-2 block text-base font-bold text-tinta-fuerte">Foto de recepción</label>
-                            <input th:id="'foto-' + ${e.id}" type="file" name="foto" accept="image/*" capture="environment" required
+                            <input th:id="'foto-' + ${e.id}" type="file" name="foto" accept="image/jpeg,image/png,image/webp" capture="environment" required
                                    class="block w-full text-base text-tinta-suave file:mr-4 file:h-12 file:rounded-lg file:border file:border-borde-fuerte file:bg-white file:px-4 file:font-bold file:text-primario">
                         </div>
                         <div data-motivo hidden>

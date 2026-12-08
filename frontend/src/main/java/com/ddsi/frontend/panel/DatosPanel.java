@@ -61,10 +61,6 @@ public class DatosPanel {
             new Traslado("DON-0962", "Estufas eléctricas", "2 kg", "AA 742 XK", "Unidad 02", "Centro Comunitario El Ceibo", "La Boca", null, null, 11, "10:18", "11:12", -34.6254, -58.3932),
             new Traslado("DON-1052", "Frazadas de una plaza", "6 kg", "AE 905 MN", "Unidad 07", "Hogar San José", "Balvanera", null, null, 18, "09:56", "11:28", -34.6138, -58.4281));
 
-    /** Perfil fijo de la donante de demostración. TODO: tomarlo del servicio de donaciones. */
-    public final PerfilDonante perfilDonante = new PerfilDonante("Martina Suárez", "MS", "DNI 31.284.691",
-            "martina.suarez@correo.com", "11 4567 8901", "Av. Medrano 951", "Marzo de 2025");
-
     /** Preferencia "Mostrar insignias en mi perfil" cuando el servicio de incentivos no responde. */
     public volatile boolean mostrarInsigniasDemo = true;
 

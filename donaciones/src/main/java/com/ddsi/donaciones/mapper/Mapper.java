@@ -20,11 +20,11 @@ public class Mapper {
     public BienDonadoDTO toDTO(BienDonado bienDonado) {
         return switch (bienDonado){
             case null -> null;
-            case BienDonadoPerecedero bienDonadoPerecedero -> new BienDonadoDTO(bienDonadoPerecedero.getCantidad(), null, bienDonadoPerecedero.getBien().getId(),
+            case BienDonadoPerecedero bienDonadoPerecedero -> new BienDonadoDTO(bienDonadoPerecedero.getCantidad(), bienDonadoPerecedero.getFoto(), bienDonadoPerecedero.getBien().getId(),
                     bienDonadoPerecedero.getFechaVencimiento(), null);
-            case BienDonadoUsable bienDonadoUsable -> new BienDonadoDTO(bienDonadoUsable.getCantidad(), null, bienDonadoUsable.getBien().getId(),
+            case BienDonadoUsable bienDonadoUsable -> new BienDonadoDTO(bienDonadoUsable.getCantidad(), bienDonadoUsable.getFoto(), bienDonadoUsable.getBien().getId(),
                     null, bienDonadoUsable.getEsUsado());
-            default -> new BienDonadoDTO(bienDonado.getCantidad(), null, bienDonado.getBien().getId(), null, null);
+            default -> new BienDonadoDTO(bienDonado.getCantidad(), bienDonado.getFoto(), bienDonado.getBien().getId(), null, null);
         };
     }
 
@@ -143,7 +143,10 @@ public class Mapper {
             donacionIndependiente.getComprobante(),
             ni,
             donacionIndependiente.getDonacion().getUuid(),
-            donacionIndependiente.getBienes().stream().map(b -> b.getId()).toList()
+            donacionIndependiente.getBienes().stream().map(b -> b.getId()).toList(),
+            // Fotos de los bienes donados (links cargados desde el back); se muestran en las donaciones entregadas
+            donacionIndependiente.getBienes().stream().map(b -> b.getFoto())
+                    .filter(f -> f != null && !f.isBlank()).map(String::trim).toList()
         );
     }
 
@@ -188,7 +191,7 @@ public class Mapper {
     //PersonaHumana
     public PersonaHumanaResponseDTO toDTO(PersonaHumana personaHumana) {
         if(personaHumana == null) return null;
-        return new PersonaHumanaResponseDTO(
+        PersonaHumanaResponseDTO dto = new PersonaHumanaResponseDTO(
             personaHumana.getId(),
             personaHumana.getMail(),
             personaHumana.getDocumento(),
@@ -199,14 +202,18 @@ public class Mapper {
             this.toDTO(personaHumana.getMedioPredeterminado()),
             personaHumana.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new))
         );
+        dto.conDonanteDesde(personaHumana.getFechaAlta());
+        return dto;
     }
 
     //PersonaJuridica
     public PersonaJuridicaResponseDTO toDTO(PersonaJuridica personaJuridica) {
         if(personaJuridica == null) return null;
-        return new PersonaJuridicaResponseDTO(personaJuridica.getId(), personaJuridica.getMail(), personaJuridica.getDocumento(), personaJuridica.getRazonSocial(),
+        PersonaJuridicaResponseDTO dto = new PersonaJuridicaResponseDTO(personaJuridica.getId(), personaJuridica.getMail(), personaJuridica.getDocumento(), personaJuridica.getRazonSocial(),
                 personaJuridica.getTipo(), personaJuridica.getRubro(), personaJuridica.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
                 personaJuridica.getRepresentantes());
+        dto.conDonanteDesde(personaJuridica.getFechaAlta());
+        return dto;
     }
 
     //Ranking

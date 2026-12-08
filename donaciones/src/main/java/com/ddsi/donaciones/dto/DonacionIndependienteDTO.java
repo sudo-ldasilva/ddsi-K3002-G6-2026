@@ -18,8 +18,9 @@ public class DonacionIndependienteDTO {
     private final UUID necesidad;
     private final UUID donacion;
     private final List<Long> bienes;
+    private final List<String> fotos;
 
-    public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion, List<Long> bienes) {
+    public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion, List<Long> bienes, List<String> fotos) {
         this.uuid = uuid;
         this.subcategoria = subcategoriaBien;
         this.donante = donante;
@@ -30,10 +31,16 @@ public class DonacionIndependienteDTO {
         this.necesidad = necesidad;
         this.donacion = donacion;
         this.bienes = bienes;
+        this.fotos = fotos == null ? List.of() : fotos;
     }
 
     public UUID getUuid() {
         return uuid;
+    }
+
+    /** Links de las fotos de los bienes donados (vacía si ninguno tiene). */
+    public List<String> getFotos() {
+        return fotos;
     }
 
     public List<Long> getBienes() {

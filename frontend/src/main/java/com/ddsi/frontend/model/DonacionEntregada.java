@@ -38,6 +38,7 @@ public record DonacionEntregada(
         datos.put("entidad", entidad);
         datos.put("fecha", fecha);
         datos.put("etiquetaFoto", etiquetaFoto);
+        datos.put("fotoUrl", fotoUrl);
         datos.put("latitud", latitud);
         datos.put("longitud", longitud);
         return datos;

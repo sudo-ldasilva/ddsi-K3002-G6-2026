@@ -7,6 +7,7 @@ import com.ddsi.donaciones.errors.UnprocessableEntityException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +37,10 @@ public abstract class Donante {
     @Column
     protected boolean activo;
 
+    /** Fecha de alta como donante. Se completa sola al registrarlo (también en la carga por CSV). */
+    @Column(name = "fecha_alta")
+    protected LocalDate fechaAlta;
+
     protected Donante() { }
 
     protected Donante(String mail, Documento documento, List<Contacto> mediosDeContacto) {
@@ -45,8 +50,22 @@ public abstract class Donante {
         this.documento = documento;
         this.mediosDeContacto = mediosDeContacto;
         this.activo = true;
+        this.fechaAlta = LocalDate.now();
     }
 
+
+    @PrePersist
+    protected void completarFechaAlta() {
+        if (fechaAlta == null) fechaAlta = LocalDate.now();
+    }
+
+    public LocalDate getFechaAlta() {
+        return fechaAlta;
+    }
+
+    public void setFechaAlta(LocalDate fechaAlta) {
+        this.fechaAlta = fechaAlta;
+    }
 
     public UUID getId() {
         return uuid;

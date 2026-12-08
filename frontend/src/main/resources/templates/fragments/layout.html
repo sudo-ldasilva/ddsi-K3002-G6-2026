@@ -210,11 +210,12 @@
 <span th:fragment="estado(estado)" class="estado-badge"
       th:classappend="'estado-' + ${estado.name()}" th:text="${estado.etiqueta}">Entregada</span>
 
-<!-- Placeholder de foto (o la foto real si hay URL) -->
+<!-- Placeholder de foto (o la foto real si hay URL; si la foto no carga, vuelve al placeholder) -->
 <div th:fragment="foto(url, etiqueta, aspecto)" class="flex w-full items-center justify-center bg-fondo-apagado text-center"
      th:classappend="${aspecto}" role="img" th:attr="aria-label=${etiqueta}">
-    <img th:if="${url != null}" th:src="${url}" th:alt="${etiqueta}" class="h-full w-full object-cover">
-    <span th:unless="${url != null}" th:text="${etiqueta}"
+    <img th:if="${url != null}" th:src="${url}" th:alt="${etiqueta}" class="h-full w-full object-cover"
+         loading="lazy" onerror="this.nextElementSibling.hidden = false; this.remove()">
+    <span th:hidden="${url != null}" th:text="${etiqueta}"
           class="rounded-md border border-borde-medio bg-fondo-apagado px-3 py-2 text-xs font-bold text-tinta-media">Foto de la donación</span>
 </div>
 

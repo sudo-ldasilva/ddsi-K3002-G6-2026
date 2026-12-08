@@ -214,6 +214,10 @@ public class EntidadPanelController {
         }
         try {
             servicio.confirmarRecepcion(donacion, fotos);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("mensaje", e.getMessage());
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
         } catch (RestClientException | IOException e) {
             log.warn("No se pudo confirmar la recepción: {}", e.getMessage());
             model.addAttribute("mensaje", "No pudimos confirmar la recepción. Intentá de nuevo.");

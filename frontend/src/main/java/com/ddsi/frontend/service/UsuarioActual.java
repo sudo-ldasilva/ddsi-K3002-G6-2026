@@ -1,5 +1,6 @@
 package com.ddsi.frontend.service;
 
+import com.ddsi.frontend.client.DonacionesApiDTOs.DonanteDetalle;
 import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiaria;
 import com.ddsi.frontend.client.DonacionesClient;
 import com.ddsi.frontend.security.SesionFrontend;
@@ -44,9 +45,22 @@ public class UsuarioActual {
         });
     }
 
-    /** Donante del panel: el usuario logueado. */
+    /**
+     * Donante del panel: el usuario logueado, con el nombre registrado en el servicio de donaciones
+     * (GET /donantes/{uuid}). Si el token no trae referencia o donaciones no responde, queda el de la sesión.
+     */
     public Optional<Usuario> donante() {
-        return logueado();
+        Optional<Usuario> u = logueado();
+        if (u.isEmpty() || u.get().referenciaUuid() == null) return u;
+        try {
+            DonanteDetalle d = donaciones.donante(u.get().referenciaUuid());
+            if (d != null && d.getNombre() != null && !d.getNombre().isBlank()) {
+                return Optional.of(new Usuario(d.getNombre(), u.get().email(), u.get().referencia(), u.get().referenciaUuid()));
+            }
+        } catch (RestClientException e) {
+            // se usa el nombre de la sesión
+        }
+        return u;
     }
 
     /**

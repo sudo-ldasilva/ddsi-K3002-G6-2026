@@ -23,14 +23,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
  * Registro público de entregas realizadas (inicio, galería y mapa).
  * Las entregas salen de GET /entregas?estado=ENTREGADA del servicio de logística: ahí queda registrado
  * cuando el chofer o la entidad confirman la recepción. Cada donación de la entrega es una tarjeta, con la
- * foto de confirmación y la ubicación de la entidad.
- * El servicio de donaciones solo completa el bien, la cantidad y la fecha; si no responde, se muestran igual.
+ * foto del bien donado (si la tiene; la foto de recepción no se muestra) y la ubicación de la entidad.
+ * El servicio de donaciones completa el bien, la cantidad, la fecha y la foto; si no responde, se muestran igual.
  * Si logística no responde, la lista queda vacía y la página avisa (no hay datos de ejemplo).
  */
 @Service
@@ -99,15 +100,16 @@ public class DonacionesPublicasService {
         DireccionLogistica destino = donacion.direccionEntidad();
         boolean conUbicacion = destino != null && destino.latitud() != null && destino.longitud() != null
                 && (destino.latitud() != 0 || destino.longitud() != 0);
-        String foto = entrega.fotoConfirmacion() != null && !entrega.fotoConfirmacion().isBlank()
-                ? entrega.fotoConfirmacion().trim() : null;
+        // Foto del bien donado (link cargado desde el back), no la de recepción; sin foto queda el placeholder
+        String foto = info == null || info.fotos() == null ? null
+                : info.fotos().stream().map(AlmacenFotos::paraMostrar).filter(Objects::nonNull).findFirst().orElse(null);
         return new DonacionEntregada(
                 donacion.uuid().toString(),
                 nombreBien,
                 cantidad,
                 entidad,
                 fecha != null ? FORMATO_FECHA.format(fecha) : "",
-                "Foto de la entrega a " + entidad,
+                foto != null ? "Foto de " + nombreBien.toLowerCase(Locale.ROOT) : "Sin foto del bien",
                 foto,
                 conUbicacion ? destino.latitud() : null,
                 conUbicacion ? destino.longitud() : null);
