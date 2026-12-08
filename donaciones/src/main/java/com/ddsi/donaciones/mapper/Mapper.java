@@ -216,7 +216,7 @@ public class Mapper {
             personaHumana.getNombreYApellido(),
             personaHumana.getEdad(),
             personaHumana.getGenero(),
-            personaHumana.getDireccion().getUuid(),
+            (personaHumana.getDireccion() != null) ? personaHumana.getDireccion().getUuid() : null,
             this.toDTO(personaHumana.getMedioPredeterminado()),
             personaHumana.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new))
         );
@@ -227,9 +227,16 @@ public class Mapper {
     //PersonaJuridica
     public PersonaJuridicaResponseDTO toDTO(PersonaJuridica personaJuridica) {
         if(personaJuridica == null) return null;
-        PersonaJuridicaResponseDTO dto = new PersonaJuridicaResponseDTO(personaJuridica.getId(), personaJuridica.getMail(), personaJuridica.getDocumento(), personaJuridica.getRazonSocial(),
-                personaJuridica.getTipo(), personaJuridica.getRubro(), personaJuridica.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
-                personaJuridica.getRepresentantes());
+        PersonaJuridicaResponseDTO dto = new PersonaJuridicaResponseDTO(
+            personaJuridica.getId(),
+            personaJuridica.getMail(),
+            personaJuridica.getDocumento(),
+            personaJuridica.getRazonSocial(),
+            personaJuridica.getTipo(),
+            personaJuridica.getRubro(),
+            personaJuridica.getMediosDeContacto().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
+            personaJuridica.getRepresentantes()
+        );
         dto.conDonanteDesde(personaJuridica.getFechaAlta());
         return dto;
     }
