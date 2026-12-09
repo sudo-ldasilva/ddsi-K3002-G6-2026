@@ -1,0 +1,76 @@
+[{
+  "_id": {
+    "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
+  },
+  "paradas": [
+    {
+      "_id": {
+        "$uuid": "0f55ce85-e6a9-401a-93cb-412acfd46c40"
+      },
+      "entregas": [],
+      "direccion": {
+        "$ref": "direcciones",
+        "$id": {
+          "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
+        }
+      },
+      "ruta": {
+        "$ref": "ruta",
+        "$id": {
+          "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$uuid": "722fec3d-159b-4277-913a-3187ccfc3968"
+      },
+      "entregas": [
+        {
+          "$ref": "entregas",
+          "$id": {
+            "$uuid": "cd2eef28-b511-4ebe-9cb3-26d388bd8e5e"
+          }
+        }
+      ],
+      "direccion": {
+        "$ref": "direcciones",
+        "$id": {
+          "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
+        }
+      },
+      "ruta": {
+        "$ref": "ruta",
+        "$id": {
+          "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
+        }
+      }
+    },
+    {
+      "_id": {
+        "$uuid": "0a5bc84e-73d6-4c7d-b7db-2dd59ead9886"
+      },
+      "entregas": [],
+      "direccion": {
+        "$ref": "direcciones",
+        "$id": {
+          "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
+        }
+      },
+      "ruta": {
+        "$ref": "ruta",
+        "$id": {
+          "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
+        }
+      }
+    }
+  ],
+  "camion": {
+    "$ref": "camiones",
+    "$id": "ABC123"
+  },
+  "fecha": {
+    "$date": "2026-12-09T00:00:00.000Z"
+  },
+  "_class": "com.ddsi.logistica.domain.Rutas.Ruta"
+}]

@@ -1,0 +1,22 @@
+[{
+  "_id": {
+    "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
+  },
+  "direccion": "Av. Cordoba 3821",
+  "ciudad": "CABA",
+  "pais": "Argentina",
+  "latitud": -34.59748077392578,
+  "longitud": -58.42082214355469,
+  "_class": "com.ddsi.logistica.domain.Entregas.Direccion"
+},
+{
+  "_id": {
+    "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
+  },
+  "direccion": "Av. Medrano 951",
+  "ciudad": "CABA",
+  "pais": "Argentina",
+  "latitud": -34.598697662353516,
+  "longitud": -58.41999053955078,
+  "_class": "com.ddsi.logistica.domain.Entregas.Direccion"
+}]

@@ -1,0 +1,73 @@
+[{
+  "_id": {
+    "$uuid": "eece656d-99d3-47b5-beb7-e4c2383757b3"
+  },
+  "mensaje": "Has conseguido la insignia Donar 2 meses consecutivos",
+  "contactos": [
+    {
+      "estado": "RECIBIDA",
+      "contacto": {
+        "tipoContacto": "MAIL",
+        "direccion": "ldasilva@frba.utn.edu.ar"
+      },
+      "idExternal": ""
+    }
+  ],
+  "enProceso": false,
+  "estado": "RECIBIDA",
+  "fecha": {
+    "$date": "2026-12-09T00:00:00.000Z"
+  },
+  "_class": "com.ddsi.notificaciones.domain.Notificacion"
+},
+{
+  "_id": {
+    "$uuid": "75f3ed93-33d7-4693-a6c6-5f14473364dd"
+  },
+  "mensaje": "Su donación está en camino! Mapa: https://www.google.com/maps/dir/Av.+Medrano+951/Av.+Cordoba+3821/Av.+Medrano+951",
+  "contactos": [
+    {
+      "estado": "RECIBIDA",
+      "contacto": {
+        "tipoContacto": "MAIL",
+        "direccion": "ldasilva@frba.utn.edu.ar"
+      },
+      "idExternal": ""
+    }
+  ],
+  "enProceso": false,
+  "estado": "RECIBIDA",
+  "fecha": {
+    "$date": "2026-12-09T00:00:00.000Z"
+  },
+  "_class": "com.ddsi.notificaciones.domain.Notificacion"
+},
+{
+  "_id": {
+    "$uuid": "e57a5a78-0944-4a85-85c7-bc5679c6c718"
+  },
+  "mensaje": "Su donación está en camino! Mapa: https://www.google.com/maps/dir/Av.+Medrano+951/Av.+Cordoba+3821/Av.+Medrano+951",
+  "contactos": [
+    {
+      "estado": "FALLIDA",
+      "contacto": {
+        "tipoContacto": "WHATSAPP",
+        "direccion": "+5491125608707"
+      }
+    },
+    {
+      "estado": "ENVIADA",
+      "contacto": {
+        "tipoContacto": "SMS",
+        "direccion": "+5491125608707"
+      },
+      "idExternal": "6b19ccea4283e706f79b6d7e"
+    }
+  ],
+  "enProceso": false,
+  "estado": "ENVIADA",
+  "fecha": {
+    "$date": "2026-12-09T00:00:00.000Z"
+  },
+  "_class": "com.ddsi.notificaciones.domain.Notificacion"
+}]

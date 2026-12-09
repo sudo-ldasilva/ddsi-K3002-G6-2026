@@ -20,11 +20,11 @@ http:
         "genero": "MASCULINO",
         "tipo": "Humana",
         "direccion": {
-          "callePrincipal": "Av. Congreso",
-          "calleEntre1": "una calle",
-          "calleEntre2": "y otra",
-          "altura": "3728",
-          "nroDepartamento": "no",
+          "callePrincipal": "Jerónimo Salguero",
+          "calleEntre1": "Tucumán",
+          "calleEntre2": "Lavalle",
+          "altura": "995",
+          "nroDepartamento": "-",
           "ciudadId": 1
         }
       }

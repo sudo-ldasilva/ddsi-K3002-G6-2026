@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8083/rutas/7efd51f0-1cc3-4c6b-b359-2fd2656ed0dc/iniciar
+  url: http://localhost:8083/rutas/3cdf3639-1f47-4cca-b02e-9ff1eb331270/iniciar
   auth: inherit
 
 settings:

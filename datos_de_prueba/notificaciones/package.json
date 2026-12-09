@@ -1,0 +1,17 @@
+{
+  "name": "notificaciones",
+  "version": "1.0.0",
+  "description": "",
+  "main": "importar_datos.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bson": "^7.3.4",
+    "mongodb": "^7.10.0"
+  }
+}

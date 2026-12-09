@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/entidadesBeneficiarias/363a25e4-a388-4170-a2a1-36629ffb9416/necesidadesExtraordinarias
+  url: http://localhost:8080/entidadesBeneficiarias/428eb75b-ab55-46de-ba97-718430fa013f/necesidadesExtraordinarias
   body:
     type: json
     data: |
@@ -14,10 +14,14 @@ http:
           {
             "subcategoria": 1,
             "cantidadNecesaria": 10
+          },
+          {
+            "subcategoria": 3,
+            "cantidadNecesaria": 20
           }     
         ],
-        "descripcion": "Ayudaaaaaaaa",
-        "situacionExcepcional": "Quieroooooooo donacioneeeeees"
+        "descripcion": "Tenemos frío",
+        "situacionExcepcional": "Se acerca el invierno"
       }
   auth: inherit
 

@@ -13,18 +13,18 @@ http:
         "direccionDeposito": {
           "callePrincipal": "Av. Medrano",
           "calleEntre1": "Av. Cordoba",
-          "calleEntre2": "No se cual",
+          "calleEntre2": "Lavalle",
           "altura": "951",
           "nroDepartamento": "-",
           "ciudadId": 1
         },
-        "donante": "de16cd4f-b246-4ab5-94af-4807d072c851",
-        "descripcion": "string",
+        "donante": "3c400e4e-6bfa-432e-affb-c0300ca939f5",
+        "descripcion": "Camperas en muy buen estado",
         "bienes": [
           {
             "cantidad": 10,
             "bien": 1,
-            "foto": "https://http.cat/images/418.jpg",
+            "foto": "https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp",
             "esUsado": true
           }
         ]

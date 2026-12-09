@@ -22,14 +22,14 @@ public class Direccion {
     @GeneratedValue(strategy = GenerationType.UUID)
     UUID uuid;
 
-    @Column(length=25)
+    @Column(length=40)
     @NotBlank
     private String callePrincipal;
 
-    @Column(length=25)
+    @Column(length=40)
     private String calleEntre1;
 
-    @Column(length=25)
+    @Column(length=40)
     private String calleEntre2;
 
     @Column(length=10)

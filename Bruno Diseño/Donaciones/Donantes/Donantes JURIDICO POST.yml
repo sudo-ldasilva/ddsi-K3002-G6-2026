@@ -10,19 +10,19 @@ http:
     type: json
     data: |-
       {
-        "mail": "mail@empresa.com",
+        "mail": "contacto@comidasjusto.com.ar",
         "documento": {
           "tipoDocumento": "CUIT",
-          "numeroDocumento": "string"
+          "numeroDocumento": "21-21212121-2"
         },
-        "razonSocial": "CompuMundoHiperMegaRed",
-        "tipoPersonaJuridica": "GUBERNAMENTAL",
+        "razonSocial": "Comidas Justo",
+        "tipoPersonaJuridica": "EMPRESA",
         "tipo": "Juridica",
-        "rubro": "string",
+        "rubro": "Comida",
         "representantes": [
           {
             "contacto": {
-              "direccion": "fulano@empresa.com",
+              "direccion": "albertogarcia@gmail.com",
               "tipoContacto": "MAIL"
             }
           }

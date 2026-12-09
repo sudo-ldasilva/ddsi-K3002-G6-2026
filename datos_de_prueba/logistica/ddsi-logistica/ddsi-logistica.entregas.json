@@ -1,0 +1,62 @@
+[{
+  "_id": {
+    "$uuid": "cd2eef28-b511-4ebe-9cb3-26d388bd8e5e"
+  },
+  "peso": 30,
+  "volumen": 10,
+  "donaciones": [
+    {
+      "_id": {
+        "$uuid": "53cfdf47-4015-4af8-aa5a-31db22a1e19b"
+      },
+      "peso": 30,
+      "volumen": 10,
+      "razonSocial": "Mac Donaldos",
+      "uuidEntidad": {
+        "$uuid": "428eb75b-ab55-46de-ba97-718430fa013f"
+      },
+      "uuidDonante": {
+        "$uuid": "3c400e4e-6bfa-432e-affb-c0300ca939f5"
+      },
+      "direccionEntidad": {
+        "$ref": "direcciones",
+        "$id": {
+          "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
+        }
+      },
+      "direccionDeposito": {
+        "$ref": "direcciones",
+        "$id": {
+          "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
+        }
+      }
+    }
+  ],
+  "razonSocial": "Mac Donaldos",
+  "uuidEntidad": {
+    "$uuid": "428eb75b-ab55-46de-ba97-718430fa013f"
+  },
+  "uuidDonante": {
+    "$uuid": "3c400e4e-6bfa-432e-affb-c0300ca939f5"
+  },
+  "estado": "EN_TRASLADO",
+  "direccionEntidad": {
+    "$ref": "direcciones",
+    "$id": {
+      "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
+    }
+  },
+  "direccionDeposito": {
+    "$ref": "direcciones",
+    "$id": {
+      "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
+    }
+  },
+  "parada": {
+    "$ref": "paradas",
+    "$id": {
+      "$uuid": "722fec3d-159b-4277-913a-3187ccfc3968"
+    }
+  },
+  "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
+}]
