@@ -75,8 +75,61 @@ public class GestorDonantes {
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa", donante.getUuid());
     }
 
+    private DonanteResponseDTO reactivarDonante(Donante d, DonanteRequestDTO dto) {
+        if (d instanceof PersonaHumana h && dto instanceof PersonaHumanaRequestPostDTO p) {
+            h.setMail(p.getMail());
+            h.getDocumento().setTipoDocumento(p.getDocumento().getTipoDocumento());
+            h.getDocumento().setNumeroDocumento(p.getDocumento().getNumeroDocumento());
+            h.setNombreYApellido(p.getNombreYApellido());
+            h.setEdad(p.getEdad());
+            h.setGenero(p.getGenero());
+            h.setDireccion(gestorDirecciones.registrarDireccion(p.getDireccion()));
+        } else if (d instanceof PersonaJuridica j && dto instanceof PersonaJuridicaRequestDTO p) {
+            j.setMail(p.getMail());
+            j.setRazonSocial(p.getRazonSocial());
+            j.setTipo(p.getTipoPersonaJuridica());
+            j.setRubro(p.getRubro());
+            // representantes: reusar la lógica de actualizarPersonaJuridica
+        } else {
+            // el tipo no coincide (p. ej. era Humana y ahora se quiere Juridica con el mismo documento)
+            throw new DonanteYaExistenteException();
+        }
+        d.setActivo(true);
+        d.setFechaAlta(LocalDate.now());
+        Donante guardado = donanteRepository.save(d);
+
+        incentivosService.enviarDonante(new DonanteIncentivosDTO(guardado.getId(), obtenerNombreParaIncentivos(guardado)));
+        guardado.getMediosDeContacto().forEach(c -> incentivosService.enviarContacto(
+            guardado.getId(),
+            new ContactoIncentivosDTO(c.getId(), c.getDireccion(), c.getTipoContacto().toString()))
+        );
+
+        return mapper.toDTO(guardado);
+    }
+
     @Transactional
     public DonanteResponseDTO registrarDonanteSinNotificar(DonanteRequestDTO dto) {
+        if (donanteRepository.existsByMailAndActivoTrue(dto.getMail()))
+            throw new DonanteYaExistenteException();
+
+        // Mismo documento ya registrado
+        var porDoc = donanteRepository
+            .findByDocumento_TipoDocumentoAndDocumento_NumeroDocumento(
+                dto.getDocumento().getTipoDocumento(),
+                dto.getDocumento().getNumeroDocumento());
+
+        if (porDoc.isPresent()) {
+            Donante existente = porDoc.get();
+            if (existente.getActivo()) throw new DonanteYaExistenteException();
+            return reactivarDonante(existente, dto);   // ver abajo
+        }
+
+        // Mismo mail en un donante inactivo
+        var porMail = donanteRepository.findByMail(dto.getMail());
+        if (porMail.isPresent() && !porMail.get().getActivo()) {
+            return reactivarDonante(porMail.get(), dto);
+        }
+
         if (donanteRepository.existsByMailAndActivoTrue(dto.getMail())) throw new  DonanteYaExistenteException();
 
         final Donante donante;

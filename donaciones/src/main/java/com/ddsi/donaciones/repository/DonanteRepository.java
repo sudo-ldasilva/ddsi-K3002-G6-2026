@@ -1,6 +1,7 @@
 package com.ddsi.donaciones.repository;
 
 import com.ddsi.donaciones.domain.Donante.Donante;
+import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -30,4 +31,7 @@ public interface DonanteRepository extends JpaRepository<Donante, UUID> {
     HAVING MAX(d.fecha) IS NULL OR MAX(d.fecha) < :fechaLimite
     """)
     List<Donante> buscarDonantesQueNoDonanDesde(@Param("fechaLimite") LocalDate fechaLimite);
+
+    Optional<Donante> findByDocumento_TipoDocumentoAndDocumento_NumeroDocumento(TipoDocumento tipo, String numero);
+    Optional<Donante> findByMail(String mail);
 }
