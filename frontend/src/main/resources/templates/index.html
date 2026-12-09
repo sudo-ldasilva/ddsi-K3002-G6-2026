@@ -36,12 +36,22 @@
             </div>
 
             <div class="relative lg:pl-4">
-                <div class="overflow-hidden rounded-2xl border border-borde bg-fondo-apagado">
-                    <div th:replace="~{fragments/layout :: foto(null, 'Foto del trabajo en el depósito', 'aspect-[5/4] lg:aspect-[4/5]')}"></div>
+                <div class="overflow-hidden rounded-lg">
+                    <img
+                        th:src="@{/img/camion_donaciones.jpg}"
+                        alt="Camión transportando donaciones"
+                        class="h-[320px] w-full object-cover object-center sm:h-[420px] lg:h-[520px]"
+                    >
                 </div>
-                <div class="-mt-10 ml-5 w-[calc(100%-40px)] rounded-lg border border-borde-medio bg-fondo p-5 sm:absolute sm:bottom-6 sm:left-[-18px] sm:mt-0 sm:ml-0 sm:w-[260px]">
-                    <p class="font-display text-4xl font-semibold tracking-titulo text-primario-oscuro" th:text="${totalEntregadas}">37</p>
-                    <p class="mt-1 text-base leading-5 text-tinta-media">donaciones entregadas y verificadas</p>
+
+                <div class="relative -mt-10 ml-5 w-[calc(100%-40px)] rounded-lg border border-borde-medio bg-fondo p-5 sm:absolute sm:bottom-6 sm:left-[-18px] sm:mt-0 sm:ml-0 sm:w-[260px]">
+                    <p
+                        class="font-display text-4xl font-semibold tracking-titulo text-primario-oscuro"
+                        th:text="${totalEntregadas}"
+                    >37</p>
+                    <p class="mt-1 text-base leading-5 text-tinta-media">
+                        donaciones entregadas y verificadas
+                    </p>
                 </div>
             </div>
         </div>
