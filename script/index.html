@@ -137,6 +137,14 @@ body {
         </div>
         <hr>
 
+        <div class="item">
+            <div class="botones">
+                <button id="donaciones_envio_logistica" type="action">Enviar a logística</button>
+            </div>
+            <p id="donaciones_envio_logistica_res" style="width: fit-content;"></p>
+        </div>
+        <hr>
+
         <script>
             var donacionesIndependientes=-1, last=-1
 
@@ -689,7 +697,7 @@ body {
                 try {
                     const response = await fetch(url, options);
                     if (response.status === 204 || response.headers.get("content-length") === "0") {
-                        donaciones_asignacion_res.innerHTML = "Ok"
+                        donaciones_asignacion_res.innerHTML = `Ok ${new Date().toLocaleString()}`
                         donaciones_asignacion_res.style.background = "green"
                         donaciones_asignacion_res.style.color = "white"
                         return;
@@ -704,6 +712,31 @@ body {
                     donaciones_asignacion_res.innerHTML = error
                     donaciones_asignacion_res.style.background = "red"
                     donaciones_asignacion_res.style.color = "white"
+                }
+            })
+
+            donaciones_envio_logistica.addEventListener("click", async () => {
+                const url = `${donaciones_direccion_servidor.value}/test/enviarDonacionesAsignadas`;
+                const options = {method: 'POST'};
+
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 200 || response.headers.get("content-length") === "0") {
+                        donaciones_envio_logistica_res.innerHTML = `Ok ${new Date().toLocaleString()}`
+                        donaciones_envio_logistica_res.style.background = "green"
+                        donaciones_envio_logistica_res.style.color = "white"
+                        return;
+                    }
+
+                    const data = await response.json();
+                    last=data
+                    donaciones_envio_logistica_res.innerHTML = JSON.stringify(data)
+                    donaciones_envio_logistica_res.style.background = "orange"
+                    donaciones_envio_logistica_res.style.color = "black"
+                } catch (error) {
+                    donaciones_envio_logistica_res.innerHTML = error
+                    donaciones_envio_logistica_res.style.background = "red"
+                    donaciones_envio_logistica_res.style.color = "white"
                 }
             })
 
@@ -735,6 +768,9 @@ body {
                 donaciones_asignacion_res.innerHTML = ""
                 donaciones_asignacion_res.style.color = ""
                 donaciones_asignacion_res.style.background = ""
+                donaciones_envio_logistica_res.innerHTML = ""
+                donaciones_envio_logistica_res.style.color = ""
+                donaciones_envio_logistica_res.style.background = ""
                 donaciones_direccion_servidor.value = "http://localhost:8080"
             })
         </script>
