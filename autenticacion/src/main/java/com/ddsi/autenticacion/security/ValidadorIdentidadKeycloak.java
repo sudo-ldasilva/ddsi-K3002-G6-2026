@@ -1,6 +1,7 @@
 package com.ddsi.autenticacion.security;
 
 import com.ddsi.autenticacion.config.PropiedadesAutorizacion;
+import com.ddsi.autenticacion.domain.CatalogoRechazos;
 import com.ddsi.autenticacion.domain.MotivoRechazo;
 import com.ddsi.autenticacion.domain.Rol;
 import com.ddsi.autenticacion.domain.RolesKeycloak;
@@ -17,7 +18,6 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-
 
 @Component
 public class ValidadorIdentidadKeycloak implements OAuth2UserService<OidcUserRequest, OidcUser> {
@@ -41,7 +41,8 @@ public class ValidadorIdentidadKeycloak implements OAuth2UserService<OidcUserReq
             Rol rol = RolesKeycloak.rolUnico(claimsDelAccessToken(request));
             return new UsuarioAutenticado(rol, usuarioKeycloak.getIdToken(), usuarioKeycloak.getUserInfo());
         } catch (IngresoRechazadoException e) {
-            OAuth2Error error = new OAuth2Error(e.getMotivo().getCodigo(), e.getMotivo().getDescripcion(), null);
+            OAuth2Error error = new OAuth2Error(
+                    CatalogoRechazos.codigoDe(e.getMotivo()), CatalogoRechazos.descripcionDe(e.getMotivo()), null);
             throw new OAuth2AuthenticationException(error, error.toString(), e);
         }
     }
@@ -55,7 +56,6 @@ public class ValidadorIdentidadKeycloak implements OAuth2UserService<OidcUserReq
         }
     }
 
-    /** Lista vacía = cualquier proveedor. */
     private void validarProveedor(String proveedor) {
         if (proveedoresPermitidos.isEmpty()) return;
         boolean permitido = proveedor != null

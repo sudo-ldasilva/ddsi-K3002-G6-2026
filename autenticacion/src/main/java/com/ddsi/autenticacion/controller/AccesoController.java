@@ -1,6 +1,7 @@
 package com.ddsi.autenticacion.controller;
 
 import com.ddsi.autenticacion.config.PropiedadesAutorizacion;
+import com.ddsi.autenticacion.domain.CatalogoRechazos;
 import com.ddsi.autenticacion.domain.MotivoRechazo;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,7 +17,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 
-/** Páginas propias del flujo de ingreso: rechazo y cierre de sesión (local + Keycloak). */
 @Controller
 public class AccesoController {
 
@@ -29,20 +29,16 @@ public class AccesoController {
     @GetMapping("/acceso-denegado")
     public String accesoDenegado(@RequestParam(defaultValue = "") String motivo,
                                  Model model, HttpServletResponse response) {
-        MotivoRechazo rechazo = MotivoRechazo.desdeCodigo(motivo);
+        MotivoRechazo rechazo = CatalogoRechazos.motivoDesdeCodigo(motivo);
         model.addAttribute("mensaje", rechazo != null
-                ? rechazo.getDescripcion()
+                ? CatalogoRechazos.descripcionDe(rechazo)
                 : "No se pudo completar el ingreso con Google. Probá de nuevo.");
         model.addAttribute("urlFrontend", props.frontendUrl());
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         return "acceso-denegado";
     }
 
-    /**
-     * Cierra la sesión de este servicio y la de Keycloak, y vuelve al frontend.
-     * El frontend redirige acá después de su propio logout.
-     */
-    @GetMapping("/salir")
+    @GetMapping("/salir") //el cerrar sesión
     public void salir(HttpServletRequest request, HttpServletResponse response) throws IOException {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
 
