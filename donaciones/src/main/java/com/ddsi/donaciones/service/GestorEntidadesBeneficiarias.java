@@ -70,7 +70,30 @@ public class GestorEntidadesBeneficiarias {
 
     @Transactional
     public EntidadBeneficiariaResponseDTO agregarEntidadBeneficiaria(EntidadBeneficiariaRequestDTO ebDto) {
-        if (entidadBeneficiariaRepository.existsByTelefonoAndActivoTrue(ebDto.getTelefono())) throw new EntidadBeneficiariaYaExisteException();
+        // Buscar una entidad previamente eliminada.
+        var existente = entidadBeneficiariaRepository.findByTelefonoAndActivoFalse(ebDto.getTelefono());
+
+        if (existente.isPresent()) {
+            EntidadBeneficiaria eb = existente.get();
+
+            eb.setRazonSocial(ebDto.getRazonSocial());
+            eb.setTipo(ebDto.getTipo());
+            eb.setDireccion(
+                gestorDirecciones.registrarDireccion(ebDto.getDireccion())
+            );
+
+            eb.getRepresentantes().clear();
+            eb.getRepresentantes().addAll(ebDto.getRepresentantes());
+
+            eb.setActivo(true);
+
+            return mapper.toDTO(entidadBeneficiariaRepository.save(eb));
+        }
+
+        if (entidadBeneficiariaRepository.existsByTelefonoAndActivoTrue(ebDto.getTelefono())) {
+            throw new EntidadBeneficiariaYaExisteException();
+        }
+
         EntidadBeneficiaria eb = new EntidadBeneficiaria(
             ebDto.getRazonSocial(),
             ebDto.getTipo(),
@@ -78,6 +101,7 @@ public class GestorEntidadesBeneficiarias {
             gestorDirecciones.registrarDireccion(ebDto.getDireccion()),
             ebDto.getRepresentantes()
         );
+
         return mapper.toDTO(entidadBeneficiariaRepository.save(eb));
     }
 
