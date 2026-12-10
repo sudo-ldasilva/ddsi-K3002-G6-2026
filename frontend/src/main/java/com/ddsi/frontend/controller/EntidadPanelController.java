@@ -38,8 +38,6 @@ public class EntidadPanelController {
 
     private static final Logger log = LoggerFactory.getLogger(EntidadPanelController.class);
     private static final String DONACIONES = "el servicio de donaciones";
-    /** Únicas unidades de medida admitidas para las necesidades. */
-    public static final List<String> UNIDADES = List.of("kg", "l");
 
     private final EntidadPanelService servicio;
     private final CatalogoService catalogo;
@@ -72,6 +70,7 @@ public class EntidadPanelController {
 
     /**
      * Registra la necesidad en el servicio de donaciones (la subcategoría llega como id).
+     * La unidad de la cantidad no se carga: la define la subcategoría (unidadDeConteo).
      * tipo EXTRAORDINARIA: se publica una sola vez (POST .../necesidadesExtraordinarias).
      * tipo RECURRENTE: se vuelve a publicar en cada período (POST .../necesidadesRecurrentes).
      * Si el servicio no responde, en modo demostración se agrega a los datos de ejemplo.
@@ -79,13 +78,13 @@ public class EntidadPanelController {
     @PostMapping("/entidad/mis-necesidades")
     public String registrarNecesidad(@RequestParam String bien, @RequestParam(required = false) String categoria,
                                      @RequestParam String subcategoria, @RequestParam String descripcion,
-                                     @RequestParam int cantidad, @RequestParam String unidad,
+                                     @RequestParam int cantidad,
                                      @RequestParam(defaultValue = "EXTRAORDINARIA") String tipo,
                                      @RequestParam(required = false) String periodo,
                                      @RequestParam(required = false) String situacion,
                                      Model model, RedirectAttributes redirect) {
-        if (unidad == null || !UNIDADES.contains(unidad) || cantidad < 1) {
-            redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero y la unidad, kg. o l.");
+        if (cantidad < 1) {
+            redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero.");
             redirect.addFlashAttribute("mensajeError", true);
             return "redirect:/entidad/mis-necesidades";
         }

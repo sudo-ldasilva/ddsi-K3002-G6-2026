@@ -12,7 +12,7 @@
             <button type="button" data-abrir="form-necesidad" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar necesidad</button>
         </div>
 
-        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá qué bien necesitan y la cantidad en kg. o l. Cuando ya no la necesiten, tocá “Desactivar”.')}"></div>
+        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá qué bien necesitan y la cantidad (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar”.')}"></div>
         <div class="mt-8 grid grid-cols-3 gap-3">
             <div th:each="r : ${resumen}" class="rounded-lg border border-borde-medio bg-fondo p-4">
                 <p class="font-display text-2xl font-semibold text-tinta" th:text="${r.value}">2</p>
@@ -110,7 +110,7 @@
                         <label for="nec-subcategoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Subcategoría</label>
                         <select id="nec-subcategoria" name="subcategoria" data-depende-de="nec-categoria" th:class="${campo}">
                             <th:block th:each="c : ${categorias}">
-                                <option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}">Sub</option>
+                                <option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}, data-unidad=${s.unidad}">Sub</option>
                             </th:block>
                         </select>
                     </div>
@@ -129,17 +129,12 @@
                     <textarea id="nec-descripcion" name="descripcion" required rows="4" placeholder="Indicá presentación, estado aceptado u otra información útil."
                               class="w-full resize-none rounded-md border border-borde-fuerte bg-white px-3 py-3 text-base leading-6 text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario"></textarea>
                 </div>
-                <div class="grid grid-cols-[1fr_150px] gap-4">
-                    <div>
-                        <label for="nec-cantidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Cantidad</label>
-                        <input id="nec-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 20" data-ayuda="Cantidad total que necesitan, en kg. o l. según lo que elijas al lado." th:class="${campo}">
-                    </div>
-                    <div>
-                        <label for="nec-unidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Unidad</label>
-                        <select id="nec-unidad" name="unidad" required th:class="${campo}">
-                            <option value="kg">kg.</option>
-                            <option value="l">l.</option>
-                        </select>
+                <div>
+                    <label for="nec-cantidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Cantidad</label>
+                    <div class="flex items-center gap-3" data-contenedor-campo>
+                        <input id="nec-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 20" data-ayuda="Cantidad total que necesitan. La unidad depende de la subcategoría que elijas." th:class="${campo} + ' sm:max-w-48'">
+                        <!-- Solo texto: la unidad es un atributo de la subcategoría (unidad_de_conteo), no se completa -->
+                        <span id="nec-unidad-texto" class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>
                     </div>
                 </div>
                 <div class="border-t border-borde pt-6">
@@ -167,6 +162,19 @@
             }
             opciones.forEach((o) => o.addEventListener('change', actualizar))
             actualizar()
+        })();
+
+        // La unidad de la cantidad sale de la subcategoría elegida (unidad_de_conteo), igual que en "Ingreso al depósito".
+        (() => {
+            const sub = document.getElementById('nec-subcategoria')
+            const texto = document.getElementById('nec-unidad-texto')
+            if (!sub || !texto) return
+            const actualizar = () => { texto.textContent = sub.selectedOptions[0]?.dataset.unidad || 'unidades' }
+            // panel.js dispara "change" en la subcategoría cada vez que cambia la categoría
+            sub.addEventListener('change', actualizar)
+            actualizar()
+            // panel.js (que filtra las subcategorías según la categoría) se carga después de este script
+            document.addEventListener('DOMContentLoaded', actualizar)
         })()
     </script>
 </div>
