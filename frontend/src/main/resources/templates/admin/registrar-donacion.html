@@ -95,7 +95,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label data-for="cantidad" th:class="${etiqueta}">Cantidad</label>
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3" data-contenedor-campo>
                                 <input data-campo="cantidad" type="number" min="1" required placeholder="Ej.: 24" th:class="${campo} + ' sm:max-w-48'">
                                 <!-- Solo texto: la unidad es un atributo de la subcategoría, no se completa -->
                                 <span data-unidad-texto class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>

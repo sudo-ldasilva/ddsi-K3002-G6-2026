@@ -196,10 +196,12 @@
     error.innerHTML = ICONO_ERROR_CAMPO
     error.append(mensajeDeError(campo))
     // El error va debajo del campo (o debajo de su contenedor si el campo está oculto, como los archivos;
-    // en los radios, debajo del grupo de opciones)
-    const ancla = campo.type === 'radio' ? (campo.closest('.grupo-opciones') || campo.closest('label') || campo)
+    // en los radios, debajo del grupo de opciones; si el campo comparte fila con otro elemento, como la unidad
+    // de medida, debajo de toda la fila marcada con data-contenedor-campo)
+    const ancla = campo.closest('[data-contenedor-campo]')
+      || (campo.type === 'radio' ? (campo.closest('.grupo-opciones') || campo.closest('label') || campo)
       : campo.classList.contains('sr-only') ? (etiquetaDe(campo) || campo)
-      : (campo.closest('.relative') || campo.closest('label') || campo)
+      : (campo.closest('.relative') || campo.closest('label') || campo))
     ancla.after(error)
     grupo.forEach((c) => {
       c.setAttribute('aria-invalid', 'true')
