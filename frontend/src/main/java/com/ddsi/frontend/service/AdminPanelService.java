@@ -13,7 +13,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,6 +37,7 @@ public class AdminPanelService {
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
     private final DireccionPedido deposito;
+    private final AlmacenFotos fotos;
 
     /** Avance de la etapa "crear usuarios" de cada importación de CSV en curso: {creados, total}. */
     private final Map<UUID, int[]> avanceUsuarios = new ConcurrentHashMap<>();
@@ -43,12 +46,14 @@ public class AdminPanelService {
                              UsuarioActual usuarioActual,
                              @Value("${frontend.deposito.calle}") String calle,
                              @Value("${frontend.deposito.altura}") String altura,
-                             @Value("${frontend.deposito.ciudad-id}") Long ciudad) {
+                             @Value("${frontend.deposito.ciudad-id}") Long ciudad,
+                             AlmacenFotos fotos) {
         this.donaciones = donaciones;
         this.autenticacion = autenticacion;
         this.catalogo = catalogo;
         this.usuarioActual = usuarioActual;
         this.deposito = new DireccionPedido(calle, null, null, altura, null, ciudad);
+        this.fotos = fotos;
     }
 
     // ---------- Donantes ----------
@@ -173,6 +178,18 @@ public class AdminPanelService {
     }
 
     // ---------- Ingreso al depósito ----------
+
+    /**
+     * Sube a Catbox la foto de un bien del ingreso y devuelve su link (lo que viaja en el campo foto del bien).
+     * La foto es opcional: si no se cargó ninguna devuelve null.
+     *
+     * @throws IllegalArgumentException si la foto no es JPG, PNG o WEBP
+     * @throws IOException              si no se pudo leer el archivo o Catbox no devolvió un link
+     */
+    public String subirFotoBien(MultipartFile foto) throws IOException {
+        if (foto == null || foto.isEmpty()) return null;
+        return fotos.guardar(foto);
+    }
 
     /** POST /donaciones con un bien. La dirección es la del depósito configurado (frontend.deposito.*). */
     public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion) {

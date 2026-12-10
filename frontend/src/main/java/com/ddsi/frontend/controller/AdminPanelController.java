@@ -10,6 +10,7 @@ import com.ddsi.frontend.panel.Modelos.CamionVista;
 import com.ddsi.frontend.panel.Modelos.DonacionDeposito;
 import com.ddsi.frontend.panel.Modelos.DonanteBusqueda;
 import com.ddsi.frontend.service.AdminPanelService;
+import com.ddsi.frontend.service.AlmacenFotos;
 import com.ddsi.frontend.service.CatalogoService;
 import com.ddsi.frontend.service.ChoferService;
 import com.ddsi.frontend.service.UbicacionesService;
@@ -188,12 +189,16 @@ public class AdminPanelController {
         return "admin/registrar-donacion";
     }
 
-    /** Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría. */
+    /**
+     * Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría.
+     * foto es opcional y es una sola por bien: se sube a Catbox y al servicio viaja solo su link.
+     */
     public static class BienIngresoForm {
         private String categoria, subcategoria, bien, bienTexto;
         private Integer cantidad;
         private LocalDate vencimiento;
         private boolean usado;
+        private MultipartFile foto;
 
         public String getCategoria() { return categoria; }
         public void setCategoria(String categoria) { this.categoria = categoria; }
@@ -209,6 +214,10 @@ public class AdminPanelController {
         public void setVencimiento(LocalDate vencimiento) { this.vencimiento = vencimiento; }
         public boolean isUsado() { return usado; }
         public void setUsado(boolean usado) { this.usado = usado; }
+        public MultipartFile getFoto() { return foto; }
+        public void setFoto(MultipartFile foto) { this.foto = foto; }
+
+        boolean tieneFoto() { return foto != null && !foto.isEmpty(); }
     }
 
     /** Ingreso al depósito: una donación con uno o más bienes (campos bienes[0].bien, bienes[1].bien...). */
@@ -250,7 +259,8 @@ public class AdminPanelController {
                                 && b.getVencimiento() != null
                                 && b.getVencimiento().isBefore(LocalDate.now())) ? "No se puede ingresar un bien perecedero vencido."
                           : vacio(descripcion) ? "Completá la descripción de la donación."
-                            : null;
+                            : bienes.stream().anyMatch(b -> b.tieneFoto() && !fotoValida(b.getFoto())) ? "La foto de cada bien tiene que ser JPG, PNG o WEBP."
+                              : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
@@ -261,10 +271,23 @@ public class AdminPanelController {
         Function<BienIngresoForm, Boolean> usado = b -> CatalogoService.TIPO_USABLE.equals(tipoDe.apply(b)) && b.isUsado();
 
         if (real) {
+            // Primero se sube la foto de cada bien a Catbox (si tiene); al servicio de donaciones viaja solo el link.
+            List<String> linksFotos = new ArrayList<>();
             try {
-                List<BienDonadoPedido> pedidos = bienes.stream()
-                        .map(b -> new BienDonadoPedido(b.getCantidad(), Long.valueOf(b.getBien()), vencimiento.apply(b), usado.apply(b)))
-                        .toList();
+                for (BienIngresoForm b : bienes) linksFotos.add(servicio.subirFotoBien(b.getFoto()));
+            } catch (RestClientException | IOException | IllegalArgumentException e) {
+                log.warn("No se pudo subir la foto de un bien del ingreso: {}", e.getMessage());
+                model.addAttribute("mensaje", "No pudimos subir la foto del bien. Intentá de nuevo en unos minutos o registrá el ingreso sin foto.");
+                model.addAttribute("mensajeError", true);
+                return registrarDonacion(model);
+            }
+            try {
+                List<BienDonadoPedido> pedidos = new ArrayList<>();
+                for (int i = 0; i < bienes.size(); i++) {
+                    BienIngresoForm b = bienes.get(i);
+                    pedidos.add(new BienDonadoPedido(b.getCantidad(), Long.valueOf(b.getBien()), vencimiento.apply(b),
+                            usado.apply(b), linksFotos.get(i)));
+                }
                 servicio.registrarIngreso(UUID.fromString(donante), pedidos, descripcion);
                 model.addAttribute("mensaje", bienes.size() == 1 ? "Ingreso registrado correctamente."
                         : "Ingreso registrado correctamente (" + bienes.size() + " bienes).");
@@ -289,6 +312,16 @@ public class AdminPanelController {
         model.addAttribute("mensaje", "Ingreso registrado correctamente (datos de ejemplo).");
         model.addAttribute("registrado", true);
         return "admin/registrar-donacion";
+    }
+
+    /** La foto de un bien tiene que tener un formato que el navegador pueda mostrar (JPG, PNG o WEBP). */
+    private static boolean fotoValida(MultipartFile foto) {
+        try {
+            AlmacenFotos.validar(foto);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     // ---------- Depósito ----------

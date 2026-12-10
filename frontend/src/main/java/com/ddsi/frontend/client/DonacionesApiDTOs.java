@@ -182,7 +182,8 @@ public final class DonacionesApiDTOs {
                                         List<RepresentantePedido> representantes) {
     }
 
-    public record BienDonadoPedido(int cantidad, Long bien, LocalDate fechaVencimiento, Boolean esUsado) {
+    /** Un bien de POST /donaciones. foto es el link (Catbox) de la única foto del bien; null si no se cargó. */
+    public record BienDonadoPedido(int cantidad, Long bien, LocalDate fechaVencimiento, Boolean esUsado, String foto) {
     }
 
     /** POST /donaciones */
