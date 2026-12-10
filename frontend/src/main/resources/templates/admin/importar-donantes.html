@@ -189,7 +189,9 @@
                     barra.setAttribute('aria-valuetext', 'Procesando el archivo')
                 }
 
+                let ultimoValor = 0
                 let sondeo = null
+                let terminado = false
                 const detenerSondeo = () => {
                     if (sondeo !== null) { clearInterval(sondeo); sondeo = null }
                 }
@@ -200,13 +202,22 @@
                             const respuesta = await fetch(`/admin/donantes/importar/progreso/${importId}`, {
                                 headers: { Accept: 'application/json' }
                             })
-                            if (!respuesta.ok) return
+                            if (!respuesta.ok || terminado) return
                             const avance = await respuesta.json()
-                            if (!avance || !(avance.total > 0)) return // el servidor todavía no arrancó
-                            const valor = Math.min(100, Math.round((avance.procesadas / avance.total) * 100))
+                            if (terminado || !avance || !avance.fase) return
+                            // El porcentaje lo calcula el servidor sobre todas las etapas y nunca baja
+                            const valor = Math.max(ultimoValor, Math.min(99, avance.porcentaje))
+                            ultimoValor = valor
                             actualizar(valor)
-                            titulo.textContent = `Procesando las filas… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
-                            detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                            if (avance.fase === 'USUARIOS') {
+                                titulo.textContent = avance.total > 0
+                                    ? `Creando los usuarios… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
+                                    : 'Creando los usuarios…'
+                                detalle.textContent = 'Se crea el usuario de cada donante para que pueda ingresar.'
+                            } else if (avance.total > 0) {
+                                titulo.textContent = `Guardando los donantes… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')} filas`
+                                detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                            }
                         } catch (e) {
                             // Si falla una consulta seguimos mostrando el último avance conocido.
                         }
@@ -226,6 +237,7 @@
                     sondearProgreso()
                 })
                 xhr.addEventListener('load', () => {
+                    terminado = true
                     detenerSondeo()
                     actualizar(100)
                     document.open()
@@ -233,6 +245,7 @@
                     document.close()
                 })
                 xhr.addEventListener('error', () => {
+                    terminado = true
                     detenerSondeo()
                     document.getElementById('csv-progreso').hidden = true
                     boton.innerHTML = boton.dataset.textoOriginal

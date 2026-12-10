@@ -32,28 +32,50 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   setTimeout(quitarCarga, 8000)
 
+  // Varias donaciones pueden ir a la misma dirección (mismas coordenadas): sus marcadores quedarían uno encima
+  // del otro y solo se vería uno. Se abren en círculo con un desplazamiento fijo en píxeles (no en metros), así
+  // siguen separados a cualquier zoom y cada marcador conserva su posición geográfica real.
+  const SIN_DESPLAZAMIENTO = { dx: 0, dy: 0 }
+  const claveCoordenadas = (t) => `${Number(t.latitud).toFixed(4)},${Number(t.longitud).toFixed(4)}`
+  const desplazamientos = new Map()
+  const grupos = new Map()
+  ;(window.TRASLADOS || []).forEach((t) => {
+    const clave = claveCoordenadas(t)
+    if (!grupos.has(clave)) grupos.set(clave, [])
+    grupos.get(clave).push(t)
+  })
+  grupos.forEach((grupo) => {
+    if (grupo.length < 2) return
+    const radio = Math.max(30, (grupo.length * 36) / (2 * Math.PI)) // separación mínima de ~36 px entre marcadores
+    grupo.forEach((t, i) => {
+      const angulo = (2 * Math.PI * i) / grupo.length - Math.PI / 2
+      desplazamientos.set(t.id, { dx: Math.round(radio * Math.cos(angulo)), dy: Math.round(radio * Math.sin(angulo)) })
+    })
+  })
+  const desplazamientoDe = (id) => desplazamientos.get(id) || SIN_DESPLAZAMIENTO
+
   const SVG_CAMION = (tam) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>`
 
   // Camión: ubicación real (última parada visitada)
-  const iconoCamion = (seleccionado) => {
+  const iconoCamion = (seleccionado, d = SIN_DESPLAZAMIENTO) => {
     const tam = seleccionado ? 44 : 38
     return L.divIcon({
       className: '',
       iconSize: [tam, tam],
-      iconAnchor: [tam / 2, tam / 2],
+      iconAnchor: [tam / 2 - d.dx, tam / 2 - d.dy],
       html: `<div style="width:${tam}px;height:${tam}px;display:flex;align-items:center;justify-content:center;border:3px solid ${FONDO};border-radius:9px;background:${seleccionado ? TINTA : PRIMARIO};box-shadow:0 2px 6px rgba(0,0,0,.25);">
         ${SVG_CAMION(seleccionado ? 25 : 21)}</div>`,
     })
   }
 
   // Destino de la donación (pin)
-  const iconoDestino = (seleccionado) => {
+  const iconoDestino = (seleccionado, d = SIN_DESPLAZAMIENTO) => {
     const tam = seleccionado ? 34 : 26
     return L.divIcon({
       className: '',
       iconSize: [tam, tam],
-      iconAnchor: [tam / 2, tam],
+      iconAnchor: [tam / 2 - d.dx, tam - d.dy],
       html: `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" aria-hidden="true">
         <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="${seleccionado ? ACENTO : PRIMARIO}" stroke="${FONDO}" stroke-width="1.6"/>
         <circle cx="12" cy="10" r="2.6" fill="${FONDO}"/></svg>`,
@@ -89,9 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const destinos = new Map()
   traslados.forEach((t) => {
     const conRecorrido = (t.recorrido || []).length > 0
-    const marcador = L.marker([t.latitud, t.longitud], { icon: conRecorrido ? iconoDestino(false) : iconoCamion(false) })
+    const d = desplazamientoDe(t.id)
+    const marcador = L.marker([t.latitud, t.longitud], { icon: conRecorrido ? iconoDestino(false, d) : iconoCamion(false, d) })
       .addTo(mapa)
-      .bindTooltip(tooltip(conRecorrido ? 'Destino de tu donación' : t.camion, t.detalle), { direction: 'top', offset: [0, -22] })
+      .bindTooltip(tooltip(conRecorrido ? 'Destino de tu donación' : t.camion, t.detalle), { direction: 'top', offset: [d.dx, d.dy - 22] })
       .on('click', () => window.seleccionar?.('traslados', t.id))
     destinos.set(t.id, { marcador, conRecorrido })
   })
@@ -137,7 +160,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let encuadre = null
     destinos.forEach(({ marcador, conRecorrido }, key) => {
       const activo = key === id
-      marcador.setIcon(conRecorrido ? iconoDestino(activo) : iconoCamion(activo))
+      const d = desplazamientoDe(key)
+      marcador.setIcon(conRecorrido ? iconoDestino(activo, d) : iconoCamion(activo, d))
       marcador.setZIndexOffset(activo ? 1000 : 0)
       if (activo && !conRecorrido) encuadre = marcador.getLatLng()
     })

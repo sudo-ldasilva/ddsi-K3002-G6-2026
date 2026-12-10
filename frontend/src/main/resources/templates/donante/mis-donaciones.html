@@ -138,7 +138,7 @@
                     <h3 class="text-base font-bold text-tinta-fuerte">Historial de estados</h3>
                     <ol th:replace="~{fragments/panel :: historial(${d.historial})}"></ol>
                 </div>
-                <div class="mt-9 border-t border-borde pt-6">
+                <div th:if="${d.estado.name() == 'EN_TRASLADO'}" class="mt-9 border-t border-borde pt-6">
                     <a th:href="@{/donante/seguimiento}" class="block w-full rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-center text-base font-bold text-primario hover:border-primario">Ver seguimiento completo</a>
                 </div>
             </div>

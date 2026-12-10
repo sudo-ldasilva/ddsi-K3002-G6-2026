@@ -484,7 +484,7 @@ public class AdminPanelController {
         }
         try {
             DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes(), importId);
-            servicio.crearUsuariosDeDonantes(resultado); // usuario en Keycloak por cada donante, como en el alta individual
+            servicio.crearUsuariosDeDonantes(resultado, importId); // usuario en Keycloak por cada donante, como en el alta individual
             model.addAttribute("resultado", resultado);
             model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
                     + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error. Usuarios nuevos: "
@@ -501,13 +501,36 @@ public class AdminPanelController {
         return "admin/importar-donantes";
     }
 
-    /** Avance real de la importación de CSV en curso (lo consulta el frontend mientras sube el archivo). */
+    /** Etapas de la importación y qué parte de la barra ocupa cada una (suman 100). */
+    private static final int PESO_GUARDADO = 50;
+
+    /**
+     * Avance de la importación de CSV en curso, en dos etapas: guardar los donantes (servicio de donaciones) y
+     * crear sus usuarios (autenticación). La barra recorre las dos y solo llega a 100% cuando termina la última;
+     * los contadores están en donantes/filas del archivo.
+     */
+    public record AvanceImportacion(String fase, int procesadas, int total, int porcentaje) {
+    }
+
+    /** Avance real de la importación de CSV en curso (lo consulta el frontend mientras sube y procesa el archivo). */
     @GetMapping("/admin/donantes/importar/progreso/{importId}")
     @ResponseBody
-    public ResponseEntity<DonacionesClient.ProgresoCargaCsv> progresoImportacion(@PathVariable UUID importId) {
+    public ResponseEntity<AvanceImportacion> progresoImportacion(@PathVariable UUID importId) {
+        int[] usuarios = servicio.avanceCreacionUsuarios(importId);
+        if (usuarios != null) { // etapa 2: creando los usuarios
+            int fraccion = usuarios[1] == 0 ? 0 : (int) ((long) usuarios[0] * (100 - PESO_GUARDADO) / usuarios[1]);
+            return ResponseEntity.ok(new AvanceImportacion("USUARIOS", usuarios[0], usuarios[1],
+                    Math.min(99, PESO_GUARDADO + fraccion)));
+        }
         try {
             DonacionesClient.ProgresoCargaCsv avance = donaciones.progresoCargaCsv(importId);
-            return avance == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(avance);
+            if (avance == null) return ResponseEntity.noContent().build();
+            if ("FINALIZADO".equals(avance.estado)) { // donaciones terminó: sigue la creación de usuarios
+                return ResponseEntity.ok(new AvanceImportacion("USUARIOS", 0, 0, PESO_GUARDADO));
+            }
+            int fraccion = avance.total <= 0 ? 0 : (int) ((long) avance.procesadas * PESO_GUARDADO / avance.total);
+            return ResponseEntity.ok(new AvanceImportacion("GUARDADO", avance.procesadas, avance.total,
+                    Math.min(PESO_GUARDADO - 1, fraccion)));
         } catch (RestClientException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }

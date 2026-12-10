@@ -59,8 +59,11 @@ public class EntidadPanelController {
         resumen.put("Abiertas", contar(necesidades, "Abierta"));
         resumen.put("Parciales", contar(necesidades, "Parcialmente cubierta"));
         resumen.put("Cubiertas", contar(necesidades, "Cubierta"));
-        Map<String, List<Opcion>> categorias = cargar(model, () -> catalogo.cargar().opcionesSubcategorias(), Map.of());
+        CatalogoService.Catalogo cat = cargar(model, catalogo::cargar, null);
+        Map<String, List<Opcion>> categorias = cat == null ? Map.of() : cat.opcionesSubcategorias();
+        List<Opcion> bienes = cat == null ? List.of() : cat.opcionesBienes();
         model.addAttribute("necesidades", necesidades);
+        model.addAttribute("bienes", bienes);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
         model.addAttribute("periodos", EntidadPanelService.PERIODOS);
@@ -74,7 +77,7 @@ public class EntidadPanelController {
      * Si el servicio no responde, en modo demostración se agrega a los datos de ejemplo.
      */
     @PostMapping("/entidad/mis-necesidades")
-    public String registrarNecesidad(@RequestParam String bien, @RequestParam String categoria,
+    public String registrarNecesidad(@RequestParam String bien, @RequestParam(required = false) String categoria,
                                      @RequestParam String subcategoria, @RequestParam String descripcion,
                                      @RequestParam int cantidad, @RequestParam String unidad,
                                      @RequestParam(defaultValue = "EXTRAORDINARIA") String tipo,
@@ -97,10 +100,18 @@ public class EntidadPanelController {
                 : "Necesidad registrada correctamente.";
         if (esId(subcategoria)) {
             try {
+                // El bien se elige de un desplegable del catálogo: llega su id y se valida que exista y pertenezca a la
+                // subcategoría elegida (no se acepta texto libre). El nombre del bien sale del catálogo.
+                String nombreBien = nombreDeBienDelCatalogo(bien, Long.valueOf(subcategoria));
+                if (nombreBien == null) {
+                    redirect.addFlashAttribute("mensaje", "Elegí un bien de la lista que corresponda a la subcategoría.");
+                    redirect.addFlashAttribute("mensajeError", true);
+                    return "redirect:/entidad/mis-necesidades";
+                }
                 if (recurrente) {
-                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, periodo);
+                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, nombreBien, descripcion, periodo);
                 } else {
-                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, situacion);
+                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, nombreBien, descripcion, situacion);
                 }
                 redirect.addFlashAttribute("mensaje", exito);
             } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
@@ -250,6 +261,16 @@ public class EntidadPanelController {
      * Pide los datos reales; si la entidad no se puede identificar o el servicio de donaciones no responde,
      * deja el motivo en "avisoPanel" (lo muestra el shell del panel) y devuelve el valor vacío. No hay datos de ejemplo.
      */
+    /** Descripción del bien del catálogo con ese id, solo si pertenece a la subcategoría; si no, null. */
+    private String nombreDeBienDelCatalogo(String bienId, Long subcategoria) {
+        if (!esId(bienId)) return null;
+        long id = Long.parseLong(bienId);
+        return catalogo.bienes().stream()
+                .filter(b -> b.id() != null && b.id() == id && subcategoria.equals(b.subcategoria()))
+                .map(b -> b.descripcion())
+                .findFirst().orElse(null);
+    }
+
     private <T> T cargar(Model model, Supplier<T> real, T vacio) {
         try {
             return real.get();

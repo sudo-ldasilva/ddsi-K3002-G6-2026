@@ -99,10 +99,6 @@
                     <input id="nec-situacion" name="situacion" maxlength="255" placeholder="Ej.: Inundación en el barrio" th:class="${campo}">
                     <p class="ayuda-campo">Contá brevemente qué pasó para que las personas donantes entiendan la urgencia.</p>
                 </div>
-                <div>
-                    <label for="nec-bien" class="mb-2 block text-base font-bold text-tinta-fuerte">Bien o material</label>
-                    <input id="nec-bien" name="bien" required placeholder="Ej.: Arroz largo fino" th:class="${campo}">
-                </div>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="nec-categoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Categoría</label>
@@ -118,6 +114,15 @@
                             </th:block>
                         </select>
                     </div>
+                </div>
+                <!-- Bien del catálogo del servicio de donaciones (GET /bienes), filtrado por subcategoría -->
+                <div>
+                    <label for="nec-bien" class="mb-2 block text-base font-bold text-tinta-fuerte">Bien o material</label>
+                    <select id="nec-bien" name="bien" required data-depende-de="nec-subcategoria" th:class="${campo}"
+                            data-ayuda="Elegí el bien de la lista. Si no está, pedile a la administración que lo agregue al catálogo.">
+                        <option value="">Elegí un bien</option>
+                        <option th:each="b : ${bienes}" th:value="${b.valor}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}">Bien</option>
+                    </select>
                 </div>
                 <div>
                     <label for="nec-descripcion" class="mb-2 block text-base font-bold text-tinta-fuerte">Descripción</label>

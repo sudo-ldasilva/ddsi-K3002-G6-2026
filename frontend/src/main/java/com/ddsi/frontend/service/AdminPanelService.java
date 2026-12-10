@@ -16,6 +16,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
 import static com.ddsi.frontend.service.DonantePanelService.estado;
@@ -34,6 +35,9 @@ public class AdminPanelService {
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
     private final DireccionPedido deposito;
+
+    /** Avance de la etapa "crear usuarios" de cada importación de CSV en curso: {creados, total}. */
+    private final Map<UUID, int[]> avanceUsuarios = new ConcurrentHashMap<>();
 
     public AdminPanelService(DonacionesClient donaciones, AutenticacionClient autenticacion, CatalogoService catalogo,
                              UsuarioActual usuarioActual,
@@ -121,6 +125,11 @@ public class AdminPanelService {
      * Completa los contadores usuariosCreados / usuariosExistentes / usuariosConError del resultado.
      */
     public void crearUsuariosDeDonantes(DonacionesClient.ResultadoCargaCsv resultado) {
+        crearUsuariosDeDonantes(resultado, null);
+    }
+
+    /** Igual que la anterior, pero informa el avance de esta etapa para la barra de progreso de la importación. */
+    public void crearUsuariosDeDonantes(DonacionesClient.ResultadoCargaCsv resultado, UUID importId) {
         List<DonacionesClient.DonanteCargado> donantes = resultado.donantes == null ? List.of() : resultado.donantes;
         if (donantes.isEmpty()) return;
         List<String> errores = new ArrayList<>();
@@ -130,24 +139,37 @@ public class AdminPanelService {
             resultado.usuariosConError = errores;
             return;
         }
-        for (DonacionesClient.DonanteCargado d : donantes) {
-            if (d.id() == null || d.email() == null) continue;
-            try {
-                autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id()), token.get());
-                resultado.usuariosCreados++;
-            } catch (RestClientResponseException e) {
-                if (e.getStatusCode().value() == 409) {
-                    resultado.usuariosExistentes++; // ya tenía usuario
-                } else {
-                    log.warn("No se pudo crear el usuario de {} ({}): {}", d.email(), e.getStatusCode(), e.getResponseBodyAsString());
-                    errores.add(d.email() + ": no se pudo crear el usuario (" + e.getStatusCode().value() + ")");
+        int[] avance = new int[]{0, donantes.size()};
+        if (importId != null) avanceUsuarios.put(importId, avance);
+        try {
+            for (DonacionesClient.DonanteCargado d : donantes) {
+                avance[0]++;
+                if (d.id() == null || d.email() == null) continue;
+                try {
+                    autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id()), token.get());
+                    resultado.usuariosCreados++;
+                } catch (RestClientResponseException e) {
+                    if (e.getStatusCode().value() == 409) {
+                        resultado.usuariosExistentes++; // ya tenía usuario
+                    } else {
+                        log.warn("No se pudo crear el usuario de {} ({}): {}", d.email(), e.getStatusCode(), e.getResponseBodyAsString());
+                        errores.add(d.email() + ": no se pudo crear el usuario (" + e.getStatusCode().value() + ")");
+                    }
+                } catch (RestClientException e) {
+                    log.warn("No se pudo crear el usuario de {}: {}", d.email(), e.getMessage());
+                    errores.add(d.email() + ": no se pudo crear el usuario (autenticación no responde)");
                 }
-            } catch (RestClientException e) {
-                log.warn("No se pudo crear el usuario de {}: {}", d.email(), e.getMessage());
-                errores.add(d.email() + ": no se pudo crear el usuario (autenticación no responde)");
             }
+        } finally {
+            if (importId != null) avanceUsuarios.remove(importId);
         }
         resultado.usuariosConError = errores;
+    }
+
+    /** Avance de la etapa "crear usuarios" de una importación: {creados, total}, o null si no está en esa etapa. */
+    public int[] avanceCreacionUsuarios(UUID importId) {
+        int[] avance = avanceUsuarios.get(importId);
+        return avance == null ? null : avance.clone();
     }
 
     // ---------- Ingreso al depósito ----------
