@@ -28,8 +28,7 @@ public class Navegacion {
             GrupoNavegacion.enlaceDirecto("Preguntas frecuentes", PREGUNTAS_FRECUENTES),
             // La galería de entregas (/donaciones-entregadas) va solo en "Entregas": si también estuviera acá,
             // las dos secciones se marcarían como activas en esa página.
-            new GrupoNavegacion("Acerca de", List.of(
-                    new Enlace("Nuestra misión", "Tecnología al servicio de la solidaridad.", "/#inicio"))));
+            GrupoNavegacion.enlaceDirecto("Acerca de", "/"));
 
     // Footer: sin "Contacto" (lo reemplazan los íconos de redes sociales).
     // Tres columnas de tres enlaces para que no queden huecos.
