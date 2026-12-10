@@ -371,7 +371,10 @@ public class AdminPanelController {
                 redirect.addFlashAttribute("mensaje", "Donación asignada a " + entidad + ".");
             } catch (RestClientException e) {
                 log.warn("No se pudo asignar la donación: {}", e.getMessage());
-                redirect.addFlashAttribute("mensaje", "No pudimos asignar la entidad. Intentá de nuevo.");
+                boolean yaCubierta = e.getMessage() != null && e.getMessage().contains("NecesidadYaCubiertaException");
+                redirect.addFlashAttribute("mensaje", yaCubierta
+                        ? "Esa necesidad ya está cubierta. Elegí otra entidad."
+                        : "No pudimos asignar la entidad. Intentá de nuevo.");
                 redirect.addFlashAttribute("mensajeError", true);
                 redirect.addAttribute("seleccionada", id);
             }
