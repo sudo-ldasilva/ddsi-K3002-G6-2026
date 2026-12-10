@@ -152,9 +152,14 @@ public class AdminPanelService {
 
     // ---------- Ingreso al depósito ----------
 
-    /** POST /donaciones con un bien. La dirección es la del depósito configurado (frontend.deposito.*). */
-    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion) {
-        donaciones.registrarDonacion(new DonacionPedido(deposito, donante,
+    /**
+     * POST /donaciones con uno o más bienes. La dirección es la del depósito elegido en el formulario;
+     * si no se eligió ninguno, se usa la del depósito configurado (frontend.deposito.*).
+     */
+    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion,
+                                 DireccionPedido direccionElegida) {
+        DireccionPedido direccion = direccionElegida == null ? deposito : direccionElegida;
+        donaciones.registrarDonacion(new DonacionPedido(direccion, donante,
                 descripcion == null || descripcion.isBlank() ? "Ingreso registrado en el depósito" : descripcion,
                 bienes));
     }

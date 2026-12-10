@@ -55,6 +55,16 @@
             <section class="rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
                 <h2 class="font-display text-2xl font-semibold text-tinta">3. Datos del ingreso</h2>
                 <div class="mt-5 grid gap-6 sm:grid-cols-2">
+                    <div class="sm:col-span-2" th:unless="${#lists.isEmpty(depositos)}">
+                        <label for="ing-deposito" th:class="${etiqueta}">Depósito</label>
+                        <select id="ing-deposito" name="deposito" required th:class="${campo}">
+                            <option value="">Elegí en qué depósito se recibe la donación</option>
+                            <option th:each="d : ${depositos}" th:value="${d.id}"
+                                    th:text="${(d.direccion == null or #strings.isEmpty(d.direccion)) ? d.nombre : d.nombre + ' · ' + d.direccion}">Depósito</option>
+                        </select>
+                        <p class="mt-1 text-xs text-tinta-tenue">La donación se registra en el depósito elegido.</p>
+                    </div>
+                    <p class="sm:col-span-2 text-xs text-tinta-tenue" th:if="${#lists.isEmpty(depositos)}">No pudimos cargar los depósitos. El ingreso se registrará en el depósito configurado por defecto.</p>
                     <div><label for="ing-fecha" th:class="${etiqueta}">Fecha de ingreso</label><input id="ing-fecha" name="ingreso" type="date" required th:class="${campo}"></div>
                     <div class="sm:col-span-2">
                         <label for="ing-descripcion" th:class="${etiqueta}">Descripción</label>
@@ -95,7 +105,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label data-for="cantidad" th:class="${etiqueta}">Cantidad</label>
-                            <div class="flex items-center gap-3">
+                            <div class="relative flex items-center gap-3">
                                 <input data-campo="cantidad" type="number" min="1" required placeholder="Ej.: 24" th:class="${campo} + ' sm:max-w-48'">
                                 <!-- Solo texto: la unidad es un atributo de la subcategoría, no se completa -->
                                 <span data-unidad-texto class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>
@@ -157,6 +167,12 @@
                 return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
             }
 
+            // Una fecha de vencimiento anterior a hoy no puede cargarse: el campo queda inválido con su propio mensaje.
+            const validarVencimiento = (campo) => {
+                campo.setCustomValidity(campo.value && campo.value < hoyISO()
+                    ? 'La fecha de vencimiento no puede ser anterior a hoy.' : '')
+            }
+
             // El tipo sale de la categoría: perecedero -> vencimiento; usable -> usado; normal -> nada más.
             const actualizarTipo = (fila, cat) => {
                 const tipo = cat.selectedOptions[0]?.dataset.tipo || 'normal'
@@ -169,6 +185,7 @@
                 venc.required = tipo === 'perecedero'
                 venc.min = hoyISO()
                 if (tipo !== 'perecedero') venc.value = ''
+                validarVencimiento(venc)
                 usado.disabled = tipo !== 'usable'
                 if (tipo !== 'usable') usado.checked = false
             }
@@ -206,8 +223,11 @@
                 const cat = fila.querySelector('[data-campo="categoria"]')
                 const sub = fila.querySelector('[data-campo="subcategoria"]')
                 const bien = fila.querySelector('[data-campo="bien"]')
+                const venc = fila.querySelector('[data-campo="vencimiento"]')
                 cat.addEventListener('change', () => actualizarFila(fila))
                 sub.addEventListener('change', () => { if (bien) bien.value = ''; actualizarFila(fila) })
+                venc.addEventListener('input', () => validarVencimiento(venc))
+                venc.addEventListener('change', () => validarVencimiento(venc))
                 fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
                 lista.appendChild(fila)
                 reindexar()

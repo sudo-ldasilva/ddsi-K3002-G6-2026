@@ -155,6 +155,7 @@
 
   const mensajeDeError = (campo) => {
     const v = campo.validity
+    if (v.customError) return campo.validationMessage || 'Revisá este campo.'
     if (v.valueMissing) {
       if (campo.type === 'checkbox') return 'Tenés que marcar esta casilla para continuar.'
       if (campo.type === 'radio') return 'Elegí una opción.'

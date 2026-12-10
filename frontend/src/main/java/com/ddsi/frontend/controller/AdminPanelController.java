@@ -1,6 +1,7 @@
 package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.BienDonadoPedido;
+import com.ddsi.frontend.client.DonacionesApiDTOs.DireccionPedido;
 import com.ddsi.frontend.client.DonacionesClient;
 import com.ddsi.frontend.client.LogisticaClient;
 import com.ddsi.frontend.model.EstadoDonacionVista;
@@ -12,6 +13,7 @@ import com.ddsi.frontend.panel.Modelos.DonanteBusqueda;
 import com.ddsi.frontend.service.AdminPanelService;
 import com.ddsi.frontend.service.CatalogoService;
 import com.ddsi.frontend.service.ChoferService;
+import com.ddsi.frontend.service.DepositosService;
 import com.ddsi.frontend.service.UbicacionesService;
 import com.ddsi.frontend.service.UbicacionesService.Ubicacion;
 import org.slf4j.Logger;
@@ -65,11 +67,12 @@ public class AdminPanelController {
     private final CatalogoService catalogo;
     private final ChoferService choferes;
     private final UbicacionesService ubicaciones;
+    private final DepositosService depositosService;
     private final String nombreDeposito;
 
     public AdminPanelController(DatosPanel datos, LogisticaClient logistica, DonacionesClient donaciones,
                                 AdminPanelService servicio, CatalogoService catalogo, ChoferService choferes,
-                                UbicacionesService ubicaciones,
+                                UbicacionesService ubicaciones, DepositosService depositosService,
                                 @Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
         this.datos = datos;
         this.logistica = logistica;
@@ -78,6 +81,7 @@ public class AdminPanelController {
         this.catalogo = catalogo;
         this.choferes = choferes;
         this.ubicaciones = ubicaciones;
+        this.depositosService = depositosService;
         this.nombreDeposito = nombreDeposito;
     }
 
@@ -185,7 +189,18 @@ public class AdminPanelController {
         }
         model.addAttribute("donantes", donantes);
         model.addAttribute("nombreDeposito", nombreDeposito);
+        cargarDepositos(model);
         return "admin/registrar-donacion";
+    }
+
+    /** Depósitos donde se puede recibir el ingreso (GET /direcciones/depositos del servicio de donaciones). */
+    private void cargarDepositos(Model model) {
+        try {
+            model.addAttribute("depositos", depositosService.listado());
+        } catch (RestClientException e) {
+            log.warn("No se pudieron cargar los depósitos: {}", e.getMessage());
+            model.addAttribute("depositos", List.of());
+        }
     }
 
     /** Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría. */
@@ -221,6 +236,7 @@ public class AdminPanelController {
 
     @PostMapping("/admin/deposito/registrar-donacion")
     public String procesarDonacion(@RequestParam(required = false) String donante,
+                                   @RequestParam(required = false) String deposito,
                                    @RequestParam LocalDate ingreso,
                                    @RequestParam(required = false) String descripcion,
                                    IngresoForm form, Model model) {
@@ -261,11 +277,29 @@ public class AdminPanelController {
         Function<BienIngresoForm, Boolean> usado = b -> CatalogoService.TIPO_USABLE.equals(tipoDe.apply(b)) && b.isUsado();
 
         if (real) {
+            // El depósito elegido define la dirección de la donación; si no se eligió, se usa el configurado.
+            DireccionPedido direccionElegida = null;
+            if (!vacio(deposito)) {
+                try {
+                    Optional<DireccionPedido> direccion = depositosService.direccionDe(deposito);
+                    if (direccion.isEmpty()) {
+                        model.addAttribute("mensaje", "El depósito elegido no está disponible. Elegí otro.");
+                        model.addAttribute("mensajeError", true);
+                        return registrarDonacion(model);
+                    }
+                    direccionElegida = direccion.get();
+                } catch (RestClientException e) {
+                    log.warn("No se pudo validar el depósito elegido: {}", e.getMessage());
+                    model.addAttribute("mensaje", "No pudimos validar el depósito elegido. Intentá de nuevo en unos minutos.");
+                    model.addAttribute("mensajeError", true);
+                    return registrarDonacion(model);
+                }
+            }
             try {
                 List<BienDonadoPedido> pedidos = bienes.stream()
                         .map(b -> new BienDonadoPedido(b.getCantidad(), Long.valueOf(b.getBien()), vencimiento.apply(b), usado.apply(b)))
                         .toList();
-                servicio.registrarIngreso(UUID.fromString(donante), pedidos, descripcion);
+                servicio.registrarIngreso(UUID.fromString(donante), pedidos, descripcion, direccionElegida);
                 model.addAttribute("mensaje", bienes.size() == 1 ? "Ingreso registrado correctamente."
                         : "Ingreso registrado correctamente (" + bienes.size() + " bienes).");
                 model.addAttribute("registrado", true);
