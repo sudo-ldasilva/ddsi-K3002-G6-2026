@@ -55,7 +55,7 @@
             <section class="rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
                 <h2 class="font-display text-2xl font-semibold text-tinta">3. Datos del ingreso</h2>
                 <div class="mt-5 grid gap-6 sm:grid-cols-2">
-                    <div class="sm:col-span-2" th:unless="${#lists.isEmpty(depositos)}">
+                    <div class="sm:col-span-2" th:if="${depositos != null and !#lists.isEmpty(depositos)}">
                         <label for="ing-deposito" th:class="${etiqueta}">Depósito</label>
                         <select id="ing-deposito" name="deposito" required th:class="${campo}">
                             <option value="">Elegí en qué depósito se recibe la donación</option>
@@ -64,7 +64,10 @@
                         </select>
                         <p class="mt-1 text-xs text-tinta-tenue">La donación se registra en el depósito elegido.</p>
                     </div>
-                    <p class="sm:col-span-2 text-xs text-tinta-tenue" th:if="${#lists.isEmpty(depositos)}">No pudimos cargar los depósitos. El ingreso se registrará en el depósito configurado por defecto.</p>
+                    <div class="sm:col-span-2" th:if="${depositos == null or #lists.isEmpty(depositos)}">
+                        <label th:class="${etiqueta}">Depósito</label>
+                        <p class="text-xs text-tinta-tenue">No se pudieron cargar depósitos desde el servicio. El ingreso se registrará en el depósito configurado por defecto.</p>
+                    </div>
                     <div><label for="ing-fecha" th:class="${etiqueta}">Fecha de ingreso</label><input id="ing-fecha" name="ingreso" type="date" required th:class="${campo}"></div>
                     <div class="sm:col-span-2">
                         <label for="ing-descripcion" th:class="${etiqueta}">Descripción</label>
