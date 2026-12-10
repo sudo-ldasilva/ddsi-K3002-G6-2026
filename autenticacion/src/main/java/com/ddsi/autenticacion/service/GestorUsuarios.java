@@ -2,6 +2,7 @@ package com.ddsi.autenticacion.service;
 
 import com.ddsi.autenticacion.config.PropiedadesAutorizacion;
 import com.ddsi.autenticacion.domain.Rol;
+import com.ddsi.autenticacion.domain.RolesKeycloak;
 import com.ddsi.autenticacion.dto.UsuarioRequestDTO;
 import com.ddsi.autenticacion.dto.UsuarioResponseDTO;
 import com.ddsi.autenticacion.errors.KeycloakNoDisponibleException;
@@ -23,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -43,22 +45,14 @@ public class GestorUsuarios {
     private String tokenAdmin;
     private Instant tokenVence = Instant.EPOCH;
 
+
     public GestorUsuarios(PropiedadesAutorizacion props) {
         this.kc = props.keycloak();
         this.urlAdmin = kc.urlInterna() + "/admin/realms/" + kc.realm();
     }
 
-    /** Usuarios que tienen alguno de los roles del sistema (los que no tienen rol no pueden ingresar). */
     public List<UsuarioResponseDTO> listar() {
-        return llamar(() -> {
-            List<UsuarioResponseDTO> resultado = new ArrayList<>();
-            for (Rol rol : Rol.values()) {
-                List<Map<String, Object>> usuarios = get(
-                        "/roles/" + rol.name() + "/users?briefRepresentation=false&max=" + MAX_USUARIOS_POR_ROL, LISTA);
-                if (usuarios != null) usuarios.forEach(u -> resultado.add(aDto(u, rol)));
-            }
-            return resultado;
-        });
+        return llamar(this::usuariosDeTodosLosRoles);
     }
 
     public UsuarioResponseDTO buscar(UUID id) {
@@ -67,116 +61,129 @@ public class GestorUsuarios {
 
     public UsuarioResponseDTO crear(UsuarioRequestDTO dto) {
         String email = dto.email().trim().toLowerCase(Locale.ROOT);
-        return llamar(() -> {
-            Map<String, Object> rolKeycloak = representacionRol(dto.rol());
-
-            Map<String, Object> usuario = new LinkedHashMap<>();
-            usuario.put("username", email);
-            usuario.put("email", email);
-            usuario.put("enabled", true);
-            usuario.put("emailVerified", true); // el email lo cargó un admin; permite vincular el login con Google
-            if (dto.nombre() != null && !dto.nombre().isBlank()) {
-                String[] partes = dto.nombre().trim().split("\\s+", 2);
-                usuario.put("firstName", partes[0]);
-                if (partes.length > 1) usuario.put("lastName", partes[1]);
-            }
-            if (dto.referenciaId() != null) {
-                usuario.put("attributes", Map.of(ATRIBUTO_REFERENCIA, List.of(dto.referenciaId().toString())));
-            }
-
-            URI ubicacion;
-            try {
-                ResponseEntity<Void> respuesta = http.post().uri(urlAdmin + "/users")
-                        .headers(h -> h.setBearerAuth(token()))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(usuario)
-                        .retrieve().toBodilessEntity();
-                ubicacion = respuesta.getHeaders().getLocation();
-            } catch (HttpClientErrorException.Conflict e) {
-                throw new UsuarioYaExistenteException(email);
-            }
-            if (ubicacion == null) throw new KeycloakNoDisponibleException("Keycloak no devolvió el id del usuario creado");
-            String path = ubicacion.getPath();
-            UUID id = UUID.fromString(path.substring(path.lastIndexOf('/') + 1));
-
-            try {
-                asignarRoles(id, List.of(rolKeycloak));
-            } catch (RuntimeException e) {
-                // No dejar una cuenta sin rol a medio crear
-                http.delete().uri(urlAdmin + "/users/" + id).headers(h -> h.setBearerAuth(token())).retrieve().toBodilessEntity();
-                throw e;
-            }
-            return aDto(usuario(id), dto.rol());
-        });
+        return llamar(() -> crearEnKeycloak(dto, email));
     }
 
-    /** Deja al usuario con un único rol: saca los demás roles del sistema y asigna el nuevo. */
     public UsuarioResponseDTO cambiarRol(UUID id, Rol nuevo) {
-        return llamar(() -> {
-            Map<String, Object> usuario = usuario(id);
-            Map<String, Object> rolNuevo = representacionRol(nuevo);
-
-            List<Map<String, Object>> sobrantes = rolesAsignados(id).stream()
-                    .filter(r -> Rol.desdeNombre((String) r.get("name")) != null && !nuevo.name().equals(r.get("name")))
-                    .toList();
-            if (!sobrantes.isEmpty()) {
-                http.method(HttpMethod.DELETE).uri(urlAdmin + "/users/" + id + "/role-mappings/realm")
-                        .headers(h -> h.setBearerAuth(token()))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(sobrantes)
-                        .retrieve().toBodilessEntity();
-            }
-            asignarRoles(id, List.of(rolNuevo)); // idempotente si ya lo tenía
-            return aDto(usuario, nuevo);
-        });
+        return llamar(() -> reemplazarRol(id, nuevo));
     }
 
     public void habilitar(UUID id) {
-        cambiarEstado(id, true);
+        ejecutar(() -> cambiarEstado(id, true));
     }
 
-    /** Baja lógica: Keycloak ya no deja ingresar ni renovar tokens a ese usuario. */
     public void deshabilitar(UUID id) {
-        cambiarEstado(id, false);
+        ejecutar(() -> cambiarEstado(id, false));
     }
 
-    /** Vincula el usuario de Keycloak con la referencia del donante/entidad (UUID) o del chofer (patente). */
     public UsuarioResponseDTO actualizarReferencia(UUID id, String referenciaId) {
-        return llamar(() -> {
-            Map<String, Object> usuario = new LinkedHashMap<>(usuario(id));
-            Map<String, Object> atributos = new LinkedHashMap<>();
-            if (usuario.get("attributes") instanceof Map<?, ?> existentes) {
-                existentes.forEach((k, v) -> atributos.put(String.valueOf(k), v));
-            }
-            atributos.put(ATRIBUTO_REFERENCIA, List.of(referenciaId.trim()));
-            usuario.put("attributes", atributos);
-            http.put().uri(urlAdmin + "/users/" + id)
+        return llamar(() -> vincularReferencia(id, referenciaId));
+    }
+
+    private List<UsuarioResponseDTO> usuariosDeTodosLosRoles() {
+        List<UsuarioResponseDTO> resultado = new ArrayList<>();
+        for (Rol rol : Rol.values()) {
+            List<Map<String, Object>> usuarios = get(
+                    "/roles/" + rol.name() + "/users?briefRepresentation=false&max=" + MAX_USUARIOS_POR_ROL, LISTA);
+            if (usuarios != null) usuarios.forEach(u -> resultado.add(aDto(u, rol)));
+        }
+        return resultado;
+    }
+
+    private UsuarioResponseDTO crearEnKeycloak(UsuarioRequestDTO dto, String email) {
+        Map<String, Object> rolKeycloak = representacionRol(dto.rol());
+        UUID id = registrarUsuario(representacionUsuarioNuevo(dto, email), email);
+        asignarRolOEliminarUsuario(id, rolKeycloak);
+        return aDto(usuario(id), dto.rol());
+    }
+
+    private Map<String, Object> representacionUsuarioNuevo(UsuarioRequestDTO dto, String email) {
+        Map<String, Object> usuario = new LinkedHashMap<>();
+        usuario.put("username", email);
+        usuario.put("email", email);
+        usuario.put("enabled", true);
+        usuario.put("emailVerified", true); // el email lo cargó un admin; permite vincular el login con Google
+        if (dto.nombre() != null && !dto.nombre().isBlank()) {
+            String[] partes = dto.nombre().trim().split("\\s+", 2);
+            usuario.put("firstName", partes[0]);
+            if (partes.length > 1) usuario.put("lastName", partes[1]);
+        }
+        if (dto.referenciaId() != null) {
+            usuario.put("attributes", Map.of(ATRIBUTO_REFERENCIA, List.of(dto.referenciaId().toString())));
+        }
+        return usuario;
+    }
+
+    private UUID registrarUsuario(Map<String, Object> usuario, String email) {
+        URI ubicacion;
+        try {
+            ResponseEntity<Void> respuesta = http.post().uri(urlAdmin + "/users")
                     .headers(h -> h.setBearerAuth(token()))
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(usuario)
                     .retrieve().toBodilessEntity();
-            return aDto(usuario(id), rolDe(id));
-        });
+            ubicacion = respuesta.getHeaders().getLocation();
+        } catch (HttpClientErrorException.Conflict e) {
+            throw new UsuarioYaExistenteException(email);
+        }
+        if (ubicacion == null) throw new KeycloakNoDisponibleException("Keycloak no devolvió el id del usuario creado");
+        String path = ubicacion.getPath();
+        return UUID.fromString(path.substring(path.lastIndexOf('/') + 1));
     }
 
-    // ------------------------------------------------------------------ Keycloak
+    private void asignarRolOEliminarUsuario(UUID id, Map<String, Object> rolKeycloak) {
+        try {
+            asignarRoles(id, List.of(rolKeycloak));
+        } catch (RuntimeException e) { //no dejar una cuenta sin rol a medio crear
+            eliminarUsuario(id);
+            throw e;
+        }
+    }
+
+    private void eliminarUsuario(UUID id) {
+        http.delete().uri(urlAdmin + "/users/" + id).headers(h -> h.setBearerAuth(token())).retrieve().toBodilessEntity();
+    }
+
+    private UsuarioResponseDTO reemplazarRol(UUID id, Rol nuevo) {
+        Map<String, Object> usuario = usuario(id);
+        Map<String, Object> rolNuevo = representacionRol(nuevo);
+
+        List<Map<String, Object>> sobrantes = rolesSobrantes(id, nuevo);
+        if (!sobrantes.isEmpty()) quitarRoles(id, sobrantes);
+        asignarRoles(id, List.of(rolNuevo)); // idempotente si ya lo tenía
+        return aDto(usuario, nuevo);
+    }
 
     private void cambiarEstado(UUID id, boolean activo) {
-        llamar(() -> {
-            // Se reenvía la representación completa para no perder atributos
-            Map<String, Object> usuario = new LinkedHashMap<>(usuario(id));
-            usuario.put("enabled", activo);
-            http.put().uri(urlAdmin + "/users/" + id)
-                    .headers(h -> h.setBearerAuth(token()))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(usuario)
-                    .retrieve().toBodilessEntity();
-            return null;
-        });
+        // Se reenvía la representación completa para no perder atributos
+        Map<String, Object> usuario = new LinkedHashMap<>(usuario(id));
+        usuario.put("enabled", activo);
+        guardarUsuario(id, usuario);
     }
+
+    private UsuarioResponseDTO vincularReferencia(UUID id, String referenciaId) {
+        Map<String, Object> usuario = new LinkedHashMap<>(usuario(id));
+        Map<String, Object> atributos = new LinkedHashMap<>();
+        if (usuario.get("attributes") instanceof Map<?, ?> existentes) {
+            existentes.forEach((k, v) -> atributos.put(String.valueOf(k), v));
+        }
+        atributos.put(ATRIBUTO_REFERENCIA, List.of(referenciaId.trim()));
+        usuario.put("attributes", atributos);
+        guardarUsuario(id, usuario);
+        return aDto(usuario(id), rolDe(id));
+    }
+
 
     private Map<String, Object> usuario(UUID id) {
         return get("/users/" + id, MAPA);
+    }
+
+    private void guardarUsuario(UUID id, Map<String, Object> usuario) {
+        http.put().uri(urlAdmin + "/users/" + id)
+                .headers(h -> h.setBearerAuth(token()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(usuario)
+                .retrieve().toBodilessEntity();
     }
 
     private List<Map<String, Object>> rolesAsignados(UUID id) {
@@ -184,11 +191,17 @@ public class GestorUsuarios {
         return roles == null ? List.of() : roles;
     }
 
-    /** Rol del sistema del usuario; null si no tiene ninguno o tiene más de uno. */
+    private List<Map<String, Object>> rolesSobrantes(UUID id, Rol conservado) {
+        return rolesAsignados(id).stream()
+                .filter(r -> RolesKeycloak.rolDesdeNombre((String) r.get("name")) != null
+                        && !conservado.name().equals(r.get("name")))
+                .toList();
+    }
+
     private Rol rolDe(UUID id) {
         List<Rol> roles = rolesAsignados(id).stream()
-                .map(r -> Rol.desdeNombre((String) r.get("name")))
-                .filter(java.util.Objects::nonNull)
+                .map(r -> RolesKeycloak.rolDesdeNombre((String) r.get("name")))
+                .filter(Objects::nonNull)
                 .toList();
         return roles.size() == 1 ? roles.get(0) : null;
     }
@@ -209,11 +222,18 @@ public class GestorUsuarios {
                 .retrieve().toBodilessEntity();
     }
 
+    private void quitarRoles(UUID id, List<Map<String, Object>> roles) {
+        http.method(HttpMethod.DELETE).uri(urlAdmin + "/users/" + id + "/role-mappings/realm")
+                .headers(h -> h.setBearerAuth(token()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(roles)
+                .retrieve().toBodilessEntity();
+    }
+
     private <T> T get(String path, ParameterizedTypeReference<T> tipo) {
         return http.get().uri(urlAdmin + path).headers(h -> h.setBearerAuth(token())).retrieve().body(tipo);
     }
 
-    /** Token de la service account (client_credentials), cacheado hasta poco antes de vencer. */
     private synchronized String token() {
         if (tokenAdmin != null && Instant.now().isBefore(tokenVence)) return tokenAdmin;
         Map<String, Object> respuesta = http.post()
@@ -231,6 +251,8 @@ public class GestorUsuarios {
         return tokenAdmin;
     }
 
+
+    // traduce los errores de Keycloak: 404 -> usuario inexistente, cualquier otro fallo HTTP -> Keycloak no disponible.
     private <T> T llamar(Supplier<T> accion) {
         try {
             return accion.get();
@@ -239,6 +261,13 @@ public class GestorUsuarios {
         } catch (RestClientException e) {
             throw new KeycloakNoDisponibleException("No se pudo operar contra Keycloak", e);
         }
+    }
+
+    private void ejecutar(Runnable accion) {
+        llamar(() -> {
+            accion.run();
+            return null;
+        });
     }
 
     private static UsuarioResponseDTO aDto(Map<String, Object> u, Rol rol) {
