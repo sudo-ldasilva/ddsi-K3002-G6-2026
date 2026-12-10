@@ -37,8 +37,8 @@ public class TrasladosService {
      * Datos de logística de una donación en recorrido. {@code recorrido} va del depósito hasta la parada
      * de esta donación (sin las paradas posteriores) y {@code posicionCamion} es la última parada visitada.
      */
-    public record InfoTraslado(UUID entrega, String estadoEntrega, UUID ruta, String camion, String destino,
-                               String direccion, Double latitud, Double longitud, String recorridoUrl,
+    public record InfoTraslado(UUID entrega, String estadoEntrega, UUID ruta, java.time.LocalDate fecha, String camion,
+                               String destino, String direccion, Double latitud, Double longitud, String recorridoUrl,
                                List<PuntoRecorrido> recorrido, PuntoRecorrido posicionCamion) {
     }
 
@@ -107,7 +107,7 @@ public class TrasladosService {
                 if (entrega.donaciones() == null) continue;
                 for (DonacionEnEntrega d : entrega.donaciones()) {
                     if (d == null || d.uuid() == null) continue;
-                    resultado.put(d.uuid(), new InfoTraslado(entrega.uuid(), entrega.estado(), ruta.uuid(), camion,
+                    resultado.put(d.uuid(), new InfoTraslado(entrega.uuid(), entrega.estado(), ruta.uuid(), ruta.fecha(), camion,
                             d.razonSocial() != null ? d.razonSocial() : entrega.razonSocial(),
                             destino.direccion(), destino.latitud(), destino.longitud(),
                             recorridoUrl, recorridoInmutable, posicionCamion));

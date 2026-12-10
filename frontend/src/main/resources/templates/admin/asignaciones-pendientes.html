@@ -31,7 +31,7 @@
                             class="block w-full border-l-4 border-l-transparent p-5 text-left hover:bg-white">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-micro font-bold uppercase tracking-chip text-tinta-tenue" th:text="${a.id}">DEP</p>
+                                <p class="text-micro font-bold uppercase tracking-chip text-tinta-tenue" th:text="${a.codigo}">DEP</p>
                                 <h2 class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${a.bien}">Bien</h2>
                                 <p class="mt-1 text-xs text-tinta-tenue" th:text="${a.cantidad}">1</p>
                             </div>
@@ -45,7 +45,7 @@
                 <div th:each="a : ${asignaciones}" th:attr="data-detalle=${a.id}" hidden>
                     <div class="flex flex-col justify-between gap-4 border-b border-borde pb-6 sm:flex-row sm:items-start">
                         <div>
-                            <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue" th:text="${a.id} + ' · ' + ${a.categoria}">DEP · Cat</p>
+                            <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue" th:text="${a.codigo} + ' · ' + ${a.categoria}">DEP · Cat</p>
                             <h2 class="mt-2 font-display text-3xl font-semibold text-tinta" th:text="${a.bien}">Bien</h2>
                             <p class="mt-2 text-base font-bold text-primario" th:text="${a.cantidad}">1</p>
                         </div>

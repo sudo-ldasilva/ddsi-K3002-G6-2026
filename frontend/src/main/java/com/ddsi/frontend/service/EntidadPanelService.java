@@ -7,6 +7,7 @@ import com.ddsi.frontend.model.EstadoDonacionVista;
 import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.ContactoVista;
+import com.ddsi.frontend.panel.Modelos.EventoEstado;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
 import com.ddsi.frontend.panel.Modelos.PerfilEntidad;
 import com.ddsi.frontend.panel.Modelos.Traslado;
@@ -17,6 +18,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
@@ -190,12 +192,34 @@ public class EntidadPanelService {
                     DatosPanel.formatear(d.fecha()), estado,
                     t != null ? t.camion() : d.comprobante() != null ? d.comprobante().camion() : null, entregada);
             vista.entregaId = t == null ? null : t.entrega().toString();
+            vista.historialReal = historialDe(d, t);
             // Se puede confirmar cuando el camión la está llevando y logística tiene la entrega abierta.
             vista.confirmable = t != null && estado == EstadoDonacionVista.EN_TRASLADO;
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }
         return lista;
+    }
+
+    /**
+     * Historial con las fechas reales disponibles: ingreso desde el servicio de donaciones, salida en la ruta de
+     * logística y entrega desde el comprobante. Los estados intermedios no tienen fecha en los servicios, por eso
+     * no se incluyen (antes se mostraba un historial de ejemplo con fechas fijas).
+     */
+    private static List<EventoEstado> historialDe(DonacionIndependiente d, InfoTraslado t) {
+        List<EventoEstado> historial = new ArrayList<>();
+        if (d.fecha() != null) {
+            historial.add(new EventoEstado(EstadoDonacionVista.EN_DEPOSITO, DatosPanel.formatear(d.fecha()), null));
+        }
+        if (t != null && t.fecha() != null) {
+            historial.add(new EventoEstado(EstadoDonacionVista.EN_TRASLADO, DatosPanel.formatear(t.fecha()), null));
+        }
+        LocalDateTime entrega = d.comprobante() == null ? null : d.comprobante().fechaHora();
+        if (entrega != null) {
+            historial.add(new EventoEstado(EstadoDonacionVista.ENTREGADA, DatosPanel.formatear(entrega.toLocalDate()),
+                    String.format("%02d:%02d", entrega.getHour(), entrega.getMinute())));
+        }
+        return historial;
     }
 
     /**

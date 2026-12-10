@@ -170,18 +170,7 @@ public class AdminPanelService {
     public List<DonacionDeposito> deposito() {
         Catalogo cat = catalogo.cargar();
         Map<UUID, String> nombres = nombresDonantes();
-        Map<Long, Long> subcategoriaDeBien = new HashMap<>();
-        cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
-        // Vencimiento: el de los bienes de la donación original que corresponden a la misma subcategoría
-        Map<String, LocalDate> vencimientos = new HashMap<>();
-        for (Donacion d : donaciones.donaciones()) {
-            if (d.bienes() == null) continue;
-            for (BienDonado b : d.bienes()) {
-                if (b.fechaVencimiento() == null) continue;
-                vencimientos.merge(d.uuid() + "|" + subcategoriaDeBien.get(b.bien()), b.fechaVencimiento(),
-                        (a, c) -> a.isBefore(c) ? a : c);
-            }
-        }
+        Map<String, LocalDate> vencimientos = vencimientosPorSubcategoria(cat);
         return donaciones.todasLasIndependientes().stream()
                 .sorted(Comparator.comparing(DonacionIndependiente::fecha, Comparator.nullsLast(Comparator.reverseOrder())))
                 .map(d -> new DonacionDeposito(corto(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
@@ -193,6 +182,25 @@ public class AdminPanelService {
                 .toList();
     }
 
+    /**
+     * Vencimiento más próximo por donación original y subcategoría. Permite resolver el vencimiento tanto en el
+     * depósito como en las donaciones independientes que todavía no fueron asignadas.
+     */
+    private Map<String, LocalDate> vencimientosPorSubcategoria(Catalogo cat) {
+        Map<Long, Long> subcategoriaDeBien = new HashMap<>();
+        cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
+        Map<String, LocalDate> vencimientos = new HashMap<>();
+        for (Donacion d : donaciones.donaciones()) {
+            if (d.bienes() == null) continue;
+            for (BienDonado b : d.bienes()) {
+                if (b.fechaVencimiento() == null) continue;
+                vencimientos.merge(d.uuid() + "|" + subcategoriaDeBien.get(b.bien()), b.fechaVencimiento(),
+                        (a, c) -> a.isBefore(c) ? a : c);
+            }
+        }
+        return vencimientos;
+    }
+
     // ---------- Asignaciones pendientes ----------
 
     /**
@@ -201,6 +209,7 @@ public class AdminPanelService {
      */
     public List<AsignacionPendiente> asignacionesPendientes() {
         Catalogo cat = catalogo.cargar();
+        Map<String, LocalDate> vencimientos = vencimientosPorSubcategoria(cat);
         Map<UUID, EntidadBeneficiaria> entidades = new HashMap<>();
         donaciones.entidadesBeneficiarias().forEach(e -> entidades.put(e.id(), e));
         List<AsignacionPendiente> lista = new ArrayList<>();
@@ -231,7 +240,8 @@ public class AdminPanelService {
             lista.add(new AsignacionPendiente(d.uuid().toString(), cat.nombreSubcategoria(d.subcategoria()),
                     cat.cantidad(d.cantidadBienes(), d.subcategoria()),
                     cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
-                    DatosPanel.formatear(d.fecha()), null, sugerencias));
+                    DatosPanel.formatear(d.fecha()),
+                    DatosPanel.formatear(vencimientos.get(d.donacion() + "|" + d.subcategoria())), sugerencias));
         }
         return lista;
     }

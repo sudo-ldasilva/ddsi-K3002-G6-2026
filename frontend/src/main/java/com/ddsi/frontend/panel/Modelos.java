@@ -366,6 +366,18 @@ public final class Modelos {
         /** Con datos reales: true si la donación está en una entrega de logística que se puede confirmar. */
         public Boolean confirmable;
 
+        /** Historial real (servicio de logística/donaciones). Si es null se usa el historial de ejemplo. */
+        public List<EventoEstado> historialReal;
+
+        public List<EventoEstado> getHistorial() {
+            return historialReal != null ? historialReal : Historial.de(estado);
+        }
+
+        /** Código corto para mostrar al usuario (nunca el UUID completo). */
+        public String getCodigo() {
+            return id == null || id.length() <= 8 ? id : id.substring(0, 8).toUpperCase();
+        }
+
         public boolean isPendienteDeConfirmar() {
             if (confirmable != null) return confirmable && !recepcionConfirmada;
                 return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
@@ -441,6 +453,11 @@ public final class Modelos {
 
         public EstadoDonacionVista getEstado() {
             return EstadoDonacionVista.EN_DEPOSITO;
+        }
+
+        /** Código corto para mostrar al usuario (nunca el UUID completo). */
+        public String getCodigo() {
+            return id == null || id.length() <= 8 ? id : id.substring(0, 8).toUpperCase();
         }
 
         public List<Sugerencia> sugeridas(String algoritmo) {
