@@ -151,6 +151,12 @@
                 if (hijo.selectedOptions[0]?.disabled) hijo.value = !reiniciarEnVacio && primero ? primero.value : ''
             }
 
+            // Fecha de hoy (hora local del navegador) en formato yyyy-mm-dd
+            const hoyISO = () => {
+                const h = new Date()
+                return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
+            }
+
             // El tipo sale de la categoría: perecedero -> vencimiento; usable -> usado; normal -> nada más.
             const actualizarTipo = (fila, cat) => {
                 const tipo = cat.selectedOptions[0]?.dataset.tipo || 'normal'
@@ -161,6 +167,7 @@
                 fila.querySelector('[data-bloque-usado]').hidden = tipo !== 'usable'
                 venc.disabled = tipo !== 'perecedero'   // deshabilitado: no se envía
                 venc.required = tipo === 'perecedero'
+                venc.min = hoyISO()
                 if (tipo !== 'perecedero') venc.value = ''
                 usado.disabled = tipo !== 'usable'
                 if (tipo !== 'usable') usado.checked = false

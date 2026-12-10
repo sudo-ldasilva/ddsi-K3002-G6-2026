@@ -246,8 +246,11 @@ public class AdminPanelController {
                 : bienes.isEmpty() ? "Cargá al menos un bien."
                   : bienes.stream().anyMatch(b -> b.getCantidad() == null || b.getCantidad() < 1) ? "La cantidad de cada bien tiene que ser mayor a cero."
                     : bienes.stream().anyMatch(b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b)) && b.getVencimiento() == null) ? "Los bienes perecederos necesitan fecha de vencimiento."
-                      : vacio(descripcion) ? "Completá la descripción de la donación."
-                        : null;
+                        : bienes.stream().anyMatch(b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b))
+                                && b.getVencimiento() != null
+                                && b.getVencimiento().isBefore(LocalDate.now())) ? "No se puede ingresar un bien perecedero vencido."
+                          : vacio(descripcion) ? "Completá la descripción de la donación."
+                            : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
