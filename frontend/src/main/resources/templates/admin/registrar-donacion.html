@@ -55,18 +55,60 @@
             <section class="rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
                 <h2 class="font-display text-2xl font-semibold text-tinta">3. Datos del ingreso</h2>
                 <div class="mt-5 grid gap-6 sm:grid-cols-2">
-                    <div class="sm:col-span-2" th:if="${depositos != null and !#lists.isEmpty(depositos)}">
-                        <label for="ing-deposito" th:class="${etiqueta}">Depósito</label>
-                        <select id="ing-deposito" name="deposito" required th:class="${campo}">
-                            <option value="">Elegí en qué depósito se recibe la donación</option>
-                            <option th:each="d : ${depositos}" th:value="${d.id}"
-                                    th:text="${(d.direccion == null or #strings.isEmpty(d.direccion)) ? d.nombre : d.nombre + ' · ' + d.direccion}">Depósito</option>
-                        </select>
-                        <p class="mt-1 text-xs text-tinta-tenue">La donación se registra en el depósito elegido.</p>
+                    <div class="sm:col-span-2">
+                        <label th:class="${etiqueta}">Depósito / dirección de recepción</label>
+                        <th:block th:if="${depositos != null and !#lists.isEmpty(depositos)}">
+                            <select id="ing-deposito" name="deposito" th:class="${campo}">
+                                <option value="">Depósito por defecto (configurado)</option>
+                                <option th:each="d : ${depositos}" th:value="${d.id}"
+                                        th:text="${(d.direccion == null or #strings.isEmpty(d.direccion)) ? d.nombre : d.nombre + ' · ' + d.direccion}">Depósito</option>
+                                <option value="__manual__">Ingresar otra dirección manualmente…</option>
+                            </select>
+                            <p class="mt-1 text-xs text-tinta-tenue">Si no elegís ninguno, se usa el depósito configurado por defecto.</p>
+                        </th:block>
+                        <th:block th:if="${depositos == null or #lists.isEmpty(depositos)}">
+                            <p class="mb-3 text-xs text-tinta-tenue">No se pudieron cargar depósitos. Ingresá la dirección manualmente.</p>
+                            <input type="hidden" name="deposito" value="__manual__">
+                        </th:block>
                     </div>
-                    <div class="sm:col-span-2" th:if="${depositos == null or #lists.isEmpty(depositos)}">
-                        <label th:class="${etiqueta}">Depósito</label>
-                        <p class="text-xs text-tinta-tenue">No se pudieron cargar depósitos desde el servicio. El ingreso se registrará en el depósito configurado por defecto.</p>
+                    <div id="bloque-direccion-manual" class="sm:col-span-2 rounded-lg border border-borde-medio bg-white p-4"
+                         th:attr="data-visible-manual=${depositos == null or #lists.isEmpty(depositos)}">
+                        <p class="mb-4 text-base font-bold text-tinta-fuerte">Dirección del depósito (manual)</p>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="dep-pais" th:class="${etiqueta}">País</label>
+                                <select id="dep-pais" name="depPais" th:class="${campo}">
+                                    <option th:each="p : ${paises}" th:value="${p.id}" th:text="${p.nombre}"
+                                            th:selected="${paisElegido != null and p.id == paisElegido}">País</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dep-provincia" th:class="${etiqueta}">Provincia</label>
+                                <select id="dep-provincia" name="depProvincia" required th:class="${campo}">
+                                    <option value="">Elegí una provincia</option>
+                                    <option th:each="p : ${provincias}" th:value="${p.id}" th:text="${p.nombre}">Provincia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dep-ciudad" th:class="${etiqueta}">Ciudad</label>
+                                <select id="dep-ciudad" name="depCiudad" required disabled th:class="${campo}">
+                                    <option value="">Elegí primero la provincia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dep-calle" th:class="${etiqueta}">Calle</label>
+                                <input id="dep-calle" name="depCalle" type="text" placeholder="Ej.: Av. Siempre Viva" th:class="${campo}">
+                            </div>
+                            <div>
+                                <label for="dep-altura" th:class="${etiqueta}">Altura</label>
+                                <input id="dep-altura" name="depAltura" type="text" placeholder="Ej.: 742" th:class="${campo}">
+                            </div>
+                            <div>
+                                <label for="dep-depto" th:class="${etiqueta}">Departamento <span class="font-normal text-tinta-tenue">(opcional)</span></label>
+                                <input id="dep-depto" name="depDepto" type="text" placeholder="Ej.: 1A" th:class="${campo}">
+                            </div>
+                        </div>
+                        <p class="mt-3 text-xs text-tinta-tenue">Usá esta dirección cuando el depósito no esté en la lista.</p>
                     </div>
                     <div><label for="ing-fecha" th:class="${etiqueta}">Fecha de ingreso</label><input id="ing-fecha" name="ingreso" type="date" required th:class="${campo}"></div>
                     <div class="sm:col-span-2">
@@ -141,160 +183,214 @@
     </div>
 </main>
 
-<div id="extras">
-    <script>
-        // Bienes del ingreso: se pueden cargar varios. Cada uno se envía como bienes[i].campo.
-        (() => {
-            const lista = document.getElementById('lista-bienes')
-            const molde = document.getElementById('molde-bien')
-            const agregar = document.getElementById('agregar-bien')
-            const contador = document.getElementById('bienes-contador')
-            if (!lista || !molde || !agregar) return
+    <div id="extras">
+        <script>
+            // Bienes del ingreso: se pueden cargar varios. Cada uno se envía como bienes[i].campo.
+            (() => {
+                const lista = document.getElementById('lista-bienes')
+                const molde = document.getElementById('molde-bien')
+                const agregar = document.getElementById('agregar-bien')
+                const contador = document.getElementById('bienes-contador')
+                if (!lista || !molde || !agregar) return
 
-            // Muestra solo las opciones del hijo cuyo data-padre coincide con el valor del padre.
-            // Si la opción elegida queda oculta, vuelve a la primera visible (o al placeholder si reiniciarEnVacio).
-            const filtrar = (hijo, padre, reiniciarEnVacio) => {
-                let primero = null
-                hijo.querySelectorAll('option').forEach((o) => {
-                    const visible = !o.dataset.padre || !padre.value || o.dataset.padre === padre.value
-                    o.hidden = !visible
-                    o.disabled = !visible
-                    if (visible && !primero && o.value !== '') primero = o
-                })
-                if (hijo.selectedOptions[0]?.disabled) hijo.value = !reiniciarEnVacio && primero ? primero.value : ''
-            }
-
-            // Fecha de hoy (hora local del navegador) en formato yyyy-mm-dd
-            const hoyISO = () => {
-                const h = new Date()
-                return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
-            }
-
-            // Una fecha de vencimiento anterior a hoy no puede cargarse: el campo queda inválido con su propio mensaje.
-            const validarVencimiento = (campo) => {
-                campo.setCustomValidity(campo.value && campo.value < hoyISO()
-                    ? 'La fecha de vencimiento no puede ser anterior a hoy.' : '')
-            }
-
-            // El tipo sale de la categoría: perecedero -> vencimiento; usable -> usado; normal -> nada más.
-            const actualizarTipo = (fila, cat) => {
-                const tipo = cat.selectedOptions[0]?.dataset.tipo || 'normal'
-                const venc = fila.querySelector('[data-campo="vencimiento"]')
-                const usado = fila.querySelector('[data-campo="usado"]')
-                fila.querySelector('[data-tipo-texto]').textContent = tipo
-                fila.querySelector('[data-bloque-vencimiento]').hidden = tipo !== 'perecedero'
-                fila.querySelector('[data-bloque-usado]').hidden = tipo !== 'usable'
-                venc.disabled = tipo !== 'perecedero'   // deshabilitado: no se envía
-                venc.required = tipo === 'perecedero'
-                venc.min = hoyISO()
-                if (tipo !== 'perecedero') venc.value = ''
-                usado.disabled = tipo !== 'usable'
-                if (tipo !== 'usable') usado.checked = false
-                // Un bien usado no puede tener fecha de vencimiento: si quedó marcado, se limpia.
-                if (usado.checked) venc.value = ''
-                validarVencimiento(venc)
-            }
-
-            const actualizarFila = (fila) => {
-                const cat = fila.querySelector('[data-campo="categoria"]')
-                const sub = fila.querySelector('[data-campo="subcategoria"]')
-                const bien = fila.querySelector('[data-campo="bien"]')
-                filtrar(sub, cat)
-                if (bien) filtrar(bien, sub, true)
-                // La unidad sale de la subcategoría elegida
-                const unidad = sub.selectedOptions[0]?.dataset.unidad
-                fila.querySelector('[data-unidad-texto]').textContent = unidad || 'unidades'
-                actualizarTipo(fila, cat)
-            }
-
-            // Renumera las filas: títulos, ids, names y el botón de quitar
-            const reindexar = () => {
-                const filas = [...lista.querySelectorAll('[data-bien]')]
-                filas.forEach((fila, i) => {
-                    fila.querySelector('[data-titulo]').textContent = 'Bien ' + (i + 1)
-                    fila.querySelector('[data-quitar]').hidden = filas.length === 1
-                    fila.querySelectorAll('[data-campo]').forEach((campo) => {
-                        const id = 'bien-' + i + '-' + campo.dataset.campo
-                        campo.id = id
-                        campo.name = 'bienes[' + i + '].' + campo.dataset.campo
-                        fila.querySelector('[data-for="' + campo.dataset.campo + '"]')?.setAttribute('for', id)
+                // Muestra solo las opciones del hijo cuyo data-padre coincide con el valor del padre.
+                // Si la opción elegida queda oculta, vuelve a la primera visible (o al placeholder si reiniciarEnVacio).
+                const filtrar = (hijo, padre, reiniciarEnVacio) => {
+                    let primero = null
+                    hijo.querySelectorAll('option').forEach((o) => {
+                        const visible = !o.dataset.padre || !padre.value || o.dataset.padre === padre.value
+                        o.hidden = !visible
+                        o.disabled = !visible
+                        if (visible && !primero && o.value !== '') primero = o
                     })
+                    if (hijo.selectedOptions[0]?.disabled) hijo.value = !reiniciarEnVacio && primero ? primero.value : ''
+                }
+
+                // Fecha de hoy (hora local del navegador) en formato yyyy-mm-dd
+                const hoyISO = () => {
+                    const h = new Date()
+                    return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
+                }
+
+                // Una fecha de vencimiento anterior a hoy no puede cargarse: el campo queda inválido con su propio mensaje.
+                const validarVencimiento = (campo) => {
+                    campo.setCustomValidity(campo.value && campo.value < hoyISO()
+                        ? 'La fecha de vencimiento no puede ser anterior a hoy.' : '')
+                }
+
+                // El tipo sale de la categoría: perecedero -> vencimiento; usable -> usado; normal -> nada más.
+                const actualizarTipo = (fila, cat) => {
+                    const tipo = cat.selectedOptions[0]?.dataset.tipo || 'normal'
+                    const venc = fila.querySelector('[data-campo="vencimiento"]')
+                    const usado = fila.querySelector('[data-campo="usado"]')
+                    fila.querySelector('[data-tipo-texto]').textContent = tipo
+                    fila.querySelector('[data-bloque-vencimiento]').hidden = tipo !== 'perecedero'
+                    fila.querySelector('[data-bloque-usado]').hidden = tipo !== 'usable'
+                    venc.disabled = tipo !== 'perecedero'   // deshabilitado: no se envía
+                    venc.required = tipo === 'perecedero'
+                    venc.min = hoyISO()
+                    if (tipo !== 'perecedero') venc.value = ''
+                    usado.disabled = tipo !== 'usable'
+                    if (tipo !== 'usable') usado.checked = false
+                    // Un bien usado no puede tener fecha de vencimiento: si quedó marcado, se limpia.
+                    if (usado.checked) venc.value = ''
+                    validarVencimiento(venc)
+                }
+
+                const actualizarFila = (fila) => {
+                    const cat = fila.querySelector('[data-campo="categoria"]')
+                    const sub = fila.querySelector('[data-campo="subcategoria"]')
+                    const bien = fila.querySelector('[data-campo="bien"]')
+                    filtrar(sub, cat)
+                    if (bien) filtrar(bien, sub, true)
+                    // La unidad sale de la subcategoría elegida
+                    const unidad = sub.selectedOptions[0]?.dataset.unidad
+                    fila.querySelector('[data-unidad-texto]').textContent = unidad || 'unidades'
+                    actualizarTipo(fila, cat)
+                }
+
+                // Renumera las filas: títulos, ids, names y el botón de quitar
+                const reindexar = () => {
+                    const filas = [...lista.querySelectorAll('[data-bien]')]
+                    filas.forEach((fila, i) => {
+                        fila.querySelector('[data-titulo]').textContent = 'Bien ' + (i + 1)
+                        fila.querySelector('[data-quitar]').hidden = filas.length === 1
+                        fila.querySelectorAll('[data-campo]').forEach((campo) => {
+                            const id = 'bien-' + i + '-' + campo.dataset.campo
+                            campo.id = id
+                            campo.name = 'bienes[' + i + '].' + campo.dataset.campo
+                            fila.querySelector('[data-for="' + campo.dataset.campo + '"]')?.setAttribute('for', id)
+                        })
+                    })
+                    contador.textContent = filas.length + (filas.length === 1 ? ' bien' : ' bienes')
+                }
+
+                const nuevaFila = () => {
+                    const fila = molde.content.firstElementChild.cloneNode(true)
+                    const cat = fila.querySelector('[data-campo="categoria"]')
+                    const sub = fila.querySelector('[data-campo="subcategoria"]')
+                    const bien = fila.querySelector('[data-campo="bien"]')
+                    const venc = fila.querySelector('[data-campo="vencimiento"]')
+                    const usado = fila.querySelector('[data-campo="usado"]')
+                    cat.addEventListener('change', () => actualizarFila(fila))
+                    sub.addEventListener('change', () => { if (bien) bien.value = ''; actualizarFila(fila) })
+                    venc.addEventListener('input', () => validarVencimiento(venc))
+                    venc.addEventListener('change', () => validarVencimiento(venc))
+                    usado.addEventListener('change', () => {
+                        if (usado.checked) { venc.value = ''; validarVencimiento(venc) }
+                    })
+                    fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
+                    lista.appendChild(fila)
+                    reindexar()
+                    actualizarFila(fila)
+                    return fila
+                }
+
+                // La fecha de ingreso arranca en el día de hoy (hora local del navegador)
+                const fecha = document.getElementById('ing-fecha')
+                if (fecha && !fecha.value) {
+                    const h = new Date()
+                    fecha.value = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
+                }
+
+                agregar.addEventListener('click', () => nuevaFila().querySelector('select, input')?.focus())
+                nuevaFila()
+            })()
+        </script>
+        <script>
+            // Buscador de donantes: muestra resultados mientras se escribe y fija el elegido.
+            (() => {
+                const buscar = document.getElementById('buscar-donante')
+                if (!buscar) return
+                const resultados = document.getElementById('resultados-donante')
+                const buscador = document.getElementById('buscador-donante')
+                const elegido = document.getElementById('donante-seleccionado')
+                const oculto = document.getElementById('donante-elegido')
+                const cambiar = document.getElementById('cambiar-donante')
+                const aviso = document.getElementById('aviso-donante')
+                const enviar = document.getElementById('registrar-ingreso')
+
+                buscar.addEventListener('input', () => { resultados.hidden = !buscar.value.trim() })
+                resultados.addEventListener('click', (e) => {
+                    const boton = e.target.closest('[data-elegir-donante]')
+                    if (!boton) return
+                    oculto.value = boton.dataset.id
+                    elegido.querySelector('[data-campo="iniciales"]').textContent = boton.dataset.iniciales
+                    elegido.querySelector('[data-campo="nombre"]').textContent = boton.dataset.nombre
+                    elegido.querySelector('[data-campo="detalle"]').textContent = boton.dataset.detalle
+                    elegido.hidden = false
+                    buscador.hidden = true
+                    cambiar.hidden = false
+                    aviso.hidden = true
+                    enviar.disabled = false
                 })
-                contador.textContent = filas.length + (filas.length === 1 ? ' bien' : ' bienes')
-            }
-
-            const nuevaFila = () => {
-                const fila = molde.content.firstElementChild.cloneNode(true)
-                const cat = fila.querySelector('[data-campo="categoria"]')
-                const sub = fila.querySelector('[data-campo="subcategoria"]')
-                const bien = fila.querySelector('[data-campo="bien"]')
-                const venc = fila.querySelector('[data-campo="vencimiento"]')
-                const usado = fila.querySelector('[data-campo="usado"]')
-                cat.addEventListener('change', () => actualizarFila(fila))
-                sub.addEventListener('change', () => { if (bien) bien.value = ''; actualizarFila(fila) })
-                venc.addEventListener('input', () => validarVencimiento(venc))
-                venc.addEventListener('change', () => validarVencimiento(venc))
-                usado.addEventListener('change', () => {
-                    if (usado.checked) { venc.value = ''; validarVencimiento(venc) }
+                cambiar.addEventListener('click', () => {
+                    oculto.value = ''
+                    elegido.hidden = true
+                    buscador.hidden = false
+                    cambiar.hidden = true
+                    aviso.hidden = false
+                    enviar.disabled = true
+                    buscar.value = ''
+                    resultados.hidden = true
+                    buscar.focus()
                 })
-                fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
-                lista.appendChild(fila)
-                reindexar()
-                actualizarFila(fila)
-                return fila
-            }
+            })()
+        </script>
+        <script th:inline="javascript">
+            // Depósito: mostrar bloque manual y cargar provincias/ciudades.
+            (() => {
+                const sel = document.getElementById('ing-deposito')
+                const bloque = document.getElementById('bloque-direccion-manual')
+                if (!bloque) return
+                const base = /*[[@{/ubicaciones}]]*/ '/ubicaciones'
+                const pais = document.getElementById('dep-pais')
+                const prov = document.getElementById('dep-provincia')
+                const ciudad = document.getElementById('dep-ciudad')
+                const calle = document.getElementById('dep-calle')
+                const altura = document.getElementById('dep-altura')
 
-            // La fecha de ingreso arranca en el día de hoy (hora local del navegador)
-            const fecha = document.getElementById('ing-fecha')
-            if (fecha && !fecha.value) {
-                const h = new Date()
-                fecha.value = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
-            }
+                const vis = () => {
+                    const manual = sel ? sel.value === '__manual__' : (bloque.dataset.visibleManual === 'true')
+                    bloque.style.display = manual ? '' : 'none'
+                    if (calle) calle.required = manual
+                    if (altura) altura.required = manual
+                    if (prov) prov.required = manual
+                    if (ciudad) ciudad.required = manual
+                    if (ciudad) ciudad.disabled = manual ? !prov.value : true
+                }
+                if (sel) sel.addEventListener('change', vis)
+                vis()
 
-            agregar.addEventListener('click', () => nuevaFila().querySelector('select, input')?.focus())
-            nuevaFila()
-        })()
-    </script>
-    <script>
-        // Buscador de donantes: muestra resultados mientras se escribe y fija el elegido.
-        (() => {
-            const buscar = document.getElementById('buscar-donante')
-            if (!buscar) return
-            const resultados = document.getElementById('resultados-donante')
-            const buscador = document.getElementById('buscador-donante')
-            const elegido = document.getElementById('donante-seleccionado')
-            const oculto = document.getElementById('donante-elegido')
-            const cambiar = document.getElementById('cambiar-donante')
-            const aviso = document.getElementById('aviso-donante')
-            const enviar = document.getElementById('registrar-ingreso')
-
-            buscar.addEventListener('input', () => { resultados.hidden = !buscar.value.trim() })
-            resultados.addEventListener('click', (e) => {
-                const boton = e.target.closest('[data-elegir-donante]')
-                if (!boton) return
-                oculto.value = boton.dataset.id
-                elegido.querySelector('[data-campo="iniciales"]').textContent = boton.dataset.iniciales
-                elegido.querySelector('[data-campo="nombre"]').textContent = boton.dataset.nombre
-                elegido.querySelector('[data-campo="detalle"]').textContent = boton.dataset.detalle
-                elegido.hidden = false
-                buscador.hidden = true
-                cambiar.hidden = false
-                aviso.hidden = true
-                enviar.disabled = false
-            })
-            cambiar.addEventListener('click', () => {
-                oculto.value = ''
-                elegido.hidden = true
-                buscador.hidden = false
-                cambiar.hidden = true
-                aviso.hidden = false
-                enviar.disabled = true
-                buscar.value = ''
-                resultados.hidden = true
-                buscar.focus()
-            })
-        })()
-    </script>
-</div>
+                const vaciar = (select, texto) => { if (!select) return; select.replaceChildren(new Option(texto, '')); select.disabled = true }
+                const cargar = async (select, url, { elegir, vacio, cargando, error }) => {
+                    if (!select) return
+                    vaciar(select, cargando)
+                    try {
+                        const r = await fetch(url, { headers: { Accept: 'application/json' } })
+                        if (!r.ok) throw new Error(r.status)
+                        const opts = await r.json()
+                        select.replaceChildren(new Option(opts.length ? elegir : vacio, ''), ...opts.map((o) => new Option(o.nombre, o.id)))
+                        select.disabled = opts.length === 0
+                    } catch {
+                        vaciar(select, error)
+                    }
+                }
+                if (pais) pais.addEventListener('change', () => {
+                    vaciar(ciudad, 'Elegí primero la provincia')
+                    if (!pais.value || !prov) { vaciar(prov, 'Elegí primero el país'); return }
+                    cargar(prov, `${base}/paises/${encodeURIComponent(pais.value)}/provincias`, {
+                        elegir: 'Elegí una provincia', vacio: 'No hay provincias cargadas',
+                        cargando: 'Cargando…', error: 'No pudimos cargar provincias' })
+                })
+                if (prov) prov.addEventListener('change', () => {
+                    if (!prov.value) { vaciar(ciudad, 'Elegí primero la provincia'); return }
+                    cargar(ciudad, `${base}/provincias/${encodeURIComponent(prov.value)}/ciudades`, {
+                        elegir: 'Elegí una ciudad', vacio: 'No hay ciudades cargadas',
+                        cargando: 'Cargando…', error: 'No pudimos cargar ciudades' })
+                })
+            })()
+        </script>
+    </div>
 </body>
 </html>

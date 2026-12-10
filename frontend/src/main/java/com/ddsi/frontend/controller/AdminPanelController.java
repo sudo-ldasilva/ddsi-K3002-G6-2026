@@ -190,6 +190,7 @@ public class AdminPanelController {
         model.addAttribute("donantes", donantes);
         model.addAttribute("nombreDeposito", nombreDeposito);
         cargarDepositos(model);
+        cargarUbicaciones(model);
         return "admin/registrar-donacion";
     }
 
@@ -239,6 +240,10 @@ public class AdminPanelController {
                                    @RequestParam(required = false) String deposito,
                                    @RequestParam LocalDate ingreso,
                                    @RequestParam(required = false) String descripcion,
+                                   @RequestParam(required = false) String depCalle,
+                                   @RequestParam(required = false) String depAltura,
+                                   @RequestParam(required = false) String depCiudad,
+                                   @RequestParam(required = false) String depDepto,
                                    IngresoForm form, Model model) {
         List<BienIngresoForm> bienes = form.getBienes().stream().filter(b -> b != null).toList();
         boolean real = esUuid(donante) && !bienes.isEmpty()
@@ -277,9 +282,18 @@ public class AdminPanelController {
         Function<BienIngresoForm, Boolean> usado = b -> CatalogoService.TIPO_USABLE.equals(tipoDe.apply(b)) && b.isUsado();
 
         if (real) {
-            // El depósito elegido define la dirección de la donación; si no se eligió, se usa el configurado.
             DireccionPedido direccionElegida = null;
-            if (!vacio(deposito)) {
+            boolean manual = "__manual__".equals(deposito);
+            if (manual) {
+                Long ciudadId = depCiudad != null && depCiudad.matches("\\d+") ? Long.valueOf(depCiudad) : null;
+                if (vacio(depCalle) || vacio(depAltura) || ciudadId == null) {
+                    model.addAttribute("mensaje", "Para dirección manual completá calle, altura y ciudad.");
+                    model.addAttribute("mensajeError", true);
+                    return registrarDonacion(model);
+                }
+                direccionElegida = new DireccionPedido(depCalle.trim(), null, null, depAltura.trim(),
+                        vacio(depDepto) ? null : depDepto.trim(), ciudadId);
+            } else if (!vacio(deposito)) {
                 try {
                     Optional<DireccionPedido> direccion = depositosService.direccionDe(deposito);
                     if (direccion.isEmpty()) {
