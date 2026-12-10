@@ -424,18 +424,27 @@ public final class Modelos {
         public final String cantidad;
         public final String categoria;
         public final String ingreso;
+        /** Fecha de vencimiento (bienes perecederos). Null si el bien no es perecedero. */
         public final String vencimiento;
+        /** "Usado", "Nuevo" o "Usados y nuevos" (bienes usables). Null si el bien no es usable. */
+        public final String condicion;
         /** Entidades sugeridas por cada algoritmo, en orden de prioridad. */
         public final java.util.Map<String, List<Sugerencia>> sugerencias;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
                                    String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
+            this(id, bien, cantidad, categoria, ingreso, vencimiento, null, sugerencias);
+        }
+
+        public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
+                                   String vencimiento, String condicion, java.util.Map<String, List<Sugerencia>> sugerencias) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
             this.categoria = categoria;
             this.ingreso = ingreso;
             this.vencimiento = vencimiento;
+            this.condicion = condicion;
             this.sugerencias = sugerencias;
         }
 

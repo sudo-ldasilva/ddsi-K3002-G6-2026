@@ -51,7 +51,10 @@
                         </div>
                         <dl class="grid grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-right">
                             <div><dt class="text-tinta-tenue">Ingreso</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${a.ingreso}">Ingreso</dd></div>
-                            <div><dt class="text-tinta-tenue">Vencimiento</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${a.vencimiento} ?: 'No corresponde'">Venc</dd></div>
+                            <!-- Los bienes usables muestran su condición en lugar del vencimiento -->
+                            <div th:if="${a.condicion == null}"><dt class="text-tinta-tenue">Vencimiento</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${a.vencimiento} ?: 'No corresponde'">Venc</dd></div>
+                            <!-- Solo bienes usables: indica si están usados o son nuevos -->
+                            <div th:if="${a.condicion != null}"><dt class="text-tinta-tenue">Condición</dt><dd class="mt-1 font-bold text-tinta-fuerte" th:text="${a.condicion}">Usado</dd></div>
                         </dl>
                     </div>
 

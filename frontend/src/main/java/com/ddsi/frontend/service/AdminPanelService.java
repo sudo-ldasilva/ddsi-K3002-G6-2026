@@ -237,6 +237,11 @@ public class AdminPanelService {
         Catalogo cat = catalogo.cargar();
         Map<UUID, EntidadBeneficiaria> entidades = new HashMap<>();
         donaciones.entidadesBeneficiarias().forEach(e -> entidades.put(e.id(), e));
+        // Vencimiento y usado/nuevo no vienen en la donación independiente: se toman de los bienes de la donación original
+        Map<Long, Long> subcategoriaDeBien = new HashMap<>();
+        cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
+        Map<UUID, Donacion> originales = new HashMap<>();
+        donaciones.donaciones().forEach(o -> originales.put(o.uuid(), o));
         List<AsignacionPendiente> lista = new ArrayList<>();
         for (DonacionIndependiente d : donaciones.donacionesIndependientes(false)) {
             if (estado(d.estadoActual()) != EstadoDonacionVista.EN_DEPOSITO) continue;
@@ -262,12 +267,66 @@ public class AdminPanelService {
             } catch (RestClientException e) {
                 log.warn("No se pudo calcular el ranking de la donación {}: {}", d.uuid(), e.getMessage());
             }
+            // Perecederos: fecha de vencimiento. Usables: si están usados o son nuevos. El resto no lleva ninguno de los dos.
+            List<BienDonado> bienes = bienesDe(d, originales.get(d.donacion()), subcategoriaDeBien);
+            String tipo = tipoDe(cat, d.subcategoria());
+            String vencimiento = null;
+            String condicion = null;
+            if (CatalogoService.TIPO_PERECEDERO.equals(tipo)) {
+                String fecha = DatosPanel.formatear(vencimientoDe(d, bienes));
+                vencimiento = fecha != null ? fecha : SIN_DATO;
+            } else if (CatalogoService.TIPO_USABLE.equals(tipo)) {
+                String estadoDelBien = condicionDe(bienes);
+                condicion = estadoDelBien != null ? estadoDelBien : SIN_DATO;
+            }
             lista.add(new AsignacionPendiente(d.uuid().toString(), cat.nombreSubcategoria(d.subcategoria()),
                     cat.cantidad(d.cantidadBienes(), d.subcategoria()),
                     cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
-                    DatosPanel.formatear(d.fecha()), null, sugerencias));
+                    DatosPanel.formatear(d.fecha()), vencimiento, condicion, sugerencias));
         }
         return lista;
+    }
+
+    /** Texto cuando el bien lo requiere (perecedero o usable) pero el servicio no devolvió el dato. */
+    private static final String SIN_DATO = "No informado";
+
+    /** Tipo de bien ("perecedero", "usable" o "normal") de la categoría a la que pertenece la subcategoría. */
+    private static String tipoDe(Catalogo cat, Long subcategoria) {
+        Subcategoria s = cat.subcategorias().get(subcategoria);
+        Categoria c = s == null ? null : cat.categorias().get(s.categoria());
+        return c == null ? CatalogoService.TIPO_NORMAL : Catalogo.tipoDe(c);
+    }
+
+    /** Bienes de la donación original que forman parte de esta donación independiente (los de su misma subcategoría). */
+    private static List<BienDonado> bienesDe(DonacionIndependiente d, Donacion origen, Map<Long, Long> subcategoriaDeBien) {
+        if (origen == null || origen.bienes() == null) return List.of();
+        return origen.bienes().stream()
+                .filter(b -> Objects.equals(subcategoriaDeBien.get(b.bien()), d.subcategoria()))
+                .toList();
+    }
+
+    /**
+     * Vencimiento de una donación independiente de perecederos. Al segmentar, el servicio deja afuera los bienes que ya
+     * estaban vencidos, así que se ignoran los que vencían antes de la fecha de creación de esta donación.
+     * Si quedaran varias fechas se toma la más próxima.
+     */
+    private static LocalDate vencimientoDe(DonacionIndependiente d, List<BienDonado> bienes) {
+        return bienes.stream()
+                .map(BienDonado::fechaVencimiento)
+                .filter(Objects::nonNull)
+                .filter(f -> d.fecha() == null || !f.isBefore(d.fecha()))
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
+    /**
+     * "Usado", "Nuevo" o "Usados y nuevos", o null si ningún bien informa su condición.
+     * El servicio agrupa en una misma donación independiente todos los bienes de la subcategoría, sin separarlos por condición.
+     */
+    private static String condicionDe(List<BienDonado> bienes) {
+        boolean usados = bienes.stream().anyMatch(b -> Boolean.TRUE.equals(b.esUsado()));
+        boolean nuevos = bienes.stream().anyMatch(b -> Boolean.FALSE.equals(b.esUsado()));
+        return usados && nuevos ? "Usados y nuevos" : usados ? "Usado" : nuevos ? "Nuevo" : null;
     }
 
     /** POST /campaniasNecesidad/{campaña}/asignaciones/{donación} */
