@@ -273,14 +273,14 @@ public class AdminPanelService {
             String vencimiento = null;
             String condicion = null;
             if (CatalogoService.TIPO_PERECEDERO.equals(tipo)) {
-                String fecha = DatosPanel.formatear(vencimientoDe(d, bienes));
+                String fecha = DatosPanel.formatear(vencimientoDe(bienes));
                 vencimiento = fecha != null ? fecha : SIN_DATO;
             } else if (CatalogoService.TIPO_USABLE.equals(tipo)) {
                 String estadoDelBien = condicionDe(bienes);
                 condicion = estadoDelBien != null ? estadoDelBien : SIN_DATO;
             }
             lista.add(new AsignacionPendiente(d.uuid().toString(), cat.nombreSubcategoria(d.subcategoria()),
-                    cat.cantidad(d.cantidadBienes(), d.subcategoria()),
+                    cat.cantidad(cantidadDe(d, bienes), d.subcategoria()),
                     cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
                     DatosPanel.formatear(d.fecha()), vencimiento, condicion, sugerencias));
         }
@@ -297,26 +297,39 @@ public class AdminPanelService {
         return c == null ? CatalogoService.TIPO_NORMAL : Catalogo.tipoDe(c);
     }
 
-    /** Bienes de la donación original que forman parte de esta donación independiente (los de su misma subcategoría). */
+    /**
+     * Bienes de la donación original que forman parte de esta donación independiente: los de su misma subcategoría.
+     * Al segmentar, el servicio deja afuera los perecederos que ya estaban vencidos (se ignoran los que vencían antes
+     * de la fecha de creación) y crea una donación independiente por cada fecha de vencimiento. Si quedaran varias
+     * fechas el front no puede saber a cuál corresponde esta donación: se toma la más próxima, de modo que el
+     * vencimiento y la cantidad que se muestran pertenezcan al mismo grupo de bienes.
+     */
     private static List<BienDonado> bienesDe(DonacionIndependiente d, Donacion origen, Map<Long, Long> subcategoriaDeBien) {
         if (origen == null || origen.bienes() == null) return List.of();
-        return origen.bienes().stream()
+        List<BienDonado> bienes = origen.bienes().stream()
                 .filter(b -> Objects.equals(subcategoriaDeBien.get(b.bien()), d.subcategoria()))
+                .filter(b -> b.fechaVencimiento() == null || d.fecha() == null || !b.fechaVencimiento().isBefore(d.fecha()))
                 .toList();
+        LocalDate proxima = vencimientoDe(bienes);
+        return proxima == null ? bienes : bienes.stream().filter(b -> proxima.equals(b.fechaVencimiento())).toList();
     }
 
-    /**
-     * Vencimiento de una donación independiente de perecederos. Al segmentar, el servicio deja afuera los bienes que ya
-     * estaban vencidos, así que se ignoran los que vencían antes de la fecha de creación de esta donación.
-     * Si quedaran varias fechas se toma la más próxima.
-     */
-    private static LocalDate vencimientoDe(DonacionIndependiente d, List<BienDonado> bienes) {
+    /** Fecha de vencimiento más próxima de los bienes, o null si ninguno vence (no son perecederos). */
+    private static LocalDate vencimientoDe(List<BienDonado> bienes) {
         return bienes.stream()
                 .map(BienDonado::fechaVencimiento)
                 .filter(Objects::nonNull)
-                .filter(f -> d.fecha() == null || !f.isBefore(d.fecha()))
                 .min(Comparator.naturalOrder())
                 .orElse(null);
+    }
+
+    /**
+     * Cantidad donada, en la unidad de la subcategoría: la suma de la cantidad de sus bienes. La donación independiente
+     * solo informa cuántos bienes registrados tiene (cantidadBienes), no cuántos kilos o unidades: una donación de
+     * 10 kg es un único bien con cantidad 10. Si no se encontraron los bienes se usa ese conteo, que es lo único disponible.
+     */
+    private static int cantidadDe(DonacionIndependiente d, List<BienDonado> bienes) {
+        return bienes.isEmpty() ? d.cantidadBienes() : bienes.stream().mapToInt(BienDonado::cantidad).sum();
     }
 
     /**
