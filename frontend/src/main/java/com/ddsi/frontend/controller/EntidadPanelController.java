@@ -58,10 +58,13 @@ public class EntidadPanelController {
         resumen.put("Abiertas", contar(necesidades, "Abierta"));
         resumen.put("Parciales", contar(necesidades, "Parcialmente cubierta"));
         resumen.put("Cubiertas", contar(necesidades, "Cubierta"));
-        Map<String, List<Opcion>> categorias = cargar(model, () -> catalogo.cargar().opcionesSubcategorias(), Map.of());
+        CatalogoService.Catalogo cat = cargar(model, catalogo::cargar, null);
+        Map<String, List<Opcion>> categorias = cat == null ? Map.of() : cat.opcionesSubcategorias();
+        List<Opcion> bienes = cat == null ? List.of() : cat.opcionesBienes();
         model.addAttribute("necesidades", necesidades);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
+        model.addAttribute("bienes", bienes);
         model.addAttribute("periodos", EntidadPanelService.PERIODOS);
         return "entidad/mis-necesidades";
     }

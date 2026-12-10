@@ -185,9 +185,11 @@
                 venc.required = tipo === 'perecedero'
                 venc.min = hoyISO()
                 if (tipo !== 'perecedero') venc.value = ''
-                validarVencimiento(venc)
                 usado.disabled = tipo !== 'usable'
                 if (tipo !== 'usable') usado.checked = false
+                // Un bien usado no puede tener fecha de vencimiento: si quedó marcado, se limpia.
+                if (usado.checked) venc.value = ''
+                validarVencimiento(venc)
             }
 
             const actualizarFila = (fila) => {
@@ -224,10 +226,14 @@
                 const sub = fila.querySelector('[data-campo="subcategoria"]')
                 const bien = fila.querySelector('[data-campo="bien"]')
                 const venc = fila.querySelector('[data-campo="vencimiento"]')
+                const usado = fila.querySelector('[data-campo="usado"]')
                 cat.addEventListener('change', () => actualizarFila(fila))
                 sub.addEventListener('change', () => { if (bien) bien.value = ''; actualizarFila(fila) })
                 venc.addEventListener('input', () => validarVencimiento(venc))
                 venc.addEventListener('change', () => validarVencimiento(venc))
+                usado.addEventListener('change', () => {
+                    if (usado.checked) { venc.value = ''; validarVencimiento(venc) }
+                })
                 fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
                 lista.appendChild(fila)
                 reindexar()

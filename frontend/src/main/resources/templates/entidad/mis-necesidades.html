@@ -99,10 +99,6 @@
                     <input id="nec-situacion" name="situacion" maxlength="255" placeholder="Ej.: Inundación en el barrio" th:class="${campo}">
                     <p class="ayuda-campo">Contá brevemente qué pasó para que las personas donantes entiendan la urgencia.</p>
                 </div>
-                <div>
-                    <label for="nec-bien" class="mb-2 block text-base font-bold text-tinta-fuerte">Bien o material</label>
-                    <input id="nec-bien" name="bien" required placeholder="Ej.: Arroz largo fino" th:class="${campo}">
-                </div>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <label for="nec-categoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Categoría</label>
@@ -118,6 +114,15 @@
                             </th:block>
                         </select>
                     </div>
+                </div>
+                <div>
+                    <label for="nec-bien" class="mb-2 block text-base font-bold text-tinta-fuerte">Bien o material</label>
+                    <select th:if="${!#lists.isEmpty(bienes)}" id="nec-bien" name="bien" required data-depende-de="nec-subcategoria" th:class="${campo}">
+                        <option value="">Elegí un bien del catálogo</option>
+                        <option th:each="b : ${bienes}" th:value="${b.nombre}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}">Bien</option>
+                    </select>
+                    <input th:if="${#lists.isEmpty(bienes)}" id="nec-bien" name="bien" required placeholder="Ej.: Arroz largo fino" th:class="${campo}">
+                    <p class="ayuda-campo">Se listan los bienes de la subcategoría elegida.</p>
                 </div>
                 <div>
                     <label for="nec-descripcion" class="mb-2 block text-base font-bold text-tinta-fuerte">Descripción</label>
