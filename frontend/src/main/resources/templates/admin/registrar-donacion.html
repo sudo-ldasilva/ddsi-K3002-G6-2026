@@ -7,7 +7,7 @@
         <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="${@paneles.nombreDeposito}">Depósito Central</p>
         <h1 class="mt-3 max-w-[820px] font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Registrar donación recibida en depósito</h1>
         <p class="mt-3 max-w-[700px] text-base leading-6 text-tinta-suave">Asociá el ingreso a una persona donante y registrá los datos del bien recibido.</p>
-        <div th:replace="~{fragments/panel :: pista('ingreso-deposito', '¿Cómo registrar un ingreso?', 'Primero buscá a la persona donante por nombre, DNI o CUIT (si no existe, registrala antes). Después cargá el bien con su cantidad en kg. o l. Todos los campos son obligatorios salvo la fecha de vencimiento y la marca de usado.')}"></div>
+        <div th:replace="~{fragments/panel :: pista('ingreso-deposito', '¿Cómo registrar un ingreso?', 'Primero buscá a la persona donante por nombre, DNI o CUIT (si no existe, registrala antes). Después cargá uno o más bienes con su cantidad (la unidad depende de la subcategoría). Según la categoría, se pide la fecha de vencimiento (perecederos) o si el bien es usado (usables); los demás no piden nada más.')}"></div>
 
         <th:block th:if="${registrado}"><section th:replace="~{fragments/panel :: exito('Ingreso registrado', 'La donación quedó incorporada al inventario del depósito.', 'Registrar otro ingreso', '/admin/deposito/registrar-donacion')}"></section></th:block>
 
@@ -38,48 +38,86 @@
             </section>
 
             <section class="rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
-                <h2 class="font-display text-2xl font-semibold text-tinta">2. Bien recibido</h2>
+                <div class="flex items-baseline justify-between gap-4">
+                    <h2 class="font-display text-2xl font-semibold text-tinta">2. Bienes recibidos</h2>
+                    <p class="text-xs text-tinta-tenue" id="bienes-contador">1 bien</p>
+                </div>
+                <p class="mt-2 text-base leading-6 text-tinta-suave">Agregá un bien por cada tipo de producto que trajo la persona donante.</p>
+
+                <div id="lista-bienes" class="mt-5 space-y-5"></div>
+
+                <button type="button" id="agregar-bien"
+                        class="mt-5 flex h-12 items-center rounded-lg border border-primario bg-white px-5 text-base font-bold text-primario hover:bg-primario-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">
+                    + Agregar otro bien
+                </button>
+            </section>
+
+            <section class="rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
+                <h2 class="font-display text-2xl font-semibold text-tinta">3. Datos del ingreso</h2>
                 <div class="mt-5 grid gap-6 sm:grid-cols-2">
-                    <div th:if="${#lists.isEmpty(bienes)}" class="sm:col-span-2"><label for="ing-bien-texto" th:class="${etiqueta}">Bien</label><input id="ing-bien-texto" name="bienTexto" required placeholder="Ej.: Fideos secos" th:class="${campo}"></div>
-                    <div>
-                        <label for="ing-categoria" th:class="${etiqueta}">Categoría</label>
-                        <select id="ing-categoria" name="categoria" required th:class="${campo}"><option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option></select>
-                    </div>
-                    <div>
-                        <label for="ing-subcategoria" th:class="${etiqueta}">Subcategoría</label>
-                        <select id="ing-subcategoria" name="subcategoria" required data-depende-de="ing-categoria" th:class="${campo}">
-                            <th:block th:each="c : ${categorias}"><option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}">Sub</option></th:block>
-                        </select>
-                    </div>
-                    <!-- Bien del catálogo del servicio de donaciones (GET /bienes), filtrado por subcategoría -->
-                    <div th:unless="${#lists.isEmpty(bienes)}" class="sm:col-span-2">
-                        <label for="ing-bien" th:class="${etiqueta}">Bien</label>
-                        <select id="ing-bien" name="bien" required data-depende-de="ing-subcategoria" th:class="${campo}"
-                                data-ayuda="Elegí el bien del catálogo. Si no está, hay que darlo de alta en el servicio de donaciones.">
-                            <option value="">Elegí un bien</option>
-                            <option th:each="b : ${bienes}" th:value="${b.valor}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}">Bien</option>
-                        </select>
-                    </div>
-                    <div><label for="ing-cantidad" th:class="${etiqueta}">Cantidad</label><input id="ing-cantidad" name="cantidad" type="number" data-ayuda="Cantidad en kg. o l., según la unidad que elijas." min="1" required placeholder="Ej.: 24" th:class="${campo}"></div>
-                    <div>
-                        <label for="ing-unidad" th:class="${etiqueta}">Unidad</label>
-                        <select id="ing-unidad" name="unidad" required th:class="${campo}">
-                            <option value="kg">kg.</option>
-                            <option value="l">l.</option>
-                        </select>
-                    </div>
                     <div><label for="ing-fecha" th:class="${etiqueta}">Fecha de ingreso</label><input id="ing-fecha" name="ingreso" type="date" required th:class="${campo}"></div>
-                    <div><label for="ing-vencimiento" th:class="${etiqueta}">Fecha de vencimiento <span class="font-normal text-tinta-tenue">(opcional)</span></label><input id="ing-vencimiento" name="vencimiento" type="date" data-ayuda="Completala en alimentos perecederos. Los bienes vencidos no se pueden aceptar." th:class="${campo}"></div>
-                    <label class="flex items-start gap-3 text-base leading-6 text-tinta-suave sm:col-span-2">
-                        <input type="checkbox" name="usado" value="true" class="mt-1 accent-primario">
-                        <span>Es un bien usado <span class="text-tinta-tenue">(marcalo en mobiliario y vestimenta usados; si no se marca, se registra como nuevo)</span></span>
-                    </label>
                     <div class="sm:col-span-2">
                         <label for="ing-descripcion" th:class="${etiqueta}">Descripción</label>
                         <input id="ing-descripcion" name="descripcion" required placeholder="Ej.: 24 paquetes cerrados" th:class="${campo}">
                     </div>
                 </div>
             </section>
+
+            <!-- Molde de cada bien: lo clona el script de abajo. Sin ids ni names fijos (se asignan al clonar). -->
+            <template id="molde-bien">
+                <article data-bien class="rounded-lg border border-borde-medio bg-white p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 data-titulo class="text-base font-bold text-tinta-fuerte">Bien 1</h3>
+                        <button type="button" data-quitar class="text-xs font-bold text-error underline underline-offset-4" hidden>Quitar</button>
+                    </div>
+                    <div class="mt-4 grid gap-5 sm:grid-cols-2">
+                        <div th:if="${#lists.isEmpty(bienes)}" class="sm:col-span-2">
+                            <label data-for="bienTexto" th:class="${etiqueta}">Bien</label>
+                            <input data-campo="bienTexto" required placeholder="Ej.: Fideos secos" th:class="${campo}">
+                        </div>
+                        <div>
+                            <label data-for="categoria" th:class="${etiqueta}">Categoría</label>
+                            <select data-campo="categoria" required th:class="${campo}"><option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}" th:attr="data-tipo=${tiposCategoria.get(c)}">Cat</option></select>
+                        </div>
+                        <div>
+                            <label data-for="subcategoria" th:class="${etiqueta}">Subcategoría</label>
+                            <select data-campo="subcategoria" required th:class="${campo}">
+                                <th:block th:each="c : ${categorias}"><option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}, data-unidad=${s.unidad}">Sub</option></th:block>
+                            </select>
+                        </div>
+                        <!-- Bien del catálogo del servicio de donaciones (GET /bienes), filtrado por subcategoría -->
+                        <div th:unless="${#lists.isEmpty(bienes)}" class="sm:col-span-2">
+                            <label data-for="bien" th:class="${etiqueta}">Bien</label>
+                            <select data-campo="bien" required th:class="${campo}">
+                                <option value="">Elegí un bien</option>
+                                <option th:each="b : ${bienes}" th:value="${b.valor}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}">Bien</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label data-for="cantidad" th:class="${etiqueta}">Cantidad</label>
+                            <div class="flex items-center gap-3">
+                                <input data-campo="cantidad" type="number" min="1" required placeholder="Ej.: 24" th:class="${campo} + ' sm:max-w-48'">
+                                <!-- Solo texto: la unidad es un atributo de la subcategoría, no se completa -->
+                                <span data-unidad-texto class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>
+                            </div>
+                        </div>
+                        <!-- El tipo lo define la categoría (es_perecedero / es_usable): perecedero pide vencimiento,
+                             usable pregunta si está usado y normal no pide nada más. -->
+                        <p class="sm:col-span-2 text-sm text-tinta-suave">Tipo de bien: <strong data-tipo-texto class="text-tinta-fuerte">normal</strong></p>
+                        <div data-bloque-vencimiento class="sm:col-span-2" hidden>
+                            <label data-for="vencimiento" th:class="${etiqueta}">Fecha de vencimiento</label>
+                            <input data-campo="vencimiento" type="date" disabled th:class="${campo}">
+                            <p class="mt-1 text-xs text-tinta-tenue">Los bienes vencidos no se pueden aceptar.</p>
+                        </div>
+                        <div data-bloque-usado class="sm:col-span-2" hidden>
+                            <label class="flex items-start gap-3 text-base leading-6 text-tinta-suave">
+                                <input data-campo="usado" type="checkbox" value="true" disabled class="mt-1 accent-primario">
+                                <span>Es un bien usado <span class="text-tinta-tenue">(si no se marca, se registra como nuevo)</span></span>
+                            </label>
+                        </div>
+                    </div>
+                </article>
+            </template>
 
             <p id="aviso-donante" class="text-xs text-primario">Seleccioná una persona donante antes de registrar el ingreso.</p>
             <div class="flex justify-end">
@@ -91,6 +129,96 @@
 </main>
 
 <div id="extras">
+    <script>
+        // Bienes del ingreso: se pueden cargar varios. Cada uno se envía como bienes[i].campo.
+        (() => {
+            const lista = document.getElementById('lista-bienes')
+            const molde = document.getElementById('molde-bien')
+            const agregar = document.getElementById('agregar-bien')
+            const contador = document.getElementById('bienes-contador')
+            if (!lista || !molde || !agregar) return
+
+            // Muestra solo las opciones del hijo cuyo data-padre coincide con el valor del padre.
+            // Si la opción elegida queda oculta, vuelve a la primera visible (o al placeholder si reiniciarEnVacio).
+            const filtrar = (hijo, padre, reiniciarEnVacio) => {
+                let primero = null
+                hijo.querySelectorAll('option').forEach((o) => {
+                    const visible = !o.dataset.padre || !padre.value || o.dataset.padre === padre.value
+                    o.hidden = !visible
+                    o.disabled = !visible
+                    if (visible && !primero && o.value !== '') primero = o
+                })
+                if (hijo.selectedOptions[0]?.disabled) hijo.value = !reiniciarEnVacio && primero ? primero.value : ''
+            }
+
+            // El tipo sale de la categoría: perecedero -> vencimiento; usable -> usado; normal -> nada más.
+            const actualizarTipo = (fila, cat) => {
+                const tipo = cat.selectedOptions[0]?.dataset.tipo || 'normal'
+                const venc = fila.querySelector('[data-campo="vencimiento"]')
+                const usado = fila.querySelector('[data-campo="usado"]')
+                fila.querySelector('[data-tipo-texto]').textContent = tipo
+                fila.querySelector('[data-bloque-vencimiento]').hidden = tipo !== 'perecedero'
+                fila.querySelector('[data-bloque-usado]').hidden = tipo !== 'usable'
+                venc.disabled = tipo !== 'perecedero'   // deshabilitado: no se envía
+                venc.required = tipo === 'perecedero'
+                if (tipo !== 'perecedero') venc.value = ''
+                usado.disabled = tipo !== 'usable'
+                if (tipo !== 'usable') usado.checked = false
+            }
+
+            const actualizarFila = (fila) => {
+                const cat = fila.querySelector('[data-campo="categoria"]')
+                const sub = fila.querySelector('[data-campo="subcategoria"]')
+                const bien = fila.querySelector('[data-campo="bien"]')
+                filtrar(sub, cat)
+                if (bien) filtrar(bien, sub, true)
+                // La unidad sale de la subcategoría elegida
+                const unidad = sub.selectedOptions[0]?.dataset.unidad
+                fila.querySelector('[data-unidad-texto]').textContent = unidad || 'unidades'
+                actualizarTipo(fila, cat)
+            }
+
+            // Renumera las filas: títulos, ids, names y el botón de quitar
+            const reindexar = () => {
+                const filas = [...lista.querySelectorAll('[data-bien]')]
+                filas.forEach((fila, i) => {
+                    fila.querySelector('[data-titulo]').textContent = 'Bien ' + (i + 1)
+                    fila.querySelector('[data-quitar]').hidden = filas.length === 1
+                    fila.querySelectorAll('[data-campo]').forEach((campo) => {
+                        const id = 'bien-' + i + '-' + campo.dataset.campo
+                        campo.id = id
+                        campo.name = 'bienes[' + i + '].' + campo.dataset.campo
+                        fila.querySelector('[data-for="' + campo.dataset.campo + '"]')?.setAttribute('for', id)
+                    })
+                })
+                contador.textContent = filas.length + (filas.length === 1 ? ' bien' : ' bienes')
+            }
+
+            const nuevaFila = () => {
+                const fila = molde.content.firstElementChild.cloneNode(true)
+                const cat = fila.querySelector('[data-campo="categoria"]')
+                const sub = fila.querySelector('[data-campo="subcategoria"]')
+                const bien = fila.querySelector('[data-campo="bien"]')
+                cat.addEventListener('change', () => actualizarFila(fila))
+                sub.addEventListener('change', () => { if (bien) bien.value = ''; actualizarFila(fila) })
+                fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
+                lista.appendChild(fila)
+                reindexar()
+                actualizarFila(fila)
+                return fila
+            }
+
+            // La fecha de ingreso arranca en el día de hoy (hora local del navegador)
+            const fecha = document.getElementById('ing-fecha')
+            if (fecha && !fecha.value) {
+                const h = new Date()
+                fecha.value = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
+            }
+
+            agregar.addEventListener('click', () => nuevaFila().querySelector('select, input')?.focus())
+            nuevaFila()
+        })()
+    </script>
     <script>
         // Buscador de donantes: muestra resultados mientras se escribe y fija el elegido.
         (() => {

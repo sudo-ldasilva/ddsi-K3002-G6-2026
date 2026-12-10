@@ -1,5 +1,6 @@
 package com.ddsi.frontend.controller;
 
+import com.ddsi.frontend.client.DonacionesApiDTOs.BienDonadoPedido;
 import com.ddsi.frontend.client.DonacionesClient;
 import com.ddsi.frontend.client.LogisticaClient;
 import com.ddsi.frontend.model.EstadoDonacionVista;
@@ -38,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static com.ddsi.frontend.controller.Respaldo.conRespaldo;
 import static com.ddsi.frontend.controller.Respaldo.esDemostracion;
@@ -173,10 +175,12 @@ public class AdminPanelController {
         boolean demo = esDemostracion(model);
         if (demo) {
             model.addAttribute("categorias", CatalogoService.opcionesDeEjemplo());
+            model.addAttribute("tiposCategoria", CatalogoService.tiposDeEjemplo());
             model.addAttribute("bienes", List.of());
         } else {
             CatalogoService.Catalogo cat = catalogo.cargar();
             model.addAttribute("categorias", cat.opcionesSubcategorias());
+            model.addAttribute("tiposCategoria", cat.tiposPorCategoria());
             model.addAttribute("bienes", cat.opcionesBienes());
         }
         model.addAttribute("donantes", donantes);
@@ -184,29 +188,83 @@ public class AdminPanelController {
         return "admin/registrar-donacion";
     }
 
+    /** Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría. */
+    public static class BienIngresoForm {
+        private String categoria, subcategoria, bien, bienTexto;
+        private Integer cantidad;
+        private LocalDate vencimiento;
+        private boolean usado;
+
+        public String getCategoria() { return categoria; }
+        public void setCategoria(String categoria) { this.categoria = categoria; }
+        public String getSubcategoria() { return subcategoria; }
+        public void setSubcategoria(String subcategoria) { this.subcategoria = subcategoria; }
+        public String getBien() { return bien; }
+        public void setBien(String bien) { this.bien = bien; }
+        public String getBienTexto() { return bienTexto; }
+        public void setBienTexto(String bienTexto) { this.bienTexto = bienTexto; }
+        public Integer getCantidad() { return cantidad; }
+        public void setCantidad(Integer cantidad) { this.cantidad = cantidad; }
+        public LocalDate getVencimiento() { return vencimiento; }
+        public void setVencimiento(LocalDate vencimiento) { this.vencimiento = vencimiento; }
+        public boolean isUsado() { return usado; }
+        public void setUsado(boolean usado) { this.usado = usado; }
+    }
+
+    /** Ingreso al depósito: una donación con uno o más bienes (campos bienes[0].bien, bienes[1].bien...). */
+    public static class IngresoForm {
+        private List<BienIngresoForm> bienes = new ArrayList<>();
+
+        public List<BienIngresoForm> getBienes() { return bienes; }
+        public void setBienes(List<BienIngresoForm> bienes) { this.bienes = bienes; }
+    }
+
     @PostMapping("/admin/deposito/registrar-donacion")
     public String procesarDonacion(@RequestParam(required = false) String donante,
-                                   @RequestParam(required = false) String bien, @RequestParam(required = false) String bienTexto,
-                                   @RequestParam String categoria, @RequestParam String subcategoria,
-                                   @RequestParam int cantidad, @RequestParam(required = false) String unidad,
-                                   @RequestParam LocalDate ingreso, @RequestParam(required = false) LocalDate vencimiento,
-                                   @RequestParam(defaultValue = "false") boolean usado,
-                                   @RequestParam(required = false) String descripcion, Model model) {
-        // Todo es obligatorio salvo el vencimiento y "usado" (si no se marca, se asume nuevo); la unidad solo puede ser kg o l.
+                                   @RequestParam LocalDate ingreso,
+                                   @RequestParam(required = false) String descripcion,
+                                   IngresoForm form, Model model) {
+        List<BienIngresoForm> bienes = form.getBienes().stream().filter(b -> b != null).toList();
+        boolean real = esUuid(donante) && !bienes.isEmpty()
+                && bienes.stream().allMatch(b -> b.getBien() != null && b.getBien().matches("\\d+"));
+
+        // El tipo de cada bien (perecedero, usable o normal) lo define su categoría, no el formulario.
+        Map<String, String> tiposCargados;
+        try {
+            tiposCargados = real ? catalogo.cargar().tiposPorCategoria() : CatalogoService.tiposDeEjemplo();
+        } catch (RestClientException e) {
+            log.warn("No se pudo cargar el catálogo: {}", e.getMessage());
+            model.addAttribute("mensaje", "No pudimos validar los bienes. Intentá de nuevo en unos minutos.");
+            model.addAttribute("mensajeError", true);
+            return registrarDonacion(model);
+        }
+        final Map<String, String> tipos = tiposCargados;
+        Function<BienIngresoForm, String> tipoDe = b -> tipos.getOrDefault(b.getCategoria(), CatalogoService.TIPO_NORMAL);
+
+        // Todo es obligatorio salvo lo que depende del tipo: el vencimiento solo en perecederos y "usado" solo en usables.
         String error = vacio(donante) ? "Seleccioná una persona donante antes de registrar el ingreso."
-                : unidad == null || !EntidadPanelController.UNIDADES.contains(unidad) ? "La unidad tiene que ser kg. o l."
-                  : cantidad < 1 ? "La cantidad tiene que ser mayor a cero."
-                    : vacio(descripcion) ? "Completá la descripción del bien."
-                      : null;
+                : bienes.isEmpty() ? "Cargá al menos un bien."
+                  : bienes.stream().anyMatch(b -> b.getCantidad() == null || b.getCantidad() < 1) ? "La cantidad de cada bien tiene que ser mayor a cero."
+                    : bienes.stream().anyMatch(b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b)) && b.getVencimiento() == null) ? "Los bienes perecederos necesitan fecha de vencimiento."
+                      : vacio(descripcion) ? "Completá la descripción de la donación."
+                        : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
             return registrarDonacion(model);
         }
-        if (esUuid(donante) && bien != null && bien.matches("\\d+")) {
+        // Se normaliza según el tipo: nada que no corresponda a la categoría viaja al servicio.
+        Function<BienIngresoForm, LocalDate> vencimiento = b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b)) ? b.getVencimiento() : null;
+        Function<BienIngresoForm, Boolean> usado = b -> CatalogoService.TIPO_USABLE.equals(tipoDe.apply(b)) && b.isUsado();
+
+        if (real) {
             try {
-                servicio.registrarIngreso(UUID.fromString(donante), Long.valueOf(bien), cantidad, vencimiento, usado, descripcion);
-                model.addAttribute("mensaje", "Ingreso registrado correctamente.");
+                List<BienDonadoPedido> pedidos = bienes.stream()
+                        .map(b -> new BienDonadoPedido(b.getCantidad(), Long.valueOf(b.getBien()), vencimiento.apply(b), usado.apply(b)))
+                        .toList();
+                servicio.registrarIngreso(UUID.fromString(donante), pedidos, descripcion);
+                model.addAttribute("mensaje", bienes.size() == 1 ? "Ingreso registrado correctamente."
+                        : "Ingreso registrado correctamente (" + bienes.size() + " bienes).");
                 model.addAttribute("registrado", true);
             } catch (RestClientException e) {
                 log.warn("No se pudo registrar el ingreso: {}", e.getMessage());
@@ -216,12 +274,15 @@ public class AdminPanelController {
             }
             return "admin/registrar-donacion";
         }
-        // Datos de ejemplo
+        // Datos de ejemplo: una fila de depósito por bien
         DonanteBusqueda elegido = datos.donantes.stream().filter(d -> d.id.equals(donante)).findFirst().orElse(null);
-        datos.deposito.addFirst(new DonacionDeposito(datos.siguienteId("DEP"), bienTexto == null ? subcategoria : bienTexto,
-                categoria + " · " + subcategoria, cantidad + " " + (unidad == null ? "" : unidad),
-                elegido == null ? "Donante" : elegido.nombre, DatosPanel.formatear(ingreso), DatosPanel.formatear(vencimiento),
-                EstadoDonacionVista.EN_DEPOSITO));
+        for (BienIngresoForm b : bienes) {
+            datos.deposito.addFirst(new DonacionDeposito(datos.siguienteId("DEP"),
+                    vacio(b.getBienTexto()) ? b.getSubcategoria() : b.getBienTexto(),
+                    b.getCategoria() + " · " + b.getSubcategoria(), String.valueOf(b.getCantidad()),
+                    elegido == null ? "Donante" : elegido.nombre, DatosPanel.formatear(ingreso), DatosPanel.formatear(vencimiento.apply(b)),
+                    EstadoDonacionVista.EN_DEPOSITO));
+        }
         model.addAttribute("mensaje", "Ingreso registrado correctamente (datos de ejemplo).");
         model.addAttribute("registrado", true);
         return "admin/registrar-donacion";

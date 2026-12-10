@@ -47,6 +47,8 @@
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
             <th:block th:each="item, iter : ${@navegacion.items()}">
             <a th:if="${item.directo}" th:href="@{${item.href}}" th:text="${item.etiqueta}"
+               th:classappend="${@navegacion.esActivo(item, rutaActual)} ? 'bg-primario-suave text-primario underline decoration-2 underline-offset-8'"
+               th:attr="aria-current=${item.href == rutaActual} ? 'page' : null"
                class="flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-primario-texto transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">Preguntas frecuentes</a>
             <div th:unless="${item.directo}" class="relative" data-menu>
                 <button type="button" data-menu-toggle

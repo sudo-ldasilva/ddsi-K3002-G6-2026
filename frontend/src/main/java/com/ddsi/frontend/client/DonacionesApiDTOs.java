@@ -44,7 +44,7 @@ public final class DonacionesApiDTOs {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Categoria(Long id, String nombre) {
+    public record Categoria(Long id, String nombre, boolean esPerecedero, boolean esUsable) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

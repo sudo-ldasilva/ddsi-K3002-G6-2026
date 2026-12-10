@@ -45,7 +45,7 @@ class DonacionesPublicasServiceTest {
         when(donaciones.todasLasIndependientes()).thenReturn(List.of(
                 independiente(conFoto, List.of(" https://files.catbox.moe/bien.jpg ", "https://files.catbox.moe/otra.jpg")),
                 independiente(sinFoto, List.of())));
-        when(donaciones.categorias()).thenReturn(List.of(new Categoria(1L, "Alimentos")));
+        when(donaciones.categorias()).thenReturn(List.of(new Categoria(1L, "Alimentos", true, false)));
         when(donaciones.subcategorias(1L)).thenReturn(List.of(new Subcategoria(7L, "Arroz", "KG", 1L)));
 
         List<DonacionEntregada> tarjetas = servicio.donacionesEntregadas().donaciones();

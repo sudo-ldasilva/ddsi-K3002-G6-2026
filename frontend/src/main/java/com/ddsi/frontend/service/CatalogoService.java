@@ -49,13 +49,28 @@ public class CatalogoService {
             return u;
         }
 
+        /** Tipo de bien de cada categoría (por nombre): "perecedero", "usable" o "normal". */
+        public Map<String, String> tiposPorCategoria() {
+            Map<String, String> tipos = new LinkedHashMap<>();
+            categorias.values().forEach(c -> tipos.put(c.nombre(), tipoDe(c)));
+            return tipos;
+        }
+
+        /** Mismo criterio que el servicio de donaciones: si es perecedero manda la fecha de vencimiento;
+         *  si no, si es usable se indica si está usado; si ninguno de los dos, es un bien normal. */
+        static String tipoDe(Categoria c) {
+            return c.esPerecedero() ? TIPO_PERECEDERO : c.esUsable() ? TIPO_USABLE : TIPO_NORMAL;
+        }
+
         /** Opciones de subcategoría agrupadas por categoría (para selects categoría > subcategoría). */
         public Map<String, List<Opcion>> opcionesSubcategorias() {
             Map<String, List<Opcion>> opciones = new LinkedHashMap<>();
             categorias.values().forEach(c -> opciones.put(c.nombre(), new ArrayList<>()));
             subcategorias.values().forEach(s -> {
                 Categoria c = categorias.get(s.categoria());
-                if (c != null) opciones.get(c.nombre()).add(new Opcion(String.valueOf(s.id()), s.nombre(), c.nombre()));
+                if (c != null) opciones.get(c.nombre()).add(new Opcion(String.valueOf(s.id()), s.nombre(), c.nombre(),
+                        s.unidadDeConteo() == null || s.unidadDeConteo().isBlank() ? null
+                                : s.unidadDeConteo().trim().toLowerCase(java.util.Locale.ROOT)));
             });
             return opciones;
         }
@@ -65,6 +80,10 @@ public class CatalogoService {
             return bienes.stream().map(b -> new Opcion(String.valueOf(b.id()), b.descripcion(), String.valueOf(b.subcategoria()))).toList();
         }
     }
+
+    public static final String TIPO_PERECEDERO = "perecedero";
+    public static final String TIPO_USABLE = "usable";
+    public static final String TIPO_NORMAL = "normal";
 
     private final DonacionesClient donaciones;
 
@@ -80,6 +99,17 @@ public class CatalogoService {
             donaciones.subcategorias(c.id()).forEach(s -> subcategorias.put(s.id(), s));
         }
         return new Catalogo(categorias, subcategorias, donaciones.bienes());
+    }
+
+    /** Tipos de los datos de ejemplo (por nombre de categoría). */
+    public static Map<String, String> tiposDeEjemplo() {
+        Map<String, String> tipos = new LinkedHashMap<>();
+        DatosPanel.CATEGORIAS.keySet().forEach(cat -> tipos.put(cat, switch (cat) {
+            case "Alimentos" -> TIPO_PERECEDERO;
+            case "Indumentaria", "Útiles escolares" -> TIPO_USABLE;
+            default -> TIPO_NORMAL;
+        }));
+        return tipos;
     }
 
     /** Opciones de los datos de ejemplo (el valor es el nombre). */

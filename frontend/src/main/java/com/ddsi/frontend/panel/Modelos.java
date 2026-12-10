@@ -588,11 +588,18 @@ public final class Modelos {
         public final String nombre;
         /** Valor de la opción "padre" (por ejemplo, la subcategoría de un bien), para selects dependientes. */
         public final String padre;
+        /** Unidad de conteo (kg, l...) cuando la opción es una subcategoría; null en el resto. */
+        public final String unidad;
 
         public Opcion(String valor, String nombre, String padre) {
+            this(valor, nombre, padre, null);
+        }
+
+        public Opcion(String valor, String nombre, String padre, String unidad) {
             this.valor = valor;
             this.nombre = nombre;
             this.padre = padre;
+            this.unidad = unidad;
         }
     }
 }
