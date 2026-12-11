@@ -112,6 +112,11 @@ public class CatalogoService {
         return tipos;
     }
 
+    /** GET /bienes: los bienes del catálogo (sin cargar categorías ni subcategorías). */
+    public List<Bien> bienes() {
+        return donaciones.bienes();
+    }
+
     /** Opciones de los datos de ejemplo (el valor es el nombre). */
     public static Map<String, List<Opcion>> opcionesDeEjemplo() {
         Map<String, List<Opcion>> opciones = new LinkedHashMap<>();

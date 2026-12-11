@@ -11,6 +11,7 @@ import com.ddsi.frontend.panel.Modelos.CamionVista;
 import com.ddsi.frontend.panel.Modelos.DonacionDeposito;
 import com.ddsi.frontend.panel.Modelos.DonanteBusqueda;
 import com.ddsi.frontend.service.AdminPanelService;
+import com.ddsi.frontend.service.AlmacenFotos;
 import com.ddsi.frontend.service.CatalogoService;
 import com.ddsi.frontend.service.ChoferService;
 import com.ddsi.frontend.service.DepositosService;
@@ -211,6 +212,7 @@ public class AdminPanelController {
         return "admin/registrar-donacion";
     }
 
+
     /** Depósitos donde se puede recibir el ingreso (GET /direcciones/depositos del servicio de donaciones). */
     private void cargarDepositos(Model model) {
         try {
@@ -221,12 +223,16 @@ public class AdminPanelController {
         }
     }
 
-    /** Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría. */
+    /**
+     * Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría.
+     * foto es opcional y es una sola por bien: se sube a Catbox y al servicio viaja solo su link.
+     */
     public static class BienIngresoForm {
         private String categoria, subcategoria, bien, bienTexto;
         private Integer cantidad;
         private LocalDate vencimiento;
         private boolean usado;
+        private MultipartFile foto;
 
         public String getCategoria() { return categoria; }
         public void setCategoria(String categoria) { this.categoria = categoria; }
@@ -242,6 +248,10 @@ public class AdminPanelController {
         public void setVencimiento(LocalDate vencimiento) { this.vencimiento = vencimiento; }
         public boolean isUsado() { return usado; }
         public void setUsado(boolean usado) { this.usado = usado; }
+        public MultipartFile getFoto() { return foto; }
+        public void setFoto(MultipartFile foto) { this.foto = foto; }
+
+        boolean tieneFoto() { return foto != null && !foto.isEmpty(); }
     }
 
     /** Ingreso al depósito: una donación con uno o más bienes (campos bienes[0].bien, bienes[1].bien...). */
@@ -288,7 +298,8 @@ public class AdminPanelController {
                                 && b.getVencimiento() != null
                                 && b.getVencimiento().isBefore(LocalDate.now())) ? "No se puede ingresar un bien perecedero vencido."
                           : vacio(descripcion) ? "Completá la descripción de la donación."
-                            : null;
+                            : bienes.stream().anyMatch(b -> b.tieneFoto() && !fotoValida(b.getFoto())) ? "La foto de cada bien tiene que ser JPG, PNG o WEBP."
+                              : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
@@ -360,6 +371,16 @@ public class AdminPanelController {
         return "admin/registrar-donacion";
     }
 
+    /** La foto de un bien tiene que tener un formato que el navegador pueda mostrar (JPG, PNG o WEBP). */
+    private static boolean fotoValida(MultipartFile foto) {
+        try {
+            AlmacenFotos.validar(foto);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     // ---------- Depósito ----------
 
     @GetMapping("/admin/deposito")
@@ -376,7 +397,7 @@ public class AdminPanelController {
     @PostMapping("/admin/deposito/{id}/eliminar")
     public String eliminarVencida(@PathVariable String id, RedirectAttributes redirect) {
         datos.vencidasEliminadas.add(id);
-        redirect.addFlashAttribute("mensaje", "La donación vencida " + id + " se quitó del listado.");
+        redirect.addFlashAttribute("mensaje", "La donación vencida se quitó del listado.");
         return "redirect:/admin/deposito";
     }
 
@@ -568,7 +589,7 @@ public class AdminPanelController {
         }
         try {
             DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes(), importId);
-            servicio.crearUsuariosDeDonantes(resultado); // usuario en Keycloak por cada donante, como en el alta individual
+            servicio.crearUsuariosDeDonantes(resultado, importId); // usuario en Keycloak por cada donante, como en el alta individual
             model.addAttribute("resultado", resultado);
             model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
                     + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error. Usuarios nuevos: "
@@ -585,13 +606,39 @@ public class AdminPanelController {
         return "admin/importar-donantes";
     }
 
-    /** Avance real de la importación de CSV en curso (lo consulta el frontend mientras sube el archivo). */
+    /** Etapas de la importación y qué parte de la barra ocupa cada una (suman 100). */
+    private static final int PESO_GUARDADO = 50;
+
+    /**
+     * Avance de la importación de CSV en curso, en dos etapas: guardar los donantes (servicio de donaciones) y
+     * crear sus usuarios (autenticación). La barra recorre las dos y solo llega a 100% cuando termina la última;
+     * los contadores están en donantes/filas del archivo.
+     */
+    public record AvanceImportacion(String fase, int procesadas, int total, int porcentaje) {
+    }
+
+    /** Avance real de la importación de CSV en curso (lo consulta el frontend mientras sube y procesa el archivo). */
     @GetMapping("/admin/donantes/importar/progreso/{importId}")
     @ResponseBody
-    public ResponseEntity<DonacionesClient.ProgresoCargaCsv> progresoImportacion(@PathVariable UUID importId) {
+    public ResponseEntity<AvanceImportacion> progresoImportacion(@PathVariable UUID importId) {
+        int[] usuarios = servicio.avanceCreacionUsuarios(importId);
+        if (usuarios != null) { // etapa 2: creando los usuarios
+            int fraccion = usuarios[1] == 0 ? 0 : (int) ((long) usuarios[0] * (100 - PESO_GUARDADO) / usuarios[1]);
+            return ResponseEntity.ok(new AvanceImportacion("USUARIOS", usuarios[0], usuarios[1],
+                    Math.min(99, PESO_GUARDADO + fraccion)));
+        }
         try {
             DonacionesClient.ProgresoCargaCsv avance = donaciones.progresoCargaCsv(importId);
-            return avance == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(avance);
+            // ERROR también es lo que devuelve el servicio cuando todavía no conoce el importId (el panel le sigue
+            // pasando el archivo): se informa "sin avance todavía" en vez de 0/0. Si la importación falló de verdad,
+            // el POST que la procesa devuelve el error.
+            if (avance == null || "ERROR".equals(avance.estado)) return ResponseEntity.noContent().build();
+            if ("FINALIZADO".equals(avance.estado)) { // donaciones terminó: sigue la creación de usuarios
+                return ResponseEntity.ok(new AvanceImportacion("USUARIOS", 0, 0, PESO_GUARDADO));
+            }
+            int fraccion = avance.total <= 0 ? 0 : (int) ((long) avance.procesadas * PESO_GUARDADO / avance.total);
+            return ResponseEntity.ok(new AvanceImportacion("GUARDADO", avance.procesadas, avance.total,
+                    Math.min(PESO_GUARDADO - 1, fraccion)));
         } catch (RestClientException e) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }

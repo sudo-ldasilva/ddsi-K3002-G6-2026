@@ -138,7 +138,7 @@ public class Mapper {
             donacionIndependiente.getUuid(),
             donacionIndependiente.getSubcategoria().getCategoria().getId(),
             donacionIndependiente.getDonacion().getDonante().getId(),
-            donacionIndependiente.getBienes().size(),
+            donacionIndependiente.cantidadTotal(),
             donacionIndependiente.getFechaCreacion()
         );
     }
@@ -155,7 +155,7 @@ public class Mapper {
             donacionIndependiente.getUuid(),
             donacionIndependiente.getSubcategoria().getId(),
             donacionIndependiente.getDonacion().getDonante().getId(),
-            donacionIndependiente.getBienes().size(),
+            donacionIndependiente.cantidadTotal(),
             donacionIndependiente.getEstadoActual().getEstado(),
             donacionIndependiente.getFechaCreacion(),
             donacionIndependiente.getComprobante(),

@@ -27,7 +27,7 @@
                     <tr th:each="d : ${deposito}" data-item data-grupo="deposito" th:attr="data-id=${d.id}" class="text-base hover:bg-white">
                         <td class="px-5 py-4">
                             <p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p>
-                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p>
+                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria}">Cat</p>
                         </td>
                         <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</td>
                         <td class="px-5 py-4 text-tinta-suave" th:text="${d.donante}">Donante</td>
@@ -65,10 +65,10 @@
                     <li th:each="d : ${vencidas}" class="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center">
                         <div>
                             <p class="text-base font-bold text-error" th:text="${d.bien} + ' · ' + ${d.cantidad}">Bien</p>
-                            <p class="mt-1 text-xs text-tinta-suave" th:text="${d.categoria} + ' · ' + ${d.id} + ' · Donante: ' + ${d.donante} + ' · Ingreso: ' + ${d.ingreso}">Detalle</p>
+                            <p class="mt-1 text-xs text-tinta-suave" th:text="${d.categoria} + ' · Donante: ' + ${d.donante} + ' · Ingreso: ' + ${d.ingreso}">Detalle</p>
                         </div>
                         <form method="post" th:action="@{/admin/deposito/{id}/eliminar(id=${d.id})}" data-confirmar-titulo="Eliminar donación vencida" data-confirmar-boton="Eliminar"
-                              th:attr="data-confirmar='La donación ' + ${d.bien} + ' (' + ${d.id} + ') dejará de mostrarse en la administración.'">
+                              th:attr="data-confirmar='La donación de ' + ${d.bien} + ' dejará de mostrarse en la administración.'">
                             <button type="submit" class="h-10 whitespace-nowrap rounded-lg border border-error-borde bg-white px-4 text-xs font-bold text-error hover:bg-error-fondo">Eliminar</button>
                         </form>
                     </li>

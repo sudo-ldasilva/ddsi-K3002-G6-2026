@@ -16,6 +16,12 @@ public interface CampaniaNecesidadRepository extends JpaRepository<CampaniaNeces
     FROM CampaniaNecesidad cn
     JOIN cn.necesidades ni
     WHERE cn.activo = true AND ni.subcategoria = :subcategoria
+        AND ni.cantidadNecesaria > (
+            SELECT COALESCE(SUM(b.cantidad), 0)
+            FROM DonacionIndependiente di
+            JOIN di.bienes b
+            WHERE di.necesidad = ni
+        )
     ORDER BY cn.fechaInicio DESC
     """)
     List<CampaniaNecesidad> buscarCampaniasCompatibilidadSemantica(@Param("subcategoria")Subcategoria subcategoria, Pageable pageable);
@@ -26,6 +32,12 @@ public interface CampaniaNecesidadRepository extends JpaRepository<CampaniaNeces
     JOIN cn.entidadBeneficiaria eb
     JOIN cn.necesidades ni
     WHERE cn.activo = true AND ni.subcategoria = :subcategoria
+        AND ni.cantidadNecesaria > (
+            SELECT COALESCE(SUM(b.cantidad), 0)
+            FROM DonacionIndependiente di
+            JOIN di.bienes b
+            WHERE di.necesidad = ni
+        )
     GROUP BY cn, eb.cantidadDeDonacionesDelCuatrimestre
     ORDER BY eb.cantidadDeDonacionesDelCuatrimestre ASC
     """)
