@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.time.LocalDateTime;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
@@ -118,14 +119,28 @@ public class Entrega {
         this.parada = parada;
     }
 
-    public LocalDate diaDeLlegada() {
-        if (parada == null) return null;
-        if (parada.isVisitada() && parada.getFechaVisita() != null) return parada.getFechaVisita().toLocalDate();
-        return parada.getRuta() == null ? null : parada.getRuta().getFecha();
+    public LocalDateTime fechaLimiteConfirmacion() {
+        if (parada == null || !parada.isVisitada()
+                || parada.getFechaVisita() == null) {
+            return null;
+        }
+
+        return parada.getFechaVisita().plusHours(24);
     }
 
-    public boolean plazoDeConfirmacionVencido(LocalDate hoy) {
-        LocalDate llegada = this.diaDeLlegada();
-        return estado == Estado.EN_TRASLADO && llegada != null && llegada.isBefore(hoy);
+    public boolean plazoDeConfirmacionVencido(LocalDateTime ahora) {
+        LocalDateTime limite = fechaLimiteConfirmacion();
+
+        return estado == Estado.EN_TRASLADO
+                && limite != null
+                && !ahora.isBefore(limite);
+    }
+
+    public boolean puedeConfirmarse(LocalDateTime ahora) {
+        LocalDateTime limite = fechaLimiteConfirmacion();
+
+        return estado == Estado.EN_TRASLADO
+                && limite != null
+                && ahora.isBefore(limite);
     }
 }

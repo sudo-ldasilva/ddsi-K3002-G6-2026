@@ -73,7 +73,7 @@ public class Mapper {
                 this.toDTO(e.getParada())
         );
         dto.setFotosConfirmacion(e.getFotosConfirmacion());
-        dto.setFechaLimiteConfirmacion(e.diaDeLlegada());
+        dto.setFechaLimiteConfirmacion(e.fechaLimiteConfirmacion());
         return dto;
     }
 

@@ -191,7 +191,11 @@ public class EntidadPanelService {
                     t != null ? t.camion() : d.comprobante() != null ? d.comprobante().camion() : null, entregada);
             vista.entregaId = t == null ? null : t.entrega().toString();
             // Se puede confirmar cuando el camión la está llevando y logística tiene la entrega abierta.
-            vista.confirmable = t != null && estado == EstadoDonacionVista.EN_TRASLADO;
+            vista.confirmable =
+                    t != null
+                            && entrega.parada().visitada()
+                            && entrega.estado() == Estado.EN_TRASLADO
+                            && LocalDateTime.now().isBefore(fechaLimite);
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }

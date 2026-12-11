@@ -93,7 +93,7 @@ public class TrasladosService {
             String nombre = referencia != null && referencia.razonSocial() != null ? referencia.razonSocial()
                     : entregas.getFirst().razonSocial();
             // La informa el chofer al llegar a la parada
-            boolean visitada = parada.visitada() || entregas.stream().allMatch(e -> ESTADOS_FINALES.contains(e.estado()));
+            boolean visitada = parada.visitada();
             paradas.add(new ParadaConEntregas(punto(paradas.size() + 1, nombre, destino, visitada), entregas));
         }
         if (paradas.isEmpty()) return;

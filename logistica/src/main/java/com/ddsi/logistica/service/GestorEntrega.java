@@ -91,8 +91,9 @@ public class GestorEntrega {
 
     public EntregaDTO registrarEntregaExitosa(UUID uuid, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
-        if (entrega.getEstado() != Estado.EN_TRASLADO) throw new TransicionDeEstadoDeEntregaNoValidoException();
-        if (entrega.plazoDeConfirmacionVencido(LocalDate.now())) throw new PlazoDeConfirmacionVencidoException();
+        if (!entrega.puedeConfirmarse(LocalDateTime.now())) {
+            throw new PlazoDeConfirmacionVencidoException();
+        }
         entrega.agregarFotosConfirmacion(fotos);
         entrega.setEstadoEntrega(Estado.ENTREGADA);
         entrega = entregaRepository.save(entrega);
@@ -118,17 +119,25 @@ public class GestorEntrega {
         return mapper.toDTO(entrega);
     }
 
-    public int registrarEntregasNoConfirmadas(LocalDate hoy) {
+    public int registrarEntregasNoConfirmadas(LocalDateTime ahora) {
         int marcadas = 0;
+
         for (Entrega entrega : entregaRepository.findByEstado(Estado.EN_TRASLADO)) {
-            if (!entrega.plazoDeConfirmacionVencido(hoy)) continue;
+            if (!entrega.plazoDeConfirmacionVencido(ahora)) {
+                continue;
+            }
             try {
-                this.registrarEntregaFallida(entrega.getUuid(), JUSTIFICACION_SIN_CONFIRMACION);
+                this.registrarEntregaFallida(
+                        entrega.getUuid(),
+                        JUSTIFICACION_SIN_CONFIRMACION
+                );
                 marcadas++;
             } catch (RuntimeException e) {
-                log.warn("No se pudo marcar como no recibida la entrega {}: {}", entrega.getUuid(), e.getMessage());
+                log.warn("No se pudo marcar como no recibida la entrega {}: {}",
+                        entrega.getUuid(), e.getMessage());
             }
         }
+
         return marcadas;
     }
 
