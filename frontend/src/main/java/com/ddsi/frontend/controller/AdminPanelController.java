@@ -1,4 +1,4 @@
-package com.ddsi.frontend.controller;
+﻿package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.BienDonadoPedido;
 import com.ddsi.frontend.client.DonacionesApiDTOs.DireccionPedido;
@@ -47,10 +47,10 @@ import static com.ddsi.frontend.controller.Respaldo.conRespaldo;
 import static com.ddsi.frontend.controller.Respaldo.esDemostracion;
 
 /**
- * Panel de administración.
- * - Registrar donante, ingreso al depósito, depósito, asignaciones, ranking e importar CSV: servicio de donaciones.
- * - Registrar donante también crea el usuario en el servicio de autenticación (rol DONANTE).
- * - Camiones: servicio de logística.
+ * Panel de administraciÃ³n.
+ * - Registrar donante, ingreso al depÃ³sito, depÃ³sito, asignaciones, ranking e importar CSV: servicio de donaciones.
+ * - Registrar donante tambiÃ©n crea el usuario en el servicio de autenticaciÃ³n (rol DONANTE).
+ * - Camiones: servicio de logÃ­stica.
  * Si un servicio no responde se muestran (y modifican en memoria) los datos de ejemplo de {@link DatosPanel}.
  */
 @Controller
@@ -73,7 +73,7 @@ public class AdminPanelController {
     public AdminPanelController(DatosPanel datos, LogisticaClient logistica, DonacionesClient donaciones,
                                 AdminPanelService servicio, CatalogoService catalogo, ChoferService choferes,
                                 UbicacionesService ubicaciones, DepositosService depositosService,
-                                @Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
+                                @Value("${frontend.deposito.nombre:DepÃ³sito Central}") String nombreDeposito) {
         this.datos = datos;
         this.logistica = logistica;
         this.donaciones = donaciones;
@@ -85,13 +85,13 @@ public class AdminPanelController {
         this.nombreDeposito = nombreDeposito;
     }
 
-    /** La página principal de la administración es el depósito. */
+    /** La pÃ¡gina principal de la administraciÃ³n es el depÃ³sito. */
     @GetMapping({"/admin", "/admin/"})
     public String inicio() {
         return "redirect:/admin/deposito";
     }
 
-    // ---------- Registrar donante (servicio de donaciones + autenticación) ----------
+    // ---------- Registrar donante (servicio de donaciones + autenticaciÃ³n) ----------
 
     @GetMapping("/admin/donantes/nuevo")
     public String registrarDonante(Model model) {
@@ -104,27 +104,30 @@ public class AdminPanelController {
                                   @RequestParam String documento, @RequestParam String nombre,
                                   @RequestParam(required = false) String apellido, @RequestParam(required = false) Integer edad,
                                   @RequestParam(required = false) String genero, @RequestParam String email,
+                                  @RequestParam(required = false) String codigoPais,
                                   @RequestParam(required = false) String telefono, @RequestParam(required = false) String calle,
                                   @RequestParam(required = false) String altura, @RequestParam(required = false) String provincia,
                                   @RequestParam(required = false) String ciudad,
                                   @RequestParam(required = false) String tipoJuridica,
                                   @RequestParam(required = false) String rubro, Model model) {
         boolean humana = AdminPanelService.HUMANA.equals(tipo);
+        String telCompleto = telefono == null ? "" : telefono.trim();
+        if (!vacio(codigoPais) && !vacio(telCompleto)) telCompleto = codigoPais.trim() + " " + telCompleto;
         if (!humana && !AdminPanelService.JURIDICA.equals(tipo)) {
-            return rechazarDonante(model, "El tipo de donante tiene que ser persona humana o persona jurídica.");
+            return rechazarDonante(model, "El tipo de donante tiene que ser persona humana o persona jurídica.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
         }
         if (humana && (vacio(provincia) || vacio(ciudad))) {
-            return rechazarDonante(model, "Elegí la provincia y la ciudad de la persona donante.");
+            return rechazarDonante(model, "Elegí la provincia y la ciudad de la persona donante.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
         }
         // POST /donantes/humanos necesita el id de una ciudad del servicio de donaciones (las opciones del
         // formulario vienen de GET /provincias/{id}/ciudades, así que siempre es un id del servicio).
         Long ciudadId = ciudad != null && ciudad.matches("\\d+") ? Long.valueOf(ciudad) : null;
         if (humana && ciudadId == null) {
-            return rechazarDonante(model, "Elegí una ciudad de la lista.");
+            return rechazarDonante(model, "Elegí una ciudad de la lista.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
         }
         try {
             Optional<String> aviso = servicio.registrarDonante(new AdminPanelService.AltaDonante(tipo, tipoDocumento, documento,
-                    nombre, apellido, edad, genero, email, telefono, calle, altura, ciudadId, tipoJuridica, rubro));
+                    nombre, apellido, edad, genero, email, telCompleto, calle, altura, ciudadId, tipoJuridica, rubro));
             model.addAttribute("mensaje", aviso.orElse("Donante registrado correctamente."));
             aviso.ifPresent(a -> model.addAttribute("mensajeError", true));
             model.addAttribute("registrado", true);
@@ -132,7 +135,8 @@ public class AdminPanelController {
             log.warn("El servicio de donaciones rechazó el donante ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             model.addAttribute("mensaje", "No pudimos registrar al donante: " + motivoRechazoDonante(e));
             model.addAttribute("mensajeError", true);
-            cargarUbicaciones(model);
+            conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
+            cargarUbicaciones(model, provincia, ciudad);
         } catch (RestClientException e) {
             // Sin servicio: se guarda en los datos de ejemplo para seguir recorriendo el prototipo
             String nombreCompleto = humana ? nombre + " " + (apellido == null ? "" : apellido) : nombre;
@@ -143,35 +147,48 @@ public class AdminPanelController {
         }
         return "admin/registrar-donante";
     }
-
     /**
      * Traduce el error de POST /donantes/humanos|juridicos. El ErrorHandler del servicio de donaciones devuelve
-     * {"status", "message", "date"} con el nombre de la excepción en "message".
+     * {"status", "message", "date"} con el nombre de la excepciÃ³n en "message".
      */
     private static String motivoRechazoDonante(RestClientResponseException e) {
         String cuerpo = e.getResponseBodyAsString();
         if (cuerpo.contains("DonanteYaExistente")) return "ya hay un donante activo con ese email.";
-        if (cuerpo.contains("DireccionNoUbicada")) return "no encontramos la dirección en el mapa. Revisá la calle y la altura.";
-        if (cuerpo.contains("GeolocalizadorCaido")) return "el servicio de mapas no respondió. Probá de nuevo en unos minutos.";
-        if (cuerpo.contains("CiudadNotFound")) return "la ciudad elegida no está cargada en el servicio de donaciones.";
-        if (cuerpo.contains("ErrorConexionConIncentivos")) return "el servicio de incentivos no respondió, así que no se guardó el donante. Probá de nuevo cuando esté disponible.";
-        if (cuerpo.contains("Unprocessable") || e.getStatusCode().value() == 422) return "faltan datos obligatorios o tienen un formato inválido.";
-        if (e.getStatusCode().value() == 409) return "el email o el documento ya están registrados.";
-        return "revisá los datos (puede que el email o el documento ya existan).";
+        if (cuerpo.contains("DireccionNoUbicada")) return "no encontramos la direcciÃ³n en el mapa. RevisÃ¡ la calle y la altura.";
+        if (cuerpo.contains("GeolocalizadorCaido")) return "el servicio de mapas no respondiÃ³. ProbÃ¡ de nuevo en unos minutos.";
+        if (cuerpo.contains("CiudadNotFound")) return "la ciudad elegida no estÃ¡ cargada en el servicio de donaciones.";
+        if (cuerpo.contains("ErrorConexionConIncentivos")) return "el servicio de incentivos no respondiÃ³, asÃ­ que no se guardÃ³ el donante. ProbÃ¡ de nuevo cuando estÃ© disponible.";
+        if (cuerpo.contains("Unprocessable") || e.getStatusCode().value() == 422) return "faltan datos obligatorios o tienen un formato invÃ¡lido.";
+        if (e.getStatusCode().value() == 409) return "el email o el documento ya estÃ¡n registrados.";
+        return "revisÃ¡ los datos (puede que el email o el documento ya existan).";
     }
 
-    private String rechazarDonante(Model model, String mensaje) {
+    private String rechazarDonante(Model model, String mensaje, String tipo, String tipoDocumento, String documento,
+                                   String nombre, String apellido, Integer edad, String genero, String email,
+                                   String telefono, String codigoPais, String calle, String altura, String provincia, String ciudad,
+                                   String tipoJuridica, String rubro) {
         model.addAttribute("mensaje", mensaje);
         model.addAttribute("mensajeError", true);
-        cargarUbicaciones(model);
+        conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
+        cargarUbicaciones(model, provincia, ciudad);
         return "admin/registrar-donante";
     }
 
+    private void conservarDonante(Model model, String tipo, String tipoDocumento, String documento, String nombre,
+                                  String apellido, Integer edad, String genero, String email, String telefono, String codigoPais,
+                                  String calle, String altura, String provincia, String ciudad, String tipoJuridica, String rubro) {
+        Map<String, Object> form = new LinkedHashMap<>();
+        form.put("tipo", tipo); form.put("tipoDocumento", tipoDocumento); form.put("documento", documento);
+        form.put("nombre", nombre); form.put("apellido", apellido); form.put("edad", edad); form.put("genero", genero);
+        form.put("email", email); form.put("telefono", telefono); form.put("codigoPais", codigoPais); form.put("calle", calle); form.put("altura", altura);
+        form.put("provincia", provincia); form.put("ciudad", ciudad); form.put("tipoJuridica", tipoJuridica); form.put("rubro", rubro);
+        model.addAttribute("formDonante", form);
+    }
     private static boolean vacio(String valor) {
         return valor == null || valor.isBlank();
     }
 
-    // ---------- Ingreso al depósito (POST /donaciones) ----------
+    // ---------- Ingreso al depÃ³sito (POST /donaciones) ----------
 
     @GetMapping("/admin/deposito/registrar-donacion")
     public String registrarDonacion(Model model) {
@@ -194,17 +211,17 @@ public class AdminPanelController {
         return "admin/registrar-donacion";
     }
 
-    /** Depósitos donde se puede recibir el ingreso (GET /direcciones/depositos del servicio de donaciones). */
+    /** DepÃ³sitos donde se puede recibir el ingreso (GET /direcciones/depositos del servicio de donaciones). */
     private void cargarDepositos(Model model) {
         try {
             model.addAttribute("depositos", depositosService.listado());
         } catch (RestClientException e) {
-            log.warn("No se pudieron cargar los depósitos: {}", e.getMessage());
+            log.warn("No se pudieron cargar los depÃ³sitos: {}", e.getMessage());
             model.addAttribute("depositos", List.of());
         }
     }
 
-    /** Un bien de un ingreso al depósito. La unidad no se carga: la define la subcategoría. */
+    /** Un bien de un ingreso al depÃ³sito. La unidad no se carga: la define la subcategorÃ­a. */
     public static class BienIngresoForm {
         private String categoria, subcategoria, bien, bienTexto;
         private Integer cantidad;
@@ -227,7 +244,7 @@ public class AdminPanelController {
         public void setUsado(boolean usado) { this.usado = usado; }
     }
 
-    /** Ingreso al depósito: una donación con uno o más bienes (campos bienes[0].bien, bienes[1].bien...). */
+    /** Ingreso al depÃ³sito: una donaciÃ³n con uno o mÃ¡s bienes (campos bienes[0].bien, bienes[1].bien...). */
     public static class IngresoForm {
         private List<BienIngresoForm> bienes = new ArrayList<>();
 
@@ -249,13 +266,13 @@ public class AdminPanelController {
         boolean real = esUuid(donante) && !bienes.isEmpty()
                 && bienes.stream().allMatch(b -> b.getBien() != null && b.getBien().matches("\\d+"));
 
-        // El tipo de cada bien (perecedero, usable o normal) lo define su categoría, no el formulario.
+        // El tipo de cada bien (perecedero, usable o normal) lo define su categorÃ­a, no el formulario.
         Map<String, String> tiposCargados;
         try {
             tiposCargados = real ? catalogo.cargar().tiposPorCategoria() : CatalogoService.tiposDeEjemplo();
         } catch (RestClientException e) {
-            log.warn("No se pudo cargar el catálogo: {}", e.getMessage());
-            model.addAttribute("mensaje", "No pudimos validar los bienes. Intentá de nuevo en unos minutos.");
+            log.warn("No se pudo cargar el catÃ¡logo: {}", e.getMessage());
+            model.addAttribute("mensaje", "No pudimos validar los bienes. IntentÃ¡ de nuevo en unos minutos.");
             model.addAttribute("mensajeError", true);
             return registrarDonacion(model);
         }
@@ -263,21 +280,21 @@ public class AdminPanelController {
         Function<BienIngresoForm, String> tipoDe = b -> tipos.getOrDefault(b.getCategoria(), CatalogoService.TIPO_NORMAL);
 
         // Todo es obligatorio salvo lo que depende del tipo: el vencimiento solo en perecederos y "usado" solo en usables.
-        String error = vacio(donante) ? "Seleccioná una persona donante antes de registrar el ingreso."
-                : bienes.isEmpty() ? "Cargá al menos un bien."
+        String error = vacio(donante) ? "SeleccionÃ¡ una persona donante antes de registrar el ingreso."
+                : bienes.isEmpty() ? "CargÃ¡ al menos un bien."
                   : bienes.stream().anyMatch(b -> b.getCantidad() == null || b.getCantidad() < 1) ? "La cantidad de cada bien tiene que ser mayor a cero."
                     : bienes.stream().anyMatch(b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b)) && b.getVencimiento() == null) ? "Los bienes perecederos necesitan fecha de vencimiento."
                         : bienes.stream().anyMatch(b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b))
                                 && b.getVencimiento() != null
                                 && b.getVencimiento().isBefore(LocalDate.now())) ? "No se puede ingresar un bien perecedero vencido."
-                          : vacio(descripcion) ? "Completá la descripción de la donación."
+                          : vacio(descripcion) ? "CompletÃ¡ la descripciÃ³n de la donaciÃ³n."
                             : null;
         if (error != null) {
             model.addAttribute("mensaje", error);
             model.addAttribute("mensajeError", true);
             return registrarDonacion(model);
         }
-        // Se normaliza según el tipo: nada que no corresponda a la categoría viaja al servicio.
+        // Se normaliza segÃºn el tipo: nada que no corresponda a la categorÃ­a viaja al servicio.
         Function<BienIngresoForm, LocalDate> vencimiento = b -> CatalogoService.TIPO_PERECEDERO.equals(tipoDe.apply(b)) ? b.getVencimiento() : null;
         Function<BienIngresoForm, Boolean> usado = b -> CatalogoService.TIPO_USABLE.equals(tipoDe.apply(b)) && b.isUsado();
 
@@ -287,7 +304,7 @@ public class AdminPanelController {
             if (manual) {
                 Long ciudadId = depCiudad != null && depCiudad.matches("\\d+") ? Long.valueOf(depCiudad) : null;
                 if (vacio(depCalle) || vacio(depAltura) || ciudadId == null) {
-                    model.addAttribute("mensaje", "Para dirección manual completá calle, altura y ciudad.");
+                    model.addAttribute("mensaje", "Para direcciÃ³n manual completÃ¡ calle, altura y ciudad.");
                     model.addAttribute("mensajeError", true);
                     return registrarDonacion(model);
                 }
@@ -297,14 +314,14 @@ public class AdminPanelController {
                 try {
                     Optional<DireccionPedido> direccion = depositosService.direccionDe(deposito);
                     if (direccion.isEmpty()) {
-                        model.addAttribute("mensaje", "El depósito elegido no está disponible. Elegí otro.");
+                        model.addAttribute("mensaje", "El depÃ³sito elegido no estÃ¡ disponible. ElegÃ­ otro.");
                         model.addAttribute("mensajeError", true);
                         return registrarDonacion(model);
                     }
                     direccionElegida = direccion.get();
                 } catch (RestClientException e) {
-                    log.warn("No se pudo validar el depósito elegido: {}", e.getMessage());
-                    model.addAttribute("mensaje", "No pudimos validar el depósito elegido. Intentá de nuevo en unos minutos.");
+                    log.warn("No se pudo validar el depÃ³sito elegido: {}", e.getMessage());
+                    model.addAttribute("mensaje", "No pudimos validar el depÃ³sito elegido. IntentÃ¡ de nuevo en unos minutos.");
                     model.addAttribute("mensajeError", true);
                     return registrarDonacion(model);
                 }
@@ -319,18 +336,18 @@ public class AdminPanelController {
                 model.addAttribute("registrado", true);
             } catch (RestClientException e) {
                 log.warn("No se pudo registrar el ingreso: {}", e.getMessage());
-                model.addAttribute("mensaje", "No pudimos registrar el ingreso. Revisá los datos e intentá de nuevo.");
+                model.addAttribute("mensaje", "No pudimos registrar el ingreso. RevisÃ¡ los datos e intentÃ¡ de nuevo.");
                 model.addAttribute("mensajeError", true);
                 return registrarDonacion(model);
             }
             return "admin/registrar-donacion";
         }
-        // Datos de ejemplo: una fila de depósito por bien
+        // Datos de ejemplo: una fila de depÃ³sito por bien
         DonanteBusqueda elegido = datos.donantes.stream().filter(d -> d.id.equals(donante)).findFirst().orElse(null);
         for (BienIngresoForm b : bienes) {
             datos.deposito.addFirst(new DonacionDeposito(datos.siguienteId("DEP"),
                     vacio(b.getBienTexto()) ? b.getSubcategoria() : b.getBienTexto(),
-                    b.getCategoria() + " · " + b.getSubcategoria(), String.valueOf(b.getCantidad()),
+                    b.getCategoria() + " Â· " + b.getSubcategoria(), String.valueOf(b.getCantidad()),
                     elegido == null ? "Donante" : elegido.nombre, DatosPanel.formatear(ingreso), DatosPanel.formatear(vencimiento.apply(b)),
                     EstadoDonacionVista.EN_DEPOSITO));
         }
@@ -339,29 +356,29 @@ public class AdminPanelController {
         return "admin/registrar-donacion";
     }
 
-    // ---------- Depósito ----------
+    // ---------- DepÃ³sito ----------
 
     @GetMapping("/admin/deposito")
     public String deposito(Model model) {
         List<DonacionDeposito> deposito = conRespaldo(model, DONACIONES, servicio::deposito, () -> datos.deposito);
-        // El vencimiento lo marca el back automáticamente: acá solo se separan las vencidas en su propio listado.
+        // El vencimiento lo marca el back automÃ¡ticamente: acÃ¡ solo se separan las vencidas en su propio listado.
         model.addAttribute("deposito", deposito.stream().filter(d -> !d.isVencida()).toList());
         model.addAttribute("vencidas", deposito.stream()
                 .filter(d -> d.isVencida() && !datos.vencidasEliminadas.contains(d.id)).toList());
         return "admin/deposito";
     }
 
-    /** "Elimina" una donación vencida: deja de mostrarse en la interfaz de administración (no se borra en el back). */
+    /** "Elimina" una donaciÃ³n vencida: deja de mostrarse en la interfaz de administraciÃ³n (no se borra en el back). */
     @PostMapping("/admin/deposito/{id}/eliminar")
     public String eliminarVencida(@PathVariable String id, RedirectAttributes redirect) {
         datos.vencidasEliminadas.add(id);
-        redirect.addFlashAttribute("mensaje", "La donación vencida " + id + " se quitó del listado.");
+        redirect.addFlashAttribute("mensaje", "La donaciÃ³n vencida " + id + " se quitÃ³ del listado.");
         return "redirect:/admin/deposito";
     }
 
-    // ---------- Asignaciones pendientes (ranking de necesidades + asignación) ----------
+    // ---------- Asignaciones pendientes (ranking de necesidades + asignaciÃ³n) ----------
 
-    /** Donaciones que están en el depósito sin asignar, con las entidades que propone el algoritmo elegido. */
+    /** Donaciones que estÃ¡n en el depÃ³sito sin asignar, con las entidades que propone el algoritmo elegido. */
     @GetMapping("/admin/asignaciones-pendientes")
     public String asignaciones(@RequestParam(required = false) String seleccionada,
                                @RequestParam(required = false) String algoritmo, Model model) {
@@ -383,28 +400,28 @@ public class AdminPanelController {
         if (campania != null && !campania.isBlank() && esUuid(id)) {
             try {
                 servicio.asignar(UUID.fromString(campania), UUID.fromString(id));
-                redirect.addFlashAttribute("mensaje", "Donación asignada a " + entidad + ".");
+                redirect.addFlashAttribute("mensaje", "DonaciÃ³n asignada a " + entidad + ".");
             } catch (RestClientException e) {
-                log.warn("No se pudo asignar la donación: {}", e.getMessage());
-                redirect.addFlashAttribute("mensaje", "No pudimos asignar la entidad. Intentá de nuevo.");
+                log.warn("No se pudo asignar la donaciÃ³n: {}", e.getMessage());
+                redirect.addFlashAttribute("mensaje", "No pudimos asignar la entidad. IntentÃ¡ de nuevo.");
                 redirect.addFlashAttribute("mensajeError", true);
                 redirect.addAttribute("seleccionada", id);
             }
             return "redirect:/admin/asignaciones-pendientes";
         }
-        // Datos de ejemplo: la donación deja de estar pendiente (ya no está solo "en depósito").
+        // Datos de ejemplo: la donaciÃ³n deja de estar pendiente (ya no estÃ¡ solo "en depÃ³sito").
         datos.asignaciones.removeIf(a -> a.id.equals(id));
         datos.deposito.stream().filter(d -> d.id.equals(id)).forEach(d -> d.estado = EstadoDonacionVista.ASIGNACION_REALIZADA);
-        redirect.addFlashAttribute("mensaje", "Donación asignada a " + entidad + " (datos de ejemplo).");
+        redirect.addFlashAttribute("mensaje", "DonaciÃ³n asignada a " + entidad + " (datos de ejemplo).");
         return "redirect:/admin/asignaciones-pendientes";
     }
 
     // ---------- Ubicaciones del formulario (GET /paises y /paises/{id}/provincias del servicio de donaciones) ----------
 
     /**
-     * Países y provincias del país elegido de entrada, con los ids del servicio de donaciones. Las ciudades
+     * PaÃ­ses y provincias del paÃ­s elegido de entrada, con los ids del servicio de donaciones. Las ciudades
      * las pide el formulario al elegir la provincia (GET /ubicaciones/provincias/{id}/ciudades).
-     * Si el servicio no responde, los selects quedan vacíos y se avisa: no hay una lista propia del frontend.
+     * Si el servicio no responde, los selects quedan vacÃ­os y se avisa: no hay una lista propia del frontend.
      */
     private void cargarUbicaciones(Model model) {
         List<Ubicacion> paises = List.of();
@@ -418,7 +435,7 @@ public class AdminPanelController {
                 provincias = ubicaciones.provincias(Integer.valueOf(paisElegido));
             }
         } catch (RestClientException e) {
-            log.warn("No se pudieron consultar los países y provincias: {}", e.getMessage());
+            log.warn("No se pudieron consultar los paÃ­ses y provincias: {}", e.getMessage());
             model.addAttribute("ubicacionesNoDisponibles", true);
         }
         model.addAttribute("paises", paises);
@@ -435,7 +452,7 @@ public class AdminPanelController {
         }
     }
 
-    // ---------- Camiones (servicio de logística) ----------
+    // ---------- Camiones (servicio de logÃ­stica) ----------
 
     @GetMapping("/admin/camiones")
     public String camiones(Model model) {
@@ -446,8 +463,8 @@ public class AdminPanelController {
                     .map(c -> new CamionVista(c.patente, c.capacidadCarga, c.capacidadVolumen, c.altura, c.disponible))
                     .toList();
         } catch (RestClientException e) {
-            log.warn("No se pudo consultar el servicio de logística: {}", e.getMessage());
-            // El camión del chofer está "No disponible" mientras tenga una ruta asignada sin completar.
+            log.warn("No se pudo consultar el servicio de logÃ­stica: {}", e.getMessage());
+            // El camiÃ³n del chofer estÃ¡ "No disponible" mientras tenga una ruta asignada sin completar.
             String patenteChofer = datos.chofer.patente();
             camiones = datos.camionesDeEjemplo.stream()
                     .map(c -> c.patente.equalsIgnoreCase(patenteChofer)
@@ -455,7 +472,7 @@ public class AdminPanelController {
                             : c)
                     .toList();
             demo = true;
-            model.addAttribute("avisoDemostracion", "No pudimos conectarnos con el servicio de logística. Se muestran datos de ejemplo y los cambios no se guardan.");
+            model.addAttribute("avisoDemostracion", "No pudimos conectarnos con el servicio de logÃ­stica. Se muestran datos de ejemplo y los cambios no se guardan.");
         }
         List<CamionVista> conNuevo = new ArrayList<>();
         conNuevo.add(null); // formulario de alta
@@ -472,7 +489,7 @@ public class AdminPanelController {
                                 @RequestParam double capacidadVolumen, @RequestParam double altura,
                                 @RequestParam boolean disponible, RedirectAttributes redirect) {
         String normalizada = patente.replace(" ", "").toUpperCase();
-        return operarCamion(redirect, "Camión " + normalizada + " agregado correctamente.",
+        return operarCamion(redirect, "CamiÃ³n " + normalizada + " agregado correctamente.",
                 () -> logistica.agregar(camion(normalizada, capacidadCarga, capacidadVolumen, altura, disponible)));
     }
 
@@ -480,13 +497,13 @@ public class AdminPanelController {
     public String editarCamion(@PathVariable String patente, @RequestParam double capacidadCarga,
                                @RequestParam double capacidadVolumen, @RequestParam double altura,
                                @RequestParam boolean disponible, RedirectAttributes redirect) {
-        return operarCamion(redirect, "Cambios del camión " + patente + " guardados.",
+        return operarCamion(redirect, "Cambios del camiÃ³n " + patente + " guardados.",
                 () -> logistica.actualizar(patente, camion(patente, capacidadCarga, capacidadVolumen, altura, disponible)));
     }
 
     @PostMapping("/admin/camiones/{patente}/baja")
     public String bajaCamion(@PathVariable String patente, RedirectAttributes redirect) {
-        return operarCamion(redirect, "El camión " + patente + " quedó dado de baja.", () -> logistica.darDeBaja(patente));
+        return operarCamion(redirect, "El camiÃ³n " + patente + " quedÃ³ dado de baja.", () -> logistica.darDeBaja(patente));
     }
 
     private String operarCamion(RedirectAttributes redirect, String exito, Runnable operacion) {
@@ -494,10 +511,10 @@ public class AdminPanelController {
             operacion.run();
             redirect.addFlashAttribute("mensaje", exito);
         } catch (RestClientResponseException e) {
-            redirect.addFlashAttribute("mensaje", "No pudimos guardar los cambios del camión (error " + e.getStatusCode().value() + "). Intentá de nuevo.");
+            redirect.addFlashAttribute("mensaje", "No pudimos guardar los cambios del camiÃ³n (error " + e.getStatusCode().value() + "). IntentÃ¡ de nuevo.");
             redirect.addFlashAttribute("mensajeError", true);
         } catch (RestClientException e) {
-            redirect.addFlashAttribute("mensaje", "No pudimos conectarnos con el servicio de logística. Intentá de nuevo en unos minutos.");
+            redirect.addFlashAttribute("mensaje", "No pudimos conectarnos con el servicio de logÃ­stica. IntentÃ¡ de nuevo en unos minutos.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/admin/camiones";
@@ -526,7 +543,7 @@ public class AdminPanelController {
                                       @RequestParam(value = "importId", required = false) UUID importId,
                                       Model model) {
         if (archivo.isEmpty()) {
-            model.addAttribute("mensaje", "El archivo está vacío. Elegí un CSV con datos.");
+            model.addAttribute("mensaje", "El archivo estÃ¡ vacÃ­o. ElegÃ­ un CSV con datos.");
             model.addAttribute("mensajeError", true);
             return "admin/importar-donantes";
         }
@@ -534,7 +551,7 @@ public class AdminPanelController {
             DonacionesClient.ResultadoCargaCsv resultado = donaciones.cargarDonantesCsv(archivo.getOriginalFilename(), archivo.getBytes(), importId);
             servicio.crearUsuariosDeDonantes(resultado); // usuario en Keycloak por cada donante, como en el alta individual
             model.addAttribute("resultado", resultado);
-            model.addAttribute("mensaje", "Importación finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
+            model.addAttribute("mensaje", "ImportaciÃ³n finalizada: " + resultado.nuevos + " creados, " + resultado.actualizados
                     + " actualizados, " + (resultado.errores == null ? 0 : resultado.errores.size()) + " con error. Usuarios nuevos: "
                     + resultado.usuariosCreados + (resultado.usuariosConError.isEmpty() ? "." : " (" + resultado.usuariosConError.size() + " sin poder crearse)."));
             model.addAttribute("archivo", archivo.getOriginalFilename());
@@ -543,13 +560,13 @@ public class AdminPanelController {
             model.addAttribute("mensajeError", true);
         } catch (RestClientException | IOException e) {
             log.warn("No se pudo importar el CSV: {}", e.getMessage());
-            model.addAttribute("mensaje", "No pudimos importar el archivo. Intentá de nuevo en unos minutos.");
+            model.addAttribute("mensaje", "No pudimos importar el archivo. IntentÃ¡ de nuevo en unos minutos.");
             model.addAttribute("mensajeError", true);
         }
         return "admin/importar-donantes";
     }
 
-    /** Avance real de la importación de CSV en curso (lo consulta el frontend mientras sube el archivo). */
+    /** Avance real de la importaciÃ³n de CSV en curso (lo consulta el frontend mientras sube el archivo). */
     @GetMapping("/admin/donantes/importar/progreso/{importId}")
     @ResponseBody
     public ResponseEntity<DonacionesClient.ProgresoCargaCsv> progresoImportacion(@PathVariable UUID importId) {
@@ -561,3 +578,5 @@ public class AdminPanelController {
         }
     }
 }
+
+
