@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
@@ -193,9 +194,10 @@ public class EntidadPanelService {
             // Se puede confirmar cuando el camión la está llevando y logística tiene la entrega abierta.
             vista.confirmable =
                     t != null
-                            && entrega.parada().visitada()
-                            && entrega.estado() == Estado.EN_TRASLADO
-                            && LocalDateTime.now().isBefore(fechaLimite);
+                            && t.paradaVisitada()
+                            && "EN_TRASLADO".equals(t.estadoEntrega())
+                            && (t.fechaLimiteConfirmacion() == null
+                                || LocalDateTime.now().isBefore(t.fechaLimiteConfirmacion()));
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }
