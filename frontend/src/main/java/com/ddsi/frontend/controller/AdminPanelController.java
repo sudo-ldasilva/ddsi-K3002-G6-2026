@@ -546,7 +546,6 @@ public class AdminPanelController {
         camion.put("capacidadVolumen", volumen);
         camion.put("altura", altura);
         camion.put("disponible", disponible);
-        camion.put("activo", true);
         return camion;
     }
 
@@ -597,5 +596,3 @@ public class AdminPanelController {
         }
     }
 }
-
-

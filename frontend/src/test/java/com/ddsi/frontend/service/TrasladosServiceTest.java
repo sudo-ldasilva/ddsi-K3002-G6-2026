@@ -45,11 +45,11 @@ class TrasladosServiceTest {
     }
 
     private void rutaConEstados(String estadoA, String estadoB, String estadoC) {
-        Parada depositoSalida = new Parada(UUID.randomUUID(), List.of(), DEPOSITO.uuid(), null);
+        Parada depositoSalida = new Parada(UUID.randomUUID(), List.of(), DEPOSITO, null);
         Parada a = parada(donacionA, "Comedor A", direccion("Calle A 1", -34.61, -58.41), estadoA);
         Parada b = parada(donacionB, "Hogar B", direccion("Calle B 2", -34.62, -58.42), estadoB);
         Parada c = parada(donacionC, "Merendero C", direccion("Calle C 3", -34.63, -58.43), estadoC);
-        Parada depositoVuelta = new Parada(UUID.randomUUID(), List.of(), DEPOSITO.uuid(), null);
+        Parada depositoVuelta = new Parada(UUID.randomUUID(), List.of(), DEPOSITO, null);
         CamionApi camion = new CamionApi();
         camion.patente = "AB123CD";
         when(logistica.rutasDeHoy()).thenReturn(List.of(new Ruta(UUID.randomUUID(),
@@ -58,11 +58,19 @@ class TrasladosServiceTest {
 
     private Parada parada(UUID donacion, String entidad, DireccionLogistica destino, String estado) {
         UUID idEntrega = UUID.randomUUID();
-        Entrega entrega = new Entrega(idEntrega,
-                List.of(new DonacionEnEntrega(donacion, entidad, UUID.randomUUID(), destino, DEPOSITO)),
-                entidad, destino.uuid(), null, estado, null);
+    // public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
+    //                       String fotoConfirmacion, String estado, Parada parada) {
+        Entrega entrega = new Entrega(
+            idEntrega,
+            List.of(new DonacionEnEntrega(donacion, entidad, UUID.randomUUID(), destino, DEPOSITO)),
+            entidad,
+            destino,
+            null,
+            estado,
+            null
+        );
         when(logistica.entrega(idEntrega)).thenReturn(entrega);
-        return new Parada(UUID.randomUUID(), List.of(idEntrega), destino.uuid(), null);
+        return new Parada(UUID.randomUUID(), List.of(entrega), destino, null);
     }
 
     private static DireccionLogistica direccion(String calle, double lat, double lon) {
