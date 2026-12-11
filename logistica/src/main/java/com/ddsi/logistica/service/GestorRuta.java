@@ -1,6 +1,7 @@
 package com.ddsi.logistica.service;
 
 import com.ddsi.logistica.metricas.MetricasNegocio;
+import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
 import com.ddsi.logistica.dto.RutaDTO;
@@ -132,6 +133,14 @@ public class GestorRuta {
                     entregaRepository.save(e);
                 });
 
+        if (!ruta.getParadas().isEmpty()) {
+            Parada salida = ruta.getParadas().getFirst();
+            if (salida.esDeposito() && !salida.isVisitada()) {
+                salida.registrarVisita(LocalDateTime.now());
+                rutaRepository.save(ruta);
+            }
+        }
+
         Notificacion notificacion = new Notificacion(
                 TipoNotificacion.INICIO_RUTA,
 
@@ -163,8 +172,6 @@ public class GestorRuta {
 
     public ArrayList<Notificacion> leerNotificaciones() {
         ArrayList<Notificacion> notificaciones = new ArrayList<>(notificacionesRepository.findAll());
-        // Solo se borran las que se leyeron: un deleteAll() también borraba las guardadas entre la lectura y el
-        // borrado (p. ej. un inicio de ruta en ese instante), y ese cambio de estado nunca llegaba a Donaciones.
         notificacionesRepository.deleteAll(notificaciones);
         return notificaciones;
     }

@@ -1,6 +1,8 @@
 package com.ddsi.logistica.domain.Entregas;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,7 +19,7 @@ public class Entrega {
 
     private float peso;
     private float volumen;
-    private String fotoConfirmacion;
+    private List<String> fotosConfirmacion = new ArrayList<>();
     private List<DonacionIndependiente> donaciones;
     private String razonSocial;
     private UUID uuidEntidad;
@@ -62,12 +64,17 @@ public class Entrega {
         return razonSocial;
     }
 
-    public String getFotoConfirmacion() {
-        return this.fotoConfirmacion;
+    public List<String> getFotosConfirmacion() {
+        if (this.fotosConfirmacion == null) this.fotosConfirmacion = new ArrayList<>();
+        return this.fotosConfirmacion;
     }
 
-    public void setFotoConfirmacion(String foto) {
-        this.fotoConfirmacion = foto;
+    public void agregarFotosConfirmacion(List<String> fotos) {
+        if (fotos == null) return;
+        fotos.stream()
+             .filter(f -> f != null && !f.isBlank())
+             .map(String::trim)
+             .forEach(this.getFotosConfirmacion()::add);
     }
 
     public Estado getEstado() {
@@ -109,5 +116,16 @@ public class Entrega {
 
     public void setParada(Parada parada) {
         this.parada = parada;
+    }
+
+    public LocalDate diaDeLlegada() {
+        if (parada == null) return null;
+        if (parada.isVisitada() && parada.getFechaVisita() != null) return parada.getFechaVisita().toLocalDate();
+        return parada.getRuta() == null ? null : parada.getRuta().getFecha();
+    }
+
+    public boolean plazoDeConfirmacionVencido(LocalDate hoy) {
+        LocalDate llegada = this.diaDeLlegada();
+        return estado == Estado.EN_TRASLADO && llegada != null && llegada.isBefore(hoy);
     }
 }

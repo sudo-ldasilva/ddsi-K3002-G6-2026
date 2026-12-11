@@ -1,6 +1,8 @@
 package com.ddsi.logistica.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,7 +19,8 @@ public class EntregaDTO {
     private UUID direccionDeposito;
     private float peso;
     private float volumen;
-    private String fotoConfirmacion;
+    private List<String> fotosConfirmacion = new ArrayList<>();
+    private LocalDate fechaLimiteConfirmacion;
     private Estado estado;
     private ParadaDTO parada;
 
@@ -47,12 +50,20 @@ public class EntregaDTO {
         return uuidDonante;
     }
 
-    public String getFotoConfirmacion() {
-        return this.fotoConfirmacion;
+    public List<String> getFotosConfirmacion() {
+        return this.fotosConfirmacion;
     }
 
-    public void setFotoConfirmacion(String foto) {
-        this.fotoConfirmacion = foto;
+    public void setFotosConfirmacion(List<String> fotos) {
+        this.fotosConfirmacion = fotos == null ? new ArrayList<>() : new ArrayList<>(fotos);
+    }
+
+    public LocalDate getFechaLimiteConfirmacion() {
+        return fechaLimiteConfirmacion;
+    }
+
+    public void setFechaLimiteConfirmacion(LocalDate fechaLimiteConfirmacion) {
+        this.fechaLimiteConfirmacion = fechaLimiteConfirmacion;
     }
 
     public Estado getEstado() {

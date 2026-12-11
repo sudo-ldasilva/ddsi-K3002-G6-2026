@@ -1,6 +1,6 @@
 package com.ddsi.frontend.controller;
 
-import com.ddsi.frontend.panel.Modelos.EntregaRuta;
+import com.ddsi.frontend.panel.Modelos.ParadaRuta;
 import com.ddsi.frontend.panel.Modelos.RutaChofer;
 import com.ddsi.frontend.service.ChoferService;
 import com.ddsi.frontend.service.UsuarioActual;
@@ -13,10 +13,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
 import java.util.List;
 
 @Controller
@@ -72,30 +70,43 @@ public class ChoferPanelController {
         return MIS_RUTAS;
     }
 
-    @PostMapping("/chofer/entregas/{id}")
-    public String actualizarEntrega(@PathVariable String id, @RequestParam String estado,
-                                    @RequestParam(name = "foto", required = false) MultipartFile foto,
-                                    @RequestParam(required = false) String motivo, RedirectAttributes redirect) {
+    @PostMapping("/chofer/rutas/{id}/paradas/{parada}/visitada")
+    public String registrarLlegada(@PathVariable String id, @PathVariable String parada, RedirectAttributes redirect) {
         RutaChofer ruta = rutaActual();
-        if (ruta == null) return error(redirect, "No tenés ninguna ruta asignada.");
+        if (ruta == null || !ruta.id.equals(id)) return error(redirect, "La ruta ya no está asignada a tu camión.");
         if (!ruta.iniciada) return error(redirect, "Primero marcá “Inicié mi recorrido”.");
-        EntregaRuta siguiente = ruta.getSiguiente();
-        if (siguiente == null || !siguiente.id.equals(id)) {
-            return error(redirect, "Actualizá las entregas en orden: primero la de " + (siguiente == null ? "la ruta" : siguiente.direccion) + ".");
-        }
-        boolean entregada = "ENTREGADA".equals(estado);
-        if (!entregada && !"FALLIDA".equals(estado)) return error(redirect, "Elegí si la entrega fue entregada o fallida.");
-        if (foto == null || foto.isEmpty()) return error(redirect, "Cargá la foto de recepción para actualizar la entrega.");
-        if (!entregada && (motivo == null || motivo.isBlank())) return error(redirect, "Contá por qué no se pudo entregar.");
+        ParadaRuta siguiente = ruta.getSiguiente();
+        if (siguiente == null) return error(redirect, "Ya volviste al depósito: no quedan paradas por registrar.");
+        if (!siguiente.id.equals(parada)) return error(redirect, "Registrá las paradas en orden: la próxima es " + siguiente.nombre + ".");
         try {
-            servicio.registrarResultado(ruta, siguiente, entregada, foto, motivo);
-        } catch (RestClientException | IOException | IllegalArgumentException e) {
-            log.warn("No se pudo actualizar la entrega {}: {}", id, e.getMessage());
-            return error(redirect, "No pudimos actualizar la entrega. Intentá de nuevo.");
+            servicio.registrarLlegada(ruta, siguiente);
+        } catch (RestClientException | IllegalArgumentException e) {
+            log.warn("No se pudo registrar la llegada a la parada {} de la ruta {}: {}", parada, id, e.getMessage());
+            return error(redirect, "No pudimos registrar tu llegada a la parada. Intentá de nuevo.");
         }
-        redirect.addFlashAttribute("mensaje", ruta.isCompletada()
-                ? "Ruta completada."
-                : "Entrega " + (entregada ? "entregada" : "marcada como fallida") + ". Seguí con la próxima.");
+        redirect.addFlashAttribute("mensaje", siguiente.deposito
+                ? "Llegaste al depósito. Contanos si el camión queda disponible para nuevas entregas."
+                : "Llegada a " + siguiente.nombre + " registrada. Seguí con la próxima parada.");
+        return MIS_RUTAS;
+    }
+
+    @PostMapping("/chofer/rutas/{id}/disponibilidad")
+    public String informarDisponibilidad(@PathVariable String id, @RequestParam(required = false) String disponible,
+                                         RedirectAttributes redirect) {
+        RutaChofer ruta = rutaActual();
+        if (ruta == null || !ruta.id.equals(id)) return error(redirect, "La ruta ya no está asignada a tu camión.");
+        if (!ruta.isFinalizada()) return error(redirect, "Primero registrá tu llegada al depósito.");
+        if (!"SI".equals(disponible) && !"NO".equals(disponible)) return error(redirect, "Elegí si el camión queda disponible o no.");
+        boolean queda = "SI".equals(disponible);
+        try {
+            servicio.informarDisponibilidad(ruta, queda);
+        } catch (RestClientException | IllegalArgumentException e) {
+            log.warn("No se pudo informar la disponibilidad del camión de la ruta {}: {}", id, e.getMessage());
+            return error(redirect, "No pudimos avisar a logística la disponibilidad del camión. Intentá de nuevo.");
+        }
+        redirect.addFlashAttribute("mensaje", queda
+                ? "Ruta completada. El camión quedó disponible para nuevas entregas."
+                : "Ruta completada. El camión quedó como no disponible.");
         return MIS_RUTAS;
     }
 
@@ -104,13 +115,16 @@ public class ChoferPanelController {
         UsuarioActual.Usuario chofer = usuario(model);
         String patente = patente(chofer);
         RutaChofer ruta = null;
+        Boolean disponible = null;
         try {
             ruta = servicio.rutaActual(patente);
+            // Lo que figura en logística (lo informa el chofer al volver al depósito)
+            disponible = servicio.camionDisponible(patente);
         } catch (RestClientException e) {
             log.warn("No se pudo consultar la ruta del chofer: {}", e.getMessage());
         }
         model.addAttribute("patente", patente);
-        model.addAttribute("disponible", ruta == null);
+        model.addAttribute("disponible", disponible != null ? disponible : ruta == null);
         model.addAttribute("camion", null);
         return "chofer/perfil";
     }

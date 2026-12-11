@@ -198,19 +198,18 @@ public class EntidadPanelService {
         return lista;
     }
 
-    /**
-     * Confirma la recepción: valida el formato de todas las fotos, sube la primera a Catbox, carga ese link en la
-     * entrega de logística (PUT /entregas/{uuid}/foto, que guarda una sola foto) y la marca como entregada
-     * (POST /entregas/{uuid}/estado/entregada).
-     */
     public void confirmarRecepcion(DonacionEntidad donacion, MultipartFile[] archivos) throws IOException {
         if (donacion.entregaId == null) throw new RestClientException("La donación no tiene una entrega de logística");
         UUID entrega = UUID.fromString(donacion.entregaId);
-        List<MultipartFile> cargadas = Arrays.stream(archivos).filter(f -> f != null && !f.isEmpty()).toList();
-        cargadas.forEach(AlmacenFotos::validar);
-        String primeraFoto = cargadas.isEmpty() ? null : fotos.guardar(cargadas.getFirst());
-        if (primeraFoto != null) logistica.cargarFoto(entrega, primeraFoto);
-        logistica.marcarEntregada(entrega);
+        List<MultipartFile> cargadas = archivos == null ? List.of()
+                : Arrays.stream(archivos).filter(f -> f != null && !f.isEmpty()).toList();
+        if (cargadas.isEmpty()) throw new IllegalArgumentException("Para confirmar necesitás cargar al menos una foto.");
+        cargadas.forEach(AlmacenFotos::validar); // antes de subir nada, para no dejar fotos sueltas si alguna es inválida
+        List<String> links = new ArrayList<>();
+        for (MultipartFile foto : cargadas) {
+            links.add(fotos.guardar(foto));
+        }
+        logistica.confirmarRecepcion(entrega, links);
     }
 
     /** Donaciones de la entidad que están viajando, con camión y destino de logística. */

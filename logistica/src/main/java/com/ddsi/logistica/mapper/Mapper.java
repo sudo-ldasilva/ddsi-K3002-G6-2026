@@ -26,67 +26,79 @@ public class Mapper {
     // Parada
     public ParadaDTO toDTO(Parada p) {
         if(p == null) return null;
-        return new ParadaDTO(
-            p.getUuid(),
-            p.getEntregas().stream().map(e -> e.getUuid()).collect(Collectors.toCollection(ArrayList::new)),
-            p.getDireccion().getUuid(),
-            p.getRuta().getUuid()
+        ParadaDTO dto = new ParadaDTO(
+                p.getUuid(),
+                p.getEntregas().stream().map(e -> e.getUuid()).collect(Collectors.toCollection(ArrayList::new)),
+                p.getDireccion().getUuid(),
+                p.getRuta().getUuid()
         );
+        dto.setVisitada(p.isVisitada());
+        dto.setFechaVisita(p.getFechaVisita());
+        return dto;
     }
 
     // Ruta
     public RutaDTO toDTO(Ruta r) {
-        return new RutaDTO(
-            r.getUuid(),
-            r.getParadas().stream()
-                          .map(p -> this.toDTO(p))
-                          .collect(Collectors.toCollection(ArrayList::new)),
-            r.getCamion(),
-            r.getFecha()
+        RutaDTO dto = new RutaDTO(
+                r.getUuid(),
+                r.getParadas().stream()
+                        .map(p -> this.toDTO(p))
+                        .collect(Collectors.toCollection(ArrayList::new)),
+                r.getCamion(),
+                r.getFecha()
         );
+        Parada siguiente = r.siguienteParada();
+        Parada ultima = r.ultimaParadaVisitada();
+        dto.setIniciada(r.iniciada());
+        dto.setFinalizada(r.finalizada());
+        dto.setSiguienteParada(siguiente == null ? null : siguiente.getUuid());
+        dto.setUltimaParadaVisitada(ultima == null ? null : ultima.getUuid());
+        dto.setCamionDisponibleAlFinalizar(r.getCamionDisponibleAlFinalizar());
+        return dto;
     }
 
     // Entrega
     public EntregaDTO toDTO(Entrega e) {
         EntregaDTO dto = new EntregaDTO(
-            e.getUuid(),
-            e.getDonaciones(),
-            e.getRazonSocial(),
-            e.getUuidEntidad(),
-            e.getUuidDonante(),
-            e.getDireccionEntidad().getUuid(),
-            e.getDireccionDeposito().getUuid(),
-            e.getPeso(),
-            e.getVolumen(),
-            e.getEstado(),
-            this.toDTO(e.getParada())
+                e.getUuid(),
+                e.getDonaciones(),
+                e.getRazonSocial(),
+                e.getUuidEntidad(),
+                e.getUuidDonante(),
+                e.getDireccionEntidad().getUuid(),
+                e.getDireccionDeposito().getUuid(),
+                e.getPeso(),
+                e.getVolumen(),
+                e.getEstado(),
+                this.toDTO(e.getParada())
         );
-        dto.setFotoConfirmacion(e.getFotoConfirmacion());
+        dto.setFotosConfirmacion(e.getFotosConfirmacion());
+        dto.setFechaLimiteConfirmacion(e.diaDeLlegada());
         return dto;
     }
 
     // DonacionIndependiente
     public DonacionIndependienteDTO toDTO(DonacionIndependiente e) {
         return new DonacionIndependienteDTO(
-            e.getUuid(),
-            e.getPeso(),
-            e.getVolumen(),
-            e.getUuidEntidad(),
-            e.getUuidDonante(),
-            e.getRazonSocial(),
-            e.getDireccionEntidad(),
-            e.getDireccionDeposito()
+                e.getUuid(),
+                e.getPeso(),
+                e.getVolumen(),
+                e.getUuidEntidad(),
+                e.getUuidDonante(),
+                e.getRazonSocial(),
+                e.getDireccionEntidad(),
+                e.getDireccionDeposito()
         );
     }
 
     // Camion
     public CamionDTO toDTO(Camion camion) {
         return new CamionDTO(
-            camion.getPatente(),
-            camion.getCapacidadVolumen(),
-            camion.getCapacidadCarga(),
-            camion.getAltura(),
-            camion.getDisponible()
+                camion.getPatente(),
+                camion.getCapacidadVolumen(),
+                camion.getCapacidadCarga(),
+                camion.getAltura(),
+                camion.getDisponible()
         );
     }
 

@@ -30,15 +30,6 @@ import com.ddsi.logistica.errors.RutaNotFoundException;
 import com.ddsi.logistica.errors.TransicionDeEstadoDeEntregaNoValidoException;
 import com.ddsi.logistica.listeners.ProgresoListener;
 
-/**
- * CASO DE USO: "El camión sale, entrega (o no) y Donaciones se entera"
- *
- * Inicio de ruta, entrega exitosa y entrega fallida cambian el estado de las entregas y dejan una Notificacion
- * guardada. Cuando Donaciones pregunta el progreso por RabbitMQ (ProgresoListener -> GestorRuta.leerNotificaciones)
- * se le devuelven todas y se borran.
- *
- * Integran (REALES): GestorRuta + GestorEntrega + ProgresoListener + Mapper + dominio. Mocks: repositorios (en memoria).
- */
 class EntregasYNotificacionesIntegrationTest {
 
     private ContextoLogistica ctx;
@@ -132,19 +123,15 @@ class EntregasYNotificacionesIntegrationTest {
     }
 
     @Test
-    @DisplayName("Confirmación de entrega: se guarda la foto; entrega inexistente -> EntregaNotFoundException")
+    @DisplayName("Confirmación de entrega: se guardan las fotos; entrega inexistente -> EntregaNotFoundException")
     void confirmacionConFoto() {
         ctx.gestorEntrega.agregarConfirmacionEntrega(entrega.getUuid(), "foto-base64");
 
-        assertEquals("foto-base64", entrega.getFotoConfirmacion());
+        assertEquals(List.of("foto-base64"), entrega.getFotosConfirmacion());
         assertThrows(EntregaNotFoundException.class, () -> ctx.gestorEntrega.agregarConfirmacionEntrega(UUID.randomUUID(), "x"));
     }
 
-    /**
-     * [POSIBLE BUG] Mapper.toDTO(Entrega) construye el EntregaDTO con new EntregaDTO(...), y ese constructor genera un
-     * UUID.randomUUID() propio en vez de recibir el de la entrega. Entonces el "uuid" que devuelve la API en
-     * GET /entregas/{uuid} (y al registrar el resultado) no es el de la entrega y nunca se puede volver a consultar.
-     */
+    //TODO revisar si necesitamos este test
     @Test
     @DisplayName("[POSIBLE BUG] El EntregaDTO debería tener el mismo uuid que la entrega")
     void dtoConElUuidDeLaEntrega() {
@@ -153,11 +140,7 @@ class EntregasYNotificacionesIntegrationTest {
         assertEquals(entrega.getUuid(), dto.getUuid());
     }
 
-    /**
-     * [A REVISAR] Nada impide registrar dos veces el mismo resultado (por ejemplo un doble toque en la app del chofer):
-     * se guardan DOS notificaciones ENTREGA_EXITOSA y Donaciones avisaría dos veces al donante; Incentivos recibiría
-     * dos veces marcarEntregada (la segunda da "ya entregada").
-     */
+    //TODO revisar si necesitamos este test
     @Test
     @DisplayName("[A REVISAR] Registrar dos veces la entrega exitosa no debería generar dos notificaciones")
     void entregaExitosaDosVeces() {
@@ -212,12 +195,7 @@ class EntregasYNotificacionesIntegrationTest {
         assertTrue(listener.obtenerProgreso(new Message(new byte[0])).isEmpty());
     }
 
-    /**
-     * Test de CONTRATO con el servicio de Donaciones: Donaciones hace TipoNotificacion.valueOf(texto) con estos
-     * nombres exactos (INICIO_RUTA, ENTREGA_EXITOSA, ENTREGA_FALLIDA). Si alguien agrega o renombra un tipo acá
-     * sin actualizar Donaciones, ese servicio empieza a fallar. Si agregan un tipo a propósito, actualicen este test
-     * y el enum + las strategies de Donaciones.
-     */
+    //TODO revisar si necesitamos este test
     @Test
     @DisplayName("Contrato con Donaciones: los tipos de notificación que Logística puede enviar son los que Donaciones conoce")
     void contratoDeTipos() {

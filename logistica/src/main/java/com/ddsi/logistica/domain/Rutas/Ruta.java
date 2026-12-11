@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
+import com.ddsi.logistica.domain.Entregas.Estado;
 
 public class Ruta {
     @Id
@@ -22,6 +23,12 @@ public class Ruta {
     private Camion camion;
 
     private LocalDate fecha;
+
+    /**
+     * Lo que informó el chofer al volver al depósito: si el camión queda disponible para nuevas entregas.
+     * Null mientras no lo informó.
+     */
+    private Boolean camionDisponibleAlFinalizar;
 
     public Ruta() { }
 
@@ -52,16 +59,76 @@ public class Ruta {
     public Camion getCamion() {
         return camion;
     }
+
+    public Boolean getCamionDisponibleAlFinalizar() {
+        return camionDisponibleAlFinalizar;
+    }
+
     public Direccion inicio(){
         if (paradas.isEmpty()) {return null;}
         return paradas.getFirst().getEntregas().getFirst().getDireccionDeposito();
     }
+
     public String crearMapa() {
         List<Direccion> direcciones = paradas.stream()
-                                             // .sorted((p1, p2) -> Integer.compare(p1.getNroOrden(), p2.getNroOrden()))
                                              .map(Parada::getDireccion)
                                              .toList();
 
         return ArmadoDeMapa.generarLinkMapa(new ArrayList<>(direcciones));
+    }
+
+    // ---------- Seguimiento del recorrido ----------
+
+    /** La ruta arrancó si alguna entrega salió de PENDIENTE o si el chofer ya registró alguna parada. */
+    public boolean iniciada() {
+        if (paradas == null) return false;
+        return paradas.stream().anyMatch(Parada::isVisitada)
+            || paradas.stream()
+                      .filter(p -> p.getEntregas() != null)
+                      .flatMap(p -> p.getEntregas().stream())
+                      .anyMatch(e -> e.getEstado() != Estado.PENDIENTE);
+    }
+
+    /** Próxima parada a la que tiene que ir el camión (las paradas se visitan en orden). Null si ya terminó. */
+    public Parada siguienteParada() {
+        if (paradas == null) return null;
+        return paradas.stream().filter(p -> !p.isVisitada()).findFirst().orElse(null);
+    }
+
+    /** Última parada a la que llegó el camión (su ubicación conocida). Null si todavía no visitó ninguna. */
+    public Parada ultimaParadaVisitada() {
+        if (paradas == null) return null;
+        Parada ultima = null;
+        for (Parada p : paradas) {
+            if (p.isVisitada()) ultima = p;
+        }
+        return ultima;
+    }
+
+    /** Todas las paradas visitadas, incluida la última (el regreso al depósito). */
+    public boolean finalizada() {
+        return paradas != null && !paradas.isEmpty() && paradas.stream().allMatch(Parada::isVisitada);
+    }
+
+    public boolean disponibilidadInformada() {
+        return camionDisponibleAlFinalizar != null;
+    }
+
+    public void informarDisponibilidadCamion(boolean disponible) {
+        this.camionDisponibleAlFinalizar = disponible;
+    }
+
+    /**
+     * Link al tramo que el chofer tiene que hacer ahora: desde la última parada visitada (o el inicio de la ruta)
+     * hasta la siguiente. Null si la ruta ya terminó.
+     */
+    public String crearMapaSiguienteTramo() {
+        Parada siguiente = this.siguienteParada();
+        if (siguiente == null) return null;
+        Parada origen = this.ultimaParadaVisitada();
+        ArrayList<Direccion> tramo = new ArrayList<>();
+        if (origen != null) tramo.add(origen.getDireccion());
+        tramo.add(siguiente.getDireccion());
+        return ArmadoDeMapa.generarLinkMapa(tramo);
     }
 }

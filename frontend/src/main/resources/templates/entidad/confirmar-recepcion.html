@@ -11,7 +11,7 @@
             </span>
             <h1 class="mt-6 font-display text-4xl font-semibold tracking-titulo text-tinta">Recepción confirmada</h1>
             <p class="mt-4 max-w-[600px] text-base leading-6 text-tinta-suave"
-               th:text="'Registramos la recepción de ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '. Las fotos quedaron asociadas a la entrega.'">Registramos…</p>
+               th:text="'Registramos la recepción de ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '. Las fotos quedaron asociadas a la entrega ' + ${donacion.id} + '.'">Registramos…</p>
             <a th:href="@{/entidad/donaciones-asignadas}" class="mt-7 inline-block rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-base font-bold text-primario">Volver al listado</a>
         </section>
 
@@ -22,11 +22,11 @@
 
         <th:block th:if="${!confirmada and donacion != null}">
             <div class="mt-6">
-                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="'Entrega de ' + ${donacion.bien}">Entrega</p>
+                <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="'Entrega ' + ${donacion.id}">Entrega</p>
                 <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Confirmar recepción</h1>
-                <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Revisá el resumen y cargá al menos una foto de los bienes recibidos.</p>
+                <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Revisá el resumen y cargá una o varias fotos de los bienes recibidos. Confirmalo el mismo día en que llega el camión.</p>
             </div>
-            <div th:replace="~{fragments/panel :: pista('confirmar-recepcion', '¿Cómo confirmar una recepción?', 'Revisá que lo recibido coincida con el resumen, cargá al menos una foto de los bienes y confirmá. Al confirmar, la persona donante recibe el aviso de que su donación llegó.')}"></div>
+            <div th:replace="~{fragments/panel :: pista('confirmar-recepcion', '¿Cómo confirmar una recepción?', 'Revisá que lo recibido coincida con el resumen, cargá una o varias fotos de los bienes y confirmá. Tenés tiempo hasta el final del día en que llega el camión: si no confirmás, la entrega queda como no recibida. Al confirmar, la persona donante recibe el aviso de que su donación llegó.')}"></div>
 
             <section class="mt-8 rounded-lg border border-borde-fuerte bg-fondo p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-4">

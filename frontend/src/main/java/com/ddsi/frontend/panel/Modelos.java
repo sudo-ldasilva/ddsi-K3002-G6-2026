@@ -122,7 +122,7 @@ public final class Modelos {
 
     /**
      * Punto del recorrido de un camión. {@code orden} es 0 para el depósito y 1..n para las paradas;
-     * {@code visitada} indica que el camión ya registró ahí sus entregas (entregadas o no recibidas).
+     * {@code visitada} indica que el chofer ya registró su llegada a esa parada.
      */
     public record PuntoRecorrido(int orden, String nombre, String direccion, Double latitud, Double longitud,
                                  boolean visitada) {
@@ -368,7 +368,7 @@ public final class Modelos {
 
         public boolean isPendienteDeConfirmar() {
             if (confirmable != null) return confirmable && !recepcionConfirmada;
-                return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
+            return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
         }
     }
 
@@ -424,27 +424,18 @@ public final class Modelos {
         public final String cantidad;
         public final String categoria;
         public final String ingreso;
-        /** Fecha de vencimiento (bienes perecederos). Null si el bien no es perecedero. */
         public final String vencimiento;
-        /** "Usado", "Nuevo" o "Usados y nuevos" (bienes usables). Null si el bien no es usable. */
-        public final String condicion;
         /** Entidades sugeridas por cada algoritmo, en orden de prioridad. */
         public final java.util.Map<String, List<Sugerencia>> sugerencias;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
                                    String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
-            this(id, bien, cantidad, categoria, ingreso, vencimiento, null, sugerencias);
-        }
-
-        public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, String condicion, java.util.Map<String, List<Sugerencia>> sugerencias) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
             this.categoria = categoria;
             this.ingreso = ingreso;
             this.vencimiento = vencimiento;
-            this.condicion = condicion;
             this.sugerencias = sugerencias;
         }
 
@@ -516,72 +507,102 @@ public final class Modelos {
                          String licencia, String patente) {
     }
 
-    /** Entrega de una ruta: una parada en una entidad, con las donaciones que lleva. */
-    public static class EntregaRuta {
+    /**
+     * Parada de la ruta del chofer: el depósito (salida y regreso) o una entidad con las donaciones que se le dejan.
+     * El chofer solo informa si llegó (visitada); si la entrega se recibió lo confirma la entidad beneficiaria.
+     */
+    public static class ParadaRuta {
         public final String id;
-        public final String entidad;
+        public final int orden;
+        public final String nombre;
         public final String direccion;
-        /** Donaciones que contiene la entrega (ids del depósito) y su descripción. */
-        public final List<String> donaciones;
+        public final boolean deposito;
+        /** Descripción de las donaciones que se dejan en la parada (vacía en el depósito). */
         public final List<String> bienes;
-        public String estado = "PENDIENTE"; // PENDIENTE | ENTREGADA | FALLIDA
-        public String foto;
-        public String motivo;
+        public boolean visitada;
+        /** Hora en que el chofer informó la llegada (HH:mm), si ya llegó. */
+        public String horaVisita;
 
-        public EntregaRuta(String id, String entidad, String direccion, List<String> donaciones, List<String> bienes) {
+        public ParadaRuta(String id, int orden, String nombre, String direccion, boolean deposito, List<String> bienes) {
             this.id = id;
-            this.entidad = entidad;
+            this.orden = orden;
+            this.nombre = nombre;
             this.direccion = direccion;
-            this.donaciones = donaciones;
+            this.deposito = deposito;
             this.bienes = bienes;
         }
 
-        public boolean isPendiente() {
-            return "PENDIENTE".equals(estado);
-        }
-
         public String getEtiquetaEstado() {
-            return switch (estado) {
-                case "ENTREGADA" -> "Entregada";
-                case "FALLIDA" -> "Fallida";
-                default -> "Pendiente";
-            };
+            return visitada ? "Visitada" : "Pendiente";
         }
 
         public String getClaseEstado() {
-            return switch (estado) {
-                case "ENTREGADA" -> "border-primario-borde bg-primario text-white";
-                case "FALLIDA" -> "border-error-borde bg-error-fondo text-error";
-                default -> "border-borde-medio bg-fondo-tabla text-tinta-suave";
-            };
+            return visitada ? "border-primario-borde bg-primario text-white"
+                    : "border-borde-medio bg-fondo-tabla text-tinta-suave";
         }
     }
 
-    /** Ruta asignada al camión de un chofer: entregas en orden. */
+    /**
+     * Ruta asignada al camión de un chofer: paradas en orden, de depósito a depósito.
+     * Se cierra cuando el chofer vuelve al depósito e informa si el camión queda disponible.
+     */
     public static class RutaChofer {
         public final String id;
         public final java.time.LocalDate fecha;
         public final String patente;
-        public final List<EntregaRuta> entregas;
+        public final List<ParadaRuta> paradas;
         public boolean iniciada;
         /** True si la ruta viene del servicio de logística (las acciones se le notifican). */
         public boolean real;
-        public String mapaUrl;
+        /** Link al tramo actual: de la última parada visitada a la siguiente. */
+        public String mapaTramoUrl;
+        /** Lo que informó el chofer al volver al depósito (null si todavía no lo informó). */
+        public Boolean camionDisponible;
 
-        public RutaChofer(String id, java.time.LocalDate fecha, String patente, List<EntregaRuta> entregas) {
+        public RutaChofer(String id, java.time.LocalDate fecha, String patente, List<ParadaRuta> paradas) {
             this.id = id;
             this.fecha = fecha;
             this.patente = patente;
-            this.entregas = entregas;
+            this.paradas = paradas;
         }
 
+        /** Próxima parada (las paradas se visitan en orden). Null si ya volvió al depósito. */
+        public ParadaRuta getSiguiente() {
+            return paradas.stream().filter(p -> !p.visitada).findFirst().orElse(null);
+        }
+
+        /** Paradas ya visitadas, en orden (sin la salida del depósito). */
+        public List<ParadaRuta> getVisitadas() {
+            return paradas.stream().filter(p -> p.visitada && p.orden > 0).toList();
+        }
+
+        /** Paradas en entidades (sin el depósito). */
+        public long getCantidadEntidades() {
+            return paradas.stream().filter(p -> !p.deposito).count();
+        }
+
+        public long getEntidadesVisitadas() {
+            return paradas.stream().filter(p -> !p.deposito && p.visitada).count();
+        }
+
+        /** Paradas que quedan después de la siguiente (no se muestran: el chofer solo ve la próxima). */
+        public long getRestantesDespuesDeLaSiguiente() {
+            long pendientes = paradas.stream().filter(p -> !p.visitada).count();
+            return Math.max(0, pendientes - 1);
+        }
+
+        /** Volvió al depósito (todas las paradas visitadas). */
+        public boolean isFinalizada() {
+            return !paradas.isEmpty() && paradas.stream().allMatch(p -> p.visitada);
+        }
+
+        public boolean isDisponibilidadInformada() {
+            return camionDisponible != null;
+        }
+
+        /** Terminada del todo: volvió al depósito e informó la disponibilidad del camión. */
         public boolean isCompletada() {
-            return !entregas.isEmpty() && entregas.stream().noneMatch(EntregaRuta::isPendiente);
-        }
-
-        /** Próxima entrega a actualizar (las entregas se resuelven en orden). Null si no queda ninguna. */
-        public EntregaRuta getSiguiente() {
-            return entregas.stream().filter(EntregaRuta::isPendiente).findFirst().orElse(null);
+            return isFinalizada() && isDisponibilidadInformada();
         }
 
         public String getFechaTexto() {

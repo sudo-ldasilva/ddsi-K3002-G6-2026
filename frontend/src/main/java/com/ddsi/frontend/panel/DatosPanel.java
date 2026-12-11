@@ -131,12 +131,12 @@ public class DatosPanel {
                     List.of(new Sugerencia("Merendero Rayito de Sol", List.of("Recibió menos donaciones en los últimos meses")),
                             new Sugerencia("Centro Comunitario El Ceibo", List.of("Sin entregas de alimentos este mes")),
                             new Sugerencia("Comedor Los Pibes de Lugano", List.of("Necesidad abierta por 18 kg de fideos secos"))))),
-            new AsignacionPendiente("DEP-2808", "Camperas para adultos", "14 kg", "Indumentaria · Abrigo", "6 jun 2025", null, "Usado", porAlgoritmo(
+            new AsignacionPendiente("DEP-2808", "Camperas para adultos", "14 kg", "Indumentaria · Abrigo", "6 jun 2025", null, porAlgoritmo(
                     List.of(new Sugerencia("Asociación Puertas Abiertas", List.of("Necesidad abierta de camperas para adultos")),
                             new Sugerencia("Hogar San José", List.of("Necesidad de abrigo compatible"))),
                     List.of(new Sugerencia("Hogar San José", List.of("Recibió menos donaciones en los últimos meses")),
                             new Sugerencia("Asociación Puertas Abiertas", List.of("Necesidad abierta de camperas para adultos"))))),
-            new AsignacionPendiente("DEP-2782", "Cuadernos rayados", "9 kg", "Útiles escolares · Cuadernos", "27 may 2025", null, "Nuevo", porAlgoritmo(
+            new AsignacionPendiente("DEP-2782", "Cuadernos rayados", "9 kg", "Útiles escolares · Cuadernos", "27 may 2025", null, porAlgoritmo(
                     List.of(new Sugerencia("Escuela Primaria N.º 17", List.of("Necesidad exacta de cuadernos rayados")),
                             new Sugerencia("Casa del Niño Esperanza", List.of("Necesidad de útiles escolares"))),
                     List.of(new Sugerencia("Casa del Niño Esperanza", List.of("No recibió útiles escolares este año")),
@@ -187,32 +187,6 @@ public class DatosPanel {
     /** Chofer de demostración y el camión que tiene asignado. TODO: tomarlo del servicio cuando exista. */
     public final Chofer chofer = new Chofer("Jorge Benítez", "JB", "DNI 28.415.903", "11 5823 4470",
             "jorge.benitez@donatrack.org", "Profesional C1 · vence 3 mar 2027", "AF318QL");
-
-    /** Ruta asignada al camión del chofer (null si no tiene ninguna). */
-    public volatile RutaChofer rutaChofer = new RutaChofer("RUTA-0412", LocalDate.now(), "AF318QL", List.of(
-            new EntregaRuta("ENT-1201", "Comedor Los Pibes de Lugano", "Av. Riestra 6120",
-                    List.of("DEP-2852", "DEP-2858"), List.of("Fideos secos · 15 kg", "Arroz largo fino · 20 kg")),
-            new EntregaRuta("ENT-1202", "Merendero Rayito de Sol", "Av. Hipólito Yrigoyen 4785",
-                    List.of("DEP-2861"), List.of("Leche larga vida · 18 l")),
-            new EntregaRuta("ENT-1203", "Asociación Puertas Abiertas", "Av. Ricardo Balbín 1890",
-                    List.of("DEP-2855"), List.of("Camperas para adultos · 10 kg"))));
-
-    /** Rutas que el chofer ya completó (las más recientes primero). */
-    public final List<RutaChofer> rutasRealizadas = new CopyOnWriteArrayList<>(List.of(
-            realizada("RUTA-0398", LocalDate.now().minusDays(2), "Av. Belgrano 2756", "ENTREGADA", "Pinzón 1145", "FALLIDA"),
-            realizada("RUTA-0377", LocalDate.now().minusDays(6), "Av. Rivadavia 3480", "ENTREGADA",
-                    "Av. Calchaquí 1450", "ENTREGADA", "Av. Gaona 3320", "ENTREGADA")));
-
-    /** Ruta ya completada: pares dirección, estado final (ENTREGADA o FALLIDA). */
-    private static RutaChofer realizada(String id, LocalDate fecha, String... direccionesYEstados) {
-        List<EntregaRuta> entregas = new java.util.ArrayList<>();
-        for (int i = 0; i < direccionesYEstados.length; i += 2) {
-            EntregaRuta e = new EntregaRuta(id + "-" + (i / 2 + 1), null, direccionesYEstados[i], List.of(), List.of());
-            e.estado = direccionesYEstados[i + 1];
-            entregas.add(e);
-        }
-        return new RutaChofer(id, fecha, "AF318QL", entregas);
-    }
 
     // ---------- Operaciones de los formularios ----------
 

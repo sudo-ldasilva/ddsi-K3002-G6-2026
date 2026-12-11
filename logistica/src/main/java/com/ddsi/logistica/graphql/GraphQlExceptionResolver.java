@@ -12,6 +12,11 @@ import com.ddsi.logistica.errors.FiltroInvalidoException;
 import com.ddsi.logistica.errors.JustificacionDeEntregaFallidaVaciaException;
 import com.ddsi.logistica.errors.RutaNotFoundException;
 import com.ddsi.logistica.errors.TransicionDeEstadoDeEntregaNoValidoException;
+import com.ddsi.logistica.errors.RutaNoIniciadaException;
+import com.ddsi.logistica.errors.ParadaFueraDeOrdenException;
+import com.ddsi.logistica.errors.RutaNoFinalizadaException;
+import com.ddsi.logistica.errors.DisponibilidadYaInformadaException;
+import com.ddsi.logistica.errors.PlazoDeConfirmacionVencidoException;
 
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
@@ -46,7 +51,12 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
         if (ex instanceof CamionYaExistenteException
                 || ex instanceof TransicionDeEstadoDeEntregaNoValidoException
                 || ex instanceof JustificacionDeEntregaFallidaVaciaException
-                || ex instanceof FiltroInvalidoException) {
+                || ex instanceof FiltroInvalidoException
+                || ex instanceof RutaNoIniciadaException
+                || ex instanceof ParadaFueraDeOrdenException
+                || ex instanceof RutaNoFinalizadaException
+                || ex instanceof DisponibilidadYaInformadaException
+                || ex instanceof PlazoDeConfirmacionVencidoException) {
             return ErrorType.BAD_REQUEST;
         }
         return null;

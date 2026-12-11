@@ -1,6 +1,7 @@
 package com.ddsi.logistica.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -9,6 +10,8 @@ public class ParadaDTO {
     private ArrayList<UUID> entregas;
     private UUID direccion;
     private UUID ruta;
+    private boolean visitada;
+    private LocalDateTime fechaVisita;
 
     public ParadaDTO() { }
 
@@ -42,5 +45,21 @@ public class ParadaDTO {
 
     public void setDireccion(UUID direccion) {
         this.direccion = direccion;
+    }
+
+    public boolean isVisitada() {
+        return visitada;
+    }
+
+    public void setVisitada(boolean visitada) {
+        this.visitada = visitada;
+    }
+
+    public LocalDateTime getFechaVisita() {
+        return fechaVisita;
+    }
+
+    public void setFechaVisita(LocalDateTime fechaVisita) {
+        this.fechaVisita = fechaVisita;
     }
 }

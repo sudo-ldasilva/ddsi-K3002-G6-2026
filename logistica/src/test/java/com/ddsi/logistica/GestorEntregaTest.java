@@ -41,7 +41,6 @@ import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.EntregaRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
 
-/** Tests unitarios de GestorEntrega con repositorios, mapper y gestores colaboradores mockeados. */
 @ExtendWith(MockitoExtension.class)
 class GestorEntregaTest {
 
@@ -139,15 +138,15 @@ class GestorEntregaTest {
     }
 
     @Test
-    void agregarConfirmacionEntrega_guardaLaFotoDeConfirmacion() {
+    void agregarConfirmacionEntrega_acumulaLasFotosDeConfirmacion() {
         Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
         when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
 
-        gestor.agregarConfirmacionEntrega(entrega.getUuid(), "foto-base64");
+        gestor.agregarConfirmacionEntrega(entrega.getUuid(), "https://foto-1");
+        gestor.agregarFotosConfirmacion(entrega.getUuid(), List.of("https://foto-2", " ", "https://foto-3"));
 
-        assertEquals("foto-base64", entrega.getFotoConfirmacion());
-        verify(entregaRepository).save(entrega);
+        assertEquals(List.of("https://foto-1", "https://foto-2", "https://foto-3"), entrega.getFotosConfirmacion());
     }
 
     @Test

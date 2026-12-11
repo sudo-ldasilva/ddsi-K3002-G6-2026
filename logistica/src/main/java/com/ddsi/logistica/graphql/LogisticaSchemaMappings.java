@@ -70,6 +70,16 @@ public class LogisticaSchemaMappings {
         return ruta.getFecha() == null ? null : ruta.getFecha().toString();
     }
 
+    @SchemaMapping(typeName = "Parada", field = "fechaVisita")
+    public String fechaVisita(ParadaDTO parada) {
+        return parada.getFechaVisita() == null ? null : parada.getFechaVisita().toString();
+    }
+
+    @SchemaMapping(typeName = "Entrega", field = "fechaLimiteConfirmacion")
+    public String fechaLimiteConfirmacion(EntregaDTO entrega) {
+        return entrega.getFechaLimiteConfirmacion() == null ? null : entrega.getFechaLimiteConfirmacion().toString();
+    }
+
     @SchemaMapping(typeName = "Notificacion", field = "fechaHora")
     public String fechaHora(Notificacion notificacion) {
         return notificacion.getFechaHora() == null ? null : notificacion.getFechaHora().toString();

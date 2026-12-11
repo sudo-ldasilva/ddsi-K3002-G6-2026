@@ -11,15 +11,23 @@ import com.ddsi.logistica.dto.EntregaDTO;
 import com.ddsi.logistica.errors.*;
 import com.ddsi.logistica.mapper.Mapper;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GestorEntrega {
+
+    private static final Logger log = LoggerFactory.getLogger(GestorEntrega.class);
+
+    public static final String JUSTIFICACION_SIN_CONFIRMACION =
+            "La entidad beneficiaria no confirmó la recepción el día de llegada del camión";
 
     private GestorRuta gestorRuta;
     private NotificacionesRepository notificacionesRepository;
@@ -68,14 +76,24 @@ public class GestorEntrega {
     }
 
     public EntregaDTO agregarConfirmacionEntrega(UUID uuid, String foto) {
+        return this.agregarFotosConfirmacion(uuid, foto == null ? List.of() : List.of(foto));
+    }
+
+    public EntregaDTO agregarFotosConfirmacion(UUID uuid, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
-        entrega.setFotoConfirmacion(foto);
+        entrega.agregarFotosConfirmacion(fotos);
         return mapper.toDTO(entregaRepository.save(entrega));
     }
 
     public EntregaDTO registrarEntregaExitosa(UUID uuid) {
+        return this.registrarEntregaExitosa(uuid, List.of());
+    }
+
+    public EntregaDTO registrarEntregaExitosa(UUID uuid, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
         if (entrega.getEstado() != Estado.EN_TRASLADO) throw new TransicionDeEstadoDeEntregaNoValidoException();
+        if (entrega.plazoDeConfirmacionVencido(LocalDate.now())) throw new PlazoDeConfirmacionVencidoException();
+        entrega.agregarFotosConfirmacion(fotos);
         entrega.setEstadoEntrega(Estado.ENTREGADA);
         entrega = entregaRepository.save(entrega);
 
@@ -98,6 +116,20 @@ public class GestorEntrega {
         MetricasNegocio.entregaFinalizada("ENTREGADA");
 
         return mapper.toDTO(entrega);
+    }
+
+    public int registrarEntregasNoConfirmadas(LocalDate hoy) {
+        int marcadas = 0;
+        for (Entrega entrega : entregaRepository.findByEstado(Estado.EN_TRASLADO)) {
+            if (!entrega.plazoDeConfirmacionVencido(hoy)) continue;
+            try {
+                this.registrarEntregaFallida(entrega.getUuid(), JUSTIFICACION_SIN_CONFIRMACION);
+                marcadas++;
+            } catch (RuntimeException e) {
+                log.warn("No se pudo marcar como no recibida la entrega {}: {}", entrega.getUuid(), e.getMessage());
+            }
+        }
+        return marcadas;
     }
 
     public EntregaDTO registrarEntregaFallida(UUID uuid, String justificacion) {

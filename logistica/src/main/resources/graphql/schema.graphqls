@@ -46,6 +46,9 @@ type Parada {
     direccion: Direccion!
     entregas: [Entrega!]!
     ruta: ID!
+    # El chofer informó que llegó a la parada (no implica que la entidad haya recibido la entrega)
+    visitada: Boolean!
+    fechaVisita: String
 }
 
 type Entrega {
@@ -56,7 +59,10 @@ type Entrega {
     direccionDeposito: Direccion!
     peso: Float!
     volumen: Float!
-    fotoConfirmacion: String
+    # Fotos con las que la entidad beneficiaria confirmó la recepción
+    fotosConfirmacion: [String!]!
+    # Día en que la entidad tiene que confirmar (el de llegada del camión); después pasa a NO_RECIBIDA
+    fechaLimiteConfirmacion: String
     estado: Estado!
     parada: Parada
 }
@@ -66,6 +72,12 @@ type Ruta {
     fecha: String!
     camion: Camion
     paradas: [Parada!]!
+    iniciada: Boolean!
+    finalizada: Boolean!
+    siguienteParada: ID
+    ultimaParadaVisitada: ID
+    # Lo que informó el chofer al volver al depósito (null mientras no lo informó)
+    camionDisponibleAlFinalizar: Boolean
 }
 
 type Notificacion {
@@ -150,6 +162,8 @@ type Query {
     rutas(filtro: RutaFiltro): [Ruta!]!
     rutasDeHoy: [Ruta!]!
     mapaDeRuta(uuid: ID!): String!
+    # Tramo actual del chofer (última parada visitada -> siguiente); null si la ruta terminó
+    mapaSiguienteTramo(uuid: ID!): String
 }
 
 type Mutation {
@@ -159,9 +173,15 @@ type Mutation {
 
     generarRutas(donaciones: [DonacionIndependienteInput!]!): [Ruta!]!
     iniciarRuta(uuid: ID!): Ruta!
+    # El chofer llegó a la siguiente parada de la ruta
+    registrarParadaVisitada(ruta: ID!, parada: ID!): Ruta!
+    # De vuelta en el depósito, el chofer informa si el camión queda disponible
+    informarDisponibilidadCamion(ruta: ID!, disponible: Boolean!): Ruta!
 
     registrarFotoEntrega(uuid: ID!, foto: String!): Entrega!
-    registrarEntregaExitosa(uuid: ID!): Entrega!
+    registrarFotosEntrega(uuid: ID!, fotos: [String!]!): Entrega!
+    # La confirma la entidad beneficiaria, con las fotos de lo recibido
+    registrarEntregaExitosa(uuid: ID!, fotos: [String!]): Entrega!
     registrarEntregaFallida(uuid: ID!, justificacion: String!): Entrega!
 
     # Devuelve las notificaciones pendientes y las BORRA (igual que GET /notificaciones),
