@@ -1,4 +1,4 @@
-package com.ddsi.frontend.service;
+﻿package com.ddsi.frontend.service;
 
 import com.ddsi.frontend.client.LogisticaClient;
 import com.ddsi.frontend.client.LogisticaClient.DireccionLogistica;
@@ -21,28 +21,21 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Cruza los recorridos del día del servicio de logística con sus entregas para saber, por cada
- * donación independiente, en qué camión viaja, a qué dirección va, por dónde pasa antes de llegar
- * y dónde está el camión ahora. GET /rutas/ruta_de_hoy, GET /entregas/{uuid} y GET /rutas/{uuid}/mapa.
+ * Cruza los recorridos del dia del servicio de logistica con sus entregas para saber, por cada
+ * donacion independiente, en que camion viaja, a que direccion va, por donde pasa antes de llegar
+ * y donde esta el camion ahora. Usa GraphQL de logistica.
  */
 @Service
 public class TrasladosService {
 
     private static final Logger log = LoggerFactory.getLogger(TrasladosService.class);
-
-    /** Estados de entrega que indican que el camión ya pasó por la parada. */
     private static final Set<String> ESTADOS_FINALES = Set.of("ENTREGADA", "NO_RECIBIDA");
 
-    /**
-     * Datos de logística de una donación en recorrido. {@code recorrido} va del depósito hasta la parada
-     * de esta donación (sin las paradas posteriores) y {@code posicionCamion} es la última parada visitada.
-     */
     public record InfoTraslado(UUID entrega, String estadoEntrega, UUID ruta, java.time.LocalDate fecha, String camion,
                                String destino, String direccion, Double latitud, Double longitud, String recorridoUrl,
                                List<PuntoRecorrido> recorrido, PuntoRecorrido posicionCamion) {
     }
 
-    /** Parada de la ruta con entregas (las del depósito al salir y al volver no tienen). */
     private record ParadaConEntregas(PuntoRecorrido punto, List<Entrega> entregas) {
     }
 
@@ -52,7 +45,6 @@ public class TrasladosService {
         this.logistica = logistica;
     }
 
-    /** Mapa donación independiente -> traslado. Si logística no responde, devuelve un mapa vacío. */
     public Map<UUID, InfoTraslado> porDonacion() {
         Map<UUID, InfoTraslado> resultado = new HashMap<>();
         try {
@@ -60,7 +52,7 @@ public class TrasladosService {
                 agregarRuta(ruta, resultado);
             }
         } catch (RestClientException e) {
-            log.warn("No se pudieron consultar los recorridos de logística: {}", e.getMessage());
+            log.warn("No se pudieron consultar los recorridos de logistica: {}", e.getMessage());
         }
         return resultado;
     }
@@ -70,17 +62,16 @@ public class TrasladosService {
         String camion = ruta.camion() == null ? null : ruta.camion().patente;
         String recorridoUrl = urlRecorrido(ruta.uuid());
 
-        // Paradas en el orden de la ruta (logística ya las guarda en el orden óptimo)
         List<ParadaConEntregas> paradas = new ArrayList<>();
         DireccionLogistica direccionDeposito = null;
         for (Parada parada : ruta.paradas()) {
-            List<Entrega> entregas = entregasDe(parada);
-            if (entregas.isEmpty()) continue; // depósito al inicio y al final de la ruta
+            List<Entrega> entregas = parada.entregas() == null ? List.of() : parada.entregas().stream().filter(Objects::nonNull).toList();
+            if (entregas.isEmpty()) continue; // deposito al inicio y al final
             DonacionEnEntrega referencia = entregas.stream()
                     .filter(e -> e.donaciones() != null).flatMap(e -> e.donaciones().stream())
                     .filter(Objects::nonNull).findFirst().orElse(null);
             if (direccionDeposito == null && referencia != null) direccionDeposito = referencia.direccionDeposito();
-            DireccionLogistica destino = referencia == null ? null : referencia.direccionEntidad();
+            DireccionLogistica destino = parada.direccion() != null ? parada.direccion() : (referencia == null ? null : referencia.direccionEntidad());
             String nombre = referencia != null && referencia.razonSocial() != null ? referencia.razonSocial()
                     : entregas.getFirst().razonSocial();
             boolean visitada = entregas.stream().allMatch(e -> ESTADOS_FINALES.contains(e.estado()));
@@ -89,14 +80,12 @@ public class TrasladosService {
         if (paradas.isEmpty()) return;
 
         PuntoRecorrido deposito = punto(0, "Depósito", direccionDeposito, true);
-        // Ubicación real del camión: la última parada (en el orden de la ruta) con todas sus entregas registradas
         PuntoRecorrido posicionCamion = deposito;
         for (ParadaConEntregas p : paradas) {
             if (p.punto().visitada()) posicionCamion = p.punto();
         }
 
         for (int i = 0; i < paradas.size(); i++) {
-            // Recorrido de las donaciones de esta parada: depósito + paradas 1..i+1
             List<PuntoRecorrido> recorrido = new ArrayList<>();
             recorrido.add(deposito);
             for (int j = 0; j <= i; j++) recorrido.add(paradas.get(j).punto());
@@ -114,16 +103,6 @@ public class TrasladosService {
                 }
             }
         }
-    }
-
-    private List<Entrega> entregasDe(Parada parada) {
-        if (parada.entregas() == null) return List.of();
-        List<Entrega> entregas = new ArrayList<>();
-        for (UUID id : parada.entregas()) {
-            Entrega entrega = logistica.entrega(id);
-            if (entrega != null) entregas.add(entrega);
-        }
-        return entregas;
     }
 
     private static PuntoRecorrido punto(int orden, String nombre, DireccionLogistica d, boolean visitada) {
