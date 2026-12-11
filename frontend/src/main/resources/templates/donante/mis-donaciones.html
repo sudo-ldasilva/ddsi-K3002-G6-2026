@@ -64,7 +64,6 @@
                         class="cursor-pointer text-base transition-colors hover:bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primario">
                         <td class="px-5 py-4">
                             <p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p>
-                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.id}">DON-1</p>
                         </td>
                         <td class="px-5 py-4 text-tinta-suave">
                             <span class="block" th:text="${d.categoria}">Cat</span>
@@ -112,7 +111,6 @@
             <div class="flex items-center justify-between border-b border-borde px-5 py-4 sm:px-7">
                 <div>
                     <nav aria-label="Ruta de navegación"><ol class="flex flex-wrap items-center gap-1 text-sm"><li><a th:href="@{/donante/mis-donaciones}" class="font-bold text-primario underline underline-offset-4">Mis donaciones</a></li><li aria-hidden="true" class="px-1 text-tinta-suave">›</li><li><span aria-current="page" class="font-bold text-tinta-fuerte">Detalle de donación</span></li></ol></nav>
-                    <p class="mt-1 text-xs text-tinta-tenue" th:text="${d.id}">DON</p>
                 </div>
                 <button th:replace="~{fragments/panel :: cerrar('Cerrar detalle')}"></button>
             </div>

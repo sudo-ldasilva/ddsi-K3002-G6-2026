@@ -27,8 +27,7 @@
                             class="block w-full border-l-4 border-l-transparent p-5 text-left transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primario">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-micro font-bold uppercase tracking-chip text-tinta-tenue" th:text="${t.id}">DON</p>
-                                <h2 class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${t.bien}">Bien</h2>
+                                <h2 class="text-base font-bold text-tinta-fuerte" th:text="${t.bien}">Bien</h2>
                                 <p class="mt-1 text-xs text-tinta-tenue" th:text="${t.cantidad}">1</p>
                             </div>
                             <span th:replace="~{fragments/layout :: estado(${estados['EN_TRASLADO']})}"></span>

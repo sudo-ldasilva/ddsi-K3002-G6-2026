@@ -27,7 +27,7 @@
                     </thead>
                     <tbody class="divide-y divide-borde">
                     <tr th:each="d : ${donaciones}" data-item data-grupo="asignadas" th:attr="data-id=${d.id}" class="text-base hover:bg-white">
-                        <td class="px-5 py-4"><p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria} + ' · ' + ${d.id}">Cat</p></td>
+                        <td class="px-5 py-4"><p class="font-bold text-tinta-fuerte" th:text="${d.bien}">Bien</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${d.categoria}">Cat</p></td>
                         <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${d.cantidad}">1</td>
                         <td class="px-5 py-4 text-tinta-suave" th:text="${d.donante}">Donante</td>
                         <td class="px-5 py-4"><span th:replace="~{fragments/layout :: estado(${d.estado})}"></span></td>

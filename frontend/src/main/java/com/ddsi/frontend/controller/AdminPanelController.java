@@ -340,7 +340,7 @@ public class AdminPanelController {
     @PostMapping("/admin/deposito/{id}/eliminar")
     public String eliminarVencida(@PathVariable String id, RedirectAttributes redirect) {
         datos.vencidasEliminadas.add(id);
-        redirect.addFlashAttribute("mensaje", "La donación vencida " + id + " se quitó del listado.");
+        redirect.addFlashAttribute("mensaje", "La donación vencida se quitó del listado.");
         return "redirect:/admin/deposito";
     }
 
