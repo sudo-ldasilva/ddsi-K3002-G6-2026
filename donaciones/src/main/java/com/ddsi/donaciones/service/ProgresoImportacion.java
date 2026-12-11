@@ -31,9 +31,17 @@ public class ProgresoImportacion {
         registros.put(id, new Registro(0, Math.max(total, 0), Estado.EN_PROCESO, Instant.now()));
     }
 
+    /**
+     * Mientras el archivo se procesa el avance nunca llega al total: después del último donante todavía falta
+     * confirmar la transacción (guardar todo en la base), y eso recién termina en {@link #finalizar}. Así la barra
+     * no marca 100% mientras el servicio sigue trabajando.
+     */
     public void actualizar(UUID id, int procesadas, int total) {
-        registros.computeIfPresent(id, (clave, registro) -> new Registro(
-                Math.max(procesadas, 0), Math.max(total, 0), Estado.EN_PROCESO, Instant.now()));
+        registros.computeIfPresent(id, (clave, registro) -> {
+            int totalNormalizado = Math.max(total, 0);
+            int tope = Math.max(totalNormalizado - 1, 0);
+            return new Registro(Math.min(Math.max(procesadas, 0), tope), totalNormalizado, Estado.EN_PROCESO, Instant.now());
+        });
     }
 
     public void finalizar(UUID id) {

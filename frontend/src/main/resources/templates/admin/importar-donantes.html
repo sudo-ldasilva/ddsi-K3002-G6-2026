@@ -126,7 +126,7 @@
             }
             const mostrar = async (archivo) => {
                 if (!archivo || !archivo.name.toLowerCase().endsWith('.csv')) return
-                const texto = (await archivo.text()).replace(/^﻿/, '')
+                const texto = (await archivo.text()).replace(/^/, '')
                 const lineas = texto.split(/\r?\n/).filter((l) => l.trim())
                 const encabezado = separar(lineas[0] || '')
                 document.getElementById('csv-nombre').textContent = archivo.name
@@ -165,13 +165,23 @@
                 const boton = form.querySelector('[type=submit]')
                 document.getElementById('csv-progreso').hidden = false
                 window.ponerEnCarga?.(boton)
+                // La barra recorre toda la importación, no solo la subida del archivo:
+                //   0% a PESO_SUBIDA%   -> el navegador manda el archivo al panel (suele ser casi instantáneo)
+                //   PESO_SUBIDA% a 100% -> el servidor guarda los donantes y crea sus usuarios (lo que realmente tarda)
+                // Antes la subida ocupaba la barra entera y llegaba al 100% apenas se mandaba el archivo.
+                const PESO_SUBIDA = 5
+                let ultimoValor = 0
                 const actualizar = (valor) => {
+                    valor = Math.max(ultimoValor, Math.round(valor)) // nunca retrocede
+                    ultimoValor = valor
                     relleno.classList.remove('indeterminada')
                     relleno.style.width = valor + '%'
                     porcentaje.textContent = valor + '%'
                     barra.setAttribute('aria-valuenow', valor)
                     barra.setAttribute('aria-valuetext', valor + '%')
                 }
+                // Porcentaje del servidor (0..99, ya contempla guardar donantes y crear usuarios) llevado al tramo restante.
+                const escalarProcesamiento = (p) => PESO_SUBIDA + (Math.min(99, Math.max(0, p)) * (100 - PESO_SUBIDA)) / 100
                 // Identificador para consultar el avance real mientras el archivo se procesa.
                 const importId = crypto.randomUUID
                     ? crypto.randomUUID()
@@ -180,16 +190,15 @@
                         return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16)
                     })
 
-                // Hasta que el servidor informa el total, la barra queda indeterminada.
+                // Hasta que el servidor informa el primer avance, la barra queda donde está y parpadea suave
+                // (antes se pintaba entera, y se veía igual que una barra al 100%).
                 const procesando = () => {
                     relleno.classList.add('indeterminada')
-                    relleno.style.width = '100%'
-                    porcentaje.textContent = '…'
-                    barra.removeAttribute('aria-valuenow')
-                    barra.setAttribute('aria-valuetext', 'Procesando el archivo')
+                    barra.setAttribute('aria-valuetext', `${ultimoValor}%, esperando que el servidor empiece a procesar`)
                 }
 
                 let sondeo = null
+                let terminado = false
                 const detenerSondeo = () => {
                     if (sondeo !== null) { clearInterval(sondeo); sondeo = null }
                 }
@@ -200,13 +209,21 @@
                             const respuesta = await fetch(`/admin/donantes/importar/progreso/${importId}`, {
                                 headers: { Accept: 'application/json' }
                             })
-                            if (!respuesta.ok) return
+                            // 204: el servicio todavía no empezó (el panel le está pasando el archivo); seguimos esperando
+                            if (respuesta.status === 204 || !respuesta.ok || terminado) return
                             const avance = await respuesta.json()
-                            if (!avance || !(avance.total > 0)) return // el servidor todavía no arrancó
-                            const valor = Math.min(100, Math.round((avance.procesadas / avance.total) * 100))
-                            actualizar(valor)
-                            titulo.textContent = `Procesando las filas… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
-                            detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                            if (terminado || !avance || !avance.fase) return
+                            // El porcentaje lo calcula el servidor sobre todas las etapas; nunca llega a 100 mientras trabaja
+                            actualizar(escalarProcesamiento(avance.porcentaje))
+                            if (avance.fase === 'USUARIOS') {
+                                titulo.textContent = avance.total > 0
+                                    ? `Creando los usuarios… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
+                                    : 'Creando los usuarios…'
+                                detalle.textContent = 'Se crea el usuario de cada donante para que pueda ingresar.'
+                            } else if (avance.total > 0) {
+                                titulo.textContent = `Guardando los donantes… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')} filas`
+                                detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                            }
                         } catch (e) {
                             // Si falla una consulta seguimos mostrando el último avance conocido.
                         }
@@ -217,15 +234,17 @@
                 const xhr = new XMLHttpRequest()
                 xhr.open('POST', form.action)
                 xhr.upload.addEventListener('progress', (ev) => {
-                    if (ev.lengthComputable) actualizar(Math.min(100, Math.round((ev.loaded / ev.total) * 100)))
+                    if (ev.lengthComputable) actualizar((ev.loaded / ev.total) * PESO_SUBIDA)
                 })
                 xhr.upload.addEventListener('load', () => {
-                    titulo.textContent = 'Procesando las filas…'
-                    detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                    actualizar(PESO_SUBIDA)
+                    titulo.textContent = 'Archivo enviado. Preparando la importación…'
+                    detalle.textContent = 'El servicio de donaciones está leyendo el archivo. No cierres esta pantalla hasta que termine.'
                     procesando()
                     sondearProgreso()
                 })
                 xhr.addEventListener('load', () => {
+                    terminado = true
                     detenerSondeo()
                     actualizar(100)
                     document.open()
@@ -233,6 +252,7 @@
                     document.close()
                 })
                 xhr.addEventListener('error', () => {
+                    terminado = true
                     detenerSondeo()
                     document.getElementById('csv-progreso').hidden = true
                     boton.innerHTML = boton.dataset.textoOriginal

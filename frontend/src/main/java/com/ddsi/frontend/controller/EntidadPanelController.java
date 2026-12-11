@@ -37,8 +37,6 @@ public class EntidadPanelController {
 
     private static final Logger log = LoggerFactory.getLogger(EntidadPanelController.class);
     private static final String DONACIONES = "el servicio de donaciones";
-    /** Únicas unidades de medida admitidas para las necesidades. */
-    public static final List<String> UNIDADES = List.of("kg", "l");
 
     private final EntidadPanelService servicio;
     private final CatalogoService catalogo;
@@ -62,6 +60,7 @@ public class EntidadPanelController {
         Map<String, List<Opcion>> categorias = cat == null ? Map.of() : cat.opcionesSubcategorias();
         List<Opcion> bienes = cat == null ? List.of() : cat.opcionesBienes();
         model.addAttribute("necesidades", necesidades);
+        model.addAttribute("bienes", bienes);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
         model.addAttribute("bienes", bienes);
@@ -71,20 +70,21 @@ public class EntidadPanelController {
 
     /**
      * Registra la necesidad en el servicio de donaciones (la subcategoría llega como id).
+     * La unidad de la cantidad no se carga: la define la subcategoría (unidadDeConteo).
      * tipo EXTRAORDINARIA: se publica una sola vez (POST .../necesidadesExtraordinarias).
      * tipo RECURRENTE: se vuelve a publicar en cada período (POST .../necesidadesRecurrentes).
      * Si el servicio no responde, en modo demostración se agrega a los datos de ejemplo.
      */
     @PostMapping("/entidad/mis-necesidades")
-    public String registrarNecesidad(@RequestParam String bien, @RequestParam String categoria,
+    public String registrarNecesidad(@RequestParam String bien, @RequestParam(required = false) String categoria,
                                      @RequestParam String subcategoria, @RequestParam String descripcion,
-                                     @RequestParam int cantidad, @RequestParam String unidad,
+                                     @RequestParam int cantidad,
                                      @RequestParam(defaultValue = "EXTRAORDINARIA") String tipo,
                                      @RequestParam(required = false) String periodo,
                                      @RequestParam(required = false) String situacion,
                                      Model model, RedirectAttributes redirect) {
-        if (unidad == null || !UNIDADES.contains(unidad) || cantidad < 1) {
-            redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero y la unidad, kg. o l.");
+        if (cantidad < 1) {
+            redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero.");
             redirect.addFlashAttribute("mensajeError", true);
             return "redirect:/entidad/mis-necesidades";
         }
@@ -99,10 +99,18 @@ public class EntidadPanelController {
                 : "Necesidad registrada correctamente.";
         if (esId(subcategoria)) {
             try {
+                // El bien se elige de un desplegable del catálogo: llega su id y se valida que exista y pertenezca a la
+                // subcategoría elegida (no se acepta texto libre). El nombre del bien sale del catálogo.
+                String nombreBien = nombreDeBienDelCatalogo(bien, Long.valueOf(subcategoria));
+                if (nombreBien == null) {
+                    redirect.addFlashAttribute("mensaje", "Elegí un bien de la lista que corresponda a la subcategoría.");
+                    redirect.addFlashAttribute("mensajeError", true);
+                    return "redirect:/entidad/mis-necesidades";
+                }
                 if (recurrente) {
-                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, periodo);
+                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, nombreBien, descripcion, periodo);
                 } else {
-                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, bien, descripcion, situacion);
+                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, nombreBien, descripcion, situacion);
                 }
                 redirect.addFlashAttribute("mensaje", exito);
             } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
@@ -251,6 +259,16 @@ public class EntidadPanelController {
      * Pide los datos reales; si la entidad no se puede identificar o el servicio de donaciones no responde,
      * deja el motivo en "avisoPanel" (lo muestra el shell del panel) y devuelve el valor vacío. No hay datos de ejemplo.
      */
+    /** Descripción del bien del catálogo con ese id, solo si pertenece a la subcategoría; si no, null. */
+    private String nombreDeBienDelCatalogo(String bienId, Long subcategoria) {
+        if (!esId(bienId)) return null;
+        long id = Long.parseLong(bienId);
+        return catalogo.bienes().stream()
+                .filter(b -> b.id() != null && b.id() == id && subcategoria.equals(b.subcategoria()))
+                .map(b -> b.descripcion())
+                .findFirst().orElse(null);
+    }
+
     private <T> T cargar(Model model, Supplier<T> real, T vacio) {
         try {
             return real.get();

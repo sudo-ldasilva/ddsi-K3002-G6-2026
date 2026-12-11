@@ -12,9 +12,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
 import static com.ddsi.frontend.service.DonantePanelService.estado;
@@ -32,13 +35,24 @@ public class AdminPanelService {
     private final AutenticacionClient autenticacion;
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
+    private final DireccionPedido deposito;
+    private final AlmacenFotos fotos;
+
+    /** Avance de la etapa "crear usuarios" de cada importación de CSV en curso: {creados, total}. */
+    private final Map<UUID, int[]> avanceUsuarios = new ConcurrentHashMap<>();
 
     public AdminPanelService(DonacionesClient donaciones, AutenticacionClient autenticacion, CatalogoService catalogo,
-                             UsuarioActual usuarioActual) {
+                             UsuarioActual usuarioActual,
+                             @Value("${frontend.deposito.calle}") String calle,
+                             @Value("${frontend.deposito.altura}") String altura,
+                             @Value("${frontend.deposito.ciudad-id}") Long ciudad,
+                             AlmacenFotos fotos) {
         this.donaciones = donaciones;
         this.autenticacion = autenticacion;
         this.catalogo = catalogo;
         this.usuarioActual = usuarioActual;
+        this.deposito = new DireccionPedido(calle, null, null, altura, null, ciudad);
+        this.fotos = fotos;
     }
 
     // ---------- Donantes ----------
@@ -115,6 +129,11 @@ public class AdminPanelService {
      * Completa los contadores usuariosCreados / usuariosExistentes / usuariosConError del resultado.
      */
     public void crearUsuariosDeDonantes(DonacionesClient.ResultadoCargaCsv resultado) {
+        crearUsuariosDeDonantes(resultado, null);
+    }
+
+    /** Igual que la anterior, pero informa el avance de esta etapa para la barra de progreso de la importación. */
+    public void crearUsuariosDeDonantes(DonacionesClient.ResultadoCargaCsv resultado, UUID importId) {
         List<DonacionesClient.DonanteCargado> donantes = resultado.donantes == null ? List.of() : resultado.donantes;
         if (donantes.isEmpty()) return;
         List<String> errores = new ArrayList<>();
@@ -124,38 +143,56 @@ public class AdminPanelService {
             resultado.usuariosConError = errores;
             return;
         }
-        for (DonacionesClient.DonanteCargado d : donantes) {
-            if (d.id() == null || d.email() == null) continue;
-            try {
-                autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id()), token.get());
-                resultado.usuariosCreados++;
-            } catch (RestClientResponseException e) {
-                if (e.getStatusCode().value() == 409) {
-                    resultado.usuariosExistentes++; // ya tenía usuario
-                } else {
-                    log.warn("No se pudo crear el usuario de {} ({}): {}", d.email(), e.getStatusCode(), e.getResponseBodyAsString());
-                    errores.add(d.email() + ": no se pudo crear el usuario (" + e.getStatusCode().value() + ")");
+        int[] avance = new int[]{0, donantes.size()};
+        if (importId != null) avanceUsuarios.put(importId, avance);
+        try {
+            for (DonacionesClient.DonanteCargado d : donantes) {
+                avance[0]++;
+                if (d.id() == null || d.email() == null) continue;
+                try {
+                    autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id()), token.get());
+                    resultado.usuariosCreados++;
+                } catch (RestClientResponseException e) {
+                    if (e.getStatusCode().value() == 409) {
+                        resultado.usuariosExistentes++; // ya tenía usuario
+                    } else {
+                        log.warn("No se pudo crear el usuario de {} ({}): {}", d.email(), e.getStatusCode(), e.getResponseBodyAsString());
+                        errores.add(d.email() + ": no se pudo crear el usuario (" + e.getStatusCode().value() + ")");
+                    }
+                } catch (RestClientException e) {
+                    log.warn("No se pudo crear el usuario de {}: {}", d.email(), e.getMessage());
+                    errores.add(d.email() + ": no se pudo crear el usuario (autenticación no responde)");
                 }
-            } catch (RestClientException e) {
-                log.warn("No se pudo crear el usuario de {}: {}", d.email(), e.getMessage());
-                errores.add(d.email() + ": no se pudo crear el usuario (autenticación no responde)");
             }
+        } finally {
+            if (importId != null) avanceUsuarios.remove(importId);
         }
         resultado.usuariosConError = errores;
+    }
+
+    /** Avance de la etapa "crear usuarios" de una importación: {creados, total}, o null si no está en esa etapa. */
+    public int[] avanceCreacionUsuarios(UUID importId) {
+        int[] avance = avanceUsuarios.get(importId);
+        return avance == null ? null : avance.clone();
     }
 
     // ---------- Ingreso al depósito ----------
 
     /**
-     * POST /donaciones con uno o más bienes. La dirección del depósito es la que se eligió o se ingresó
-     * explícitamente en el formulario.
+     * Sube a Catbox la foto de un bien del ingreso y devuelve su link (lo que viaja en el campo foto del bien).
+     * La foto es opcional: si no se cargó ninguna devuelve null.
+     *
+     * @throws IllegalArgumentException si la foto no es JPG, PNG o WEBP
+     * @throws IOException              si no se pudo leer el archivo o Catbox no devolvió un link
      */
-    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion,
-                                 DireccionPedido direccionDeposito) {
-        if (direccionDeposito == null) {
-            throw new IllegalArgumentException("El ingreso necesita la dirección del depósito.");
-        }
-        donaciones.registrarDonacion(new DonacionPedido(direccionDeposito, donante,
+    public String subirFotoBien(MultipartFile foto) throws IOException {
+        if (foto == null || foto.isEmpty()) return null;
+        return fotos.guardar(foto);
+    }
+
+    /** POST /donaciones con un bien. La dirección es la del depósito configurado (frontend.deposito.*). */
+    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion) {
+        donaciones.registrarDonacion(new DonacionPedido(deposito, donante,
                 descripcion == null || descripcion.isBlank() ? "Ingreso registrado en el depósito" : descripcion,
                 bienes));
     }
@@ -208,6 +245,11 @@ public class AdminPanelService {
         Map<String, LocalDate> vencimientos = vencimientosPorSubcategoria(cat);
         Map<UUID, EntidadBeneficiaria> entidades = new HashMap<>();
         donaciones.entidadesBeneficiarias().forEach(e -> entidades.put(e.id(), e));
+        // Vencimiento y usado/nuevo no vienen en la donación independiente: se toman de los bienes de la donación original
+        Map<Long, Long> subcategoriaDeBien = new HashMap<>();
+        cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
+        Map<UUID, Donacion> originales = new HashMap<>();
+        donaciones.donaciones().forEach(o -> originales.put(o.uuid(), o));
         List<AsignacionPendiente> lista = new ArrayList<>();
         for (DonacionIndependiente d : donaciones.donacionesIndependientes(false)) {
             if (estado(d.estadoActual()) != EstadoDonacionVista.EN_DEPOSITO) continue;
@@ -233,13 +275,79 @@ public class AdminPanelService {
             } catch (RestClientException e) {
                 log.warn("No se pudo calcular el ranking de la donación {}: {}", d.uuid(), e.getMessage());
             }
+            // Perecederos: fecha de vencimiento. Usables: si están usados o son nuevos. El resto no lleva ninguno de los dos.
+            List<BienDonado> bienes = bienesDe(d, originales.get(d.donacion()), subcategoriaDeBien);
+            String tipo = tipoDe(cat, d.subcategoria());
+            String vencimiento = null;
+            String condicion = null;
+            if (CatalogoService.TIPO_PERECEDERO.equals(tipo)) {
+                String fecha = DatosPanel.formatear(vencimientoDe(bienes));
+                vencimiento = fecha != null ? fecha : SIN_DATO;
+            } else if (CatalogoService.TIPO_USABLE.equals(tipo)) {
+                String estadoDelBien = condicionDe(bienes);
+                condicion = estadoDelBien != null ? estadoDelBien : SIN_DATO;
+            }
             lista.add(new AsignacionPendiente(d.uuid().toString(), cat.nombreSubcategoria(d.subcategoria()),
-                    cat.cantidad(d.cantidadBienes(), d.subcategoria()),
+                    cat.cantidad(cantidadDe(d, bienes), d.subcategoria()),
                     cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
-                    DatosPanel.formatear(d.fecha()),
-                    DatosPanel.formatear(vencimientos.get(d.donacion() + "|" + d.subcategoria())), sugerencias));
+                    DatosPanel.formatear(d.fecha()), vencimiento, condicion, sugerencias));
         }
         return lista;
+    }
+
+    /** Texto cuando el bien lo requiere (perecedero o usable) pero el servicio no devolvió el dato. */
+    private static final String SIN_DATO = "No informado";
+
+    /** Tipo de bien ("perecedero", "usable" o "normal") de la categoría a la que pertenece la subcategoría. */
+    private static String tipoDe(Catalogo cat, Long subcategoria) {
+        Subcategoria s = cat.subcategorias().get(subcategoria);
+        Categoria c = s == null ? null : cat.categorias().get(s.categoria());
+        return c == null ? CatalogoService.TIPO_NORMAL : Catalogo.tipoDe(c);
+    }
+
+    /**
+     * Bienes de la donación original que forman parte de esta donación independiente: los de su misma subcategoría.
+     * Al segmentar, el servicio deja afuera los perecederos que ya estaban vencidos (se ignoran los que vencían antes
+     * de la fecha de creación) y crea una donación independiente por cada fecha de vencimiento. Si quedaran varias
+     * fechas el front no puede saber a cuál corresponde esta donación: se toma la más próxima, de modo que el
+     * vencimiento y la cantidad que se muestran pertenezcan al mismo grupo de bienes.
+     */
+    private static List<BienDonado> bienesDe(DonacionIndependiente d, Donacion origen, Map<Long, Long> subcategoriaDeBien) {
+        if (origen == null || origen.bienes() == null) return List.of();
+        List<BienDonado> bienes = origen.bienes().stream()
+                .filter(b -> Objects.equals(subcategoriaDeBien.get(b.bien()), d.subcategoria()))
+                .filter(b -> b.fechaVencimiento() == null || d.fecha() == null || !b.fechaVencimiento().isBefore(d.fecha()))
+                .toList();
+        LocalDate proxima = vencimientoDe(bienes);
+        return proxima == null ? bienes : bienes.stream().filter(b -> proxima.equals(b.fechaVencimiento())).toList();
+    }
+
+    /** Fecha de vencimiento más próxima de los bienes, o null si ninguno vence (no son perecederos). */
+    private static LocalDate vencimientoDe(List<BienDonado> bienes) {
+        return bienes.stream()
+                .map(BienDonado::fechaVencimiento)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
+    /**
+     * Cantidad donada, en la unidad de la subcategoría: la suma de la cantidad de sus bienes. La donación independiente
+     * solo informa cuántos bienes registrados tiene (cantidadBienes), no cuántos kilos o unidades: una donación de
+     * 10 kg es un único bien con cantidad 10. Si no se encontraron los bienes se usa ese conteo, que es lo único disponible.
+     */
+    private static int cantidadDe(DonacionIndependiente d, List<BienDonado> bienes) {
+        return bienes.isEmpty() ? d.cantidadBienes() : bienes.stream().mapToInt(BienDonado::cantidad).sum();
+    }
+
+    /**
+     * "Usado", "Nuevo" o "Usados y nuevos", o null si ningún bien informa su condición.
+     * El servicio agrupa en una misma donación independiente todos los bienes de la subcategoría, sin separarlos por condición.
+     */
+    private static String condicionDe(List<BienDonado> bienes) {
+        boolean usados = bienes.stream().anyMatch(b -> Boolean.TRUE.equals(b.esUsado()));
+        boolean nuevos = bienes.stream().anyMatch(b -> Boolean.FALSE.equals(b.esUsado()));
+        return usados && nuevos ? "Usados y nuevos" : usados ? "Usado" : nuevos ? "Nuevo" : null;
     }
 
     /** POST /campaniasNecesidad/{campaña}/asignaciones/{donación} */

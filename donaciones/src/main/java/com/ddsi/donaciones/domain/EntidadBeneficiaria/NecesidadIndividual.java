@@ -3,9 +3,7 @@ package com.ddsi.donaciones.domain.EntidadBeneficiaria;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.ToIntFunction;
 
-import com.ddsi.donaciones.domain.Donacion.BienDonado;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.Subcategoria;
 import com.ddsi.donaciones.errors.UnprocessableEntityException;
@@ -96,10 +94,7 @@ public class NecesidadIndividual {
     }
 
     public int getCantidadRecibida() {
-        ToIntFunction<DonacionIndependiente> funcionGetCantidadBienes
-            = d -> d.getBienes().stream().mapToInt(BienDonado::getCantidad).sum();
-
-        return donaciones.stream().mapToInt(funcionGetCantidadBienes).sum();
+        return donaciones.stream().mapToInt(DonacionIndependiente::cantidadTotal).sum();
     }
 
     public void recibir(DonacionIndependiente donacion) {

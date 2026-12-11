@@ -76,9 +76,11 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
     private ResultadoCarga procesar(String origen, boolean persistir, ProgresoCarga progreso) {
         List<Map<String, String>> filas = leerCSV(origen);
 
-        int totalTrabajo = Math.max(1, filas.size() * 2);
-        int procesadas = 0;
-        avisar(progreso, procesadas, totalTrabajo);
+        // El avance se informa en filas del archivo (0..total), no en pasos internos: así "X de Y" coincide con
+        // la cantidad de filas que cargó la persona. Leer y validar las filas es instantáneo; lo que tarda es
+        // guardar cada donante (y avisar a incentivos), así que el avance se mide sobre esa etapa.
+        int totalFilas = filas.size();
+        avisar(progreso, 0, totalFilas);
 
         // Un mismo email puede venir varias veces en el archivo: se queda la última fila.
         Map<String, Donante> porEmail = new LinkedHashMap<>();
@@ -97,8 +99,6 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                 errores.add("Línea " + nroLinea + ": "
                         + (e.getMessage() != null ? e.getMessage() : "datos inválidos"));
             }
-            procesadas++;
-            avisar(progreso, procesadas, totalTrabajo);
         }
 
         Map<String, Donante> existentes = repository.findAll().stream()
@@ -107,6 +107,8 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
         int nuevos = 0;
         int actualizados = 0;
         List<ResultadoCarga.DonanteCargado> cargados = new ArrayList<>();
+        int unicos = porEmail.size();
+        int guardados = 0;
         for (Donante d : porEmail.values()) {
             Donante existente = existentes.get(d.getMail());
             if (existente != null) {
@@ -121,12 +123,14 @@ public class CargaDeDatosDesdeCSV implements CargaDeDatos {
                 }
                 cargados.add(new ResultadoCarga.DonanteCargado(d.getId(), d.getMail(), nombreDe(d), true));
             }
-            procesadas++;
-            if (persistir && procesadas % 250 == 0) em.flush();
-            avisar(progreso, procesadas, totalTrabajo);
+            guardados++;
+            if (persistir && guardados % 250 == 0) em.flush();
+            // Las filas repetidas o con error no se guardan: se dan por procesadas en proporción, así el avance
+            // es lineal y termina exactamente en el total de filas.
+            avisar(progreso, (int) ((long) guardados * totalFilas / unicos), totalFilas);
         }
 
-        avisar(progreso, totalTrabajo, totalTrabajo);
+        avisar(progreso, totalFilas, totalFilas);
         return new ResultadoCarga(filas.size(), nuevos, actualizados, repetidos, errores, cargados);
     }
 

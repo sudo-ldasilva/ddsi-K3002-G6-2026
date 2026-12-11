@@ -141,6 +141,11 @@ public class DonacionIndependiente {
         comprobante.cargarFoto(foto);
     }
 
+    /** Unidades donadas: suma las cantidades de los bienes (no cuenta cuántos bienes distintos hay). */
+    public int cantidadTotal() {
+        return bienes.stream().mapToInt(BienDonado::getCantidad).sum();
+    }
+
     public double pesoTotal() {
         return bienes.stream().mapToDouble(BienDonado::pesoTotal).sum();
     }
