@@ -371,10 +371,7 @@ public class AdminPanelController {
                 redirect.addFlashAttribute("mensaje", "Donación asignada a " + entidad + ".");
             } catch (RestClientException e) {
                 log.warn("No se pudo asignar la donación: {}", e.getMessage());
-                boolean yaCubierta = e.getMessage() != null && e.getMessage().contains("NecesidadYaCubiertaException");
-                redirect.addFlashAttribute("mensaje", yaCubierta
-                        ? "Esa necesidad ya está cubierta. Elegí otra entidad."
-                        : "No pudimos asignar la entidad. Intentá de nuevo.");
+                redirect.addFlashAttribute("mensaje", "No pudimos asignar la entidad. Intentá de nuevo.");
                 redirect.addFlashAttribute("mensajeError", true);
                 redirect.addAttribute("seleccionada", id);
             }
@@ -560,7 +557,10 @@ public class AdminPanelController {
         }
         try {
             DonacionesClient.ProgresoCargaCsv avance = donaciones.progresoCargaCsv(importId);
-            if (avance == null) return ResponseEntity.noContent().build();
+            // ERROR también es lo que devuelve el servicio cuando todavía no conoce el importId (el panel le sigue
+            // pasando el archivo): se informa "sin avance todavía" en vez de 0/0. Si la importación falló de verdad,
+            // el POST que la procesa devuelve el error.
+            if (avance == null || "ERROR".equals(avance.estado)) return ResponseEntity.noContent().build();
             if ("FINALIZADO".equals(avance.estado)) { // donaciones terminó: sigue la creación de usuarios
                 return ResponseEntity.ok(new AvanceImportacion("USUARIOS", 0, 0, PESO_GUARDADO));
             }
