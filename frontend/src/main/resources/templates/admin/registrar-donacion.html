@@ -141,12 +141,12 @@
                             </select>
                         </div>
                                                 <!-- Bien del catálogo del servicio de donaciones (GET /bienes), filtrado por subcategoría -->
-                        <div th:unless="" class="sm:col-span-2">
-                            <label data-for="bien" th:class="">Bien</label>
+                        <div th:unless="${#lists.isEmpty(bienes)}" class="sm:col-span-2">
+                            <label data-for="bien" th:class="${etiqueta}">Bien</label>
                             <input data-buscar-bien type="search" placeholder="Buscar bien por nombre" class="mb-2 h-12 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario">
                             <select data-campo="bien" required size="6" class="w-full rounded-md border border-borde-fuerte bg-white px-2 py-2 text-base text-tinta-fuerte outline-none focus:border-primario">
                                 <option value="">Elegí un bien</option>
-                                <option th:each="b : " th:value="" th:text="" th:attr="data-padre=" class="rounded px-2 py-2">Bien</option>
+                                <option th:each="b : ${bienes}" th:value="${b.valor}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}" class="rounded px-2 py-2">Bien</option>
                             </select>
                             <p class="mt-2 text-xs text-tinta-tenue">Escribí para filtrar y tocá un bien de la lista.</p>
                         </div>
@@ -162,8 +162,8 @@
                              usable pregunta si está usado y normal no pide nada más. -->
                         <p class="sm:col-span-2 text-sm text-tinta-suave">Tipo de bien: <strong data-tipo-texto class="text-tinta-fuerte">normal</strong></p>
                                                 <div data-bloque-vencimiento class="sm:col-span-2" hidden>
-                            <label data-for="vencimiento" th:class="">Fecha de vencimiento</label>
-                            <input data-campo="vencimiento" type="date" disabled th:class="" onfocus="this.showPicker && this.showPicker()">
+                            <label data-for="vencimiento" th:class="${etiqueta}">Fecha de vencimiento</label>
+                            <input data-campo="vencimiento" type="date" disabled th:class="${campo}" onfocus="this.showPicker && this.showPicker()">
                             <p data-ayuda-venc class="mt-1 text-xs text-tinta-tenue">Cargá la fecha de ingreso para ver un ejemplo de vencimiento.</p>
                         </div>
                         <div data-bloque-usado class="sm:col-span-2" hidden>
@@ -217,7 +217,7 @@
                 }
 
                 const fechaIngreso = document.getElementById('ing-fecha')
-                const formatearLindo = (iso) => { const [a,m,d]=iso.split('-'); return ${d}// }
+                const formatearLindo = (iso) => { const [a,m,d]=iso.split('-'); return d + '/' + m + '/' + a }
                 const sugerirVencimiento = (fila) => {
                     const ayuda = fila.querySelector('[data-ayuda-venc]')
                     const venc = fila.querySelector('[data-campo="vencimiento"]')
@@ -227,7 +227,7 @@
                     const d = new Date(base + 'T00:00:00')
                     d.setDate(d.getDate() + 30)
                     const ejemplo = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')
-                    ayuda.textContent = Ejemplo sugerido:  (30 días después del ingreso). Podés cambiarlo.
+                    ayuda.textContent = 'Ejemplo sugerido: ' + formatearLindo(ejemplo) + ' (30 días después del ingreso). Podés cambiarlo.'
                 }
 
                 const filtrarBienes = (fila) => {
