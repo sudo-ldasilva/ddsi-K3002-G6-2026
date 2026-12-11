@@ -325,6 +325,10 @@ public class AdminPanelController {
                     model.addAttribute("mensajeError", true);
                     return registrarDonacion(model);
                 }
+            } else {
+                model.addAttribute("mensaje", "Elegí el depósito donde se recibe la donación o ingresá la dirección manual.");
+                model.addAttribute("mensajeError", true);
+                return registrarDonacion(model);
             }
             try {
                 List<BienDonadoPedido> pedidos = bienes.stream()

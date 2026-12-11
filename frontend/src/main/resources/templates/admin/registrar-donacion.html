@@ -58,13 +58,13 @@
                     <div class="sm:col-span-2">
                         <label th:class="${etiqueta}">Depósito / dirección de recepción</label>
                         <th:block th:if="${depositos != null and !#lists.isEmpty(depositos)}">
-                            <select id="ing-deposito" name="deposito" th:class="${campo}">
-                                <option value="">Depósito por defecto (configurado)</option>
+                            <select id="ing-deposito" name="deposito" required th:class="${campo}">
+                                <option value="" disabled selected>Elegí un depósito</option>
                                 <option th:each="d : ${depositos}" th:value="${d.id}"
                                         th:text="${(d.direccion == null or #strings.isEmpty(d.direccion)) ? d.nombre : d.nombre + ' · ' + d.direccion}">Depósito</option>
                                 <option value="__manual__">Ingresar otra dirección manualmente…</option>
                             </select>
-                            <p class="mt-1 text-xs text-tinta-tenue">Si no elegís ninguno, se usa el depósito configurado por defecto.</p>
+                            <p class="mt-1 text-xs text-tinta-tenue">Elegí el depósito donde se recibe la donación o ingresá otra dirección manualmente.</p>
                         </th:block>
                         <th:block th:if="${depositos == null or #lists.isEmpty(depositos)}">
                             <p class="mb-3 text-xs text-tinta-tenue">No se pudieron cargar depósitos. Ingresá la dirección manualmente.</p>

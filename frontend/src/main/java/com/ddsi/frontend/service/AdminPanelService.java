@@ -9,7 +9,6 @@ import com.ddsi.frontend.panel.Modelos.*;
 import com.ddsi.frontend.service.CatalogoService.Catalogo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -33,18 +32,13 @@ public class AdminPanelService {
     private final AutenticacionClient autenticacion;
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
-    private final DireccionPedido deposito;
 
     public AdminPanelService(DonacionesClient donaciones, AutenticacionClient autenticacion, CatalogoService catalogo,
-                             UsuarioActual usuarioActual,
-                             @Value("${frontend.deposito.calle}") String calle,
-                             @Value("${frontend.deposito.altura}") String altura,
-                             @Value("${frontend.deposito.ciudad-id}") Long ciudad) {
+                             UsuarioActual usuarioActual) {
         this.donaciones = donaciones;
         this.autenticacion = autenticacion;
         this.catalogo = catalogo;
         this.usuarioActual = usuarioActual;
-        this.deposito = new DireccionPedido(calle, null, null, altura, null, ciudad);
     }
 
     // ---------- Donantes ----------
@@ -153,13 +147,15 @@ public class AdminPanelService {
     // ---------- Ingreso al depósito ----------
 
     /**
-     * POST /donaciones con uno o más bienes. La dirección es la del depósito elegido en el formulario;
-     * si no se eligió ninguno, se usa la del depósito configurado (frontend.deposito.*).
+     * POST /donaciones con uno o más bienes. La dirección del depósito es la que se eligió o se ingresó
+     * explícitamente en el formulario.
      */
     public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion,
-                                 DireccionPedido direccionElegida) {
-        DireccionPedido direccion = direccionElegida == null ? deposito : direccionElegida;
-        donaciones.registrarDonacion(new DonacionPedido(direccion, donante,
+                                 DireccionPedido direccionDeposito) {
+        if (direccionDeposito == null) {
+            throw new IllegalArgumentException("El ingreso necesita la dirección del depósito.");
+        }
+        donaciones.registrarDonacion(new DonacionPedido(direccionDeposito, donante,
                 descripcion == null || descripcion.isBlank() ? "Ingreso registrado en el depósito" : descripcion,
                 bienes));
     }
