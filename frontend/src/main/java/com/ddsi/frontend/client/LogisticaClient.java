@@ -1,4 +1,4 @@
-﻿package com.ddsi.frontend.client;
+package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.security.SesionFrontend;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

@@ -1,4 +1,4 @@
-﻿package com.ddsi.frontend.panel;
+package com.ddsi.frontend.panel;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
