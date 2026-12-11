@@ -33,11 +33,10 @@
                     <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Resumen de la donación</p>
                     <span th:replace="~{fragments/layout :: estado(${estados['ENTREGADA']})}"></span>
                 </div>
-                <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="mt-4 grid gap-5 sm:grid-cols-3">
                     <div><p class="text-xs text-tinta-tenue">Bien</p><p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${donacion.bien}">Bien</p></div>
                     <div><p class="text-xs text-tinta-tenue">Cantidad</p><p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${donacion.cantidad}">1</p></div>
                     <div><p class="text-xs text-tinta-tenue">Donante</p><p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${donacion.donante}">Donante</p></div>
-                    <div><p class="text-xs text-tinta-tenue">Entrega registrada</p><p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${donacion.entregadaEl}">Fecha</p></div>
                 </div>
                 <p th:if="${donacion.camion}" class="mt-5 border-t border-borde pt-4 text-xs text-tinta-tenue" th:text="'Traslado realizado por el camión ' + ${donacion.camion} + '.'">Camión</p>
                 <div class="mt-5 border-t border-borde pt-5">
