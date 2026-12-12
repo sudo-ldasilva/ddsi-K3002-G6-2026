@@ -137,21 +137,20 @@ public class EntidadPanelService {
     }
 
     /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias: se publica una sola vez. */
-    public void registrarNecesidadExtraordinaria(UUID entidad, Long subcategoria, int cantidad, String bien,
+    public void registrarNecesidadExtraordinaria(UUID entidad, Long subcategoria, int cantidad,
                                                  String descripcion, String situacionExcepcional) {
-        String texto = textoNecesidad(bien, descripcion);
-        String situacion = situacionExcepcional == null || situacionExcepcional.isBlank() ? texto : situacionExcepcional.trim();
-        donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), texto, situacion));
+        String situacion = situacionExcepcional == null || situacionExcepcional.isBlank() ? descripcion : situacionExcepcional.trim();
+        donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), descripcion, situacion));
     }
 
     /**
      * POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes: el servicio de donaciones publica el primer período
      * en el momento y vuelve a publicarla al empezar cada período nuevo.
      */
-    public void registrarNecesidadRecurrente(UUID entidad, Long subcategoria, int cantidad, String bien,
+    public void registrarNecesidadRecurrente(UUID entidad, Long subcategoria, int cantidad,
                                              String descripcion, String periodo) {
         if (!PERIODOS.contains(periodo)) throw new IllegalArgumentException("Período no válido: " + periodo);
-        donaciones.registrarNecesidadRecurrente(entidad, new CampaniaRecurrentePedido(periodo, textoNecesidad(bien, descripcion),
+        donaciones.registrarNecesidadRecurrente(entidad, new CampaniaRecurrentePedido(periodo, descripcion,
                 List.of(new NecesidadPedido(subcategoria, cantidad)), true));
     }
 
@@ -167,10 +166,6 @@ public class EntidadPanelService {
                     actual.descripcion(), actual.necesidadesBase() == null ? List.of() : actual.necesidadesBase(), false));
         }
         donaciones.eliminarCampania(campania);
-    }
-
-    private static String textoNecesidad(String bien, String descripcion) {
-        return bien == null || bien.isBlank() ? descripcion : bien + ": " + descripcion;
     }
 
     // ---------- Asignaciones, recepción y entregas ----------
