@@ -80,37 +80,6 @@
                 </div>
             </form>
 
-
-            <!-- Paradas ya visitadas
-            <div th:unless="${#lists.isEmpty(ruta.visitadas)}" class="border-t border-borde p-5 sm:p-7">
-                <h3 class="text-base font-bold text-tinta-fuerte">Paradas visitadas</h3>
-                <ol class="mt-3 divide-y divide-borde">
-                    <li th:each="p : ${ruta.visitadas}" class="flex items-start justify-between gap-4 py-3">
-            -->
-                    <!-- Próxima entrega: se puede actualizar (con el recorrido iniciado) -->
-                    <form th:if="${ruta.iniciada and siguiente != null and siguiente.id == e.id}" method="post" enctype="multipart/form-data"
-                          th:action="@{/chofer/entregas/{id}(id=${e.id})}" data-cargando="Actualizando…" data-form-entrega
-                          class="mt-5 space-y-5 rounded-lg border border-primario-borde bg-white p-5 sm:ml-14">
-                        <fieldset>
-                            <legend class="mb-2 text-base font-bold text-tinta-fuerte">Estado de la entrega</legend>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label class="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border-2 border-borde-control bg-white px-4 py-3 text-center text-base font-bold text-tinta-fuerte transition has-[:checked]:border-primario has-[:checked]:bg-primario-suave has-[:checked]:text-primario">
-                                    <input type="radio" name="estado" value="ENTREGADA" required class="sr-only"> Entregada
-                                </label>
-                                <label class="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border-2 border-borde-control bg-white px-4 py-3 text-center text-base font-bold text-tinta-fuerte transition has-[:checked]:border-error has-[:checked]:bg-red-50 has-[:checked]:text-error">
-                                    <input type="radio" name="estado" value="FALLIDA" required class="sr-only"> Fallida
-                                </label>
-                            </div>
-                        </fieldset>
-                        <div>
-                            <p class="text-base font-bold text-tinta-fuerte" th:text="${p.nombre}">Entidad</p>
-                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${p.direccion}">Dirección</p>
-                        </div>
-                        <span class="pill whitespace-nowrap" th:classappend="${p.claseEstado}"
-                              th:text="${p.horaVisita} ? 'Llegaste ' + ${p.horaVisita} : ${p.etiquetaEstado}">Visitada</span>
-                    </li>
-                </ol>
-            </div>
         </section>
 
         <!-- Registro de rutas realizadas -->

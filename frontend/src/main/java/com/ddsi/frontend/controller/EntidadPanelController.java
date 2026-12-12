@@ -2,6 +2,7 @@ package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.NecesidadPedido;
 import com.ddsi.frontend.model.EstadoDonacionVista;
+import com.ddsi.frontend.panel.Historial;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
 import com.ddsi.frontend.panel.Modelos.Opcion;
@@ -224,7 +225,7 @@ public class EntidadPanelController {
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", false);
         model.addAttribute("rechazada", false);
-        model.addAttribute("historial", Historial.de(donacion == null ? EstadoDonacionVista.ENTREGADA : donacion.estado));
+        model.addAttribute("historial", donacion == null ? Historial.de(EstadoDonacionVista.ENTREGADA) : donacion.getHistorial());
         migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }

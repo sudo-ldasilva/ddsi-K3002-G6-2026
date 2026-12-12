@@ -107,7 +107,7 @@ public class ChoferService {
                 provisorias.add(null);
                 continue;
             }
-            List<Entrega> entregas = p.entregas().stream().map(logistica::entrega).filter(Objects::nonNull).toList();
+            List<Entrega> entregas = p.entregas() == null ? List.of() : p.entregas().stream().filter(Objects::nonNull).toList();
             DonacionEnEntrega referencia = entregas.stream()
                     .filter(e -> e.donaciones() != null).flatMap(e -> e.donaciones().stream())
                     .filter(Objects::nonNull).findFirst().orElse(null);

@@ -45,21 +45,16 @@ public class LogisticaClient {
                                     DireccionLogistica direccionEntidad, DireccionLogistica direccionDeposito) {
     }
 
-    /**
-     * Parada de una ruta (ParadaDTO). La del depósito (regreso) no tiene entregas.
-     * {@code visitada}: el chofer informó que llegó (no dice nada de si la entidad recibió la entrega).
-     */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Parada(UUID uuid, List<UUID> entregas, UUID direccion, UUID ruta, boolean visitada,
+    public record Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta, boolean visitada,
                          LocalDateTime fechaVisita) {
-        public Parada(UUID uuid, List<UUID> entregas, UUID direccion, UUID ruta) {
+        public Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta) {
             this(uuid, entregas, direccion, ruta, false, null);
         }
 
         public boolean esDeposito() {
             return entregas == null || entregas.isEmpty();
         }
-    //public record Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta) {
     }
 
     /**
@@ -76,17 +71,15 @@ public class LogisticaClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, UUID direccionEntidad,
+    public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
                           String estado, Parada parada, LocalDateTime fechaLimiteConfirmacion) {
-    /*public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
-                          String fotoConfirmacion, String estado, Parada parada) {*/
     }
 
     private static final String CAMPOS_CAMION = "patente capacidadVolumen capacidadCarga altura disponible";
     private static final String CAMPOS_DIR = "uuid direccion ciudad pais latitud longitud";
     private static final String CAMPOS_DONACION = "uuid razonSocial uuidEntidad direccionEntidad { " + CAMPOS_DIR + " } direccionDeposito { " + CAMPOS_DIR + " }";
-    private static final String CAMPOS_ENTREGA = "uuid razonSocial fotoConfirmacion estado direccionEntidad { " + CAMPOS_DIR + " } donaciones { " + CAMPOS_DONACION + " }";
-    private static final String CAMPOS_RUTA = "uuid fecha camion { " + CAMPOS_CAMION + " } paradas { uuid ruta direccion { " + CAMPOS_DIR + " } entregas { " + CAMPOS_ENTREGA + " } }";
+    private static final String CAMPOS_ENTREGA = "uuid razonSocial estado fechaLimiteConfirmacion direccionEntidad { " + CAMPOS_DIR + " } donaciones { " + CAMPOS_DONACION + " }";
+    private static final String CAMPOS_RUTA = "uuid fecha iniciada finalizada siguienteParada ultimaParadaVisitada camionDisponibleAlFinalizar camion { " + CAMPOS_CAMION + " } paradas { uuid ruta visitada fechaVisita direccion { " + CAMPOS_DIR + " } entregas { " + CAMPOS_ENTREGA + " } }";
 
     private final RestClient restClient;
     private final ObjectMapper mapper;
@@ -215,7 +208,7 @@ public class LogisticaClient {
         gql("mutation($uuid: ID!, $justificacion: String!) { registrarEntregaFallida(uuid: $uuid, justificacion: $justificacion) { uuid } }",
                 Map.of("uuid", entrega.toString(), "justificacion", justificacion));
     }
-  
+
     public void iniciarRuta(UUID ruta) {
         gql("mutation($uuid: ID!) { iniciarRuta(uuid: $uuid) { uuid } }", Map.of("uuid", ruta.toString()));
     }

@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,7 +44,7 @@ public class TrasladosService {
      * Datos de logística de una donación en recorrido. {@code recorrido} va del depósito hasta la parada
      * de esta donación (sin las paradas posteriores) y {@code posicionCamion} es la última parada visitada.
      */
-    public record InfoTraslado(UUID entrega, String estadoEntrega, UUID ruta, String camion, String destino,
+    public record InfoTraslado(UUID entrega, String estadoEntrega, UUID ruta, LocalDate fecha, String camion, String destino,
                                String direccion, Double latitud, Double longitud, String recorridoUrl,
                                List<PuntoRecorrido> recorrido, PuntoRecorrido posicionCamion,
                                boolean paradaVisitada, LocalDateTime fechaLimiteConfirmacion) {
@@ -89,7 +90,8 @@ public class TrasladosService {
                     .filter(e -> e.donaciones() != null).flatMap(e -> e.donaciones().stream())
                     .filter(Objects::nonNull).findFirst().orElse(null);
             if (direccionDeposito == null && referencia != null) direccionDeposito = referencia.direccionDeposito();
-            DireccionLogistica destino = parada.direccion() != null ? parada.direccion() : (referencia == null ? null : referencia.direccionEntidad());
+            DireccionLogistica destino = parada.direccion() != null ? parada.direccion()
+                : (referencia == null ? null : referencia.direccionEntidad());
             String nombre = referencia != null && referencia.razonSocial() != null ? referencia.razonSocial()
                     : entregas.getFirst().razonSocial();
             // La informa el chofer al llegar a la parada
@@ -128,6 +130,11 @@ public class TrasladosService {
                 }
             }
         }
+    }
+
+    private List<Entrega> entregasDe(Parada parada) {
+        if (parada.entregas() == null) return List.of();
+        return parada.entregas().stream().filter(Objects::nonNull).toList();
     }
 
     private static PuntoRecorrido punto(int orden, String nombre, DireccionLogistica d, boolean visitada) {
