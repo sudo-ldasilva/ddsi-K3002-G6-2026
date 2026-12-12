@@ -126,7 +126,7 @@
             }
             const mostrar = async (archivo) => {
                 if (!archivo || !archivo.name.toLowerCase().endsWith('.csv')) return
-                const texto = (await archivo.text()).replace(/^/, '')
+                const texto = (await archivo.text()).replace(/^﻿/, '')
                 const lineas = texto.split(/\r?\n/).filter((l) => l.trim())
                 const encabezado = separar(lineas[0] || '')
                 document.getElementById('csv-nombre').textContent = archivo.name
@@ -217,12 +217,12 @@
                             actualizar(escalarProcesamiento(avance.porcentaje))
                             if (avance.fase === 'USUARIOS') {
                                 titulo.textContent = avance.total > 0
-                                    ? `Creando los usuarios… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
-                                    : 'Creando los usuarios…'
-                                detalle.textContent = 'Se crea el usuario de cada donante para que pueda ingresar.'
+                                    ? `Etapa 2 de 2 · Creando los usuarios… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')}`
+                                    : 'Etapa 2 de 2 · Creando los usuarios…'
+                                detalle.textContent = 'Se crea el usuario de cada donante para que pueda ingresar. Esta etapa cuenta usuarios, por eso el contador vuelve a empezar: los donantes ya están guardados.'
                             } else if (avance.total > 0) {
-                                titulo.textContent = `Guardando los donantes… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')} filas`
-                                detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes.'
+                                titulo.textContent = `Etapa 1 de 2 · Guardando los donantes… ${avance.procesadas.toLocaleString('es-AR')} de ${avance.total.toLocaleString('es-AR')} filas`
+                                detalle.textContent = 'El servicio de donaciones está validando e incorporando los donantes. Después se crean sus usuarios (etapa 2) y la barra sigue avanzando.'
                             }
                         } catch (e) {
                             // Si falla una consulta seguimos mostrando el último avance conocido.
