@@ -123,12 +123,16 @@ class EntregasYNotificacionesIntegrationTest {
     }
 
     @Test
-    @DisplayName("Confirmación de entrega: se guardan las fotos; entrega inexistente -> EntregaNotFoundException")
+    @DisplayName("Confirmación de entrega: las fotos viajan en la notificación ENTREGA_EXITOSA; entrega inexistente -> EntregaNotFoundException")
     void confirmacionConFoto() {
-        ctx.gestorEntrega.agregarConfirmacionEntrega(entrega.getUuid(), "foto-base64");
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
+        ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid(), List.of("foto-base64"));
 
-        assertEquals(List.of("foto-base64"), entrega.getFotosConfirmacion());
-        assertThrows(EntregaNotFoundException.class, () -> ctx.gestorEntrega.agregarConfirmacionEntrega(UUID.randomUUID(), "x"));
+        Notificacion n = ctx.notificaciones.get(0);
+        assertEquals(TipoNotificacion.ENTREGA_EXITOSA, n.getTipoNotificacion());
+        assertEquals(List.of("foto-base64"), n.getFotos());
+        assertThrows(EntregaNotFoundException.class,
+                () -> ctx.gestorEntrega.registrarEntregaExitosa(UUID.randomUUID(), List.of("x")));
     }
 
     //TODO revisar si necesitamos este test

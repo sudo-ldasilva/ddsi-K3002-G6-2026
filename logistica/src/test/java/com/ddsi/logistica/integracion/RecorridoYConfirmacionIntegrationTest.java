@@ -117,7 +117,8 @@ class RecorridoYConfirmacionIntegrationTest {
         ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid(), List.of("https://foto-1", "https://foto-2"));
 
         assertEquals(Estado.ENTREGADA, entrega.getEstado());
-        assertEquals(List.of("https://foto-1", "https://foto-2"), entrega.getFotosConfirmacion());
+        assertEquals(List.of("https://foto-1", "https://foto-2"),
+                ctx.notificaciones.get(ctx.notificaciones.size() - 1).getFotos());
     }
 
     @Test
