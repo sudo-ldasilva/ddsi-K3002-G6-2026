@@ -9,6 +9,7 @@ import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.AsignacionPendiente;
 import com.ddsi.frontend.panel.Modelos.CamionVista;
 import com.ddsi.frontend.panel.Modelos.DonacionDeposito;
+import com.ddsi.frontend.panel.Modelos.DonacionSinSegmentar;
 import com.ddsi.frontend.panel.Modelos.DonanteBusqueda;
 import com.ddsi.frontend.service.AdminPanelService;
 import com.ddsi.frontend.service.AlmacenFotos;
@@ -357,7 +358,7 @@ public class AdminPanelController {
             datos.deposito.addFirst(new DonacionDeposito(datos.siguienteId("DEP"),
                     vacio(b.getBienTexto()) ? b.getSubcategoria() : b.getBienTexto(),
                     b.getCategoria() + " · " + b.getSubcategoria(), String.valueOf(b.getCantidad()),
-                    elegido == null ? "Donante" : elegido.nombre, DatosPanel.formatear(ingreso), DatosPanel.formatear(vencimiento.apply(b)),
+                    elegido == null ? "Donante" : elegido.nombre, DatosPanel.formatear(ingreso), vencimiento.apply(b),
                     EstadoDonacionVista.EN_DEPOSITO));
         }
         model.addAttribute("mensaje", "Ingreso registrado correctamente (datos de ejemplo).");
@@ -380,18 +381,42 @@ public class AdminPanelController {
     @GetMapping("/admin/deposito")
     public String deposito(Model model) {
         List<DonacionDeposito> deposito = conRespaldo(model, DONACIONES, servicio::deposito, () -> datos.deposito);
-        // El vencimiento lo marca el back automáticamente: acá solo se separan las vencidas en su propio listado.
-        model.addAttribute("deposito", deposito.stream().filter(d -> !d.isVencida()).toList());
-        model.addAttribute("vencidas", deposito.stream()
-                .filter(d -> d.isVencida() && !datos.vencidasEliminadas.contains(d.id)).toList());
+        // Las donaciones ya vienen segmentadas del servicio: acá solo se agrupan en pendientes y asignadas. Las vencidas no se muestran.
+        // Ingresos que el servicio todavía no segmentó (no existen aún como donaciones independientes). Sin datos de ejemplo.
+        List<DonacionSinSegmentar> sinSegmentar = esDemostracion(model) ? List.of()
+                : conRespaldo(model, DONACIONES, servicio::sinSegmentar, List::of);
+        model.addAttribute("sinSegmentar", sinSegmentar);
+        model.addAttribute("pendientes", deposito.stream().filter(DonacionDeposito::isPendiente).toList());
+        model.addAttribute("asignadas", deposito.stream().filter(d -> d.asignada && !d.isVencida()).toList());
         return "admin/deposito";
     }
 
-    /** "Elimina" una donación vencida: deja de mostrarse en la interfaz de administración (no se borra en el back). */
-    @PostMapping("/admin/deposito/{id}/eliminar")
-    public String eliminarVencida(@PathVariable String id, RedirectAttributes redirect) {
-        datos.vencidasEliminadas.add(id);
-        redirect.addFlashAttribute("mensaje", "La donación vencida se quitó del listado.");
+    /** El administrador marca una donación del depósito como vencida (POST /donaciones/independientes/{id}/estado_vencido). */
+    @PostMapping("/admin/deposito/{id}/vencida")
+    public String marcarVencida(@PathVariable String id, RedirectAttributes redirect) {
+        if (esUuid(id)) {
+            try {
+                servicio.marcarVencida(UUID.fromString(id));
+                redirect.addFlashAttribute("mensaje", "La donación se marcó como vencida y dejó de mostrarse.");
+            } catch (IllegalArgumentException e) {
+                redirect.addFlashAttribute("mensaje", e.getMessage());
+                redirect.addFlashAttribute("mensajeError", true);
+            } catch (RestClientException e) {
+                log.warn("No se pudo marcar la donación como vencida: {}", e.getMessage());
+                redirect.addFlashAttribute("mensaje", "No pudimos marcar la donación como vencida. Intentá de nuevo.");
+                redirect.addFlashAttribute("mensajeError", true);
+            }
+        } else {
+            // Datos de ejemplo
+            DonacionDeposito demo = datos.deposito.stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
+            if (demo != null && demo.isPuedeMarcarVencida()) {
+                demo.estado = EstadoDonacionVista.VENCIDA;
+                redirect.addFlashAttribute("mensaje", "La donación se marcó como vencida (datos de ejemplo).");
+            } else {
+                redirect.addFlashAttribute("mensaje", "Solo se puede marcar como vencida una donación perecedera que ya pasó su vencimiento.");
+                redirect.addFlashAttribute("mensajeError", true);
+            }
+        }
         return "redirect:/admin/deposito";
     }
 

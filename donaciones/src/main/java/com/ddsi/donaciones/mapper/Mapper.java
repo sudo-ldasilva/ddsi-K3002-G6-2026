@@ -127,7 +127,8 @@ public class Mapper {
             donacion.getDonante().getId(),
             donacion.getDescripcion(),
             donacion.getBienes().stream().map(this::toDTO).collect(Collectors.toCollection(ArrayList::new)),
-            donacion.getFecha()
+            donacion.getFecha(),
+            donacion.getFueSegmentada()
         );
     }
 

@@ -2,6 +2,7 @@ package com.ddsi.frontend.panel;
 
 import com.ddsi.frontend.model.EstadoDonacionVista;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -393,23 +394,76 @@ public final class Modelos {
         public final String cantidad;
         public final String donante;
         public final String ingreso;
+        /** Vencimiento ya formateado; null si el bien no vence (no es perecedero). */
         public final String vencimiento;
+        /** Fecha de vencimiento sin formatear; null si el bien no vence. */
+        public final LocalDate fechaVencimiento;
+        /** true si la categoría del bien es perecedera: solo estos pueden vencer. */
+        public final boolean perecedero;
+        /** true si la donación ya tiene una entidad beneficiaria asignada. */
+        public final boolean asignada;
         public EstadoDonacionVista estado;
 
         public DonacionDeposito(String id, String bien, String categoria, String cantidad, String donante,
-                                String ingreso, String vencimiento, EstadoDonacionVista estado) {
+                                String ingreso, LocalDate fechaVencimiento, boolean perecedero, boolean asignada,
+                                EstadoDonacionVista estado) {
             this.id = id;
             this.bien = bien;
             this.categoria = categoria;
             this.cantidad = cantidad;
             this.donante = donante;
             this.ingreso = ingreso;
-            this.vencimiento = vencimiento;
+            this.fechaVencimiento = fechaVencimiento;
+            this.vencimiento = Formato.formatear(fechaVencimiento);
+            this.perecedero = perecedero;
+            this.asignada = asignada;
             this.estado = estado;
+        }
+
+        /** Datos de ejemplo: son perecederos los alimentos con vencimiento; está asignada si ya pasó de "en depósito". */
+        public DonacionDeposito(String id, String bien, String categoria, String cantidad, String donante,
+                                String ingreso, LocalDate fechaVencimiento, EstadoDonacionVista estado) {
+            this(id, bien, categoria, cantidad, donante, ingreso, fechaVencimiento,
+                    fechaVencimiento != null && categoria.startsWith("Alimentos"),
+                    estado != EstadoDonacionVista.EN_DEPOSITO && estado != EstadoDonacionVista.VENCIDA, estado);
         }
 
         public boolean isVencida() {
             return estado == EstadoDonacionVista.VENCIDA;
+        }
+
+        /** Pendiente de asignar: todavía no tiene entidad y no está vencida. */
+        public boolean isPendiente() {
+            return !asignada && !isVencida();
+        }
+
+        /** Solo se marca como vencida un bien perecedero, todavía en el depósito, cuya fecha de vencimiento ya pasó. */
+        public boolean isPuedeMarcarVencida() {
+            return estado == EstadoDonacionVista.EN_DEPOSITO && !asignada
+                    && estaPorVencer(perecedero, fechaVencimiento, LocalDate.now());
+        }
+
+        /** Regla compartida con el servidor: perecedero y con vencimiento anterior a hoy. */
+        public static boolean estaPorVencer(boolean perecedero, LocalDate fechaVencimiento, LocalDate hoy) {
+            return perecedero && fechaVencimiento != null && fechaVencimiento.isBefore(hoy);
+        }
+    }
+
+    /** Ingreso al depósito que el servicio todavía no segmentó: se muestra tal cual llegó, una fila por donación. */
+    public static class DonacionSinSegmentar {
+        public final String id;
+        public final String donante;
+        public final String ingreso;
+        public final String descripcion;
+        /** Un texto por bien: "Arroz largo fino · 20 kg · vence 2 abr 2026". */
+        public final List<String> bienes;
+
+        public DonacionSinSegmentar(String id, String donante, String ingreso, String descripcion, List<String> bienes) {
+            this.id = id;
+            this.donante = donante;
+            this.ingreso = ingreso;
+            this.descripcion = descripcion;
+            this.bienes = bienes;
         }
     }
 

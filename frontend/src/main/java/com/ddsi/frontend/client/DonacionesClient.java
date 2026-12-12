@@ -264,6 +264,11 @@ public class DonacionesClient {
                 .retrieve().toBodilessEntity();
     }
 
+    /** POST /donaciones/independientes/{uuid}/estado_vencido */
+    public void marcarVencida(UUID uuid) {
+        restClient.post().uri("/donaciones/independientes/{uuid}/estado_vencido", uuid).retrieve().toBodilessEntity();
+    }
+
     // ---------- Ubicaciones (DireccionController) ----------
 
     public Direccion direccion(UUID uuid) {
