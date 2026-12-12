@@ -204,6 +204,7 @@ public class EntidadPanelController {
                 .orElseGet(() -> donaciones.stream().filter(DonacionEntidad::isPendienteDeConfirmar).findFirst().orElse(null));
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", false);
+        model.addAttribute("rechazada", false);
         model.addAttribute("historial", Historial.de(donacion == null ? EstadoDonacionVista.ENTREGADA : donacion.estado));
         migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
@@ -244,6 +245,39 @@ public class EntidadPanelController {
         model.addAttribute("mensaje", "Recepción confirmada.");
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", true);
+        migaAsignaciones(model);
+        return "entidad/confirmar-recepcion";
+    }
+
+    @PostMapping("/entidad/rechazar-recepcion")
+    public String procesarNoRecepcion(@RequestParam String id,
+                                      @RequestParam(required = false) String motivo,
+                                      Model model) {
+        DonacionEntidad donacion = asignadas(model).stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
+        if (donacion == null) {
+            return confirmarRecepcion(null, model);
+        }
+        try {
+            servicio.informarNoRecibida(donacion, motivo);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("mensaje", e.getMessage());
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
+        } catch (HttpClientErrorException.Conflict e) {
+            log.warn("Logística rechazó informar la entrega como no recibida: {}", e.getMessage());
+            model.addAttribute("mensaje", "Esta entrega ya no se puede modificar.");
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
+        } catch (RestClientException e) {
+            log.warn("No se pudo informar la entrega como no recibida: {}", e.getMessage());
+            model.addAttribute("mensaje", "No pudimos registrar el aviso. Intentá de nuevo.");
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
+        }
+        model.addAttribute("mensaje", "Registramos que la entrega no se recibió correctamente.");
+        model.addAttribute("donacion", donacion);
+        model.addAttribute("confirmada", false);
+        model.addAttribute("rechazada", true);
         migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }

@@ -15,12 +15,20 @@
             <a th:href="@{/entidad/donaciones-asignadas}" class="mt-7 inline-block rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-base font-bold text-primario">Volver al listado</a>
         </section>
 
-        <section th:if="${!confirmada and donacion == null and avisoPanel == null}" class="mt-8 rounded-lg border border-borde-medio bg-fondo px-5 py-16 text-center">
+
+        <section th:if="${rechazada}" class="mt-8 rounded-lg border border-borde-fuerte bg-fondo p-7 sm:p-10">
+            <h1 class="font-display text-4xl font-semibold tracking-titulo text-tinta">Entrega informada como no recibida</h1>
+            <p class="mt-4 max-w-[600px] text-base leading-6 text-tinta-suave"
+               th:text="'Registramos que no se recibió correctamente ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '. No se generó comprobante de recepción.'">Registramos…</p>
+            <a th:href="@{/entidad/donaciones-asignadas}" class="mt-7 inline-block rounded-lg border border-borde-fuerte bg-white px-5 py-3 text-base font-bold text-primario">Volver al listado</a>
+        </section>
+
+        <section th:if="${!confirmada and !rechazada and donacion == null and avisoPanel == null}" class="mt-8 rounded-lg border border-borde-medio bg-fondo px-5 py-16 text-center">
             <p class="font-display text-2xl font-semibold text-tinta-fuerte">No hay entregas pendientes de confirmación.</p>
             <a th:href="@{/entidad/donaciones-asignadas}" class="mt-4 inline-block text-base font-bold text-primario underline underline-offset-4">Ver asignaciones</a>
         </section>
 
-        <th:block th:if="${!confirmada and donacion != null}">
+        <th:block th:if="${!confirmada and !rechazada and donacion != null}">
             <div class="mt-6">
                 <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="'Entrega ' + ${donacion.id}">Entrega</p>
                 <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Confirmar recepción</h1>
@@ -70,6 +78,20 @@
                     <a th:href="@{/entidad/donaciones-asignadas}" class="flex h-12 items-center justify-center rounded-lg border border-borde-fuerte bg-white px-5 text-base font-bold text-tinta-media">Cancelar</a>
                     <button type="submit" id="fotos-enviar" disabled
                             class="h-12 rounded-lg border border-acento-oscuro bg-acento px-6 text-base font-bold text-white hover:bg-acento-oscuro disabled:cursor-not-allowed disabled:border-borde-medio disabled:bg-borde-medio">Confirmar recepción</button>
+                </div>
+            </form>
+
+            <form class="mt-5 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post"
+                  th:action="@{/entidad/rechazar-recepcion}"
+                  data-confirmar-titulo="Informar entrega no recibida" data-confirmar-boton="Informar" data-cargando="Enviando…"
+                  th:attr="data-confirmar='¿Confirmás que NO recibiste correctamente ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '? Esta acción no se puede deshacer.'">
+                <input type="hidden" name="id" th:value="${donacion.id}">
+                <label for="motivo-no-recibida" class="text-base font-bold text-tinta-fuerte">¿No pudiste recibir la entrega?</label>
+                <p class="mt-1 text-xs text-tinta-tenue">Contanos qué pasó. No se genera comprobante y la donación queda como entrega fallida.</p>
+                <textarea id="motivo-no-recibida" name="motivo" required rows="3" maxlength="500"
+                          class="mt-3 w-full rounded-lg border border-borde-medio bg-white p-3 text-base text-tinta-fuerte"></textarea>
+                <div class="mt-5 flex justify-end">
+                    <button type="submit" class="h-12 rounded-lg border border-borde-fuerte bg-white px-6 text-base font-bold text-primario">Informar que no se recibió</button>
                 </div>
             </form>
         </th:block>

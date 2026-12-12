@@ -143,6 +143,11 @@ public class LogisticaClient {
                 .body(urlsFotos == null ? List.of() : urlsFotos).retrieve().toBodilessEntity();
     }
 
+    public void informarNoRecibida(UUID entrega, String justificacion) {
+        restClient.post().uri("/entregas/{uuid}/estado/no_entregada", entrega).contentType(MediaType.TEXT_PLAIN)
+                .body(justificacion).retrieve().toBodilessEntity();
+    }
+
     /** GET /rutas/{uuid}/mapa/siguiente: link al tramo actual del chofer (null si la ruta ya terminó). */
     public String mapaSiguienteTramo(UUID ruta) {
         return restClient.get().uri("/rutas/{uuid}/mapa/siguiente", ruta).retrieve().body(String.class);

@@ -218,6 +218,14 @@ public class EntidadPanelService {
         logistica.confirmarRecepcion(entrega, links);
     }
 
+    public void informarNoRecibida(DonacionEntidad donacion, String motivo) {
+        if (donacion.entregaId == null) throw new RestClientException("La donación no tiene una entrega de logística");
+        if (motivo == null || motivo.isBlank()) {
+            throw new IllegalArgumentException("Contanos por qué no se pudo recibir la entrega.");
+        }
+        logistica.informarNoRecibida(UUID.fromString(donacion.entregaId), motivo.trim());
+    }
+
     /** Donaciones de la entidad que están viajando, con camión y destino de logística. */
     public List<Traslado> entregasEnCamino(UUID entidad) {
         Catalogo cat = catalogo.cargar();
