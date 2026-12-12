@@ -13,6 +13,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import java.time.Instant;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,6 +44,34 @@ class AccesoControllerTest {
 
         assertEquals("iniciar-sesion", controlador.iniciarSesion(modelo));
         assertEquals("http://127.0.0.1:8085/oauth2/authorization/keycloak", modelo.get("urlIngreso"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ADMIN,/admin/deposito",
+            "ENTIDAD_BENEFICIARIA,/entidad/mis-necesidades",
+            "DONANTE,/donante/mis-donaciones",
+            "CHOFER,/chofer/mis-rutas"
+    })
+    void iniciarSesionConSesionActivaLlevaAlPanelDelRol(String rol, String panel) {
+        SesionUsuario sesion = new SesionUsuario("token", "Bearer", Instant.now().plusSeconds(300),
+                "id-1", "ana@mail.com", "Ana", rol, null);
+        when(sesiones.actual()).thenReturn(Optional.of(sesion));
+        when(sesiones.tokenActual()).thenReturn(Optional.of("token"));
+        ExtendedModelMap modelo = new ExtendedModelMap();
+
+        assertEquals("redirect:" + panel, controlador.iniciarSesion(modelo));
+    }
+
+    @Test
+    void iniciarSesionConSesionVencidaQueNoSePuedeRenovarMuestraElIngreso() {
+        SesionUsuario sesion = new SesionUsuario("token", "Bearer", Instant.now().minusSeconds(300),
+                "id-1", "ana@mail.com", "Ana", "DONANTE", null);
+        when(sesiones.actual()).thenReturn(Optional.of(sesion));
+        when(sesiones.tokenActual()).thenReturn(Optional.empty());
+        ExtendedModelMap modelo = new ExtendedModelMap();
+
+        assertEquals("iniciar-sesion", controlador.iniciarSesion(modelo));
     }
 
     @ParameterizedTest
