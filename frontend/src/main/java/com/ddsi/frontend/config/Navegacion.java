@@ -19,7 +19,7 @@ public class Navegacion {
             new GrupoNavegacion("Entregas", List.of(
                     new Enlace("Galería de entregas", "Fotos y datos de cada entrega.", "/donaciones-entregadas"),
                     new Enlace("Mapa de donaciones", "Ubicá cada entrega en el mapa.", "/mapa-de-donaciones"),
-                    new Enlace("Ranking de donantes", "Quiénes más donaron cada mes.", "/ranking-donantes"))),
+                    new Enlace("Ranking de donantes", "Quiénes más insignias obtuvieron el último mes.", "/ranking-donantes"))),
             new GrupoNavegacion("Donar", List.of(
                     new Enlace("Quiero donar", "Cómo donar y dónde entregar.", "/quiero-donar"),
                     new Enlace("Requisitos", "Qué se puede donar y qué llevar.", "/requisitos"),

@@ -597,15 +597,16 @@ public final class Modelos {
         }
     }
 
+    /** Fila del ranking de donantes: nombre e insignias obtenidas en el mes (lo calcula incentivos). */
     public static class PosicionRanking {
         public final String donante;
         public final String tipo;
-        public final int donaciones;
+        public final int insignias;
 
-        public PosicionRanking(String donante, String tipo, int donaciones) {
+        public PosicionRanking(String donante, String tipo, int insignias) {
             this.donante = donante;
             this.tipo = tipo;
-            this.donaciones = donaciones;
+            this.insignias = insignias;
         }
     }
 

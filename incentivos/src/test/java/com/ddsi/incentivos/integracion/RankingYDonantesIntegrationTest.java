@@ -12,7 +12,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +30,7 @@ import com.ddsi.incentivos.domain.Incentivos.Ranking;
 import com.ddsi.incentivos.dto.ContactoRequestDTO;
 import com.ddsi.incentivos.dto.DonanteRequestDTO;
 import com.ddsi.incentivos.dto.DonanteResponseDTO;
+import com.ddsi.incentivos.dto.RankingResponseDTO;
 import com.ddsi.incentivos.errors.CategoriaNotFoundException;
 import com.ddsi.incentivos.errors.ContactoNotFoundException;
 import com.ddsi.incentivos.errors.DonanteNotFoundException;
@@ -46,7 +47,7 @@ import com.ddsi.incentivos.services.NotificacionDispatcherService;
 /**
  * CASOS DE USO: "Ranking mensual de donantes" y "Alta / baja / contactos de un donante en Incentivos".
  *
- * El ranking se calcula una vez por mes y se guarda; las siguientes consultas deberían leer el guardado.
+ * El ranking es del último mes cerrado: se calcula una vez y se guarda; las siguientes consultas leen el guardado.
  * Integran (REALES): GestorIncentivos + dominio. Mocks: repositorios y servicios externos.
  */
 class RankingYDonantesIntegrationTest {
@@ -72,39 +73,34 @@ class RankingYDonantesIntegrationTest {
     // ================================================================== ranking
 
     @Test
-    @DisplayName("Ranking: si no hay uno guardado para el mes se calcula, se guarda con anio y mes correctos y se devuelve en orden")
+    @DisplayName("Ranking: es del mes anterior; si no hay uno guardado se calcula, se guarda con anio y mes correctos y se devuelve en orden")
     void rankingNuevo() {
-        LocalDate hoy = LocalDate.now();
+        YearMonth mesAnterior = YearMonth.now().minusMonths(1);
         Donante primero = donante(categoria(1, "Oro", null), 0);
         Donante segundo = donante(categoria(1, "Oro", null), 0);
-        when(donanteRepository.obtenerRankingDonantesMes(hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1)))
+        when(donanteRepository.obtenerRankingDonantesMes(mesAnterior.atDay(1), mesAnterior.plusMonths(1).atDay(1)))
                 .thenReturn(List.of(primero, segundo));
 
-        List<DonanteResponseDTO> ranking = gestor.rankingMensual();
+        RankingResponseDTO ranking = gestor.rankingMensual();
 
-        assertEquals(List.of(primero.getUuid(), segundo.getUuid()), ranking.stream().map(DonanteResponseDTO::getUuid).toList());
+        assertEquals(List.of(primero.getUuid(), segundo.getUuid()), ranking.posiciones().stream().map(RankingResponseDTO.Posicion::uuid).toList());
         ArgumentCaptor<Ranking> guardado = ArgumentCaptor.forClass(Ranking.class);
         verify(rankingRepository).save(guardado.capture());
-        assertEquals(hoy.getYear(), guardado.getValue().getAnio());
-        assertEquals(hoy.getMonthValue(), guardado.getValue().getMes());
+        assertEquals(mesAnterior.getYear(), guardado.getValue().getAnio());
+        assertEquals(mesAnterior.getMonthValue(), guardado.getValue().getMes());
     }
 
-    /**
-     * [POSIBLE BUG] rankingMensual busca con rankingRepository.findByAnioAndMes(mesActual, anioActual), pero el método
-     * es findByAnioAndMes(int anio, int mes): los argumentos están invertidos. Nunca encuentra el ranking del mes,
-     * lo recalcula y guarda uno nuevo en CADA consulta (y el "cache" mensual no sirve para nada).
-     */
     @Test
-    @DisplayName("[POSIBLE BUG] Ranking: si ya hay uno guardado para este mes se usa y no se recalcula")
+    @DisplayName("Ranking: si ya hay uno guardado para el mes anterior se usa y no se recalcula")
     void rankingGuardadoSeReutiliza() {
-        LocalDate hoy = LocalDate.now();
+        YearMonth mesAnterior = YearMonth.now().minusMonths(1);
         Donante donante = donante(categoria(1, "Oro", null), 0);
-        Ranking guardado = new Ranking(hoy.getYear(), hoy.getMonthValue(), new ArrayList<>(List.of(donante)));
-        when(rankingRepository.findByAnioAndMes(hoy.getYear(), hoy.getMonthValue())).thenReturn(Optional.of(guardado));
+        Ranking guardado = new Ranking(mesAnterior.getYear(), mesAnterior.getMonthValue(), new ArrayList<>(List.of(donante)));
+        when(rankingRepository.findByAnioAndMes(mesAnterior.getYear(), mesAnterior.getMonthValue())).thenReturn(Optional.of(guardado));
 
-        List<DonanteResponseDTO> ranking = gestor.rankingMensual();
+        RankingResponseDTO ranking = gestor.rankingMensual();
 
-        assertEquals(1, ranking.size());
+        assertEquals(1, ranking.posiciones().size());
         verify(donanteRepository, never()).obtenerRankingDonantesMes(any(), any());
         verify(rankingRepository, never()).save(any(Ranking.class));
     }

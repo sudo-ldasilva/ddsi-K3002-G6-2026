@@ -1,6 +1,8 @@
 package com.ddsi.incentivos.services;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -11,10 +13,12 @@ import com.ddsi.incentivos.dto.DonacionIndependienteDTO;
 import com.ddsi.incentivos.dto.DonanteRequestDTO;
 import com.ddsi.incentivos.dto.DonanteRequestPutDTO;
 import com.ddsi.incentivos.dto.DonanteResponseDTO;
+import com.ddsi.incentivos.dto.RankingResponseDTO;
 import com.ddsi.incentivos.errors.CategoriaNotFoundException;
 import com.ddsi.incentivos.errors.ContactoNotFoundException;
 import com.ddsi.incentivos.errors.DonacionIndependienteYaEntregadaException;
 import com.ddsi.incentivos.errors.DonacionNotFoundException;
+import com.ddsi.incentivos.errors.MesDeRankingInvalidoException;
 import com.ddsi.incentivos.repository.*;
 
 import org.springframework.stereotype.Service;
@@ -93,7 +97,7 @@ public class GestorIncentivos {
 
         System.out.println("UUID: " + donanteUUID);
         Donante donante = donanteRepository.findById(donanteUUID)
-                                           .orElseThrow(DonanteNotFoundException::new);
+                .orElseThrow(DonanteNotFoundException::new);
 
         // Si una donacion ya estaba guardada no se vuelve a evaluar, para no sumarla dos veces
         // Set<UUID> yaRecibidas = donante.getDonaciones().stream()
@@ -116,19 +120,19 @@ public class GestorIncentivos {
 
     public DonacionIndependiente toEntity(DonacionIndependienteDTO dto) {
         return new DonacionIndependiente(
-            dto.getUuid(),
-            dto.getCategoria(),
-            donanteRepository.findById(dto.getDonante()).orElseThrow(DonanteNotFoundException::new),
-            dto.getCantidadBienes(),
-            false,
-            dto.getFecha()
+                dto.getUuid(),
+                dto.getCategoria(),
+                donanteRepository.findById(dto.getDonante()).orElseThrow(DonanteNotFoundException::new),
+                dto.getCantidadBienes(),
+                false,
+                dto.getFecha()
         );
     }
 
     public List<DonanteResponseDTO> getDonantes() {
         return donanteRepository.findByActivo(true).stream()
-                                          .map(DonanteResponseDTO::new)
-                                          .toList();
+                .map(DonanteResponseDTO::new)
+                .toList();
     }
 
     public List<Categoria> getCategorias() {
@@ -177,9 +181,9 @@ public class GestorIncentivos {
 
         try {
             n8nService.notificar(
-                donante.getNombre(),
-                donante.getCategoriaActual().getNombre(),
-                "Ha conseguido la insignia " + insignia.getMision().getNombre()
+                    donante.getNombre(),
+                    donante.getCategoriaActual().getNombre(),
+                    "Ha conseguido la insignia " + insignia.getMision().getNombre()
             );
         } catch (Exception e) {
             System.out.println("[ERROR] No se pudo conectar con N8N");
@@ -190,22 +194,60 @@ public class GestorIncentivos {
         progresarEnMision(donante, donacion);
     }
 
-    public List<DonanteResponseDTO> rankingMensual() {
-        LocalDate hoy = LocalDate.now();
-        int mesActual = hoy.getMonthValue();
-        int anioActual = hoy.getYear();
+    /** Ranking del último mes cerrado: el mes en curso todavía no terminó y la gente sigue donando. */
+    public RankingResponseDTO rankingMensual() {
+        return rankingDelMes(YearMonth.now().minusMonths(1));
+    }
 
-        Ranking ranking = rankingRepository.findByAnioAndMes(anioActual, mesActual).orElse(null);
+    /**
+     * Ranking de un mes puntual. Sin anio ni mes devuelve el del último mes cerrado.
+     * Solo acepta meses anteriores al actual: el mes en curso (y los futuros) todavía no cerraron.
+     */
+    public RankingResponseDTO rankingMensual(Integer anio, Integer mes) {
+        if (anio == null && mes == null) return rankingMensual();
+        if (anio == null || mes == null) throw new MesDeRankingInvalidoException("Hay que indicar anio y mes juntos");
+        if (mes < 1 || mes > 12) throw new MesDeRankingInvalidoException("El mes debe estar entre 1 y 12");
+
+        YearMonth pedido;
+        try {
+            pedido = YearMonth.of(anio, mes);
+        } catch (DateTimeException e) {
+            throw new MesDeRankingInvalidoException("Año inválido: " + anio);
+        }
+        if (!pedido.isBefore(YearMonth.now()))
+            throw new MesDeRankingInvalidoException("Solo hay ranking de meses anteriores a " + YearMonth.now());
+        return rankingDelMes(pedido);
+    }
+
+    /** Se calcula la primera vez que se pide y se guarda; como ese mes ya cerró, no vuelve a cambiar. */
+    private RankingResponseDTO rankingDelMes(YearMonth mes) {
+        LocalDate inicioMes = mes.atDay(1);
+        LocalDate inicioMesSiguiente = mes.plusMonths(1).atDay(1);
+
+        Ranking ranking = rankingRepository.findByAnioAndMes(mes.getYear(), mes.getMonthValue()).orElse(null);
         if (ranking == null) {
-            LocalDate inicioMes = hoy.withDayOfMonth(1);
-            List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(inicioMes, inicioMes.plusMonths(1));
-            ranking = new Ranking(anioActual, mesActual, donantesRanking);
+            List<Donante> donantesRanking = donanteRepository.obtenerRankingDonantesMes(inicioMes, inicioMesSiguiente);
+            ranking = new Ranking(mes.getYear(), mes.getMonthValue(), donantesRanking);
             rankingRepository.save(ranking);
         }
 
-        return ranking.getDonantes().stream()
-                .map(DonanteResponseDTO::new)
-                .collect(Collectors.toCollection(ArrayList::new));
+        List<Donante> donantes = ranking.getDonantes();
+        List<RankingResponseDTO.Posicion> posiciones = new ArrayList<>();
+        for (int i = 0; i < donantes.size(); i++) {
+            Donante donante = donantes.get(i);
+            posiciones.add(new RankingResponseDTO.Posicion(i + 1, donante.getUuid(), donante.getNombre(),
+                    insigniasEntre(donante, inicioMes, inicioMesSiguiente)));
+        }
+        return new RankingResponseDTO(mes.getYear(), mes.getMonthValue(), posiciones);
+    }
+
+    /** Insignias completadas en [desde, hasta): mismo criterio que obtenerRankingDonantesMes. */
+    private long insigniasEntre(Donante donante, LocalDate desde, LocalDate hasta) {
+        if (donante.getInsignias() == null) return 0;
+        return donante.getInsignias().stream()
+                .map(Insignia::getFechaCompletada)
+                .filter(fecha -> fecha != null && !fecha.isBefore(desde) && fecha.isBefore(hasta))
+                .count();
     }
 
     public Donante getDonante(UUID uuid) {
@@ -232,11 +274,11 @@ public class GestorIncentivos {
 
     public DonanteResponseDTO crearDonante(DonanteRequestDTO dto) {
         Donante donante = new Donante(
-            dto.getUuid(),
-            dto.getNombre(),
-            categoriaRepository.findById(1L).orElseThrow(CategoriaNotFoundException::new),
-            0,
-            new ArrayList<>()
+                dto.getUuid(),
+                dto.getNombre(),
+                categoriaRepository.findById(1L).orElseThrow(CategoriaNotFoundException::new),
+                0,
+                new ArrayList<>()
         );
         return new DonanteResponseDTO(donanteRepository.save(donante));
     }
