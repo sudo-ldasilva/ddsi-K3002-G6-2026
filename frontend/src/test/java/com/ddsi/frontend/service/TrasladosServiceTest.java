@@ -60,7 +60,7 @@ class TrasladosServiceTest {
         UUID idEntrega = UUID.randomUUID();
         Entrega entrega = new Entrega(idEntrega,
                 List.of(new DonacionEnEntrega(donacion, entidad, UUID.randomUUID(), destino, DEPOSITO)),
-                entidad, destino.uuid(), null, estado, null);
+                entidad, destino.uuid(), null, estado, null, null);
         when(logistica.entrega(idEntrega)).thenReturn(entrega);
         return new Parada(UUID.randomUUID(), List.of(idEntrega), destino.uuid(), null);
     }
