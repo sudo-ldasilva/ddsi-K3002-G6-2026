@@ -16,11 +16,11 @@
                     <h1 class="font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl">
                         Mapa de donaciones entregadas
                     </h1>
-                    <p class="mt-5 max-w-[680px] text-base leading-6 text-tinta-suave">
+                    <p th:if="${!#lists.isEmpty(donaciones)}" class="mt-5 max-w-[680px] text-base leading-6 text-tinta-suave">
                         Seleccioná un punto para consultar qué se entregó, cuándo y qué entidad lo recibió. Los puntos con número reúnen varias entregas a la misma entidad.
                     </p>
                 </div>
-                <a class="text-base font-bold text-primario underline underline-offset-4" th:href="@{/donaciones-entregadas}">
+                <a th:if="${!#lists.isEmpty(donaciones)}" class="text-base font-bold text-primario underline underline-offset-4" th:href="@{/donaciones-entregadas}">
                     Ver galería de fotos
                 </a>
             </div>
@@ -28,7 +28,9 @@
     </section>
 
     <section class="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
-        <div class="overflow-hidden rounded-xl border border-borde-fuerte bg-white lg:grid lg:grid-cols-[1.6fr_0.8fr]">
+        <th:block th:if="${#lists.isEmpty(donaciones) and !entregasNoDisponibles}"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones entregadas.', 'Ver cómo donar', '/quiero-donar')}"></div></th:block>
+
+        <div th:if="${!#lists.isEmpty(donaciones)}" class="overflow-hidden rounded-xl border border-borde-fuerte bg-white lg:grid lg:grid-cols-[1.6fr_0.8fr]">
             <div class="relative min-h-[480px] border-b border-borde-fuerte lg:min-h-[650px] lg:border-b-0 lg:border-r">
                 <div id="mapa" class="absolute inset-0 z-0 h-full w-full"></div>
                 <div class="cargando-mapa" data-cargando-mapa role="status"><span class="spinner" aria-hidden="true"></span> Cargando mapa…</div>
@@ -74,11 +76,13 @@
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script th:inline="javascript">
-    window.DONACIONES_MAPA = /*[[${donacionesMapa}]]*/ [];
-</script>
-<script th:src="@{/js/mapa.js}"></script>
+<th:block th:if="${!#lists.isEmpty(donaciones)}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:inline="javascript">
+        window.DONACIONES_MAPA = /*[[${donacionesMapa}]]*/ [];
+    </script>
+    <script th:src="@{/js/mapa.js}"></script>
+</th:block>
 </body>
 </html>
