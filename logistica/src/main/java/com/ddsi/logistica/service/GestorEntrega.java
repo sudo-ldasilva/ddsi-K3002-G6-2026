@@ -86,6 +86,7 @@ public class GestorEntrega {
      */
     public EntregaDTO registrarEntregaExitosa(UUID uuid, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
+        if (entrega.getEstado() != Estado.EN_TRASLADO) throw new TransicionDeEstadoDeEntregaNoValidoException();
         if (!entrega.puedeConfirmarse(LocalDateTime.now())) {
             throw new PlazoDeConfirmacionVencidoException();
         }

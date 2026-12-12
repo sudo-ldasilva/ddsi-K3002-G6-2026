@@ -152,9 +152,9 @@ class ArmadorDeRutaTest {
         for (Parada parada : paradas) {
             assertSame(ruta, parada.getRuta(), "cada parada conoce su ruta");
         }
-        assertSame(paradas.get(1), e1.getParada());
-        assertSame(paradas.get(1), e3.getParada());
-        assertSame(paradas.get(2), e2.getParada());
+        assertSame(paradas.get(0), e1.getParada());
+        assertSame(paradas.get(0), e3.getParada());
+        assertSame(paradas.get(1), e2.getParada());
     }
 
     @Test

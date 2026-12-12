@@ -186,6 +186,7 @@ class GestorEntregaTest {
         Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
         parada.setRuta(ruta);
+        parada.registrarVisita(java.time.LocalDateTime.now());   // el camión ya llegó a la entidad
         entrega.setParada(parada);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);   // simula que la ruta ya inició
         EntregaDTO dto = dtoDe(entrega, null);
