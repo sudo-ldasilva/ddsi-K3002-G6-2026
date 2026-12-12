@@ -20,8 +20,11 @@ public class Categoria {
 
     @ManyToMany
     @JoinTable(
-            name = "categoria_misiones"
+            name = "categoria_misiones",
+            joinColumns = @JoinColumn(name = "categoria_id"),
+            inverseJoinColumns = @JoinColumn(name = "mision_id")
     )
+    @OrderColumn(name = "orden")
     private List<Mision> misionesACompletar;
 
     @OneToOne
