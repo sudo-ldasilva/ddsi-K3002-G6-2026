@@ -4,7 +4,7 @@
 <main class="px-4 py-8 sm:px-7 lg:px-10 lg:py-10"
       th:with="campo='h-12 w-full rounded-md border border-borde-fuerte bg-white px-3 text-base text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario', etiqueta='mb-2 block text-base font-bold text-tinta-fuerte'">
     <div class="mx-auto max-w-[980px]">
-        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="${@paneles.nombreDeposito}">Depósito Central</p>
+        <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Depósito</p>
         <h1 class="mt-3 max-w-[820px] font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Registrar donación recibida en depósito</h1>
         <p class="mt-3 max-w-[700px] text-base leading-6 text-tinta-suave">Asociá el ingreso a una persona donante y registrá los datos del bien recibido.</p>
         <div th:replace="~{fragments/panel :: pista('ingreso-deposito', '¿Cómo registrar un ingreso?', 'Primero buscá a la persona donante por nombre, DNI o CUIT (si no existe, registrala antes). Después cargá uno o más bienes con su cantidad (la unidad depende de la subcategoría). Según la categoría, se pide la fecha de vencimiento (perecederos) o si el bien es usado (usables); los demás no piden nada más. Cada bien puede llevar una foto (opcional).')}"></div>
@@ -56,7 +56,7 @@
                 <h2 class="font-display text-2xl font-semibold text-tinta">3. Datos del ingreso</h2>
                 <div class="mt-5 grid gap-6 sm:grid-cols-2">
                     <div class="sm:col-span-2">
-                        <label th:class="${etiqueta}">Depósito / dirección de recepción</label>
+                        <label for="ing-deposito" th:class="${etiqueta}">Depósito / dirección de recepción</label>
                         <th:block th:if="${depositos != null and !#lists.isEmpty(depositos)}">
                             <select id="ing-deposito" name="deposito" required th:class="${campo}">
                                 <option value="" disabled selected>Elegí un depósito</option>
@@ -84,14 +84,14 @@
                             </div>
                             <div>
                                 <label for="dep-provincia" th:class="${etiqueta}">Provincia</label>
-                                <select id="dep-provincia" name="depProvincia" required th:class="${campo}">
+                                <select id="dep-provincia" name="depProvincia" th:class="${campo}">
                                     <option value="">Elegí una provincia</option>
                                     <option th:each="p : ${provincias}" th:value="${p.id}" th:text="${p.nombre}">Provincia</option>
                                 </select>
                             </div>
                             <div>
                                 <label for="dep-ciudad" th:class="${etiqueta}">Ciudad</label>
-                                <select id="dep-ciudad" name="depCiudad" required disabled th:class="${campo}">
+                                <select id="dep-ciudad" name="depCiudad" disabled th:class="${campo}">
                                     <option value="">Elegí primero la provincia</option>
                                 </select>
                             </div>
@@ -140,7 +140,7 @@
                                 <th:block th:each="c : ${categorias}"><option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}, data-unidad=${s.unidad}">Sub</option></th:block>
                             </select>
                         </div>
-                                                <!-- Bien del catálogo del servicio de donaciones (GET /bienes), filtrado por subcategoría -->
+                        <!-- Bien del catálogo del servicio de donaciones (GET /bienes), filtrado por subcategoría -->
                         <div th:unless="${#lists.isEmpty(bienes)}" class="sm:col-span-2">
                             <label data-for="bien" th:class="${etiqueta}">Bien</label>
                             <select data-campo="bien" required th:class="${campo}">
@@ -151,11 +151,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label data-for="cantidad" th:class="${etiqueta}">Cantidad</label>
-
-                            <div class="relative flex items-center gap-3">
-
-                            <div class="flex items-center gap-3" data-contenedor-campo>
-
+                            <div class="flex items-center gap-3">
                                 <input data-campo="cantidad" type="number" min="1" required placeholder="Ej.: 24" th:class="${campo} + ' sm:max-w-48'">
                                 <!-- Solo texto: la unidad es un atributo de la subcategoría, no se completa -->
                                 <span data-unidad-texto class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>
@@ -164,7 +160,7 @@
                         <!-- El tipo lo define la categoría (es_perecedero / es_usable): perecedero pide vencimiento,
                              usable pregunta si está usado y normal no pide nada más. -->
                         <p class="sm:col-span-2 text-sm text-tinta-suave">Tipo de bien: <strong data-tipo-texto class="text-tinta-fuerte">normal</strong></p>
-                                                <div data-bloque-vencimiento class="sm:col-span-2" hidden>
+                        <div data-bloque-vencimiento class="sm:col-span-2" hidden>
                             <label data-for="vencimiento" th:class="${etiqueta}">Fecha de vencimiento</label>
                             <input data-campo="vencimiento" type="date" disabled th:class="${campo}" onfocus="this.showPicker && this.showPicker()">
                             <p data-ayuda-venc class="mt-1 text-xs text-tinta-tenue">Cargá la fecha de ingreso para ver un ejemplo de vencimiento.</p>
@@ -215,6 +211,16 @@
                 const contador = document.getElementById('bienes-contador')
                 if (!lista || !molde || !agregar) return
 
+                // Elementos del buscador de donantes
+                const buscar = document.getElementById('buscar-donante')
+                const resultados = document.getElementById('resultados-donante')
+                const oculto = document.getElementById('donante-elegido')
+                const elegido = document.getElementById('donante-seleccionado')
+                const buscador = document.getElementById('buscador-donante')
+                const cambiar = document.getElementById('cambiar-donante')
+                const aviso = document.getElementById('aviso-donante')
+                const enviar = document.getElementById('registrar-ingreso')
+
                 const filtrar = (hijo, padre, reiniciarEnVacio) => {
                     let primero = null
                     hijo.querySelectorAll('option').forEach((o) => {
@@ -226,10 +232,8 @@
                     if (hijo.selectedOptions[0]?.disabled) hijo.value = !reiniciarEnVacio && primero ? primero.value : ''
                 }
 
-                const hoyISO = () => {
-                    const h = new Date()
-                    return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
-                }
+                const aISO = (h) => h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
+                const hoyISO = () => aISO(new Date())
 
                 const validarVencimiento = (campo) => {
                     campo.setCustomValidity(campo.value && campo.value < hoyISO()
@@ -237,7 +241,7 @@
                 }
 
                 const fechaIngreso = document.getElementById('ing-fecha')
-                const formatearLindo = (iso) => { const [a,m,d]=iso.split('-'); return d + '/' + m + '/' + a }
+                const formatearLindo = (iso) => { const [a, m, d] = iso.split('-'); return d + '/' + m + '/' + a }
                 const sugerirVencimiento = (fila) => {
                     const ayuda = fila.querySelector('[data-ayuda-venc]')
                     const venc = fila.querySelector('[data-campo="vencimiento"]')
@@ -246,8 +250,7 @@
                     if (!base) { ayuda.textContent = 'Cargá la fecha de ingreso para ver un ejemplo de vencimiento.'; return }
                     const d = new Date(base + 'T00:00:00')
                     d.setDate(d.getDate() + 30)
-                    const ejemplo = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')
-                    ayuda.textContent = 'Ejemplo sugerido: ' + formatearLindo(ejemplo) + ' (30 días después del ingreso). Podés cambiarlo.'
+                    ayuda.textContent = 'Ejemplo sugerido: ' + formatearLindo(aISO(d)) + ' (30 días después del ingreso). Podés cambiarlo.'
                 }
 
                 const actualizarTipo = (fila, cat) => {
@@ -263,7 +266,6 @@
                     if (tipo !== 'perecedero') venc.value = ''
                     usado.disabled = tipo !== 'usable'
                     if (tipo !== 'usable') usado.checked = false
-                    if (usado.checked) venc.value = ''
                     if (tipo === 'perecedero') sugerirVencimiento(fila)
                     validarVencimiento(venc)
                 }
@@ -275,11 +277,10 @@
                     filtrar(sub, cat)
                     if (bien) {
                         bien.querySelectorAll('option').forEach((o) => {
-                            const visible = !o.dataset.padre || !sub.value || o.dataset.padre === sub.value
-                            o.dataset.visiblePadre = visible ? 'true' : 'false'
+                            const visible = o.value === '' || !o.dataset.padre || !sub.value || o.dataset.padre === sub.value
+                            o.hidden = !visible
                             o.disabled = !visible
                         })
-                        bien.querySelectorAll('option').forEach((o) => { o.hidden = o.value !== '' && o.dataset.visiblePadre === 'false' })
                         if (bien.selectedOptions[0]?.disabled) bien.value = ''
                     }
                     const unidad = sub.selectedOptions[0]?.dataset.unidad
@@ -302,6 +303,44 @@
                     contador.textContent = filas.length + (filas.length === 1 ? ' bien' : ' bienes')
                 }
 
+                // Foto del bien: una sola, JPG/PNG/WEBP, con vista previa y botón para quitarla.
+                const FORMATOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
+                const MAXIMO_FOTO = 20 * 1024 * 1024 // spring.servlet.multipart.max-file-size
+                const prepararFoto = (fila) => {
+                    const input = fila.querySelector('[data-campo="foto"]')
+                    const previa = fila.querySelector('[data-foto-previa]')
+                    const img = fila.querySelector('[data-foto-img]')
+                    const texto = fila.querySelector('[data-foto-texto]')
+                    const limpiar = () => {
+                        if (img.src) URL.revokeObjectURL(img.src)
+                        img.removeAttribute('src')
+                        input.value = ''
+                        previa.hidden = true
+                        texto.textContent = 'Seleccionar foto'
+                    }
+                    input.addEventListener('change', () => {
+                        const archivo = input.files[0]
+                        if (!archivo) { limpiar(); return }
+                        if (!FORMATOS_FOTO.includes(archivo.type)) {
+                            limpiar()
+                            window.mostrarToast?.('La foto tiene que ser JPG, PNG o WEBP.', 'error')
+                            return
+                        }
+                        if (archivo.size > MAXIMO_FOTO) {
+                            limpiar()
+                            window.mostrarToast?.('La foto no puede pesar más de 20 MB.', 'error')
+                            return
+                        }
+                        if (img.src) URL.revokeObjectURL(img.src)
+                        img.src = URL.createObjectURL(archivo)
+                        img.alt = 'Vista previa: ' + archivo.name
+                        previa.hidden = false
+                        texto.textContent = 'Cambiar foto'
+                    })
+                    fila.querySelector('[data-foto-quitar]').addEventListener('click', limpiar)
+                    return limpiar
+                }
+
                 const nuevaFila = () => {
                     const fila = molde.content.firstElementChild.cloneNode(true)
                     const cat = fila.querySelector('[data-campo="categoria"]')
@@ -314,77 +353,32 @@
                     venc.addEventListener('input', () => validarVencimiento(venc))
                     venc.addEventListener('change', () => validarVencimiento(venc))
                     usado.addEventListener('change', () => { if (usado.checked) { venc.value = ''; validarVencimiento(venc) } })
-                    fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
+                    const limpiarFoto = prepararFoto(fila)
+                    fila.querySelector('[data-quitar]').addEventListener('click', () => { limpiarFoto(); fila.remove(); reindexar() })
                     lista.appendChild(fila)
                     reindexar()
                     actualizarFila(fila)
                     return fila
                 }
 
-                const fecha = fechaIngreso
-                if (fecha && !fecha.value) {
-                    const h = new Date()
-                    fecha.value = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0')
-                }
-                fecha?.addEventListener('change', () => {
+                // Fecha de ingreso por defecto: hoy
+                if (fechaIngreso && !fechaIngreso.value) fechaIngreso.value = hoyISO()
+                fechaIngreso?.addEventListener('change', () => {
                     lista.querySelectorAll('[data-bien]').forEach((fila) => {
-                        if (fila.querySelector('[data-bloque-vencimiento]') && !fila.querySelector('[data-bloque-vencimiento]').hidden) sugerirVencimiento(fila)
+                        const bloque = fila.querySelector('[data-bloque-vencimiento]')
+                        if (bloque && !bloque.hidden) sugerirVencimiento(fila)
                     })
                 })
 
-            // Foto del bien: una sola, JPG/PNG/WEBP, con vista previa y botón para quitarla.
-            const FORMATOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
-            const MAXIMO_FOTO = 20 * 1024 * 1024 // spring.servlet.multipart.max-file-size
-            const prepararFoto = (fila) => {
-                const input = fila.querySelector('[data-campo="foto"]')
-                const previa = fila.querySelector('[data-foto-previa]')
-                const img = fila.querySelector('[data-foto-img]')
-                const texto = fila.querySelector('[data-foto-texto]')
-                const limpiar = () => {
-                    if (img.src) URL.revokeObjectURL(img.src)
-                    img.removeAttribute('src')
-                    input.value = ''
-                    previa.hidden = true
-                    texto.textContent = 'Seleccionar foto'
-                }
-                input.addEventListener('change', () => {
-                    const archivo = input.files[0]
-                    if (!archivo) { limpiar(); return }
-                    if (!FORMATOS_FOTO.includes(archivo.type)) {
-                        limpiar()
-                        window.mostrarToast?.('La foto tiene que ser JPG, PNG o WEBP.', 'error')
-                        return
-                    }
-                    if (archivo.size > MAXIMO_FOTO) {
-                        limpiar()
-                        window.mostrarToast?.('La foto no puede pesar más de 20 MB.', 'error')
-                        return
-                    }
-                    if (img.src) URL.revokeObjectURL(img.src)
-                    img.src = URL.createObjectURL(archivo)
-                    img.alt = 'Vista previa: ' + archivo.name
-                    previa.hidden = false
-                    texto.textContent = 'Cambiar foto'
+                // Alta de bienes
+                agregar.addEventListener('click', () => {
+                    const fila = nuevaFila()
+                    fila.querySelector('select, input')?.focus()
                 })
-                fila.querySelector('[data-foto-quitar]').addEventListener('click', limpiar)
-                return limpiar
-            }
+                nuevaFila()
 
-            const nuevaFila = () => {
-                const fila = molde.content.firstElementChild.cloneNode(true)
-                const cat = fila.querySelector('[data-campo="categoria"]')
-                const sub = fila.querySelector('[data-campo="subcategoria"]')
-                const bien = fila.querySelector('[data-campo="bien"]')
-                cat.addEventListener('change', () => actualizarFila(fila))
-                sub.addEventListener('change', () => { if (bien) bien.value = ''; actualizarFila(fila) })
-                const limpiarFoto = prepararFoto(fila)
-                fila.querySelector('[data-quitar]').addEventListener('click', () => { limpiarFoto(); fila.remove(); reindexar() })
-                lista.appendChild(fila)
-                reindexar()
-                actualizarFila(fila)
-                return fila
-            }
-
+                // Donante
+                if (!buscar || !resultados || !oculto || !elegido || !buscador || !cambiar || !aviso || !enviar) return
                 buscar.addEventListener('input', () => { resultados.hidden = !buscar.value.trim() })
                 resultados.addEventListener('click', (e) => {
                     const boton = e.target.closest('[data-elegir-donante]')
@@ -431,8 +425,10 @@
                     if (calle) calle.required = manual
                     if (altura) altura.required = manual
                     if (prov) prov.required = manual
-                    if (ciudad) ciudad.required = manual
-                    if (ciudad) ciudad.disabled = manual ? !prov.value : true
+                    if (ciudad) {
+                        ciudad.required = manual
+                        ciudad.disabled = !manual || !prov?.value || ciudad.options.length <= 1
+                    }
                 }
                 if (sel) sel.addEventListener('change', vis)
                 vis()

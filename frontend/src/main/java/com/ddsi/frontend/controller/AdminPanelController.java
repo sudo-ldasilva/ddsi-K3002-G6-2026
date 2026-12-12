@@ -19,7 +19,6 @@ import com.ddsi.frontend.service.UbicacionesService;
 import com.ddsi.frontend.service.UbicacionesService.Ubicacion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -69,12 +68,10 @@ public class AdminPanelController {
     private final ChoferService choferes;
     private final UbicacionesService ubicaciones;
     private final DepositosService depositosService;
-    private final String nombreDeposito;
 
     public AdminPanelController(DatosPanel datos, LogisticaClient logistica, DonacionesClient donaciones,
                                 AdminPanelService servicio, CatalogoService catalogo, ChoferService choferes,
-                                UbicacionesService ubicaciones, DepositosService depositosService,
-                                @Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
+                                UbicacionesService ubicaciones, DepositosService depositosService) {
         this.datos = datos;
         this.logistica = logistica;
         this.donaciones = donaciones;
@@ -83,7 +80,6 @@ public class AdminPanelController {
         this.choferes = choferes;
         this.ubicaciones = ubicaciones;
         this.depositosService = depositosService;
-        this.nombreDeposito = nombreDeposito;
     }
 
     /** La página principal de la administración es el depósito. */
@@ -206,7 +202,6 @@ public class AdminPanelController {
             model.addAttribute("bienes", cat.opcionesBienes());
         }
         model.addAttribute("donantes", donantes);
-        model.addAttribute("nombreDeposito", nombreDeposito);
         cargarDepositos(model);
         cargarUbicaciones(model);
         return "admin/registrar-donacion";
@@ -269,7 +264,7 @@ public class AdminPanelController {
                                    @RequestParam(required = false) String descripcion,
                                    @RequestParam(required = false) String depCalle,
                                    @RequestParam(required = false) String depAltura,
-                                   @RequestParam(required = false) String depCiudad,
+                                   @RequestParam(required = false) Long depCiudad,      // CAMBIO: String -> Long
                                    @RequestParam(required = false) String depDepto,
                                    IngresoForm form, Model model) {
         List<BienIngresoForm> bienes = form.getBienes().stream().filter(b -> b != null).toList();
@@ -310,42 +305,41 @@ public class AdminPanelController {
         Function<BienIngresoForm, Boolean> usado = b -> CatalogoService.TIPO_USABLE.equals(tipoDe.apply(b)) && b.isUsado();
 
         if (real) {
-            DireccionPedido direccionElegida = null;
-            boolean manual = "__manual__".equals(deposito);
-            if (manual) {
-                Long ciudadId = depCiudad != null && depCiudad.matches("\\d+") ? Long.valueOf(depCiudad) : null;
-                if (vacio(depCalle) || vacio(depAltura) || ciudadId == null) {
-                    model.addAttribute("mensaje", "Para dirección manual completá calle, altura y ciudad.");
-                    model.addAttribute("mensajeError", true);
-                    return registrarDonacion(model);
-                }
-                direccionElegida = new DireccionPedido(depCalle.trim(), null, null, depAltura.trim(),
-                        vacio(depDepto) ? null : depDepto.trim(), ciudadId);
-            } else if (!vacio(deposito)) {
-                try {
-                    Optional<DireccionPedido> direccion = depositosService.direccionDe(deposito);
-                    if (direccion.isEmpty()) {
-                        model.addAttribute("mensaje", "El depósito elegido no está disponible. Elegí otro.");
-                        model.addAttribute("mensajeError", true);
-                        return registrarDonacion(model);
-                    }
-                    direccionElegida = direccion.get();
-                } catch (RestClientException e) {
-                    log.warn("No se pudo validar el depósito elegido: {}", e.getMessage());
-                    model.addAttribute("mensaje", "No pudimos validar el depósito elegido. Intentá de nuevo en unos minutos.");
-                    model.addAttribute("mensajeError", true);
-                    return registrarDonacion(model);
-                }
-            } else {
-                model.addAttribute("mensaje", "Elegí el depósito donde se recibe la donación o ingresá la dirección manual.");
+            DireccionPedido direccion;
+            try {
+                if (vacio(deposito)) throw new IllegalArgumentException("Elegí el depósito donde se recibe la donación.");
+                direccion = "__manual__".equals(deposito)
+                        ? servicio.direccionManual(depCalle, depAltura, depDepto, depCiudad)
+                        : servicio.direccionDeDeposito(deposito);
+            } catch (IllegalArgumentException e) {
+                model.addAttribute("mensaje", e.getMessage());
+                model.addAttribute("mensajeError", true);
+                return registrarDonacion(model);
+            } catch (RestClientException e) {
+                log.warn("No se pudo consultar el depósito elegido: {}", e.getMessage());
+                model.addAttribute("mensaje", "No pudimos consultar el depósito elegido. Intentá de nuevo en unos minutos.");
+                model.addAttribute("mensajeError", true);
+                return registrarDonacion(model);
+            }
+
+            // Primero se sube la foto de cada bien a Catbox (si tiene); al servicio de donaciones viaja solo el link.
+            List<String> linksFotos = new ArrayList<>();
+            try {
+                for (BienIngresoForm b : bienes) linksFotos.add(servicio.subirFotoBien(b.getFoto()));
+            } catch (RestClientException | IOException | IllegalArgumentException e) {
+                log.warn("No se pudo subir la foto de un bien del ingreso: {}", e.getMessage());
+                model.addAttribute("mensaje", "No pudimos subir la foto del bien. Intentá de nuevo en unos minutos o registrá el ingreso sin foto.");
                 model.addAttribute("mensajeError", true);
                 return registrarDonacion(model);
             }
             try {
-                List<BienDonadoPedido> pedidos = bienes.stream()
-                        .map(b -> new BienDonadoPedido(b.getCantidad(), Long.valueOf(b.getBien()), vencimiento.apply(b), usado.apply(b)))
-                        .toList();
-                servicio.registrarIngreso(UUID.fromString(donante), pedidos, descripcion, direccionElegida);
+                List<BienDonadoPedido> pedidos = new ArrayList<>();
+                for (int i = 0; i < bienes.size(); i++) {
+                    BienIngresoForm b = bienes.get(i);
+                    pedidos.add(new BienDonadoPedido(b.getCantidad(), Long.valueOf(b.getBien()), vencimiento.apply(b),
+                            usado.apply(b), linksFotos.get(i)));
+                }
+                servicio.registrarIngreso(UUID.fromString(donante), pedidos, descripcion, direccion);   // CAMBIO: + direccion
                 model.addAttribute("mensaje", bienes.size() == 1 ? "Ingreso registrado correctamente."
                         : "Ingreso registrado correctamente (" + bienes.size() + " bienes).");
                 model.addAttribute("registrado", true);

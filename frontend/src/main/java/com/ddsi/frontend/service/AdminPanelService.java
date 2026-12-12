@@ -35,24 +35,20 @@ public class AdminPanelService {
     private final AutenticacionClient autenticacion;
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
-    private final DireccionPedido deposito;
     private final AlmacenFotos fotos;
+    private final DepositosService depositos;
 
     /** Avance de la etapa "crear usuarios" de cada importación de CSV en curso: {creados, total}. */
     private final Map<UUID, int[]> avanceUsuarios = new ConcurrentHashMap<>();
 
     public AdminPanelService(DonacionesClient donaciones, AutenticacionClient autenticacion, CatalogoService catalogo,
-                             UsuarioActual usuarioActual,
-                             @Value("${frontend.deposito.calle}") String calle,
-                             @Value("${frontend.deposito.altura}") String altura,
-                             @Value("${frontend.deposito.ciudad-id}") Long ciudad,
-                             AlmacenFotos fotos) {
+                             UsuarioActual usuarioActual, AlmacenFotos fotos, DepositosService depositos) {
         this.donaciones = donaciones;
         this.autenticacion = autenticacion;
         this.catalogo = catalogo;
         this.usuarioActual = usuarioActual;
-        this.deposito = new DireccionPedido(calle, null, null, altura, null, ciudad);
         this.fotos = fotos;
+        this.depositos = depositos;
     }
 
     // ---------- Donantes ----------
@@ -190,11 +186,26 @@ public class AdminPanelService {
         return fotos.guardar(foto);
     }
 
-    /** POST /donaciones con un bien. La dirección es la del depósito configurado (frontend.deposito.*). */
-    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion) {
-        donaciones.registrarDonacion(new DonacionPedido(deposito, donante,
+    /** POST /donaciones con la dirección de recepción elegida en el formulario. */
+    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion, DireccionPedido direccion) {
+        donaciones.registrarDonacion(new DonacionPedido(direccion, donante,
                 descripcion == null || descripcion.isBlank() ? "Ingreso registrado en el depósito" : descripcion,
                 bienes));
+    }
+
+    /** Opción "Ingresar otra dirección manualmente…". */
+    public DireccionPedido direccionManual(String calle, String altura, String depto, Long ciudad) {
+        if (calle == null || calle.isBlank() || altura == null || altura.isBlank() || ciudad == null) {
+            throw new IllegalArgumentException("Completá la calle, la altura y la ciudad de la dirección del depósito.");
+        }
+        return new DireccionPedido(calle.trim(), null, null, altura.trim(),
+                depto == null || depto.isBlank() ? null : depto.trim(), ciudad);
+    }
+
+    /** Depósito elegido de la lista (GET /direcciones/depositos). */
+    public DireccionPedido direccionDeDeposito(String id) {
+        return depositos.direccionDe(id)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el depósito elegido."));
     }
 
     // ---------- Depósito ----------
@@ -242,7 +253,6 @@ public class AdminPanelService {
      */
     public List<AsignacionPendiente> asignacionesPendientes() {
         Catalogo cat = catalogo.cargar();
-        Map<String, LocalDate> vencimientos = vencimientosPorSubcategoria(cat);
         Map<UUID, EntidadBeneficiaria> entidades = new HashMap<>();
         donaciones.entidadesBeneficiarias().forEach(e -> entidades.put(e.id(), e));
         // Vencimiento y usado/nuevo no vienen en la donación independiente: se toman de los bienes de la donación original

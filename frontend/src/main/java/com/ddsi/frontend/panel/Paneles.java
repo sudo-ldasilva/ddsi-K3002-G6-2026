@@ -9,21 +9,11 @@ import java.util.List;
 /**
  * Configuración del shell (menú lateral y barra superior) de cada rol.
  * Las plantillas lo usan como ${@paneles.de('DONANTE')}.
- * TODO: tomar el usuario de la sesión cuando exista el servicio de autenticación.
  */
 @Component("paneles")
 public class Paneles {
 
-    private final String nombreDeposito;
-
-    public Paneles(@org.springframework.beans.factory.annotation.Value("${frontend.deposito.nombre:Depósito Central}") String nombreDeposito) {
-        this.nombreDeposito = nombreDeposito;
-    }
-
-    /** Nombre del depósito desde el que opera la administración (frontend.deposito.nombre). */
-    public String getNombreDeposito() {
-        return nombreDeposito;
-    }
+    public Paneles() { }
 
     public PanelRol de(String rol) {
         return switch (rol) {
@@ -55,7 +45,7 @@ public class Paneles {
                     new ItemMenu("Importar CSV", "/admin/donantes/importar", "upload"),
                     new ItemMenu("Camiones", "/admin/camiones", "truck")), 6,
                     "Sofía Romero", "Sofía Romero", "SR", "Administradora", "Persona administradora", null,
-                    nombreDeposito, true, "/admin/deposito",
+                    "Panel de administración", true, "/admin/deposito",
                     "/admin/deposito", "Depósito");
             case "CHOFER" -> new PanelRol(rol, "Chofer", List.of(
                     new ItemMenu("Mis rutas", "/chofer/mis-rutas", "route"),
