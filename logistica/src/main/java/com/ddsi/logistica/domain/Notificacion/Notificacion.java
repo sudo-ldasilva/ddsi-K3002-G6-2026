@@ -24,10 +24,6 @@ public class Notificacion {
     /** Solo ENTREGA_EXITOSA: fotos de la recepción (pasamanos hacia donaciones, que arma el comprobante). */
     private List<String> fotos;
 
-    public Notificacion(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion) {
-        this(tipoNotificacion, donacionesIndependientes, entidadBeneficiaria, mapa, camion, fechaHora, justificacion, null);
-    }
-
     public Notificacion(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion,
                         List<String> fotos) {
         this.fotos = fotos;

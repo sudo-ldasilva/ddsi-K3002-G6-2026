@@ -164,7 +164,8 @@ public class GestorEntrega {
 
                 LocalDateTime.now(),
 
-                justificacion
+                justificacion,
+                null
         );
 
         notificacionesRepository.save(notificacion);

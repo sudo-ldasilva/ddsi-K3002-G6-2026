@@ -239,7 +239,7 @@ class GestorRutaTest {
     @Test
     void leerNotificaciones_devuelveTodasYLasBorraDelRepositorio() {
         Notificacion n = new Notificacion(TipoNotificacion.INICIO_RUTA, new ArrayList<>(), new ArrayList<>(),
-                "mapa", "AAA111", null, null);
+                "mapa", "AAA111", null, null, null);
         when(notificacionesRepository.findAll()).thenReturn(List.of(n));
 
         ArrayList<Notificacion> leidas = gestor.leerNotificaciones();

@@ -164,6 +164,7 @@ public class GestorRuta {
 
                 LocalDateTime.now(),
 
+                null, 
                 null
         );
 
