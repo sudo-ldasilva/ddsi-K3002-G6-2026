@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
 import java.time.YearMonth;
@@ -156,44 +157,61 @@ public class PaginasPublicasController {
         }
     }
 
-    /** Opción del selector de mes: valor "2026-11" (lo que viaja en ?mes=) y nombre "Noviembre 2026". */
+    /** Opción del selector de mes: número (lo que viaja en ?mes=), nombre y si ese mes ya cerró en el año elegido. */
     public static class OpcionMes {
-        public final String valor;
+        public final int numero;
         public final String nombre;
+        public final boolean cerrado;
 
-        OpcionMes(String valor, String nombre) {
-            this.valor = valor;
+        OpcionMes(int numero, String nombre, boolean cerrado) {
+            this.numero = numero;
             this.nombre = nombre;
+            this.cerrado = cerrado;
         }
     }
 
-    /** ?mes=yyyy-MM: solo se aceptan los meses cerrados del selector; cualquier otro valor muestra el último cerrado. */
+    /**
+     * ?anio=2026&mes=11. Sin parámetros muestra el último mes cerrado.
+     * Solo hay ranking de meses anteriores al actual: si se elige el mes en curso o uno futuro se avisa y no se consulta.
+     */
     @GetMapping("/ranking-donantes")
-    public String rankingDonantes(@RequestParam(required = false) String mes, Model model) {
-        List<OpcionMes> meses;
-        OpcionMes elegido;
-        List<PosicionRanking> entradas;
-        try {
-            List<YearMonth> cerrados = rankingService.mesesCerrados();
-            YearMonth pedido = cerrados.stream().filter(m -> m.toString().equals(mes)).findFirst().orElse(cerrados.getFirst());
-            entradas = rankingService.ranking(pedido);
-            meses = cerrados.stream().map(m -> new OpcionMes(m.toString(), RankingDonantesService.nombre(m))).toList();
-            elegido = new OpcionMes(pedido.toString(), RankingDonantesService.nombre(pedido));
-        } catch (RestClientException e) {
-            log.warn("No se pudo obtener el ranking de donantes de incentivos: {}", e.getMessage());
-            model.addAttribute("datosDeDemostracion", true);
-            meses = datos.rankings.keySet().stream().map(n -> new OpcionMes(n, n)).toList();
-            String nombre = mes != null && datos.rankings.containsKey(mes) ? mes : meses.getFirst().valor;
-            elegido = new OpcionMes(nombre, nombre);
-            entradas = datos.rankings.get(nombre);
+    public String rankingDonantes(@RequestParam(required = false) Integer anio,
+                                  @RequestParam(required = false) Integer mes, Model model) {
+        YearMonth ultimoCerrado = rankingService.ultimoMesCerrado();
+        List<Integer> anios = rankingService.aniosDisponibles();
+        int anioElegido = anio != null && anios.contains(anio) ? anio : ultimoCerrado.getYear();
+        int mesElegido = mes != null && mes >= 1 && mes <= 12 ? mes : ultimoCerrado.getMonthValue();
+        YearMonth pedido = YearMonth.of(anioElegido, mesElegido);
+
+        List<PosicionRanking> entradas = List.of();
+        if (!rankingService.estaCerrado(pedido)) {
+            model.addAttribute("error", RankingDonantesService.nombre(pedido) + " todavía no terminó: solo hay ranking de meses ya cerrados (hasta "
+                    + RankingDonantesService.nombre(ultimoCerrado) + ").");
+        } else {
+            try {
+                entradas = rankingService.ranking(pedido);
+            } catch (HttpClientErrorException.BadRequest e) {
+                model.addAttribute("error", "El servicio de incentivos no aceptó el mes elegido. Elegí un mes ya cerrado.");
+            } catch (RestClientException e) {
+                log.warn("No se pudo obtener el ranking de donantes de incentivos: {}", e.getMessage());
+                model.addAttribute("datosDeDemostracion", true);
+                entradas = datos.rankings.getOrDefault(RankingDonantesService.nombre(pedido), datos.rankings.values().iterator().next());
+            }
         }
+
+        List<OpcionMes> meses = new ArrayList<>();
+        for (int m = 1; m <= 12; m++)
+            meses.add(new OpcionMes(m, RankingDonantesService.nombreMes(m), rankingService.estaCerrado(YearMonth.of(anioElegido, m))));
+
         List<Podio> podio = new ArrayList<>();
         if (entradas.size() > 1) podio.add(new Podio(2, entradas.get(1)));
         if (!entradas.isEmpty()) podio.add(new Podio(1, entradas.get(0)));
         if (entradas.size() > 2) podio.add(new Podio(3, entradas.get(2)));
+        model.addAttribute("anios", anios);
         model.addAttribute("meses", meses);
-        model.addAttribute("mes", elegido.valor);
-        model.addAttribute("mesNombre", elegido.nombre);
+        model.addAttribute("anio", anioElegido);
+        model.addAttribute("mes", mesElegido);
+        model.addAttribute("mesNombre", RankingDonantesService.nombre(pedido));
         model.addAttribute("entradas", entradas);
         model.addAttribute("podio", podio);
         return "ranking-donantes";

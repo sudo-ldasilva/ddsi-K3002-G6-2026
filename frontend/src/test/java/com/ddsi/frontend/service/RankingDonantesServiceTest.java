@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -43,16 +44,24 @@ class RankingDonantesServiceTest {
     }
 
     @Test
-    void elSelectorSoloOfreceMesesCerradosEmpezandoPorElAnterior() {
-        List<YearMonth> meses = servicio.mesesCerrados();
+    void soloEstanCerradosLosMesesAnterioresAlActual() {
+        assertEquals(YearMonth.now().minusMonths(1), servicio.ultimoMesCerrado());
+        assertTrue(servicio.estaCerrado(YearMonth.now().minusMonths(1)));
+        assertFalse(servicio.estaCerrado(YearMonth.now()));
+        assertFalse(servicio.estaCerrado(YearMonth.now().plusMonths(1)));
+    }
 
-        assertEquals(RankingDonantesService.MESES_EN_SELECTOR, meses.size());
-        assertEquals(YearMonth.now().minusMonths(1), meses.getFirst());
-        assertFalse(meses.contains(YearMonth.now()));
+    @Test
+    void elSelectorDeAniosEmpiezaPorElDelUltimoMesCerrado() {
+        List<Integer> anios = servicio.aniosDisponibles();
+
+        assertEquals(RankingDonantesService.ANIOS_EN_SELECTOR, anios.size());
+        assertEquals(servicio.ultimoMesCerrado().getYear(), anios.getFirst());
     }
 
     @Test
     void nombreDelMesEnCastellano() {
         assertEquals("Noviembre 2026", RankingDonantesService.nombre(YearMonth.of(2026, 11)));
+        assertEquals("Enero", RankingDonantesService.nombreMes(1));
     }
 }

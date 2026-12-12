@@ -5,8 +5,10 @@ import com.ddsi.frontend.client.IncentivosClient.Ranking;
 import com.ddsi.frontend.panel.Modelos.PosicionRanking;
 import org.springframework.stereotype.Service;
 
+import java.time.Month;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.*;
 
 /**
@@ -17,10 +19,11 @@ import java.util.*;
 @Service
 public class RankingDonantesService {
 
-    /** Cantidad de meses cerrados que se ofrecen en el selector. */
-    static final int MESES_EN_SELECTOR = 12;
+    /** Cantidad de años que se ofrecen en el selector, empezando por el del último mes cerrado. */
+    static final int ANIOS_EN_SELECTOR = 5;
 
-    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"));
+    private static final Locale ES = Locale.forLanguageTag("es-AR");
+    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("MMMM yyyy", ES);
 
     private final IncentivosClient incentivos;
 
@@ -28,12 +31,22 @@ public class RankingDonantesService {
         this.incentivos = incentivos;
     }
 
-    /** Últimos meses cerrados, del más reciente al más antiguo (el mes en curso no tiene ranking todavía). */
-    public List<YearMonth> mesesCerrados() {
-        YearMonth ultimoCerrado = YearMonth.now().minusMonths(1);
-        List<YearMonth> meses = new ArrayList<>();
-        for (int i = 0; i < MESES_EN_SELECTOR; i++) meses.add(ultimoCerrado.minusMonths(i));
-        return meses;
+    /** El mes anterior al actual: el mes en curso todavía no terminó y la gente sigue donando. */
+    public YearMonth ultimoMesCerrado() {
+        return YearMonth.now().minusMonths(1);
+    }
+
+    /** Solo hay ranking de meses anteriores al mes actual (incentivos rechaza el resto). */
+    public boolean estaCerrado(YearMonth mes) {
+        return mes.isBefore(YearMonth.now());
+    }
+
+    /** Años del selector, del más reciente al más antiguo. */
+    public List<Integer> aniosDisponibles() {
+        int ultimo = ultimoMesCerrado().getYear();
+        List<Integer> anios = new ArrayList<>();
+        for (int i = 0; i < ANIOS_EN_SELECTOR; i++) anios.add(ultimo - i);
+        return anios;
     }
 
     /** Ranking del mes, en el orden que lo devuelve incentivos. */
@@ -48,7 +61,15 @@ public class RankingDonantesService {
 
     /** "Noviembre 2026". */
     public static String nombre(YearMonth mes) {
-        String nombre = MES.format(mes);
-        return Character.toUpperCase(nombre.charAt(0)) + nombre.substring(1);
+        return capitalizar(MES.format(mes));
+    }
+
+    /** 11 -> "Noviembre". */
+    public static String nombreMes(int mes) {
+        return capitalizar(Month.of(mes).getDisplayName(TextStyle.FULL_STANDALONE, ES));
+    }
+
+    private static String capitalizar(String texto) {
+        return Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
     }
 }
