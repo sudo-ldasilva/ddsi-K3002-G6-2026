@@ -72,7 +72,6 @@ public class Mapper {
                 e.getEstado(),
                 this.toDTO(e.getParada())
         );
-        dto.setFotosConfirmacion(e.getFotosConfirmacion());
         dto.setFechaLimiteConfirmacion(e.fechaLimiteConfirmacion());
         return dto;
     }

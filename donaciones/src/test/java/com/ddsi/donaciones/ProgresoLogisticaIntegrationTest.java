@@ -2,6 +2,7 @@ package com.ddsi.donaciones;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -27,6 +28,7 @@ import org.mockito.ArgumentMatcher;
 import org.springframework.web.client.RestClientException;
 
 import com.ddsi.donaciones.domain.Donacion.BienDonado;
+import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 import com.ddsi.donaciones.domain.Donacion.Bien;
 import com.ddsi.donaciones.domain.Donacion.Donacion;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
@@ -92,7 +94,7 @@ class ProgresoLogisticaIntegrationTest {
                 && lista.size() == 2
                 && lista.stream().allMatch(c -> TELEFONO_ENTIDAD.equals(c.getDireccion()))
                 && lista.stream().map(Contacto::getTipoContacto).collect(Collectors.toSet())
-                        .equals(Set.of(TipoContacto.WHATSAPP, TipoContacto.SMS));
+                .equals(Set.of(TipoContacto.WHATSAPP, TipoContacto.SMS));
     }
 
     // ================================================================== INICIO_RUTA
@@ -131,6 +133,20 @@ class ProgresoLogisticaIntegrationTest {
         verify(ctx.incentivosService).marcarEntregada(donacionInd.getUuid());
         verify(ctx.dispatcher).notificar(eq(donante.getMediosDeContacto()), contains("AB123CD"), eq(donante.getId()));
         verify(ctx.dispatcher).notificar(argThat(contactosDeLaEntidad()), contains("AB123CD"), eq(entidad.getUuid()));
+    }
+
+    @Test
+    @DisplayName("ENTREGA_EXITOSA: donaciones crea el comprobante con las fotos que reenvía logística")
+    void entregaExitosaCreaElComprobante() {
+        ctx.gestor.procesarNotificacion(new NotificacionLogisticaDTO(TipoNotificacion.ENTREGA_EXITOSA,
+                List.of(donacionInd.getUuid()), List.of(entidad.getRazonSocial()), "http://mapa/ruta-1", "AB123CD",
+                LocalDateTime.of(2026, 11, 7, 10, 30), null, List.of("https://foto-1", "https://foto-2")));
+
+        ComprobanteRecepcion comprobante = donacionInd.getComprobante();
+        assertNotNull(comprobante);
+        assertEquals("AB123CD", comprobante.getCamion());
+        assertEquals(LocalDateTime.of(2026, 11, 7, 10, 30), comprobante.getFechaHora());
+        assertEquals(List.of("https://foto-1", "https://foto-2"), comprobante.getFotos());
     }
 
     @Test

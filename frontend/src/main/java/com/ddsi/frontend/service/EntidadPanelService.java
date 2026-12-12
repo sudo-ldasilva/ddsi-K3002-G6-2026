@@ -197,7 +197,7 @@ public class EntidadPanelService {
                             && t.paradaVisitada()
                             && "EN_TRASLADO".equals(t.estadoEntrega())
                             && (t.fechaLimiteConfirmacion() == null
-                                || LocalDateTime.now().isBefore(t.fechaLimiteConfirmacion()));
+                            || LocalDateTime.now().isBefore(t.fechaLimiteConfirmacion()));
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }

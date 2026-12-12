@@ -75,26 +75,20 @@ public class GestorEntrega {
         return entregaRepository.findAllByEstadoAndParadaIsNull(Estado.PENDIENTE);
     }
 
-    public EntregaDTO agregarConfirmacionEntrega(UUID uuid, String foto) {
-        return this.agregarFotosConfirmacion(uuid, foto == null ? List.of() : List.of(foto));
-    }
-
-    public EntregaDTO agregarFotosConfirmacion(UUID uuid, List<String> fotos) {
-        Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
-        entrega.agregarFotosConfirmacion(fotos);
-        return mapper.toDTO(entregaRepository.save(entrega));
-    }
-
     public EntregaDTO registrarEntregaExitosa(UUID uuid) {
         return this.registrarEntregaExitosa(uuid, List.of());
     }
 
+    /**
+     * La entidad confirma la recepción subiendo fotos. No lleva descripción (la justificación es solo para las
+     * entregas fallidas). Las fotos NO se guardan en la entrega: viajan en la notificación ENTREGA_EXITOSA y el
+     * servicio de donaciones crea con ellas el comprobante de entrega.
+     */
     public EntregaDTO registrarEntregaExitosa(UUID uuid, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
         if (!entrega.puedeConfirmarse(LocalDateTime.now())) {
             throw new PlazoDeConfirmacionVencidoException();
         }
-        entrega.agregarFotosConfirmacion(fotos);
         entrega.setEstadoEntrega(Estado.ENTREGADA);
         entrega = entregaRepository.save(entrega);
 
@@ -111,12 +105,22 @@ public class GestorEntrega {
 
                 LocalDateTime.now(),
 
-                null
+                null,
+
+                limpiarFotos(fotos)
         );
         notificacionesRepository.save(notificacion);
         MetricasNegocio.entregaFinalizada("ENTREGADA");
 
         return mapper.toDTO(entrega);
+    }
+
+    private static List<String> limpiarFotos(List<String> fotos) {
+        if (fotos == null) return new ArrayList<>();
+        return fotos.stream()
+                .filter(f -> f != null && !f.isBlank())
+                .map(String::trim)
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public int registrarEntregasNoConfirmadas(LocalDateTime ahora) {

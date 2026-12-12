@@ -76,7 +76,7 @@ public class LogisticaClient {
     /** GET /entregas/{uuid} (EntregaDTO). Estado: PENDIENTE, EN_TRASLADO, ENTREGADA o NO_RECIBIDA. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, UUID direccionEntidad,
-                          List<String> fotosConfirmacion, String estado, Parada parada, LocalDateTime fechaLimiteConfirmacion) {
+                          String estado, Parada parada, LocalDateTime fechaLimiteConfirmacion) {
     }
 
     private final RestClient restClient;
@@ -135,7 +135,8 @@ public class LogisticaClient {
 
     /**
      * POST /entregas/{uuid}/estado/entregada: la ENTIDAD BENEFICIARIA confirma la recepción con las fotos
-     * (links) de lo que recibió. Solo se puede el día de llegada del camión.
+     * (links) de lo que recibió, sin descripción. Solo se puede el día de llegada del camión.
+     * Logística no las guarda: las reenvía a donaciones, que crea el comprobante de entrega.
      */
     public void confirmarRecepcion(UUID entrega, List<String> urlsFotos) {
         restClient.post().uri("/entregas/{uuid}/estado/entregada", entrega).contentType(MediaType.APPLICATION_JSON)

@@ -425,18 +425,28 @@ public final class Modelos {
         public final String categoria;
         public final String ingreso;
         public final String vencimiento;
+        /** Condición del bien (usado/nuevo) cuando es usable; null si no corresponde. */
+        public final String condicion;
         /** Entidades sugeridas por cada algoritmo, en orden de prioridad. */
         public final java.util.Map<String, List<Sugerencia>> sugerencias;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
+                                   String vencimiento, String condicion,
+                                   java.util.Map<String, List<Sugerencia>> sugerencias) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
             this.categoria = categoria;
             this.ingreso = ingreso;
             this.vencimiento = vencimiento;
+            this.condicion = condicion;
             this.sugerencias = sugerencias;
+        }
+
+        /** Sin condición (datos de ejemplo de DatosPanel). */
+        public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
+                                   String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
+            this(id, bien, cantidad, categoria, ingreso, vencimiento, null, sugerencias);
         }
 
         public EstadoDonacionVista getEstado() {

@@ -20,7 +20,6 @@ public class Entrega {
 
     private float peso;
     private float volumen;
-    private List<String> fotosConfirmacion = new ArrayList<>();
     private List<DonacionIndependiente> donaciones;
     private String razonSocial;
     private UUID uuidEntidad;
@@ -63,19 +62,6 @@ public class Entrega {
 
     public String getRazonSocial() {
         return razonSocial;
-    }
-
-    public List<String> getFotosConfirmacion() {
-        if (this.fotosConfirmacion == null) this.fotosConfirmacion = new ArrayList<>();
-        return this.fotosConfirmacion;
-    }
-
-    public void agregarFotosConfirmacion(List<String> fotos) {
-        if (fotos == null) return;
-        fotos.stream()
-             .filter(f -> f != null && !f.isBlank())
-             .map(String::trim)
-             .forEach(this.getFotosConfirmacion()::add);
     }
 
     public Estado getEstado() {

@@ -59,8 +59,6 @@ type Entrega {
     direccionDeposito: Direccion!
     peso: Float!
     volumen: Float!
-    # Fotos con las que la entidad beneficiaria confirmó la recepción
-    fotosConfirmacion: [String!]!
     # Día en que la entidad tiene que confirmar (el de llegada del camión); después pasa a NO_RECIBIDA
     fechaLimiteConfirmacion: String
     estado: Estado!
@@ -178,9 +176,8 @@ type Mutation {
     # De vuelta en el depósito, el chofer informa si el camión queda disponible
     informarDisponibilidadCamion(ruta: ID!, disponible: Boolean!): Ruta!
 
-    registrarFotoEntrega(uuid: ID!, foto: String!): Entrega!
-    registrarFotosEntrega(uuid: ID!, fotos: [String!]!): Entrega!
-    # La confirma la entidad beneficiaria, con las fotos de lo recibido
+    # La confirma la entidad beneficiaria subiendo fotos. Logística no las guarda: viajan en la notificación
+    # ENTREGA_EXITOSA para que donaciones cree el comprobante de entrega
     registrarEntregaExitosa(uuid: ID!, fotos: [String!]): Entrega!
     registrarEntregaFallida(uuid: ID!, justificacion: String!): Entrega!
 

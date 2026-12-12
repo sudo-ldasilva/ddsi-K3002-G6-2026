@@ -19,7 +19,6 @@ public class EntregaDTO {
     private UUID direccionDeposito;
     private float peso;
     private float volumen;
-    private List<String> fotosConfirmacion = new ArrayList<>();
     private LocalDateTime fechaLimiteConfirmacion;
     private Estado estado;
     private ParadaDTO parada;
@@ -48,14 +47,6 @@ public class EntregaDTO {
 
     public UUID getUuidDonante() {
         return uuidDonante;
-    }
-
-    public List<String> getFotosConfirmacion() {
-        return this.fotosConfirmacion;
-    }
-
-    public void setFotosConfirmacion(List<String> fotos) {
-        this.fotosConfirmacion = fotos == null ? new ArrayList<>() : new ArrayList<>(fotos);
     }
 
     public LocalDateTime getFechaLimiteConfirmacion() {

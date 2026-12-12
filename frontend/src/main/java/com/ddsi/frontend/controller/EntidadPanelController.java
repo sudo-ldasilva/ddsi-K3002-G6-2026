@@ -212,7 +212,6 @@ public class EntidadPanelController {
     @PostMapping("/entidad/confirmar-recepcion")
     public String procesarRecepcion(@RequestParam String id,
                                     @RequestParam(name = "fotos", required = false) MultipartFile[] fotos,
-                                    @RequestParam(required = false) String observaciones,
                                     Model model) {
         boolean hayFotos = fotos != null && Arrays.stream(fotos).filter(Objects::nonNull).anyMatch(f -> !f.isEmpty());
         if (!hayFotos) {

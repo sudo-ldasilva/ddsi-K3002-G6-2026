@@ -138,15 +138,30 @@ class GestorEntregaTest {
     }
 
     @Test
-    void agregarConfirmacionEntrega_acumulaLasFotosDeConfirmacion() {
-        Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
+    void registrarEntregaExitosa_reenviaLasFotosEnLaNotificacionSinGuardarlasEnLaEntrega() {
+        DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
+        Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 10f, 1f);
+        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
+        Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
+        parada.setRuta(ruta);
+        parada.registrarVisita(java.time.LocalDateTime.now());
+        entrega.setParada(parada);
+        entrega.setEstadoEntrega(Estado.EN_TRASLADO);
+
         when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(entrega)).thenReturn(entrega);
+        when(mapper.toDTO(entrega)).thenReturn(dtoDe(entrega, null));
+        when(gestorRuta.getMapa(ruta.getUuid())).thenReturn("https://mapa");
+        when(gestorRuta.buscarRuta(ruta.getUuid())).thenReturn(ruta);
 
-        gestor.agregarConfirmacionEntrega(entrega.getUuid(), "https://foto-1");
-        gestor.agregarFotosConfirmacion(entrega.getUuid(), List.of("https://foto-2", " ", "https://foto-3"));
+        gestor.registrarEntregaExitosa(entrega.getUuid(), List.of("https://foto-1", " ", " https://foto-2 "));
 
-        assertEquals(List.of("https://foto-1", "https://foto-2", "https://foto-3"), entrega.getFotosConfirmacion());
+        ArgumentCaptor<Notificacion> captor = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificacionesRepository).save(captor.capture());
+        Notificacion n = captor.getValue();
+        assertEquals(TipoNotificacion.ENTREGA_EXITOSA, n.getTipoNotificacion());
+        assertEquals(List.of("https://foto-1", "https://foto-2"), n.getFotos());
+        assertNull(n.getJustificacion());
     }
 
     @Test
