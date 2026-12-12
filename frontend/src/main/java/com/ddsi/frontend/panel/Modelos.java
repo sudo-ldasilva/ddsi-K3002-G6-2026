@@ -425,28 +425,18 @@ public final class Modelos {
         public final String categoria;
         public final String ingreso;
         public final String vencimiento;
-        /** Condición del bien (usado/nuevo) cuando es usable; null si no corresponde. */
-        public final String condicion;
         /** Entidades sugeridas por cada algoritmo, en orden de prioridad. */
         public final java.util.Map<String, List<Sugerencia>> sugerencias;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, String condicion,
-                                   java.util.Map<String, List<Sugerencia>> sugerencias) {
+                                   String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
             this.categoria = categoria;
             this.ingreso = ingreso;
             this.vencimiento = vencimiento;
-            this.condicion = condicion;
             this.sugerencias = sugerencias;
-        }
-
-        /** Sin condición (datos de ejemplo de DatosPanel). */
-        public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
-            this(id, bien, cantidad, categoria, ingreso, vencimiento, null, sugerencias);
         }
 
         public EstadoDonacionVista getEstado() {
@@ -518,7 +508,7 @@ public final class Modelos {
     }
 
     /**
-     * Parada de la ruta del chofer: el depósito (salida y regreso) o una entidad con las donaciones que se le dejan.
+     * Parada de la ruta del chofer: el depósito (regreso) o una entidad con las donaciones que se le dejan.
      * El chofer solo informa si llegó (visitada); si la entrega se recibió lo confirma la entidad beneficiaria.
      */
     public static class ParadaRuta {
@@ -581,9 +571,9 @@ public final class Modelos {
             return paradas.stream().filter(p -> !p.visitada).findFirst().orElse(null);
         }
 
-        /** Paradas ya visitadas, en orden (sin la salida del depósito). */
+        /** Paradas ya visitadas, en orden (sin una eventual salida del depósito de rutas viejas). */
         public List<ParadaRuta> getVisitadas() {
-            return paradas.stream().filter(p -> p.visitada && p.orden > 0).toList();
+            return paradas.stream().filter(p -> p.visitada && !(p.deposito && p.orden == 0)).toList();
         }
 
         /** Paradas en entidades (sin el depósito). */

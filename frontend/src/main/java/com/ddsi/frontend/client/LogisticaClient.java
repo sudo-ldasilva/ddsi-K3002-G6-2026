@@ -45,7 +45,7 @@ public class LogisticaClient {
     }
 
     /**
-     * Parada de una ruta (ParadaDTO). Las del depósito (salida y regreso) no tienen entregas.
+     * Parada de una ruta (ParadaDTO). La del depósito (regreso) no tiene entregas.
      * {@code visitada}: el chofer informó que llegó (no dice nada de si la entidad recibió la entrega).
      */
     @JsonIgnoreProperties(ignoreUnknown = true)

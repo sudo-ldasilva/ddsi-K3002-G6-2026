@@ -64,17 +64,28 @@ public class Ruta {
         return camionDisponibleAlFinalizar;
     }
 
-    public Direccion inicio(){
-        if (paradas.isEmpty()) {return null;}
-        return paradas.getFirst().getEntregas().getFirst().getDireccionDeposito();
+    /** Dirección del depósito (de donde sale el camión, ya cargado). Null si no se puede determinar. */
+    public Direccion inicio() {
+        if (paradas == null) return null;
+        return paradas.stream()
+                .filter(p -> p.getEntregas() != null && !p.getEntregas().isEmpty())
+                .map(p -> p.getEntregas().getFirst().getDireccionDeposito())
+                .filter(java.util.Objects::nonNull)
+                .findFirst().orElse(null);
+    }
+
+    private Direccion origen() {
+        if (paradas == null || paradas.isEmpty() || paradas.getFirst().esDeposito()) return null;
+        return inicio();
     }
 
     public String crearMapa() {
-        List<Direccion> direcciones = paradas.stream()
-                                             .map(Parada::getDireccion)
-                                             .toList();
+        ArrayList<Direccion> direcciones = new ArrayList<>();
+        Direccion origen = origen();
+        if (origen != null) direcciones.add(origen);
+        paradas.stream().map(Parada::getDireccion).forEach(direcciones::add);
 
-        return ArmadoDeMapa.generarLinkMapa(new ArrayList<>(direcciones));
+        return ArmadoDeMapa.generarLinkMapa(direcciones);
     }
 
     // ---------- Seguimiento del recorrido ----------
@@ -83,10 +94,10 @@ public class Ruta {
     public boolean iniciada() {
         if (paradas == null) return false;
         return paradas.stream().anyMatch(Parada::isVisitada)
-            || paradas.stream()
-                      .filter(p -> p.getEntregas() != null)
-                      .flatMap(p -> p.getEntregas().stream())
-                      .anyMatch(e -> e.getEstado() != Estado.PENDIENTE);
+                || paradas.stream()
+                .filter(p -> p.getEntregas() != null)
+                .flatMap(p -> p.getEntregas().stream())
+                .anyMatch(e -> e.getEstado() != Estado.PENDIENTE);
     }
 
     /** Próxima parada a la que tiene que ir el camión (las paradas se visitan en orden). Null si ya terminó. */
@@ -118,16 +129,13 @@ public class Ruta {
         this.camionDisponibleAlFinalizar = disponible;
     }
 
-    /**
-     * Link al tramo que el chofer tiene que hacer ahora: desde la última parada visitada (o el inicio de la ruta)
-     * hasta la siguiente. Null si la ruta ya terminó.
-     */
     public String crearMapaSiguienteTramo() {
         Parada siguiente = this.siguienteParada();
         if (siguiente == null) return null;
         Parada origen = this.ultimaParadaVisitada();
         ArrayList<Direccion> tramo = new ArrayList<>();
         if (origen != null) tramo.add(origen.getDireccion());
+        else if (origen() != null) tramo.add(origen());
         tramo.add(siguiente.getDireccion());
         return ArmadoDeMapa.generarLinkMapa(tramo);
     }

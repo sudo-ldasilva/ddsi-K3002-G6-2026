@@ -133,6 +133,7 @@ public class GestorRuta {
                     entregaRepository.save(e);
                 });
 
+        // Las rutas nuevas no tienen parada de salida; esto solo cubre rutas viejas que todavía la traen.
         if (!ruta.getParadas().isEmpty()) {
             Parada salida = ruta.getParadas().getFirst();
             if (salida.esDeposito() && !salida.isVisitada()) {

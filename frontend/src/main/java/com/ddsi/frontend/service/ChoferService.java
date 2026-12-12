@@ -127,8 +127,7 @@ public class ChoferService {
             Parada p = paradasLogistica.get(i);
             ParadaRuta vista = provisorias.get(i);
             if (vista == null) {
-                boolean salida = i == 0;
-                vista = new ParadaRuta(p.uuid().toString(), i, salida ? "Depósito (salida)" : "Depósito (regreso)",
+                vista = new ParadaRuta(p.uuid().toString(), i, "Depósito (regreso)",
                         textoDeposito, true, List.of());
             }
             vista.visitada = p.visitada();

@@ -119,7 +119,7 @@ class ArmadorDeRutaTest {
     // ================================================================ un camión
 
     @Test
-    void conUnCamionQueSoportaTodo_armaUnaRutaConElDepositoAlInicioYAlFinal() {
+    void conUnCamionQueSoportaTodo_armaUnaRutaSinSalidaYConElDepositoSoloAlFinal() {
         Camion camion = camion("AAA111", 100f, 1000f);
         Entrega e1 = entrega(dirA, 100, 10);
         Entrega e2 = entrega(dirB, 100, 10);
@@ -134,22 +134,20 @@ class ArmadorDeRutaTest {
         assertSame(camion, ruta.getCamion());
         assertTrue(pendientes.isEmpty(), "las entregas asignadas se sacan de las pendientes");
 
-        // paradas: depósito, A, B, depósito
+        // paradas: A, B, depósito (el camión ya sale cargado del depósito, no hay parada de salida)
         List<Parada> paradas = ruta.getParadas();
-        assertEquals(4, paradas.size());
-        assertSame(deposito, paradas.get(0).getDireccion());
-        assertSame(dirA, paradas.get(1).getDireccion());
-        assertSame(dirB, paradas.get(2).getDireccion());
-        assertSame(deposito, paradas.get(3).getDireccion());
+        assertEquals(3, paradas.size());
+        assertSame(dirA, paradas.get(0).getDireccion());
+        assertSame(dirB, paradas.get(1).getDireccion());
+        assertSame(deposito, paradas.get(2).getDireccion());
 
         // las dos entregas a A van juntas en la parada de A; la de B en la suya; las del depósito no llevan entregas
-        assertEquals(2, paradas.get(1).getEntregas().size());
-        assertTrue(paradas.get(1).getEntregas().contains(e1));
-        assertTrue(paradas.get(1).getEntregas().contains(e3));
-        assertEquals(1, paradas.get(2).getEntregas().size());
-        assertTrue(paradas.get(2).getEntregas().contains(e2));
-        assertTrue(paradas.get(0).getEntregas().isEmpty());
-        assertTrue(paradas.get(3).getEntregas().isEmpty());
+        assertEquals(2, paradas.get(0).getEntregas().size());
+        assertTrue(paradas.get(0).getEntregas().contains(e1));
+        assertTrue(paradas.get(0).getEntregas().contains(e3));
+        assertEquals(1, paradas.get(1).getEntregas().size());
+        assertTrue(paradas.get(1).getEntregas().contains(e2));
+        assertTrue(paradas.get(2).getEntregas().isEmpty());
 
         for (Parada parada : paradas) {
             assertSame(ruta, parada.getRuta(), "cada parada conoce su ruta");
@@ -198,11 +196,11 @@ class ArmadorDeRutaTest {
         assertTrue(pendientes.isEmpty());
 
         // camión 1 lleva e1 y e3 (ambas a A); camión 2 lleva e2 (a B)
-        Parada paradaCamion1 = rutas.get(0).getParadas().get(1);
+        Parada paradaCamion1 = rutas.get(0).getParadas().get(0);
         assertEquals(2, paradaCamion1.getEntregas().size());
         assertTrue(paradaCamion1.getEntregas().contains(e1));
         assertTrue(paradaCamion1.getEntregas().contains(e3));
-        Parada paradaCamion2 = rutas.get(1).getParadas().get(1);
+        Parada paradaCamion2 = rutas.get(1).getParadas().get(0);
         assertEquals(1, paradaCamion2.getEntregas().size());
         assertTrue(paradaCamion2.getEntregas().contains(e2));
     }

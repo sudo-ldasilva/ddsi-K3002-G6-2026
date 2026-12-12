@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,8 +43,7 @@ public class TrasladosService {
      */
     public record InfoTraslado(UUID entrega, String estadoEntrega, UUID ruta, String camion, String destino,
                                String direccion, Double latitud, Double longitud, String recorridoUrl,
-                               List<PuntoRecorrido> recorrido, PuntoRecorrido posicionCamion,
-                               boolean paradaVisitada, LocalDateTime fechaLimiteConfirmacion) {
+                               List<PuntoRecorrido> recorrido, PuntoRecorrido posicionCamion) {
     }
 
     /** Parada de la ruta con entregas (las del depósito al salir y al volver no tienen). */
@@ -83,7 +81,7 @@ public class TrasladosService {
         for (int i = 0; i < ruta.paradas().size(); i++) {
             Parada parada = ruta.paradas().get(i);
             List<Entrega> entregas = entregasDe(parada);
-            if (entregas.isEmpty()) { // depósito al inicio y al final de la ruta
+            if (entregas.isEmpty()) { // depósito (el regreso, al final de la ruta; las rutas viejas también lo traen al inicio)
                 if (i > 0 && i == ruta.paradas().size() - 1) volvioAlDeposito = parada.visitada();
                 continue;
             }
@@ -126,8 +124,7 @@ public class TrasladosService {
                     resultado.put(d.uuid(), new InfoTraslado(entrega.uuid(), entrega.estado(), ruta.uuid(), camion,
                             d.razonSocial() != null ? d.razonSocial() : entrega.razonSocial(),
                             destino.direccion(), destino.latitud(), destino.longitud(),
-                            recorridoUrl, recorridoInmutable, posicionCamion,
-                            destino.visitada(), entrega.fechaLimiteConfirmacion()));
+                            recorridoUrl, recorridoInmutable, posicionCamion));
                 }
             }
         }
