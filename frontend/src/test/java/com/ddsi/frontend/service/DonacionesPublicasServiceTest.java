@@ -40,7 +40,7 @@ class DonacionesPublicasServiceTest {
         Entrega entrega = new Entrega(UUID.randomUUID(), List.of(
                 new DonacionEnEntrega(conFoto, "Comedor", UUID.randomUUID(), DESTINO, null),
                 new DonacionEnEntrega(sinFoto, "Comedor", UUID.randomUUID(), DESTINO, null)),
-                "Comedor", UUID.randomUUID(), List.of("https://files.catbox.moe/recepcion.jpg"), "ENTREGADA", null);
+                "Comedor", UUID.randomUUID(), List.of("https://files.catbox.moe/recepcion.jpg"), "ENTREGADA", null, null);
         when(logistica.entregas("ENTREGADA")).thenReturn(List.of(entrega));
         when(donaciones.todasLasIndependientes()).thenReturn(List.of(
                 independiente(conFoto, List.of(" https://files.catbox.moe/bien.jpg ", "https://files.catbox.moe/otra.jpg")),
