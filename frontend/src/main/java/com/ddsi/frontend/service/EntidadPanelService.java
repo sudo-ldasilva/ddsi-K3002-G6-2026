@@ -126,6 +126,7 @@ public class EntidadPanelService {
                         cat.nombreCategoria(n.subcategoria()), cat.nombreSubcategoria(n.subcategoria()),
                         cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), estado, descripcion);
                 vista.campania = c.uuid() == null ? null : c.uuid().toString();
+                vista.necesidadesEnCampania = c.necesidades().size();
                 if (c.esDePeriodo()) {
                     vista.campaniaRecurrente = c.campaniaRecurrente() == null ? null : c.campaniaRecurrente().toString();
                     vista.periodo = recurrente != null && recurrente.periodo() != null ? recurrente.periodo() : "";
@@ -137,21 +138,21 @@ public class EntidadPanelService {
     }
 
     /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias: se publica una sola vez. */
-    public void registrarNecesidadExtraordinaria(UUID entidad, Long subcategoria, int cantidad,
+    public void registrarNecesidadExtraordinaria(UUID entidad, List<NecesidadPedido> necesidades,
                                                  String descripcion, String situacionExcepcional) {
         String situacion = situacionExcepcional == null || situacionExcepcional.isBlank() ? descripcion : situacionExcepcional.trim();
-        donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), descripcion, situacion));
+        donaciones.registrarNecesidad(entidad, new CampaniaPedido(necesidades, descripcion, situacion));
     }
 
     /**
      * POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes: el servicio de donaciones publica el primer período
      * en el momento y vuelve a publicarla al empezar cada período nuevo.
      */
-    public void registrarNecesidadRecurrente(UUID entidad, Long subcategoria, int cantidad,
+    public void registrarNecesidadRecurrente(UUID entidad, List<NecesidadPedido> necesidades,
                                              String descripcion, String periodo) {
         if (!PERIODOS.contains(periodo)) throw new IllegalArgumentException("Período no válido: " + periodo);
         donaciones.registrarNecesidadRecurrente(entidad, new CampaniaRecurrentePedido(periodo, descripcion,
-                List.of(new NecesidadPedido(subcategoria, cantidad)), true));
+                necesidades, true));
     }
 
     /**

@@ -12,7 +12,7 @@
             <button type="button" data-abrir="form-necesidad" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar necesidad</button>
         </div>
 
-        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá la categoría, la subcategoría y la cantidad que necesitan (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar”.')}"></div>
+        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá una o más necesidades, cada una con su categoría, subcategoría y cantidad (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar”.')}"></div>
         <div class="mt-8 grid grid-cols-3 gap-3">
             <div th:each="r : ${resumen}" class="rounded-lg border border-borde-medio bg-fondo p-4">
                 <p class="font-display text-2xl font-semibold text-tinta" th:text="${r.value}">2</p>
@@ -42,7 +42,7 @@
                         <td class="px-5 py-4"><span class="block font-bold text-tinta-fuerte" th:text="${n.tipo}">Extraordinaria</span><span class="mt-1 block text-xs text-tinta-tenue" th:text="${n.detalleTipo}">Una sola vez</span></td>
                         <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</td>
                         <td class="px-5 py-4"><span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span></td>
-                        <td class="px-5 py-4 text-right"><form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${n.recurrente} ? 'La necesidad de ' + ${n.bien} + ' (' + ${n.cantidad} + ') dejará de estar publicada y no se volverá a publicar en los próximos períodos.' : 'La necesidad de ' + ${n.bien} + ' (' + ${n.cantidad} + ') dejará de estar publicada para las personas donantes.'"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><input th:if="${n.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${n.campaniaRecurrente}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar necesidad de ' + ${n.bien}">Desactivar</button></form></td>
+                        <td class="px-5 py-4 text-right"><form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${n.textoDesactivar}"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><input th:if="${n.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${n.campaniaRecurrente}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar necesidad de ' + ${n.bien}">Desactivar</button></form></td>
                     </tr>
                     </tbody>
                 </table>
@@ -55,7 +55,7 @@
                     </div>
                     <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-xs">
                         <span class="font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</span>
-                        <form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${n.recurrente} ? 'La necesidad de ' + ${n.bien} + ' (' + ${n.cantidad} + ') dejará de estar publicada y no se volverá a publicar en los próximos períodos.' : 'La necesidad de ' + ${n.bien} + ' (' + ${n.cantidad} + ') dejará de estar publicada para las personas donantes.'"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><input th:if="${n.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${n.campaniaRecurrente}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar necesidad de ' + ${n.bien}">Desactivar</button></form>
+                        <form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${n.textoDesactivar}"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><input th:if="${n.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${n.campaniaRecurrente}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar necesidad de ' + ${n.bien}">Desactivar</button></form>
                     </div>
                 </article>
             </div>
@@ -99,34 +99,52 @@
                     <input id="nec-situacion" name="situacion" maxlength="255" placeholder="Ej.: Inundación en el barrio" th:class="${campo}">
                     <p class="ayuda-campo">Contá brevemente qué pasó para que las personas donantes entiendan la urgencia.</p>
                 </div>
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="nec-categoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Categoría</label>
-                        <select id="nec-categoria" name="categoria" th:class="${campo}">
-                            <option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option>
-                        </select>
+                <!-- Necesidades individuales de la campaña: una o más, cada una con categoría, subcategoría y cantidad -->
+                <section aria-labelledby="titulo-necesidades">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 id="titulo-necesidades" class="text-base font-bold text-tinta-fuerte">Necesidades</h3>
+                        <span id="necesidades-contador" class="text-xs text-tinta-tenue">1 necesidad</span>
                     </div>
-                    <div>
-                        <label for="nec-subcategoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Subcategoría</label>
-                        <select id="nec-subcategoria" name="subcategoria" data-depende-de="nec-categoria" th:class="${campo}">
-                            <th:block th:each="c : ${categorias}">
-                                <option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}, data-unidad=${s.unidad}">Sub</option>
-                            </th:block>
-                        </select>
-                    </div>
-                </div>
+                    <div id="lista-necesidades" class="mt-3 space-y-4"></div>
+                    <button type="button" id="agregar-necesidad" class="mt-4 inline-flex h-11 items-center rounded-lg border border-borde-fuerte bg-white px-4 text-base font-bold text-primario hover:border-primario">+ Agregar otra necesidad</button>
+                </section>
+                <!-- Molde de cada necesidad: lo clona el script de abajo. Sin ids ni names fijos (se asignan al clonar). -->
+                <template id="molde-necesidad">
+                    <article data-necesidad class="rounded-lg border border-borde-medio bg-white p-4">
+                        <div class="flex items-center justify-between gap-4">
+                            <h4 data-titulo class="text-base font-bold text-tinta-fuerte">Necesidad 1</h4>
+                            <button type="button" data-quitar class="text-xs font-bold text-error underline underline-offset-4" hidden>Quitar</button>
+                        </div>
+                        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label data-for="categoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Categoría</label>
+                                <select data-campo="categoria" required th:class="${campo}">
+                                    <option th:each="c : ${categorias.keySet()}" th:value="${c}" th:text="${c}">Cat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label data-for="subcategoria" class="mb-2 block text-base font-bold text-tinta-fuerte">Subcategoría</label>
+                                <select data-campo="subcategoria" required th:class="${campo}">
+                                    <th:block th:each="c : ${categorias}">
+                                        <option th:each="s : ${c.value}" th:value="${s.valor}" th:text="${s.nombre}" th:attr="data-padre=${c.key}, data-unidad=${s.unidad}">Sub</option>
+                                    </th:block>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label data-for="cantidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Cantidad</label>
+                                <div class="flex items-center gap-3">
+                                    <input data-campo="cantidad" type="number" min="1" required placeholder="Ej.: 20" th:class="${campo} + ' sm:max-w-48'">
+                                    <!-- Solo texto: la unidad es un atributo de la subcategoría (unidad_de_conteo), no se completa -->
+                                    <span data-unidad-texto class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </template>
                 <div>
                     <label for="nec-descripcion" class="mb-2 block text-base font-bold text-tinta-fuerte">Descripción</label>
                     <textarea id="nec-descripcion" name="descripcion" required rows="4" placeholder="Indicá presentación, estado aceptado u otra información útil."
                               class="w-full resize-none rounded-md border border-borde-fuerte bg-white px-3 py-3 text-base leading-6 text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario"></textarea>
-                </div>
-                <div>
-                    <label for="nec-cantidad" class="mb-2 block text-base font-bold text-tinta-fuerte">Cantidad</label>
-                    <div class="flex items-center gap-3" data-contenedor-campo>
-                        <input id="nec-cantidad" name="cantidad" type="number" min="1" required placeholder="Ej.: 20" data-ayuda="Cantidad total que necesitan. La unidad depende de la subcategoría que elijas." th:class="${campo} + ' sm:max-w-48'">
-                        <!-- Solo texto: la unidad es un atributo de la subcategoría (unidad_de_conteo), no se completa -->
-                        <span id="nec-unidad-texto" class="text-base font-bold text-tinta-fuerte" aria-live="polite">unidades</span>
-                    </div>
                 </div>
                 <div class="border-t border-borde pt-6">
                     <p class="mb-5 text-xs leading-5 text-tinta-tenue">La necesidad quedará publicada con estado “Abierta” y podrá ser vista por personas donantes hasta que la desactives. Si es recurrente, se vuelve a publicar en cada período.</p>
@@ -155,17 +173,62 @@
             actualizar()
         })();
 
-        // La unidad de la cantidad sale de la subcategoría elegida (unidad_de_conteo), igual que en "Ingreso al depósito".
+        // Necesidades de la campaña: se pueden cargar varias. Cada una se envía como necesidades[i].campo.
+        // La unidad de cada cantidad sale de su subcategoría (unidad_de_conteo), igual que en "Ingreso al depósito".
         (() => {
-            const sub = document.getElementById('nec-subcategoria')
-            const texto = document.getElementById('nec-unidad-texto')
-            if (!sub || !texto) return
-            const actualizar = () => { texto.textContent = sub.selectedOptions[0]?.dataset.unidad || 'unidades' }
-            // panel.js dispara "change" en la subcategoría cada vez que cambia la categoría
-            sub.addEventListener('change', actualizar)
-            actualizar()
-            // panel.js (que filtra las subcategorías según la categoría) se carga después de este script
-            document.addEventListener('DOMContentLoaded', actualizar)
+            const lista = document.getElementById('lista-necesidades')
+            const molde = document.getElementById('molde-necesidad')
+            const agregar = document.getElementById('agregar-necesidad')
+            const contador = document.getElementById('necesidades-contador')
+            if (!lista || !molde || !agregar) return
+
+            // Muestra solo las subcategorías de la categoría elegida
+            const filtrar = (sub, cat) => {
+                let primero = null
+                sub.querySelectorAll('option').forEach((o) => {
+                    const visible = !o.dataset.padre || o.dataset.padre === cat.value
+                    o.hidden = !visible
+                    o.disabled = !visible
+                    if (visible && !primero) primero = o
+                })
+                if (sub.selectedOptions[0]?.disabled) sub.value = primero ? primero.value : ''
+            }
+
+            const actualizarFila = (fila) => {
+                const cat = fila.querySelector('[data-campo="categoria"]')
+                const sub = fila.querySelector('[data-campo="subcategoria"]')
+                filtrar(sub, cat)
+                fila.querySelector('[data-unidad-texto]').textContent = sub.selectedOptions[0]?.dataset.unidad || 'unidades'
+            }
+
+            const reindexar = () => {
+                const filas = [...lista.querySelectorAll('[data-necesidad]')]
+                filas.forEach((fila, i) => {
+                    fila.querySelector('[data-titulo]').textContent = 'Necesidad ' + (i + 1)
+                    fila.querySelector('[data-quitar]').hidden = filas.length === 1
+                    fila.querySelectorAll('[data-campo]').forEach((campo) => {
+                        const id = 'necesidad-' + i + '-' + campo.dataset.campo
+                        campo.id = id
+                        campo.name = 'necesidades[' + i + '].' + campo.dataset.campo
+                        fila.querySelector('[data-for="' + campo.dataset.campo + '"]')?.setAttribute('for', id)
+                    })
+                })
+                contador.textContent = filas.length + (filas.length === 1 ? ' necesidad' : ' necesidades')
+            }
+
+            const nuevaFila = () => {
+                const fila = molde.content.firstElementChild.cloneNode(true)
+                fila.querySelector('[data-campo="categoria"]').addEventListener('change', () => actualizarFila(fila))
+                fila.querySelector('[data-campo="subcategoria"]').addEventListener('change', () => actualizarFila(fila))
+                fila.querySelector('[data-quitar]').addEventListener('click', () => { fila.remove(); reindexar() })
+                lista.appendChild(fila)
+                reindexar()
+                actualizarFila(fila)
+                return fila
+            }
+
+            agregar.addEventListener('click', () => nuevaFila().querySelector('[data-campo="categoria"]').focus())
+            nuevaFila()
         })()
     </script>
 </div>
