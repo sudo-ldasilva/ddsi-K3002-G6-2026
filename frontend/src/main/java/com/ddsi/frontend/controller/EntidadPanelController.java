@@ -2,6 +2,7 @@ package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.NecesidadPedido;
 import com.ddsi.frontend.model.EstadoDonacionVista;
+import com.ddsi.frontend.panel.Historial;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
 import com.ddsi.frontend.panel.Modelos.Opcion;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -31,7 +33,7 @@ import java.util.function.Supplier;
  * Panel de la entidad beneficiaria (siempre con datos reales de la entidad logueada).
  * - Mis necesidades: GET/POST de necesidades del servicio de donaciones.
  * - Asignaciones y entregas: GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas + recorridos y entregas de logística.
- * - Confirmar recepción: foto y estado "entregada" de la entrega en logística.
+ * - Confirmar recepción: la entidad confirma con una o varias fotos el día de llegada del camión (logística la marca entregada).
  * Si el servicio de donaciones no responde o el usuario no tiene entidad, la página lo avisa y queda vacía.
  */
 @Controller
@@ -39,6 +41,8 @@ public class EntidadPanelController {
 
     private static final Logger log = LoggerFactory.getLogger(EntidadPanelController.class);
     private static final String DONACIONES = "el servicio de donaciones";
+    /** Únicas unidades de medida admitidas para las necesidades. */
+    public static final List<String> UNIDADES = List.of("kg", "l");
 
     private final EntidadPanelService servicio;
     private final CatalogoService catalogo;
@@ -220,6 +224,8 @@ public class EntidadPanelController {
                 .orElseGet(() -> donaciones.stream().filter(DonacionEntidad::isPendienteDeConfirmar).findFirst().orElse(null));
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", false);
+        model.addAttribute("rechazada", false);
+        model.addAttribute("historial", donacion == null ? Historial.de(EstadoDonacionVista.ENTREGADA) : donacion.getHistorial());
         migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }
@@ -227,7 +233,6 @@ public class EntidadPanelController {
     @PostMapping("/entidad/confirmar-recepcion")
     public String procesarRecepcion(@RequestParam String id,
                                     @RequestParam(name = "fotos", required = false) MultipartFile[] fotos,
-                                    @RequestParam(required = false) String observaciones,
                                     Model model) {
         boolean hayFotos = fotos != null && Arrays.stream(fotos).filter(Objects::nonNull).anyMatch(f -> !f.isEmpty());
         if (!hayFotos) {
@@ -245,6 +250,11 @@ public class EntidadPanelController {
             model.addAttribute("mensaje", e.getMessage());
             model.addAttribute("mensajeError", true);
             return confirmarRecepcion(id, model);
+        } catch (HttpClientErrorException.Conflict e) {
+            log.warn("Logística rechazó la confirmación de la recepción: {}", e.getMessage());
+            model.addAttribute("mensaje", "Esta entrega ya no se puede confirmar: la recepción se confirma el mismo día en que llega el camión.");
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
         } catch (RestClientException | IOException e) {
             log.warn("No se pudo confirmar la recepción: {}", e.getMessage());
             model.addAttribute("mensaje", "No pudimos confirmar la recepción. Intentá de nuevo.");
@@ -255,6 +265,39 @@ public class EntidadPanelController {
         model.addAttribute("mensaje", "Recepción confirmada.");
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", true);
+        migaAsignaciones(model);
+        return "entidad/confirmar-recepcion";
+    }
+
+    @PostMapping("/entidad/rechazar-recepcion")
+    public String procesarNoRecepcion(@RequestParam String id,
+                                      @RequestParam(required = false) String motivo,
+                                      Model model) {
+        DonacionEntidad donacion = asignadas(model).stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
+        if (donacion == null) {
+            return confirmarRecepcion(null, model);
+        }
+        try {
+            servicio.informarNoRecibida(donacion, motivo);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("mensaje", e.getMessage());
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
+        } catch (HttpClientErrorException.Conflict e) {
+            log.warn("Logística rechazó informar la entrega como no recibida: {}", e.getMessage());
+            model.addAttribute("mensaje", "Esta entrega ya no se puede modificar.");
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
+        } catch (RestClientException e) {
+            log.warn("No se pudo informar la entrega como no recibida: {}", e.getMessage());
+            model.addAttribute("mensaje", "No pudimos registrar el aviso. Intentá de nuevo.");
+            model.addAttribute("mensajeError", true);
+            return confirmarRecepcion(id, model);
+        }
+        model.addAttribute("mensaje", "Registramos que la entrega no se recibió correctamente.");
+        model.addAttribute("donacion", donacion);
+        model.addAttribute("confirmada", false);
+        model.addAttribute("rechazada", true);
         migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }

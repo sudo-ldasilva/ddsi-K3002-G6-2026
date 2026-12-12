@@ -1,6 +1,7 @@
 package com.ddsi.logistica.domain.Rutas;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,6 +26,10 @@ public class Parada {
     @DBRef
     private Ruta ruta;
 
+    private boolean visitada;
+
+    private LocalDateTime fechaVisita;
+
     public Parada() { }
 
     public Parada(List<Entrega> entregas, Direccion direccion, Ruta ruta) {
@@ -32,6 +37,8 @@ public class Parada {
         this.entregas = entregas;
         this.direccion = direccion;
         this.ruta = ruta;
+        this.visitada = false;
+        this.fechaVisita = null;
     }
 
     @JsonProperty("uuid")
@@ -57,5 +64,22 @@ public class Parada {
 
     public void setDireccion(Direccion direccion) {
         this.direccion = direccion;
+    }
+
+    public boolean isVisitada() {
+        return visitada;
+    }
+
+    public LocalDateTime getFechaVisita() {
+        return fechaVisita;
+    }
+
+    public boolean esDeposito() {
+        return entregas == null || entregas.isEmpty();
+    }
+
+    public void registrarVisita(LocalDateTime momento) {
+        this.visitada = true;
+        this.fechaVisita = momento;
     }
 }

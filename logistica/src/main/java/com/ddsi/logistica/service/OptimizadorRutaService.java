@@ -50,16 +50,16 @@ public class OptimizadorRutaService {
         if (direcciones.size() <= 2) return direcciones;
 
         ValhallaRequest request = new ValhallaRequest(direcciones.stream()
-                                                                 .map(d -> new PosicionDTO(d.getLatitud(), d.getLongitud()))
-                                                                 .collect(Collectors.toCollection(ArrayList::new)),
-                                                      "auto");
+                .map(d -> new PosicionDTO(d.getLatitud(), d.getLongitud()))
+                .collect(Collectors.toCollection(ArrayList::new)),
+                "auto");
 
         try {
             ValhallaResponse response = restClient.post()
-                .uri("/optimized_route")
-                .body(request)
-                .retrieve()
-                .body(new ParameterizedTypeReference<ValhallaResponse>() {});
+                    .uri("/optimized_route")
+                    .body(request)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ValhallaResponse>() {});
 
             ArrayList<Direccion> direccionesOrdenadas = new ArrayList<>();
             ArrayList<ValhallaLocation> locations = response.getTrip().getLocations();
@@ -70,7 +70,7 @@ public class OptimizadorRutaService {
             return direccionesOrdenadas;
         } catch (Exception e) {
             System.out.println("--- Error de Valhalla: " + e.getMessage());
-            return destinos;
+            return direcciones;
         }
     }
 }

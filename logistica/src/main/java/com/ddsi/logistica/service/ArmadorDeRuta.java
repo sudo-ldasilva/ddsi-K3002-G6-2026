@@ -71,8 +71,9 @@ public class ArmadorDeRuta {
                 );
 
                 ArrayList<Parada> paradas = direccionesOptimas.stream()
-                        // .skip(1) // Elimina la primera dirección que sería el depósito
-                        // .limit(direccionesOptimas.size()-2) // Elimina la ultima dirección que sería el depósito
+                        // El camión ya sale cargado desde el depósito: no hay una parada de salida.
+                        // Se descarta la primera dirección (el depósito) y se conserva la última (el regreso).
+                        .skip(1)
                         .map(d -> {
                             ArrayList<Entrega> entregasDeLaParada = entregasDelCamion.stream()
                                     .filter(e -> e.getDireccionEntidad().equals(d))

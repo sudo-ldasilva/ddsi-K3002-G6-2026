@@ -17,12 +17,12 @@ UPDATE categoria
 SET categoria_siguiente_id = id + 1
 WHERE id <= 2;
 
-INSERT INTO categoria_misiones (categoria_id, misionesacompletar_id)
-VALUES (1, 1),
-		(1, 3),
-		(1, 5),
-		(1, 7),
-		(2, 2),
-		(2, 4),
-		(2, 6),
-		(2, 8);
+INSERT INTO categoria_misiones (categoria_id, mision_id, orden)
+VALUES (1, 1, 0),
+		(1, 3, 1),
+		(1, 5, 2),
+		(1, 7, 3),
+		(2, 2, 0),
+		(2, 4, 1),
+		(2, 6, 2),
+		(2, 8, 3);

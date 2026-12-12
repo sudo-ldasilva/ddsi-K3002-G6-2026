@@ -133,13 +133,8 @@ public class LogisticaGraphQlController {
     // ---------- Mutations: entregas ----------
 
     @MutationMapping
-    public EntregaDTO registrarFotoEntrega(@Argument UUID uuid, @Argument String foto) {
-        return gestorEntrega.agregarConfirmacionEntrega(uuid, foto);
-    }
-
-    @MutationMapping
-    public EntregaDTO registrarEntregaExitosa(@Argument UUID uuid) {
-        return gestorEntrega.registrarEntregaExitosa(uuid);
+    public EntregaDTO registrarEntregaExitosa(@Argument UUID uuid, @Argument List<String> fotos) {
+        return gestorEntrega.registrarEntregaExitosa(uuid, fotos == null ? List.of() : fotos);
     }
 
     @MutationMapping

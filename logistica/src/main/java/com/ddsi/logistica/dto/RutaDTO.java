@@ -13,6 +13,13 @@ public class RutaDTO {
     private Camion camion;
     private LocalDate fecha;
 
+    // Seguimiento del recorrido
+    private boolean iniciada;
+    private boolean finalizada;
+    private UUID siguienteParada;
+    private UUID ultimaParadaVisitada;
+    private Boolean camionDisponibleAlFinalizar;
+
     public RutaDTO() { }
     public RutaDTO(UUID uuid, ArrayList<ParadaDTO> paradas, Camion camion, LocalDate fecha) {
         this.uuid = uuid;
@@ -44,5 +51,45 @@ public class RutaDTO {
 
     public void setParadas(ArrayList<ParadaDTO> paradas) {
         this.paradas = paradas;
+    }
+
+    public boolean isIniciada() {
+        return iniciada;
+    }
+
+    public void setIniciada(boolean iniciada) {
+        this.iniciada = iniciada;
+    }
+
+    public boolean isFinalizada() {
+        return finalizada;
+    }
+
+    public void setFinalizada(boolean finalizada) {
+        this.finalizada = finalizada;
+    }
+
+    public UUID getSiguienteParada() {
+        return siguienteParada;
+    }
+
+    public void setSiguienteParada(UUID siguienteParada) {
+        this.siguienteParada = siguienteParada;
+    }
+
+    public UUID getUltimaParadaVisitada() {
+        return ultimaParadaVisitada;
+    }
+
+    public void setUltimaParadaVisitada(UUID ultimaParadaVisitada) {
+        this.ultimaParadaVisitada = ultimaParadaVisitada;
+    }
+
+    public Boolean getCamionDisponibleAlFinalizar() {
+        return camionDisponibleAlFinalizar;
+    }
+
+    public void setCamionDisponibleAlFinalizar(Boolean camionDisponibleAlFinalizar) {
+        this.camionDisponibleAlFinalizar = camionDisponibleAlFinalizar;
     }
 }

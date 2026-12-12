@@ -26,7 +26,6 @@ public class EntregaController {
     @Autowired
     private GestorEntrega gestorEntrega;
 
-    // GET /entregas?estado=EN_TRASLADO&razonSocial=abc&patente=AB123CD
     @GetMapping
     public ResponseEntity<List<EntregaDTO>> getEntregas(
             @RequestParam(required = false) Estado estado,
@@ -42,15 +41,11 @@ public class EntregaController {
         return ResponseEntity.status(200).body(entrega);
     }
 
-    @PutMapping("/{uuid}/foto")
-    public ResponseEntity<EntregaDTO> cambiarFoto(@PathVariable UUID uuid, @RequestBody String foto) {
-        EntregaDTO entrega = gestorEntrega.agregarConfirmacionEntrega(uuid, foto);
-        return ResponseEntity.status(200).body(entrega);
-    }
-
+    /*la entidad beneficiaria confirma la recepcion de la entrega subiendo fotos: logistica no las guarda, las reenvia a donaciones en la notificacion para que cree el comprobante*/
     @PostMapping("/{uuid}/estado/entregada")
-    public ResponseEntity<EntregaDTO> cambiarEstadoEntregada(@PathVariable UUID uuid) {
-        EntregaDTO entrega = gestorEntrega.registrarEntregaExitosa(uuid);
+    public ResponseEntity<EntregaDTO> cambiarEstadoEntregada(@PathVariable UUID uuid,
+                                                             @RequestBody(required = false) List<String> fotos) {
+        EntregaDTO entrega = gestorEntrega.registrarEntregaExitosa(uuid, fotos == null ? List.of() : fotos);
         return ResponseEntity.status(200).body(entrega);
     }
 

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ddsi.logistica.dto.RutaDTO;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
+import com.ddsi.logistica.service.GestorRecorrido;
 import com.ddsi.logistica.service.GestorRuta;
 
 @RestController
@@ -24,6 +25,9 @@ public class RutasController {
 
     @Autowired
     private GestorRuta gestorRuta;
+
+    @Autowired
+    private GestorRecorrido gestorRecorrido;
 
     @PostMapping
     public ResponseEntity<ArrayList<RutaDTO>> generarRutas(@RequestBody List<DonacionIndependienteDTO> donacionesDTO) {
@@ -55,4 +59,23 @@ public class RutasController {
         return ResponseEntity.status(200).body(ruta);
     }
 
+    /* proxima parada a la que tiene que ir el chofer */
+    @GetMapping("/{uuid}/mapa/siguiente")
+    public ResponseEntity<String> getMapaSiguienteTramo(@PathVariable UUID uuid) {
+        String mapa = gestorRecorrido.getMapaSiguienteTramo(uuid);
+        return mapa == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(mapa);
+    }
+
+    /*el chofer marca que llego a una parada, para marcarla como visitada y que le aparezca la siguiente en la ruta */
+    @PostMapping("/{uuid}/paradas/{parada}/visitada")
+    public ResponseEntity<RutaDTO> registrarParadaVisitada(@PathVariable UUID uuid, @PathVariable UUID parada) {
+        return ResponseEntity.ok(gestorRecorrido.registrarVisitaParada(uuid, parada));
+    }
+
+    /* cuando el chofer llegue al deposito marca si esta disponible o no el camion para la proxima entrega*/
+    @PostMapping("/{uuid}/camion/disponibilidad")
+    public ResponseEntity<RutaDTO> informarDisponibilidadCamion(@PathVariable UUID uuid,
+                                                                @RequestParam(defaultValue = "true") boolean disponible) {
+        return ResponseEntity.ok(gestorRecorrido.informarDisponibilidadCamion(uuid, disponible));
+    }
 }

@@ -1,5 +1,6 @@
 package com.ddsi.donaciones.service;
 
+import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 import com.ddsi.donaciones.domain.Donacion.DonacionIndependiente;
 import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
@@ -33,6 +34,11 @@ public class StrategyEntregaExitosa implements StrategyNotificacionLogistica {
     public void procesarNotificacionLogistica(NotificacionLogisticaDTO notificacionLogistica) {
         for(UUID uuid : notificacionLogistica.getDonacionesIndependientes()){
             gestorDonaciones.cambiarEstado(uuid, EstadoDeDonacion.ENTREGADA);
+            //logistica es un pasamanos y el comprobante de entrega (con la fecha, camion y fotos) se crea aca
+            gestorDonaciones.reemplazarComprobanteDonacion(uuid, new ComprobanteRecepcion(
+                    notificacionLogistica.getFechaHora(),
+                    notificacionLogistica.getCamion(),
+                    notificacionLogistica.getFotos()));
             DonacionIndependiente donacionInd = gestorDonaciones.getDonacionIndependienteByUUID(uuid);
 
             incentivosService.marcarEntregada(uuid);

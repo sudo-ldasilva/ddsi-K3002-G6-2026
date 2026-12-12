@@ -29,7 +29,6 @@ public class ComprobanteRecepcion {
     @Column(name = "url")
     private List<String> fotos = new ArrayList<>();
 
-
     public ComprobanteRecepcion() {
     }
 
@@ -40,6 +39,11 @@ public class ComprobanteRecepcion {
         this.camion = camion;
     }
 
+
+    public ComprobanteRecepcion(LocalDateTime fechaHora, String camion, List<String> fotos) {
+        this(fechaHora, camion);
+        if (fotos != null) fotos.stream().filter(f -> f != null && !f.isBlank()).forEach(this.fotos::add);
+    }
 
     public Long getId() {
         return id;
