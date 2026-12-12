@@ -13,13 +13,13 @@ public class DonacionResponseDTO {
     private final boolean fueSegmentada;
     private final LocalDate fecha;
 
-    public DonacionResponseDTO(UUID uuid, UUID direccionDeposito, UUID donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha){
+    public DonacionResponseDTO(UUID uuid, UUID direccionDeposito, UUID donante, String descripcion, List<BienDonadoDTO> bienes, LocalDate fecha, boolean fueSegmentada){
         this.uuid = uuid;
         this.direccionDeposito = direccionDeposito;
         this.donante = donante;
         this.descripcion = descripcion;
         this.bienes = bienes;
-        this.fueSegmentada = false;
+        this.fueSegmentada = fueSegmentada;
         this.fecha = fecha;
     }
 
@@ -47,7 +47,7 @@ public class DonacionResponseDTO {
         return bienes;
     }
 
-    public boolean yaFueSegmentada() {
+    public boolean getFueSegmentada() {
         return fueSegmentada;
     }
 }

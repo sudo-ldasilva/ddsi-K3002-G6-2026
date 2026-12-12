@@ -21,7 +21,7 @@ public class GestorCamion {
     }
 
     public List<CamionDTO> getCamiones() {
-        return camionRepository.findAll()
+        return camionRepository.findByActivoTrue()
                                .stream()
                                .map(c -> mapper.toDTO(c))
                                .toList();

@@ -145,6 +145,15 @@ body {
         </div>
         <hr>
 
+        <div class="item">
+            <div class="botones">
+                <button id="donaciones_agregar_logistica_1" type="action">Agregar logística-1</button>
+                <button id="donaciones_agregar_logistica_2" type="action">Agregar logística-2</button>
+            </div>
+            <p id="donaciones_agregar_logistica_res" style="width: fit-content;"></p>
+        </div>
+        <hr>
+
         <script>
             var donacionesIndependientes=-1, last=-1
 
@@ -740,6 +749,39 @@ body {
                 }
             })
 
+            async function agregar_logistica(indice) {
+                const url = `${donaciones_direccion_servidor.value}/instanciasLogistica`;
+                const options = {
+                      method: 'POST',
+                      headers: {'content-type': 'application/json'},
+                      body: `{"nombre":"logistica-${indice}"}`
+                };
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    last=data
+
+                    if (response.status === 201) {
+                        donaciones_agregar_logistica_res.innerHTML = `Ok ${new Date().toLocaleString()} --> ${JSON.stringify(data)}`
+                        donaciones_agregar_logistica_res.style.background = "green"
+                        donaciones_agregar_logistica_res.style.color = "white"
+                        return;
+                    }
+
+                    donaciones_agregar_logistica_res.innerHTML = JSON.stringify(data)
+                    donaciones_agregar_logistica_res.style.background = "orange"
+                    donaciones_agregar_logistica_res.style.color = "black"
+                } catch (error) {
+                    donaciones_agregar_logistica_res.innerHTML = error
+                    donaciones_agregar_logistica_res.style.background = "red"
+                    donaciones_agregar_logistica_res.style.color = "white"
+                }
+            }
+
+            donaciones_agregar_logistica_1.addEventListener("click", () => agregar_logistica(1))
+            donaciones_agregar_logistica_2.addEventListener("click", () => agregar_logistica(2))
+
             limpiar_campos.addEventListener("click", () => {
                 donaciones_categoria_res.value = ""
                 donaciones_categoria_res.style.color = ""
@@ -771,6 +813,9 @@ body {
                 donaciones_envio_logistica_res.innerHTML = ""
                 donaciones_envio_logistica_res.style.color = ""
                 donaciones_envio_logistica_res.style.background = ""
+                donaciones_agregar_logistica_res.innerHTML = ""
+                donaciones_agregar_logistica_res.style.color = ""
+                donaciones_agregar_logistica_res.style.background = ""
                 donaciones_direccion_servidor.value = "http://localhost:8080"
             })
         </script>

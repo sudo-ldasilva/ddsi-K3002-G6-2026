@@ -107,20 +107,18 @@ public class DatosPanel {
 
     public final List<DonacionDeposito> deposito = new CopyOnWriteArrayList<>(List.of(
             // Donaciones de la ruta del chofer de demostración (ver rutaChofer)
-            new DonacionDeposito("DEP-2861", "Leche larga vida", "Alimentos · Bebidas", "18 l", "Fundación Compartir", "20 jun 2025", "30 oct 2025", LISTA_PARA_ENTREGAR),
-            new DonacionDeposito("DEP-2858", "Arroz largo fino", "Alimentos · No perecederos", "20 kg", "Cooperativa La Esquina", "19 jun 2025", "2 abr 2026", LISTA_PARA_ENTREGAR),
-            new DonacionDeposito("DEP-2855", "Camperas para adultos", "Indumentaria · Abrigo", "10 kg", "Lucía Fernández", "19 jun 2025", null, LISTA_PARA_ENTREGAR),
-            new DonacionDeposito("DEP-2852", "Fideos secos", "Alimentos · No perecederos", "15 kg", "Martina Suárez", "18 jun 2025", "20 mar 2026", LISTA_PARA_ENTREGAR),
-            new DonacionDeposito("DEP-2841", "Fideos secos", "Alimentos · No perecederos", "12 kg", "Martina Suárez", "18 jun 2025", "14 mar 2026", EN_DEPOSITO),
-            new DonacionDeposito("DEP-2836", "Leche larga vida", "Alimentos · Bebidas", "18 l", "Fundación Compartir", "17 jun 2025", "28 sep 2025", ASIGNACION_REALIZADA),
-            new DonacionDeposito("DEP-2819", "Arroz largo fino", "Alimentos · No perecederos", "15 kg", "Cooperativa La Esquina", "10 jun 2025", "8 jun 2025", VENCIDA),
-            new DonacionDeposito("DEP-2808", "Camperas para adultos", "Indumentaria · Abrigo", "14 kg", "Lucía Fernández", "6 jun 2025", null, EN_DEPOSITO),
-            new DonacionDeposito("DEP-2797", "Aceite de girasol", "Alimentos · No perecederos", "7 l", "Distribuidora El Molino", "2 jun 2025", "1 jun 2025", VENCIDA),
-            new DonacionDeposito("DEP-2782", "Cuadernos rayados", "Útiles escolares · Cuadernos", "9 kg", "Papelera del Sur", "27 may 2025", null, EN_DEPOSITO),
-            new DonacionDeposito("DEP-2764", "Lavandina", "Higiene · Limpieza", "8 l", "Mariano Rossi", "21 may 2025", "30 jul 2025", EN_DEPOSITO)));
+            new DonacionDeposito("DEP-2861", "Leche larga vida", "Alimentos · Bebidas", "18 l", "Fundación Compartir", "20 jun 2025", LocalDate.of(2025, 10, 30), LISTA_PARA_ENTREGAR),
+            new DonacionDeposito("DEP-2858", "Arroz largo fino", "Alimentos · No perecederos", "20 kg", "Cooperativa La Esquina", "19 jun 2025", LocalDate.of(2026, 4, 2), LISTA_PARA_ENTREGAR),
+            new DonacionDeposito("DEP-2855", "Camperas para adultos", "Indumentaria · Abrigo", "10 kg", "Lucía Fernández", "19 jun 2025", (LocalDate) null, LISTA_PARA_ENTREGAR),
+            new DonacionDeposito("DEP-2852", "Fideos secos", "Alimentos · No perecederos", "15 kg", "Martina Suárez", "18 jun 2025", LocalDate.of(2026, 3, 20), LISTA_PARA_ENTREGAR),
+            new DonacionDeposito("DEP-2841", "Fideos secos", "Alimentos · No perecederos", "12 kg", "Martina Suárez", "18 jun 2025", LocalDate.of(2026, 3, 14), EN_DEPOSITO),
+            new DonacionDeposito("DEP-2836", "Leche larga vida", "Alimentos · Bebidas", "18 l", "Fundación Compartir", "17 jun 2025", LocalDate.of(2025, 9, 28), ASIGNACION_REALIZADA),
+            new DonacionDeposito("DEP-2819", "Arroz largo fino", "Alimentos · No perecederos", "15 kg", "Cooperativa La Esquina", "10 jun 2025", LocalDate.of(2025, 6, 8), VENCIDA),
+            new DonacionDeposito("DEP-2808", "Camperas para adultos", "Indumentaria · Abrigo", "14 kg", "Lucía Fernández", "6 jun 2025", (LocalDate) null, EN_DEPOSITO),
+            new DonacionDeposito("DEP-2797", "Aceite de girasol", "Alimentos · No perecederos", "7 l", "Distribuidora El Molino", "2 jun 2025", LocalDate.of(2025, 6, 1), VENCIDA),
+            new DonacionDeposito("DEP-2782", "Cuadernos rayados", "Útiles escolares · Cuadernos", "9 kg", "Papelera del Sur", "27 may 2025", (LocalDate) null, EN_DEPOSITO),
+            new DonacionDeposito("DEP-2764", "Lavandina", "Higiene · Limpieza", "8 l", "Mariano Rossi", "21 may 2025", (LocalDate) null, EN_DEPOSITO)));
 
-    /** Donaciones vencidas que la administración quitó de su listado (solo se dejan de mostrar). */
-    public final java.util.Set<String> vencidasEliminadas = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Donaciones en el depósito sin asignar, con las entidades que sugiere cada algoritmo (en orden de prioridad). */
     public final List<AsignacionPendiente> asignaciones = new CopyOnWriteArrayList<>(List.of(

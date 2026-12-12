@@ -2,6 +2,7 @@ package com.ddsi.frontend.service;
 
 import com.ddsi.frontend.client.DepositosClient;
 import com.ddsi.frontend.client.DepositosClient.DireccionDeposito;
+import com.ddsi.frontend.client.DonacionesApiDTOs.DireccionPedido;
 import com.ddsi.frontend.model.Deposito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +12,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DepositosService {
@@ -25,10 +27,28 @@ public class DepositosService {
         this.ubicaciones = ubicaciones;
     }
 
+    /** Depósitos donde se reciben donaciones, listos para mostrar. Lanza RestClientException si el servicio no responde. */
+    public List<Deposito> listado() {
+        return client.depositos().stream().map(this::aDeposito).toList();
+    }
+
+    /**
+     * Dirección del depósito con ese id, para enviarla al registrar un ingreso (POST /donaciones).
+     * Vacío si no existe; lanza RestClientException si el servicio de donaciones no responde.
+     */
+    public Optional<DireccionPedido> direccionDe(String id) {
+        if (id == null || id.isBlank()) return Optional.empty();
+        return client.depositos().stream()
+                .filter(d -> id.equals(String.valueOf(d.uuid())))
+                .findFirst()
+                .map(d -> new DireccionPedido(d.callePrincipal(), d.calleEntre1(), d.calleEntre2(),
+                        d.altura(), d.nroDepartamento(), d.ciudadId()));
+    }
+
     public void cargarEn(Model model) {
         List<Deposito> depositos = List.of();
         try {
-            depositos = client.depositos().stream().map(this::aDeposito).toList();
+            depositos = listado();
         } catch (RestClientException e) {
             log.warn("No se pudo consultar GET /direcciones/depositos del servicio de donaciones: {}", e.getMessage());
             model.addAttribute("avisoDemostracion", "No pudimos cargar los depósitos en este momento.");

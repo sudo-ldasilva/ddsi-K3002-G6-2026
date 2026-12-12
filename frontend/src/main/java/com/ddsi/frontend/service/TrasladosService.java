@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
+
  * Cruza los recorridos del día del servicio de logística con sus entregas para saber, por cada
  * donación independiente, en qué camión viaja, a qué dirección va, por dónde pasa antes de llegar
  * y dónde está el camión ahora (la última parada que el chofer registró como visitada).
@@ -48,7 +49,6 @@ public class TrasladosService {
                                boolean paradaVisitada, LocalDateTime fechaLimiteConfirmacion) {
     }
 
-    /** Parada de la ruta con entregas (las del depósito al salir y al volver no tienen). */
     private record ParadaConEntregas(PuntoRecorrido punto, List<Entrega> entregas) {
     }
 
@@ -58,7 +58,6 @@ public class TrasladosService {
         this.logistica = logistica;
     }
 
-    /** Mapa donación independiente -> traslado. Si logística no responde, devuelve un mapa vacío. */
     public Map<UUID, InfoTraslado> porDonacion() {
         Map<UUID, InfoTraslado> resultado = new HashMap<>();
         try {
@@ -66,7 +65,7 @@ public class TrasladosService {
                 agregarRuta(ruta, resultado);
             }
         } catch (RestClientException e) {
-            log.warn("No se pudieron consultar los recorridos de logística: {}", e.getMessage());
+            log.warn("No se pudieron consultar los recorridos de logistica: {}", e.getMessage());
         }
         return resultado;
     }
@@ -76,7 +75,6 @@ public class TrasladosService {
         String camion = ruta.camion() == null ? null : ruta.camion().patente;
         String recorridoUrl = urlRecorrido(ruta.uuid());
 
-        // Paradas en el orden de la ruta (logística ya las guarda en el orden óptimo)
         List<ParadaConEntregas> paradas = new ArrayList<>();
         DireccionLogistica direccionDeposito = null;
         boolean volvioAlDeposito = false;
@@ -91,7 +89,7 @@ public class TrasladosService {
                     .filter(e -> e.donaciones() != null).flatMap(e -> e.donaciones().stream())
                     .filter(Objects::nonNull).findFirst().orElse(null);
             if (direccionDeposito == null && referencia != null) direccionDeposito = referencia.direccionDeposito();
-            DireccionLogistica destino = referencia == null ? null : referencia.direccionEntidad();
+            DireccionLogistica destino = parada.direccion() != null ? parada.direccion() : (referencia == null ? null : referencia.direccionEntidad());
             String nombre = referencia != null && referencia.razonSocial() != null ? referencia.razonSocial()
                     : entregas.getFirst().razonSocial();
             // La informa el chofer al llegar a la parada
@@ -112,7 +110,6 @@ public class TrasladosService {
         }
 
         for (int i = 0; i < paradas.size(); i++) {
-            // Recorrido de las donaciones de esta parada: depósito + paradas 1..i+1
             List<PuntoRecorrido> recorrido = new ArrayList<>();
             recorrido.add(deposito);
             for (int j = 0; j <= i; j++) recorrido.add(paradas.get(j).punto());
@@ -123,7 +120,7 @@ public class TrasladosService {
                 if (entrega.donaciones() == null) continue;
                 for (DonacionEnEntrega d : entrega.donaciones()) {
                     if (d == null || d.uuid() == null) continue;
-                    resultado.put(d.uuid(), new InfoTraslado(entrega.uuid(), entrega.estado(), ruta.uuid(), camion,
+                    resultado.put(d.uuid(), new InfoTraslado(entrega.uuid(), entrega.estado(), ruta.uuid(), ruta.fecha(), camion,
                             d.razonSocial() != null ? d.razonSocial() : entrega.razonSocial(),
                             destino.direccion(), destino.latitud(), destino.longitud(),
                             recorridoUrl, recorridoInmutable, posicionCamion,
@@ -131,16 +128,6 @@ public class TrasladosService {
                 }
             }
         }
-    }
-
-    private List<Entrega> entregasDe(Parada parada) {
-        if (parada.entregas() == null) return List.of();
-        List<Entrega> entregas = new ArrayList<>();
-        for (UUID id : parada.entregas()) {
-            Entrega entrega = logistica.entrega(id);
-            if (entrega != null) entregas.add(entrega);
-        }
-        return entregas;
     }
 
     private static PuntoRecorrido punto(int orden, String nombre, DireccionLogistica d, boolean visitada) {

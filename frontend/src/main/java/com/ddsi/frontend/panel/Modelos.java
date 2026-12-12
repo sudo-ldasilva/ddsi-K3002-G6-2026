@@ -2,6 +2,7 @@ package com.ddsi.frontend.panel;
 
 import com.ddsi.frontend.model.EstadoDonacionVista;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -237,6 +238,27 @@ public final class Modelos {
         }
     }
 
+    /**
+     * Campaña de necesidad de una entidad, vista por el donante: lo que la entidad declaró (situación excepcional y
+     * descripción, ambas opcionales) y las necesidades de esa campaña.
+     */
+    public static class CampaniaResumen {
+        public final String situacionExcepcional;
+        public final String descripcion;
+        public final List<NecesidadResumen> necesidades;
+
+        public CampaniaResumen(String situacionExcepcional, String descripcion, List<NecesidadResumen> necesidades) {
+            this.situacionExcepcional = situacionExcepcional;
+            this.descripcion = descripcion;
+            this.necesidades = necesidades;
+        }
+
+        public boolean isTieneTexto() {
+            return (situacionExcepcional != null && !situacionExcepcional.isBlank())
+                    || (descripcion != null && !descripcion.isBlank());
+        }
+    }
+
     public static class EntidadDirectorio {
         public final String id;
         public final String nombre;
@@ -246,9 +268,20 @@ public final class Modelos {
         public final String descripcion;
         public final String verificadaDesde;
         public final List<NecesidadResumen> necesidades;
+        /** Las mismas necesidades agrupadas por campaña, con la situación excepcional y la descripción de cada una. */
+        public final List<CampaniaResumen> campanias;
 
+        /** Datos de ejemplo: una sola campaña con todas las necesidades y sin textos. */
         public EntidadDirectorio(String id, String nombre, String iniciales, String direccion,
                                  String descripcion, String verificadaDesde, List<NecesidadResumen> necesidades) {
+            this(id, nombre, iniciales, direccion, descripcion, verificadaDesde, necesidades,
+                    List.of(new CampaniaResumen(null, null, necesidades)));
+        }
+
+        public EntidadDirectorio(String id, String nombre, String iniciales, String direccion,
+                                 String descripcion, String verificadaDesde, List<NecesidadResumen> necesidades,
+                                 List<CampaniaResumen> campanias) {
+            this.campanias = campanias;
             this.id = id;
             this.nombre = nombre;
             this.iniciales = iniciales;
@@ -282,6 +315,8 @@ public final class Modelos {
         public String campaniaRecurrente;
         /** Período de repetición (SEMANAL, MENSUAL, ...) si es recurrente; null si es extraordinaria. */
         public String periodo;
+        /** Cuántas necesidades tiene la campaña de esta fila. Desactivar una desactiva la campaña entera. */
+        public int necesidadesEnCampania = 1;
 
         public NecesidadEntidad(String id, String bien, String categoria, String subcategoria, String cantidad,
                                 String estado, String descripcion) {
@@ -301,6 +336,15 @@ public final class Modelos {
         /** "Extraordinaria" o "Se repite cada mes", para la columna Tipo. */
         public String getTipo() {
             return isRecurrente() ? "Recurrente" : "Extraordinaria";
+        }
+
+        /** Texto de confirmación de "Desactivar": avisa si la campaña tiene más necesidades, porque se desactivan todas. */
+        public String getTextoDesactivar() {
+            String base = "La necesidad de " + bien + " (" + cantidad + ") dejará de estar publicada"
+                    + (isRecurrente() ? " y no se volverá a publicar en los próximos períodos." : " para las personas donantes.");
+            return necesidadesEnCampania > 1
+                    ? base + " Forma parte de una campaña con " + necesidadesEnCampania + " necesidades: se van a desactivar todas."
+                    : base;
         }
 
         public String getDetalleTipo() {
@@ -366,6 +410,18 @@ public final class Modelos {
         /** Con datos reales: true si la donación está en una entrega de logística que se puede confirmar. */
         public Boolean confirmable;
 
+        /** Historial real (servicio de logística/donaciones). Si es null se usa el historial de ejemplo. */
+        public List<EventoEstado> historialReal;
+
+        public List<EventoEstado> getHistorial() {
+            return historialReal != null ? historialReal : Historial.de(estado);
+        }
+
+        /** Código corto para mostrar al usuario (nunca el UUID completo). */
+        public String getCodigo() {
+            return id == null || id.length() <= 8 ? id : id.substring(0, 8).toUpperCase();
+        }
+
         public boolean isPendienteDeConfirmar() {
             if (confirmable != null) return confirmable && !recepcionConfirmada;
             return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
@@ -381,23 +437,76 @@ public final class Modelos {
         public final String cantidad;
         public final String donante;
         public final String ingreso;
+        /** Vencimiento ya formateado; null si el bien no vence (no es perecedero). */
         public final String vencimiento;
+        /** Fecha de vencimiento sin formatear; null si el bien no vence. */
+        public final LocalDate fechaVencimiento;
+        /** true si la categoría del bien es perecedera: solo estos pueden vencer. */
+        public final boolean perecedero;
+        /** true si la donación ya tiene una entidad beneficiaria asignada. */
+        public final boolean asignada;
         public EstadoDonacionVista estado;
 
         public DonacionDeposito(String id, String bien, String categoria, String cantidad, String donante,
-                                String ingreso, String vencimiento, EstadoDonacionVista estado) {
+                                String ingreso, LocalDate fechaVencimiento, boolean perecedero, boolean asignada,
+                                EstadoDonacionVista estado) {
             this.id = id;
             this.bien = bien;
             this.categoria = categoria;
             this.cantidad = cantidad;
             this.donante = donante;
             this.ingreso = ingreso;
-            this.vencimiento = vencimiento;
+            this.fechaVencimiento = fechaVencimiento;
+            this.vencimiento = Formato.formatear(fechaVencimiento);
+            this.perecedero = perecedero;
+            this.asignada = asignada;
             this.estado = estado;
+        }
+
+        /** Datos de ejemplo: son perecederos los alimentos con vencimiento; está asignada si ya pasó de "en depósito". */
+        public DonacionDeposito(String id, String bien, String categoria, String cantidad, String donante,
+                                String ingreso, LocalDate fechaVencimiento, EstadoDonacionVista estado) {
+            this(id, bien, categoria, cantidad, donante, ingreso, fechaVencimiento,
+                    fechaVencimiento != null && categoria.startsWith("Alimentos"),
+                    estado != EstadoDonacionVista.EN_DEPOSITO && estado != EstadoDonacionVista.VENCIDA, estado);
         }
 
         public boolean isVencida() {
             return estado == EstadoDonacionVista.VENCIDA;
+        }
+
+        /** Pendiente de asignar: todavía no tiene entidad y no está vencida. */
+        public boolean isPendiente() {
+            return !asignada && !isVencida();
+        }
+
+        /** Solo se marca como vencida un bien perecedero, todavía en el depósito, cuya fecha de vencimiento ya pasó. */
+        public boolean isPuedeMarcarVencida() {
+            return estado == EstadoDonacionVista.EN_DEPOSITO && !asignada
+                    && estaPorVencer(perecedero, fechaVencimiento, LocalDate.now());
+        }
+
+        /** Regla compartida con el servidor: perecedero y con vencimiento anterior a hoy. */
+        public static boolean estaPorVencer(boolean perecedero, LocalDate fechaVencimiento, LocalDate hoy) {
+            return perecedero && fechaVencimiento != null && fechaVencimiento.isBefore(hoy);
+        }
+    }
+
+    /** Ingreso al depósito que el servicio todavía no segmentó: se muestra tal cual llegó, una fila por donación. */
+    public static class DonacionSinSegmentar {
+        public final String id;
+        public final String donante;
+        public final String ingreso;
+        public final String descripcion;
+        /** Un texto por bien: "Arroz largo fino · 20 kg · vence 2 abr 2026". */
+        public final List<String> bienes;
+
+        public DonacionSinSegmentar(String id, String donante, String ingreso, String descripcion, List<String> bienes) {
+            this.id = id;
+            this.donante = donante;
+            this.ingreso = ingreso;
+            this.descripcion = descripcion;
+            this.bienes = bienes;
         }
     }
 
@@ -406,6 +515,10 @@ public final class Modelos {
         public final String entidad;
         /** Campaña de necesidad a la que se asigna (servicio de donaciones). Null en los datos de ejemplo. */
         public String campania;
+        /** Situación excepcional que la entidad declaró en la campaña de necesidad. Null o vacío si no tiene. */
+        public String situacionExcepcional;
+        /** Descripción de la campaña de necesidad. Null o vacío si no tiene. */
+        public String descripcion;
         public final List<String> motivos;
 
         public Sugerencia(String entidad, List<String> motivos) {
@@ -451,6 +564,11 @@ public final class Modelos {
 
         public EstadoDonacionVista getEstado() {
             return EstadoDonacionVista.EN_DEPOSITO;
+        }
+
+        /** Código corto para mostrar al usuario (nunca el UUID completo). */
+        public String getCodigo() {
+            return id == null || id.length() <= 8 ? id : id.substring(0, 8).toUpperCase();
         }
 
         public List<Sugerencia> sugeridas(String algoritmo) {

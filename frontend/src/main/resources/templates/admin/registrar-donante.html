@@ -17,51 +17,73 @@
                 <div>
                     <label for="don-tipo" th:class="${etiqueta}">Tipo de donante</label>
                     <select id="don-tipo" name="tipo" required th:class="${campo}">
-                        <option value="Persona humana">Persona humana</option>
-                        <option value="Persona jurídica">Persona jurídica</option>
+                        <option value="Persona humana" th:selected="${formDonante == null or formDonante['tipo'] == null or formDonante['tipo'] == 'Persona humana'}">Persona humana</option>
+                        <option value="Persona jurídica" th:selected="${formDonante != null and formDonante['tipo'] == 'Persona jurídica'}">Persona jurídica</option>
                     </select>
                 </div>
                 <div class="grid grid-cols-[130px_1fr] gap-3">
                     <div>
                         <label for="don-tipo-doc" th:class="${etiqueta}">Documento</label>
                         <select id="don-tipo-doc" name="tipoDocumento" th:class="${campo}">
-                            <option>DNI</option><option>CUIL</option><option>CUIT</option><option>OTRO</option>
+                            <option th:selected="${formDonante == null or formDonante['tipoDocumento'] == 'DNI'}">DNI</option><option th:selected="${formDonante != null and formDonante['tipoDocumento'] == 'CUIL'}">CUIL</option><option th:selected="${formDonante != null and formDonante['tipoDocumento'] == 'CUIT'}">CUIT</option><option th:selected="${formDonante != null and formDonante['tipoDocumento'] == 'OTRO'}">OTRO</option>
                         </select>
                     </div>
                     <div>
                         <label for="don-doc" th:class="${etiqueta}">Número</label>
-                        <input id="don-doc" name="documento" required placeholder="Ej.: 28456921" inputmode="numeric"
+                        <input id="don-doc" name="documento" required placeholder="Ej.: 28456921" inputmode="numeric" th:value="${formDonante != null ? formDonante['documento'] : ''}"
                                data-ayuda="DNI o CUIL si es una persona humana; CUIT (sin guiones) si es una persona jurídica." th:class="${campo}">
                     </div>
                 </div>
                 <div>
                     <label for="don-nombre" th:class="${etiqueta}" data-etiqueta-humana="Nombre" data-etiqueta-juridica="Razón social">Nombre</label>
-                    <input id="don-nombre" name="nombre" required placeholder="Ej.: Paula" autocomplete="given-name" th:class="${campo}">
+                    <input id="don-nombre" name="nombre" required placeholder="Ej.: Paula" autocomplete="given-name" th:value="${formDonante != null ? formDonante['nombre'] : ''}" th:class="${campo}">
                 </div>
-                <div data-solo="humana"><label for="don-apellido" th:class="${etiqueta}">Apellido</label><input id="don-apellido" name="apellido" required placeholder="Ej.: Benítez" autocomplete="family-name" th:class="${campo}"></div>
+                <div data-solo="humana"><label for="don-apellido" th:class="${etiqueta}">Apellido</label><input id="don-apellido" name="apellido" required placeholder="Ej.: Benítez" autocomplete="family-name" th:value="${formDonante != null ? formDonante['apellido'] : ''}" th:class="${campo}"></div>
                 <div data-solo="juridica" hidden>
                     <label for="don-tipo-juridica" th:class="${etiqueta}">Tipo de persona jurídica</label>
                     <select id="don-tipo-juridica" name="tipoJuridica" required disabled th:class="${campo}">
-                        <option value="EMPRESA">Empresa</option><option value="ONG">ONG</option>
-                        <option value="INSTITUCION">Institución</option><option value="GUBERNAMENTAL">Gubernamental</option>
+                        <option value="EMPRESA" th:selected="${formDonante == null or formDonante['tipoJuridica'] == null or formDonante['tipoJuridica'] == 'EMPRESA'}">Empresa</option><option value="ONG" th:selected="${formDonante != null and formDonante['tipoJuridica'] == 'ONG'}">ONG</option>
+                        <option value="INSTITUCION" th:selected="${formDonante != null and formDonante['tipoJuridica'] == 'INSTITUCION'}">Institución</option><option value="GUBERNAMENTAL" th:selected="${formDonante != null and formDonante['tipoJuridica'] == 'GUBERNAMENTAL'}">Gubernamental</option>
                     </select>
                 </div>
-                <div data-solo="juridica" hidden><label for="don-rubro" th:class="${etiqueta}">Rubro</label><input id="don-rubro" name="rubro" placeholder="Ej.: Alimentos" disabled th:class="${campo}"></div>
-                <div data-solo="humana"><label for="don-edad" th:class="${etiqueta}">Edad</label><input id="don-edad" name="edad" type="number" min="18" max="120" required placeholder="Ej.: 34" th:class="${campo}"></div>
+                <div data-solo="juridica" hidden><label for="don-rubro" th:class="${etiqueta}">Rubro</label><input id="don-rubro" name="rubro" placeholder="Ej.: Alimentos" disabled th:value="${formDonante != null ? formDonante['rubro'] : ''}" th:class="${campo}"></div>
+                <div data-solo="humana"><label for="don-edad" th:class="${etiqueta}">Edad</label><input id="don-edad" name="edad" type="number" min="18" max="120" required placeholder="Ej.: 34" th:value="${formDonante != null ? formDonante['edad'] : ''}" th:class="${campo}"></div>
                 <div data-solo="humana">
                     <label for="don-genero" th:class="${etiqueta}">Género</label>
                     <select id="don-genero" name="genero" required th:class="${campo}">
                         <option value="">Elegí una opción</option>
-                        <option value="FEMENINO">Femenino</option><option value="MASCULINO">Masculino</option>
-                        <option value="NOBINARIO">No binario</option><option value="OTRO">Otro</option>
+                        <option value="FEMENINO" th:selected="${formDonante != null and formDonante['genero'] == 'FEMENINO'}">Femenino</option><option value="MASCULINO" th:selected="${formDonante != null and formDonante['genero'] == 'MASCULINO'}">Masculino</option>
+                        <option value="NOBINARIO" th:selected="${formDonante != null and formDonante['genero'] == 'NOBINARIO'}">No binario</option><option value="OTRO" th:selected="${formDonante != null and formDonante['genero'] == 'OTRO'}">Otro</option>
                     </select>
                 </div>
-                <div><label for="don-email" th:class="${etiqueta}">Email</label><input id="don-email" name="email" type="email" required placeholder="paula@correo.com" autocomplete="email"
+                <div><label for="don-email" th:class="${etiqueta}">Email</label><input id="don-email" name="email" type="email" required placeholder="paula@correo.com" autocomplete="email" th:value="${formDonante != null ? formDonante['email'] : ''}"
                      data-ayuda="Con este email (de Google) la persona va a poder ingresar a DonaTrack." th:class="${campo}"></div>
-                <div><label for="don-tel" th:class="${etiqueta}">Teléfono</label><input id="don-tel" name="telefono" type="tel" required placeholder="11 4567 8901" autocomplete="tel" th:class="${campo}"></div>
+                <div>
+                    <label for="don-tel" th:class="${etiqueta}">Teléfono</label>
+                    <div class="grid grid-cols-[120px_1fr] gap-3">
+                        <div>
+                            <label for="don-cod-pais" class="sr-only">Código de país</label>
+                            <select id="don-cod-pais" name="codigoPais" th:class="${campo}">
+                                <option value="+54" th:selected="${formDonante == null or formDonante['codigoPais'] == null or formDonante['codigoPais'] == '+54'}">🇦🇷 +54</option>
+                                <option value="+598" th:selected="${formDonante != null and formDonante['codigoPais'] == '+598'}">🇺🇾 +598</option>
+                                <option value="+56" th:selected="${formDonante != null and formDonante['codigoPais'] == '+56'}">🇨🇱 +56</option>
+                                <option value="+55" th:selected="${formDonante != null and formDonante['codigoPais'] == '+55'}">🇧🇷 +55</option>
+                                <option value="+595" th:selected="${formDonante != null and formDonante['codigoPais'] == '+595'}">🇵🇾 +595</option>
+                                <option value="+591" th:selected="${formDonante != null and formDonante['codigoPais'] == '+591'}">🇧🇴 +591</option>
+                                <option value="+51" th:selected="${formDonante != null and formDonante['codigoPais'] == '+51'}">🇵🇪 +51</option>
+                                <option value="+57" th:selected="${formDonante != null and formDonante['codigoPais'] == '+57'}">🇨🇴 +57</option>
+                                <option value="+52" th:selected="${formDonante != null and formDonante['codigoPais'] == '+52'}">🇲🇽 +52</option>
+                                <option value="+34" th:selected="${formDonante != null and formDonante['codigoPais'] == '+34'}">🇪🇸 +34</option>
+                                <option value="+1" th:selected="${formDonante != null and formDonante['codigoPais'] == '+1'}">🇺🇸 +1</option>
+                            </select>
+                        </div>
+                        <input id="don-tel" name="telefono" type="tel" required placeholder="11 4567 8901" autocomplete="tel" th:class="${campo}"
+                               th:value="${formDonante != null ? formDonante['telefono'] : ''}">
+                    </div>
+                </div>
                 <div data-solo="humana" class="sm:col-span-2 grid grid-cols-[1fr_120px] gap-3">
-                    <div><label for="don-calle" th:class="${etiqueta}">Calle</label><input id="don-calle" name="calle" required placeholder="Ej.: Av. Medrano" autocomplete="address-line1" th:class="${campo}"></div>
-                    <div><label for="don-altura" th:class="${etiqueta}">Altura</label><input id="don-altura" name="altura" required placeholder="Ej.: 951" th:class="${campo}"></div>
+                    <div><label for="don-calle" th:class="${etiqueta}">Calle</label><input id="don-calle" name="calle" required placeholder="Ej.: Av. Medrano" autocomplete="address-line1" th:value="${formDonante != null ? formDonante['calle'] : ''}" th:class="${campo}"></div>
+                    <div><label for="don-altura" th:class="${etiqueta}">Altura</label><input id="don-altura" name="altura" required placeholder="Ej.: 951" th:value="${formDonante != null ? formDonante['altura'] : ''}" th:class="${campo}"></div>
                 </div>
                 <!-- País, provincia y ciudad: opciones e ids del servicio de donaciones (GET /paises, /paises/{id}/provincias, /provincias/{id}/ciudades) -->
                 <p th:if="${ubicacionesNoDisponibles}" data-solo="humana" role="alert" class="error-campo sm:col-span-2">
@@ -78,13 +100,14 @@
                     <label for="don-provincia" th:class="${etiqueta}">Provincia</label>
                     <select id="don-provincia" name="provincia" required th:class="${campo}">
                         <option value="" th:text="${paisElegido != null and #lists.isEmpty(provincias)} ? 'No hay provincias cargadas' : 'Elegí una provincia'">Elegí una provincia</option>
-                        <option th:each="p : ${provincias}" th:value="${p.id}" th:text="${p.nombre}">Provincia</option>
+                        <option th:each="p : ${provincias}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${provinciaElegida != null and p.id.toString() == provinciaElegida.toString()}">Provincia</option>
                     </select>
                 </div>
                 <div data-solo="humana">
                     <label for="don-ciudad" th:class="${etiqueta}">Ciudad</label>
-                    <select id="don-ciudad" name="ciudad" required disabled th:class="${campo}">
-                        <option value="">Elegí primero la provincia</option>
+                    <select id="don-ciudad" name="ciudad" required th:disabled="${#lists.isEmpty(ciudades)}" th:class="${campo}">
+                        <option value="" th:text="${#lists.isEmpty(ciudades)} ? 'Elegí primero la provincia' : 'Elegí una ciudad'">Elegí primero la provincia</option>
+                        <option th:each="c : ${ciudades}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${ciudadElegida != null and c.id.toString() == ciudadElegida.toString()}">Ciudad</option>
                     </select>
                 </div>
             </div>
@@ -122,7 +145,14 @@
                 etiqueta.firstChild.textContent = humana ? etiqueta.dataset.etiquetaHumana : etiqueta.dataset.etiquetaJuridica
                 if (asterisco) etiqueta.append(asterisco)
                 document.getElementById('don-nombre').placeholder = humana ? 'Ej.: Paula' : 'Ej.: Distribuidora El Molino'
-                document.getElementById('don-tipo-doc').value = humana ? 'DNI' : 'CUIT'
+                const tipoDoc = document.getElementById('don-tipo-doc')
+                // Autocompletar al cambiar tipo; si viene un valor ya cargado (error/recarga) respetarlo.
+                if (!tipoDoc.dataset.autotipo) {
+                    tipoDoc.dataset.autotipo = tipo.value
+                } else if (tipoDoc.dataset.autotipo !== tipo.value) {
+                    tipoDoc.value = humana ? 'DNI' : 'CUIT'
+                    tipoDoc.dataset.autotipo = tipo.value
+                }
             }
             tipo.addEventListener('change', actualizarTipo)
             actualizarTipo()

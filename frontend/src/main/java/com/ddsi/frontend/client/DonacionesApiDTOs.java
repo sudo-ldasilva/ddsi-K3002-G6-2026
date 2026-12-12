@@ -32,7 +32,7 @@ public final class DonacionesApiDTOs {
     /** GET /donaciones: donación completa (con todos sus bienes). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Donacion(UUID uuid, UUID direccionDeposito, UUID donante, String descripcion,
-                           List<BienDonado> bienes, LocalDate fecha) {
+                           List<BienDonado> bienes, Boolean fueSegmentada, LocalDate fecha) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

@@ -1,7 +1,7 @@
 package com.ddsi.frontend.controller;
 
+import com.ddsi.frontend.client.DonacionesApiDTOs.NecesidadPedido;
 import com.ddsi.frontend.model.EstadoDonacionVista;
-import com.ddsi.frontend.panel.Historial;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
 import com.ddsi.frontend.panel.Modelos.Opcion;
@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -62,9 +63,7 @@ public class EntidadPanelController {
         resumen.put("Cubiertas", contar(necesidades, "Cubierta"));
         CatalogoService.Catalogo cat = cargar(model, catalogo::cargar, null);
         Map<String, List<Opcion>> categorias = cat == null ? Map.of() : cat.opcionesSubcategorias();
-        List<Opcion> bienes = cat == null ? List.of() : cat.opcionesBienes();
         model.addAttribute("necesidades", necesidades);
-        model.addAttribute("bienes", bienes);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
         model.addAttribute("periodos", EntidadPanelService.PERIODOS);
@@ -72,59 +71,79 @@ public class EntidadPanelController {
     }
 
     /**
-     * Registra la necesidad en el servicio de donaciones (la subcategoría llega como id).
+     * Registra una campaña de necesidad con una o más necesidades individuales (cada una es una subcategoría + cantidad;
+     * la subcategoría llega como id). La unidad de la cantidad no se carga: la define la subcategoría (unidadDeConteo).
+     * La entidad pide por categoría y subcategoría, nunca por un bien en particular: eso lo decide quien dona.
      * tipo EXTRAORDINARIA: se publica una sola vez (POST .../necesidadesExtraordinarias).
      * tipo RECURRENTE: se vuelve a publicar en cada período (POST .../necesidadesRecurrentes).
-     * Si el servicio no responde, en modo demostración se agrega a los datos de ejemplo.
      */
     @PostMapping("/entidad/mis-necesidades")
-    public String registrarNecesidad(@RequestParam String bien, @RequestParam(required = false) String categoria,
-                                     @RequestParam String subcategoria, @RequestParam String descripcion,
-                                     @RequestParam int cantidad, @RequestParam String unidad,
-                                     @RequestParam(defaultValue = "EXTRAORDINARIA") String tipo,
-                                     @RequestParam(required = false) String periodo,
-                                     @RequestParam(required = false) String situacion,
-                                     Model model, RedirectAttributes redirect) {
-        if (unidad == null || !UNIDADES.contains(unidad) || cantidad < 1) {
-            redirect.addFlashAttribute("mensaje", "La cantidad debe ser mayor a cero y la unidad, kg. o l.");
+    public String registrarNecesidad(@ModelAttribute NecesidadesForm form, Model model, RedirectAttributes redirect) {
+        List<NecesidadItemForm> items = form.getNecesidades() == null ? List.of() : form.getNecesidades();
+        boolean recurrente = "RECURRENTE".equals(form.getTipo());
+        String error = items.isEmpty() ? "Agregá al menos una necesidad."
+                : items.stream().anyMatch(i -> !esId(i.getSubcategoria())) ? "Elegí la categoría y la subcategoría de cada necesidad."
+                  : items.stream().anyMatch(i -> i.getCantidad() == null || i.getCantidad() < 1) ? "La cantidad de cada necesidad debe ser mayor a cero."
+                    : items.stream().map(NecesidadItemForm::getSubcategoria).distinct().count() < items.size()
+                      ? "No repitas la misma subcategoría en una campaña: sumá las cantidades en una sola necesidad."
+                      : form.getDescripcion() == null || form.getDescripcion().isBlank() ? "Completá la descripción de la necesidad."
+                        : recurrente && !EntidadPanelService.PERIODOS.contains(form.getPeriodo()) ? "Elegí cada cuánto se repite la necesidad."
+                          : null;
+        if (error != null) {
+            redirect.addFlashAttribute("mensaje", error);
             redirect.addFlashAttribute("mensajeError", true);
             return "redirect:/entidad/mis-necesidades";
         }
-        boolean recurrente = "RECURRENTE".equals(tipo);
-        if (recurrente && !EntidadPanelService.PERIODOS.contains(periodo)) {
-            redirect.addFlashAttribute("mensaje", "Elegí cada cuánto se repite la necesidad.");
-            redirect.addFlashAttribute("mensajeError", true);
-            return "redirect:/entidad/mis-necesidades";
-        }
+        boolean varias = items.size() > 1;
         String exito = recurrente
-                ? "Necesidad recurrente registrada: se va a publicar de nuevo " + NecesidadEntidad.textoPeriodo(periodo) + "."
-                : "Necesidad registrada correctamente.";
-        if (esId(subcategoria)) {
-            try {
-                // El bien se elige de un desplegable del catálogo: llega su id y se valida que exista y pertenezca a la
-                // subcategoría elegida (no se acepta texto libre). El nombre del bien sale del catálogo.
-                String nombreBien = nombreDeBienDelCatalogo(bien, Long.valueOf(subcategoria));
-                if (nombreBien == null) {
-                    redirect.addFlashAttribute("mensaje", "Elegí un bien de la lista que corresponda a la subcategoría.");
-                    redirect.addFlashAttribute("mensajeError", true);
-                    return "redirect:/entidad/mis-necesidades";
-                }
-                if (recurrente) {
-                    servicio.registrarNecesidadRecurrente(entidadId(model), Long.valueOf(subcategoria), cantidad, nombreBien, descripcion, periodo);
-                } else {
-                    servicio.registrarNecesidadExtraordinaria(entidadId(model), Long.valueOf(subcategoria), cantidad, nombreBien, descripcion, situacion);
-                }
-                redirect.addFlashAttribute("mensaje", exito);
-            } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
-                log.warn("No se pudo registrar la necesidad: {}", e.getMessage());
-                redirect.addFlashAttribute("mensaje", "No pudimos registrar la necesidad. Intentá de nuevo.");
-                redirect.addFlashAttribute("mensajeError", true);
+                ? (varias ? "Necesidades recurrentes registradas: se van a publicar de nuevo " : "Necesidad recurrente registrada: se va a publicar de nuevo ")
+                  + NecesidadEntidad.textoPeriodo(form.getPeriodo()) + "."
+                : varias ? "Se registraron " + items.size() + " necesidades correctamente." : "Necesidad registrada correctamente.";
+        try {
+            List<NecesidadPedido> pedidos = items.stream()
+                    .map(i -> new NecesidadPedido(Long.valueOf(i.getSubcategoria()), i.getCantidad()))
+                    .toList();
+            if (recurrente) {
+                servicio.registrarNecesidadRecurrente(entidadId(model), pedidos, form.getDescripcion(), form.getPeriodo());
+            } else {
+                servicio.registrarNecesidadExtraordinaria(entidadId(model), pedidos, form.getDescripcion(), form.getSituacion());
             }
-        } else {
-            redirect.addFlashAttribute("mensaje", "Elegí la categoría y la subcategoría del bien.");
+            redirect.addFlashAttribute("mensaje", exito);
+        } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
+            log.warn("No se pudo registrar la necesidad: {}", e.getMessage());
+            redirect.addFlashAttribute("mensaje", "No pudimos registrar la necesidad. Intentá de nuevo.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";
+    }
+
+    /** Campaña de necesidad del formulario: los datos de la campaña y una fila por necesidad individual (necesidades[i].campo). */
+    public static class NecesidadesForm {
+        private String tipo = "EXTRAORDINARIA";
+        private String periodo, situacion, descripcion;
+        private List<NecesidadItemForm> necesidades = new ArrayList<>();
+
+        public String getTipo() { return tipo; }
+        public void setTipo(String tipo) { this.tipo = tipo; }
+        public String getPeriodo() { return periodo; }
+        public void setPeriodo(String periodo) { this.periodo = periodo; }
+        public String getSituacion() { return situacion; }
+        public void setSituacion(String situacion) { this.situacion = situacion; }
+        public String getDescripcion() { return descripcion; }
+        public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+        public List<NecesidadItemForm> getNecesidades() { return necesidades; }
+        public void setNecesidades(List<NecesidadItemForm> necesidades) { this.necesidades = necesidades; }
+    }
+
+    /** Una necesidad individual: subcategoría (id) y cantidad. La categoría solo sirve para filtrar el desplegable. */
+    public static class NecesidadItemForm {
+        private String subcategoria;
+        private Integer cantidad;
+
+        public String getSubcategoria() { return subcategoria; }
+        public void setSubcategoria(String subcategoria) { this.subcategoria = subcategoria; }
+        public Integer getCantidad() { return cantidad; }
+        public void setCantidad(Integer cantidad) { this.cantidad = cantidad; }
     }
 
     /**
@@ -300,16 +319,6 @@ public class EntidadPanelController {
      * Pide los datos reales; si la entidad no se puede identificar o el servicio de donaciones no responde,
      * deja el motivo en "avisoPanel" (lo muestra el shell del panel) y devuelve el valor vacío. No hay datos de ejemplo.
      */
-    /** Descripción del bien del catálogo con ese id, solo si pertenece a la subcategoría; si no, null. */
-    private String nombreDeBienDelCatalogo(String bienId, Long subcategoria) {
-        if (!esId(bienId)) return null;
-        long id = Long.parseLong(bienId);
-        return catalogo.bienes().stream()
-                .filter(b -> b.id() != null && b.id() == id && subcategoria.equals(b.subcategoria()))
-                .map(b -> b.descripcion())
-                .findFirst().orElse(null);
-    }
-
     private <T> T cargar(Model model, Supplier<T> real, T vacio) {
         try {
             return real.get();

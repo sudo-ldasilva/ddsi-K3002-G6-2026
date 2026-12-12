@@ -129,6 +129,34 @@ public class ChoferService {
             if (vista == null) {
                 vista = new ParadaRuta(p.uuid().toString(), i, "Depósito (regreso)",
                         textoDeposito, true, List.of());
+//        List<EntregaRuta> entregas = new ArrayList<>();
+//        boolean iniciada = false;
+//        if (r.paradas() != null) {
+//            for (Parada p : r.paradas()) {
+//                if (p.entregas() == null) continue;
+//                for (Entrega e : p.entregas()) {
+//                    if (e == null) continue;
+//                    String direccion = e.direccionEntidad() != null && e.direccionEntidad().direccion() != null
+//                            ? e.direccionEntidad().direccion()
+//                            : (e.donaciones() == null ? null : e.donaciones().stream()
+//                                .map(DonacionEnEntrega::direccionEntidad).filter(Objects::nonNull)
+//                                .map(LogisticaClient.DireccionLogistica::direccion).filter(Objects::nonNull)
+//                                .findFirst().orElse(null));
+//                    List<String> donaciones = e.donaciones() == null ? List.of()
+//                            : e.donaciones().stream().map(d -> d.uuid().toString()).toList();
+//                    EntregaRuta vista = new EntregaRuta(e.uuid().toString(), e.razonSocial(),
+//                            direccion == null ? "Dirección no informada" : direccion, donaciones,
+//                            donaciones.stream().map(d -> "Donación " + d.substring(0, 8).toUpperCase()).toList());
+//                    vista.estado = switch (e.estado() == null ? "" : e.estado()) {
+//                        case "ENTREGADA" -> "ENTREGADA";
+//                        case "NO_RECIBIDA" -> "FALLIDA";
+//                        default -> "PENDIENTE";
+//                    };
+//                    vista.foto = AlmacenFotos.paraMostrar(e.fotoConfirmacion());
+//                    iniciada |= !"PENDIENTE".equals(e.estado());
+//                    entregas.add(vista);
+//                }
+
             }
             vista.visitada = p.visitada();
             vista.horaVisita = p.fechaVisita() == null ? null : p.fechaVisita().format(HORA);

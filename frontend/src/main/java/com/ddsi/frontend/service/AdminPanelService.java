@@ -9,7 +9,6 @@ import com.ddsi.frontend.panel.Modelos.*;
 import com.ddsi.frontend.service.CatalogoService.Catalogo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -36,24 +35,20 @@ public class AdminPanelService {
     private final AutenticacionClient autenticacion;
     private final CatalogoService catalogo;
     private final UsuarioActual usuarioActual;
-    private final DireccionPedido deposito;
     private final AlmacenFotos fotos;
+    private final DepositosService depositos;
 
     /** Avance de la etapa "crear usuarios" de cada importación de CSV en curso: {creados, total}. */
     private final Map<UUID, int[]> avanceUsuarios = new ConcurrentHashMap<>();
 
     public AdminPanelService(DonacionesClient donaciones, AutenticacionClient autenticacion, CatalogoService catalogo,
-                             UsuarioActual usuarioActual,
-                             @Value("${frontend.deposito.calle}") String calle,
-                             @Value("${frontend.deposito.altura}") String altura,
-                             @Value("${frontend.deposito.ciudad-id}") Long ciudad,
-                             AlmacenFotos fotos) {
+                             UsuarioActual usuarioActual, AlmacenFotos fotos, DepositosService depositos) {
         this.donaciones = donaciones;
         this.autenticacion = autenticacion;
         this.catalogo = catalogo;
         this.usuarioActual = usuarioActual;
-        this.deposito = new DireccionPedido(calle, null, null, altura, null, ciudad);
         this.fotos = fotos;
+        this.depositos = depositos;
     }
 
     // ---------- Donantes ----------
@@ -191,22 +186,114 @@ public class AdminPanelService {
         return fotos.guardar(foto);
     }
 
-    /** POST /donaciones con un bien. La dirección es la del depósito configurado (frontend.deposito.*). */
-    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion) {
-        donaciones.registrarDonacion(new DonacionPedido(deposito, donante,
+    /** POST /donaciones con la dirección de recepción elegida en el formulario. */
+    public void registrarIngreso(UUID donante, List<BienDonadoPedido> bienes, String descripcion, DireccionPedido direccion) {
+        donaciones.registrarDonacion(new DonacionPedido(direccion, donante,
                 descripcion == null || descripcion.isBlank() ? "Ingreso registrado en el depósito" : descripcion,
                 bienes));
     }
 
+    /** Opción "Ingresar otra dirección manualmente…". */
+    public DireccionPedido direccionManual(String calle, String altura, String depto, Long ciudad) {
+        if (calle == null || calle.isBlank() || altura == null || altura.isBlank() || ciudad == null) {
+            throw new IllegalArgumentException("Completá la calle, la altura y la ciudad de la dirección del depósito.");
+        }
+        return new DireccionPedido(calle.trim(), null, null, altura.trim(),
+                depto == null || depto.isBlank() ? null : depto.trim(), ciudad);
+    }
+
+    /** Depósito elegido de la lista (GET /direcciones/depositos). */
+    public DireccionPedido direccionDeDeposito(String id) {
+        return depositos.direccionDe(id)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el depósito elegido."));
+    }
+
     // ---------- Depósito ----------
 
-    /** Inventario: todas las donaciones independientes con su donante y vencimiento (GET /donaciones). */
+    /**
+     * Inventario: las donaciones independientes que devuelve el servicio, ya segmentadas por él (GET /donaciones/independientes).
+     * Las pendientes de asignar y las ya asignadas se piden por separado (asignadas=false / asignadas=true).
+     */
     public List<DonacionDeposito> deposito() {
         Catalogo cat = catalogo.cargar();
         Map<UUID, String> nombres = nombresDonantes();
         Map<Long, Long> subcategoriaDeBien = new HashMap<>();
         cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
-        // Vencimiento: el de los bienes de la donación original que corresponden a la misma subcategoría
+        Map<UUID, Donacion> originales = new HashMap<>();
+        donaciones.donaciones().forEach(o -> originales.put(o.uuid(), o));
+
+        List<DonacionDeposito> filas = new ArrayList<>();
+        for (boolean asignadas : new boolean[]{false, true}) {
+            donaciones.donacionesIndependientes(asignadas).stream()
+                    .sorted(Comparator.comparing(DonacionIndependiente::fecha, Comparator.nullsLast(Comparator.reverseOrder())))
+                    .forEach(d -> {
+                        List<BienDonado> bienes = bienesDe(d, originales.get(d.donacion()), subcategoriaDeBien);
+                        boolean perecedero = CatalogoService.TIPO_PERECEDERO.equals(tipoDe(cat, d.subcategoria()));
+                        filas.add(new DonacionDeposito(d.uuid().toString(), cat.nombreSubcategoria(d.subcategoria()),
+                                cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
+                                cat.cantidad(cantidadDe(d, bienes), d.subcategoria()),
+                                nombres.getOrDefault(d.donante(), "Donante"),
+                                DatosPanel.formatear(d.fecha()), perecedero ? vencimientoDe(bienes) : null, perecedero,
+                                asignadas, estado(d.estadoActual())));
+                    });
+        }
+        return filas;
+    }
+
+    /** Ingresos que el servicio todavía no segmentó (GET /donaciones con fueSegmentada=false), una fila por donación. */
+    public List<DonacionSinSegmentar> sinSegmentar() {
+        Catalogo cat = catalogo.cargar();
+        Map<UUID, String> nombres = nombresDonantes();
+        Map<Long, Bien> bienesCatalogo = new HashMap<>();
+        cat.bienes().forEach(b -> bienesCatalogo.put(b.id(), b));
+        return donaciones.donaciones().stream()
+                .filter(d -> !Boolean.TRUE.equals(d.fueSegmentada()))
+                .sorted(Comparator.comparing(Donacion::fecha, Comparator.nullsLast(Comparator.reverseOrder())))
+                .map(d -> new DonacionSinSegmentar(d.uuid().toString(), nombres.getOrDefault(d.donante(), "Donante"),
+                        DatosPanel.formatear(d.fecha()), d.descripcion(),
+                        (d.bienes() == null ? List.<BienDonado>of() : d.bienes()).stream().map(b -> {
+                            Bien bien = bienesCatalogo.get(b.bien());
+                            Long sub = bien == null ? null : bien.subcategoria();
+                            String nombre = bien != null && bien.descripcion() != null ? bien.descripcion() : cat.nombreSubcategoria(sub);
+                            return nombre + " · " + cat.cantidad(b.cantidad(), sub)
+                                    + (b.fechaVencimiento() == null ? "" : " · vence " + DatosPanel.formatear(b.fechaVencimiento()));
+                        }).toList()))
+                .toList();
+    }
+
+    /**
+     * POST /donaciones/independientes/{uuid}/estado_vencido.
+     * Antes de pedirlo se verifica que la donación esté en el depósito, sea perecedera y ya haya pasado su vencimiento.
+     *
+     * @throws IllegalArgumentException si la donación no se puede marcar como vencida
+     */
+    public void marcarVencida(UUID donacionIndependiente) {
+        DonacionIndependiente d = donaciones.donacionIndependiente(donacionIndependiente);
+        if (d == null) throw new IllegalArgumentException("No se encontró la donación.");
+        if (estado(d.estadoActual()) != EstadoDonacionVista.EN_DEPOSITO) {
+            throw new IllegalArgumentException("Solo se pueden marcar como vencidas las donaciones que están en el depósito.");
+        }
+        Catalogo cat = catalogo.cargar();
+        if (!CatalogoService.TIPO_PERECEDERO.equals(tipoDe(cat, d.subcategoria()))) {
+            throw new IllegalArgumentException("Solo los bienes perecederos pueden vencer.");
+        }
+        Map<Long, Long> subcategoriaDeBien = new HashMap<>();
+        cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
+        Donacion origen = donaciones.donaciones().stream().filter(o -> o.uuid().equals(d.donacion())).findFirst().orElse(null);
+        LocalDate vencimiento = vencimientoDe(bienesDe(d, origen, subcategoriaDeBien));
+        if (!DonacionDeposito.estaPorVencer(true, vencimiento, LocalDate.now())) {
+            throw new IllegalArgumentException("La donación todavía no pasó su fecha de vencimiento.");
+        }
+        donaciones.marcarVencida(donacionIndependiente);
+    }
+
+    /**
+     * Vencimiento más próximo por donación original y subcategoría. Permite resolver el vencimiento tanto en el
+     * depósito como en las donaciones independientes que todavía no fueron asignadas.
+     */
+    private Map<String, LocalDate> vencimientosPorSubcategoria(Catalogo cat) {
+        Map<Long, Long> subcategoriaDeBien = new HashMap<>();
+        cat.bienes().forEach(b -> subcategoriaDeBien.put(b.id(), b.subcategoria()));
         Map<String, LocalDate> vencimientos = new HashMap<>();
         for (Donacion d : donaciones.donaciones()) {
             if (d.bienes() == null) continue;
@@ -216,15 +303,7 @@ public class AdminPanelService {
                         (a, c) -> a.isBefore(c) ? a : c);
             }
         }
-        return donaciones.todasLasIndependientes().stream()
-                .sorted(Comparator.comparing(DonacionIndependiente::fecha, Comparator.nullsLast(Comparator.reverseOrder())))
-                .map(d -> new DonacionDeposito(corto(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
-                        cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
-                        cat.cantidad(d.cantidadBienes(), d.subcategoria()), nombres.getOrDefault(d.donante(), "Donante"),
-                        DatosPanel.formatear(d.fecha()),
-                        DatosPanel.formatear(vencimientos.get(d.donacion() + "|" + d.subcategoria())),
-                        estado(d.estadoActual())))
-                .toList();
+        return vencimientos;
     }
 
     // ---------- Asignaciones pendientes ----------
@@ -255,9 +334,17 @@ public class AdminPanelService {
                     List<Sugerencia> ordenadas = new ArrayList<>();
                     for (CampaniaNecesidad c : r.necesidades()) {
                         EntidadBeneficiaria e = entidades.get(c.entidadBeneficiaria());
-                        List<String> motivos = c.descripcion() != null && !c.descripcion().isBlank() ? List.of(c.descripcion()) : List.of();
-                        Sugerencia s = new Sugerencia(e == null ? "Entidad beneficiaria" : e.razonSocial(), motivos);
+                        String situacion = c.situacionExcepcional() == null || c.situacionExcepcional().isBlank()
+                                ? null : c.situacionExcepcional().trim();
+                        String descripcion = c.descripcion() == null || c.descripcion().isBlank() ? null : c.descripcion().trim();
+                        // Si la entidad no escribió una situación, el panel guarda la descripción como situación:
+                        // en ese caso no hay una situación aparte y se muestra solo la descripción.
+                        if (situacion != null && situacion.equals(descripcion)) situacion = null;
+                        // Sin motivos: la descripción se muestra aparte, con su rótulo.
+                        Sugerencia s = new Sugerencia(e == null ? "Entidad beneficiaria" : e.razonSocial(), List.of());
                         s.campania = c.uuid().toString();
+                        s.situacionExcepcional = situacion;
+                        s.descripcion = descripcion;
                         ordenadas.add(s);
                     }
                     String algoritmo = algoritmo(r.algoritmo());
@@ -306,10 +393,15 @@ public class AdminPanelService {
      */
     private static List<BienDonado> bienesDe(DonacionIndependiente d, Donacion origen, Map<Long, Long> subcategoriaDeBien) {
         if (origen == null || origen.bienes() == null) return List.of();
-        List<BienDonado> bienes = origen.bienes().stream()
+        List<BienDonado> deLaSubcategoria = origen.bienes().stream()
                 .filter(b -> Objects.equals(subcategoriaDeBien.get(b.bien()), d.subcategoria()))
+                .toList();
+        List<BienDonado> bienes = deLaSubcategoria.stream()
                 .filter(b -> b.fechaVencimiento() == null || d.fecha() == null || !b.fechaVencimiento().isBefore(d.fecha()))
                 .toList();
+        // Si todos los bienes de la subcategoría ya vencían antes de la fecha de la donación, el filtro los descarta a todos
+        // y se perdería el vencimiento (y con él el botón para marcarla vencida): en ese caso se usan todos.
+        if (bienes.isEmpty()) bienes = deLaSubcategoria;
         LocalDate proxima = vencimientoDe(bienes);
         return proxima == null ? bienes : bienes.stream().filter(b -> proxima.equals(b.fechaVencimiento())).toList();
     }

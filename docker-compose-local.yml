@@ -1,0 +1,376 @@
+services:
+  postgres-donaciones:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ddsi-donaciones
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Clave123*
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_donaciones:/var/lib/postgresql/data
+
+  postgres-incentivos:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ddsi-incentivos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Clave123*
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_incentivos:/var/lib/postgresql/data
+
+  postgres-n8n:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: n8n
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${N8N_DB_PASSWORD:-n8n_Clave123}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata_n8n:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  postgres-keycloak:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD:-keycloak_Clave123}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata_keycloak:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    depends_on:
+      postgres-keycloak:
+        condition: service_healthy
+    ports:
+      - "8180:8080"   # 8080 ya lo usa donaciones
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:-keycloak_Clave123}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-admin}
+      # URL pública (la que ve el navegador) y backchannel dinámico (los contenedores usan keycloak:8080)
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realms:/opt/keycloak/data/import:ro
+    healthcheck:
+      # La imagen no trae curl: se usa /dev/tcp contra el puerto de management (9000)
+      test:
+        - CMD-SHELL
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          grep -q '"status": "UP"' <&3
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    depends_on:
+      postgres-donaciones:
+        condition: service_healthy
+
+  mongo-notificaciones:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_DATABASE: notificaciones
+    volumes:
+      - mongo_notificaciones_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "27017:27017"
+
+  mongo-logistica:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_DATABASE: logistica
+    volumes:
+      - mongo_logistica_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "27018:27017"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # consola web: http://localhost:15672 (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"   # Grafana UI (admin/admin)
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    volumes:
+      - grafana_data:/data
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    depends_on:
+      postgres-n8n:
+        condition: service_healthy
+    ports:
+      - "5678:5678"
+    environment:
+      # Base de datos
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres-n8n
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-n8n_Clave123}
+      # Acceso y webhooks
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"       # necesario si accedés por http
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      # Clave para cifrar credenciales (cambiala y no la pierdas)
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-cambiar-esta-clave-larga}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  donaciones:
+    depends_on:
+      postgres-donaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+      logistica:
+        condition: service_healthy
+      incentivos:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
+    build:
+      context: ./donaciones
+      network: host
+    ports:
+      - "8080:8080"
+    env_file:
+      - donaciones/.env-docker-local
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  incentivos:
+    depends_on:
+      postgres-incentivos:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+      notificaciones:
+        condition: service_healthy
+      n8n:
+        condition: service_healthy
+    build:
+      context: ./incentivos
+      network: host
+    ports:
+      - "8082:8082"
+    env_file:
+      - incentivos/.env-docker-local
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  notificaciones:
+    depends_on:
+      mongo-notificaciones:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    build:
+      context: ./notificaciones
+      network: host
+    ports:
+      - "8081:8081"
+    env_file:
+      - notificaciones/.env-docker-local
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  logistica:
+    depends_on:
+      mongo-logistica:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    build:
+      context: ./logistica
+      network: host
+    ports:
+      - "8083:8083"
+    env_file:
+      - logistica/.env-docker-local
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  frontend:
+    depends_on:
+      otel-lgtm:
+        condition: service_started
+      donaciones:
+        condition: service_healthy
+      logistica:
+        condition: service_healthy
+      incentivos:
+        condition: service_healthy
+    build:
+      context: ./frontend
+      network: host
+    ports:
+      - "8084:8084"
+    env_file:
+      - frontend/.env-docker-local
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+  autenticacion:
+    depends_on:
+      otel-lgtm:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+    build:
+      context: ./autenticacion
+      network: host
+    ports:
+      - "8085:8085"
+    env_file:
+      - autenticacion/.env-docker-local
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+    labels:
+      - "autoheal=true"
+
+volumes:
+  pgdata_donaciones:
+  pgdata_incentivos:
+  pgdata_keycloak:
+  pgdata_n8n:
+  mongo_notificaciones_data:
+  mongo_logistica_data:
+  grafana_data:
+  n8n_data:

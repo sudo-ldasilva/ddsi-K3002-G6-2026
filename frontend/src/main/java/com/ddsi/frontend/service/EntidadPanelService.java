@@ -7,6 +7,7 @@ import com.ddsi.frontend.model.EstadoDonacionVista;
 import com.ddsi.frontend.panel.DatosPanel;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.ContactoVista;
+import com.ddsi.frontend.panel.Modelos.EventoEstado;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
 import com.ddsi.frontend.panel.Modelos.PerfilEntidad;
 import com.ddsi.frontend.panel.Modelos.Traslado;
@@ -125,6 +126,7 @@ public class EntidadPanelService {
                         cat.nombreCategoria(n.subcategoria()), cat.nombreSubcategoria(n.subcategoria()),
                         cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), estado, descripcion);
                 vista.campania = c.uuid() == null ? null : c.uuid().toString();
+                vista.necesidadesEnCampania = c.necesidades().size();
                 if (c.esDePeriodo()) {
                     vista.campaniaRecurrente = c.campaniaRecurrente() == null ? null : c.campaniaRecurrente().toString();
                     vista.periodo = recurrente != null && recurrente.periodo() != null ? recurrente.periodo() : "";
@@ -136,22 +138,21 @@ public class EntidadPanelService {
     }
 
     /** POST /entidadesBeneficiarias/{uuid}/necesidadesExtraordinarias: se publica una sola vez. */
-    public void registrarNecesidadExtraordinaria(UUID entidad, Long subcategoria, int cantidad, String bien,
+    public void registrarNecesidadExtraordinaria(UUID entidad, List<NecesidadPedido> necesidades,
                                                  String descripcion, String situacionExcepcional) {
-        String texto = textoNecesidad(bien, descripcion);
-        String situacion = situacionExcepcional == null || situacionExcepcional.isBlank() ? texto : situacionExcepcional.trim();
-        donaciones.registrarNecesidad(entidad, new CampaniaPedido(List.of(new NecesidadPedido(subcategoria, cantidad)), texto, situacion));
+        String situacion = situacionExcepcional == null || situacionExcepcional.isBlank() ? descripcion : situacionExcepcional.trim();
+        donaciones.registrarNecesidad(entidad, new CampaniaPedido(necesidades, descripcion, situacion));
     }
 
     /**
      * POST /entidadesBeneficiarias/{uuid}/necesidadesRecurrentes: el servicio de donaciones publica el primer período
      * en el momento y vuelve a publicarla al empezar cada período nuevo.
      */
-    public void registrarNecesidadRecurrente(UUID entidad, Long subcategoria, int cantidad, String bien,
+    public void registrarNecesidadRecurrente(UUID entidad, List<NecesidadPedido> necesidades,
                                              String descripcion, String periodo) {
         if (!PERIODOS.contains(periodo)) throw new IllegalArgumentException("Período no válido: " + periodo);
-        donaciones.registrarNecesidadRecurrente(entidad, new CampaniaRecurrentePedido(periodo, textoNecesidad(bien, descripcion),
-                List.of(new NecesidadPedido(subcategoria, cantidad)), true));
+        donaciones.registrarNecesidadRecurrente(entidad, new CampaniaRecurrentePedido(periodo, descripcion,
+                necesidades, true));
     }
 
     /**
@@ -166,10 +167,6 @@ public class EntidadPanelService {
                     actual.descripcion(), actual.necesidadesBase() == null ? List.of() : actual.necesidadesBase(), false));
         }
         donaciones.eliminarCampania(campania);
-    }
-
-    private static String textoNecesidad(String bien, String descripcion) {
-        return bien == null || bien.isBlank() ? descripcion : bien + ": " + descripcion;
     }
 
     // ---------- Asignaciones, recepción y entregas ----------
@@ -191,6 +188,7 @@ public class EntidadPanelService {
                     DatosPanel.formatear(d.fecha()), estado,
                     t != null ? t.camion() : d.comprobante() != null ? d.comprobante().camion() : null, entregada);
             vista.entregaId = t == null ? null : t.entrega().toString();
+            vista.historialReal = historialDe(d, t);
             // Se puede confirmar cuando el camión la está llevando y logística tiene la entrega abierta.
             vista.confirmable =
                     t != null
@@ -204,6 +202,32 @@ public class EntidadPanelService {
         return lista;
     }
 
+    /**
+     * Historial con las fechas reales disponibles: ingreso desde el servicio de donaciones, salida en la ruta de
+     * logística y entrega desde el comprobante. Los estados intermedios no tienen fecha en los servicios, por eso
+     * no se incluyen (antes se mostraba un historial de ejemplo con fechas fijas).
+     */
+    private static List<EventoEstado> historialDe(DonacionIndependiente d, InfoTraslado t) {
+        List<EventoEstado> historial = new ArrayList<>();
+        if (d.fecha() != null) {
+            historial.add(new EventoEstado(EstadoDonacionVista.EN_DEPOSITO, DatosPanel.formatear(d.fecha()), null));
+        }
+        if (t != null && t.fecha() != null) {
+            historial.add(new EventoEstado(EstadoDonacionVista.EN_TRASLADO, DatosPanel.formatear(t.fecha()), null));
+        }
+        LocalDateTime entrega = d.comprobante() == null ? null : d.comprobante().fechaHora();
+        if (entrega != null) {
+            historial.add(new EventoEstado(EstadoDonacionVista.ENTREGADA, DatosPanel.formatear(entrega.toLocalDate()),
+                    String.format("%02d:%02d", entrega.getHour(), entrega.getMinute())));
+        }
+        return historial;
+    }
+
+    /**
+     * Confirma la recepción: valida el formato de todas las fotos, sube la primera a Catbox, carga ese link en la
+     * entrega de logística (PUT /entregas/{uuid}/foto, que guarda una sola foto) y la marca como entregada
+     * (POST /entregas/{uuid}/estado/entregada).
+     */
     public void confirmarRecepcion(DonacionEntidad donacion, MultipartFile[] archivos) throws IOException {
         if (donacion.entregaId == null) throw new RestClientException("La donación no tiene una entrega de logística");
         UUID entrega = UUID.fromString(donacion.entregaId);
