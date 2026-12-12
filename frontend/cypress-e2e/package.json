@@ -2,10 +2,13 @@
   "name": "donatrack-frontend-e2e",
   "private": true,
   "scripts": {
+    "selftest": "node cypress/mock/selftest.js",
+    "test": "cypress run --browser chrome",
+    "test:headed": "cypress run --headed --browser chrome",
     "cy:open": "cypress open",
     "cy:run": "cypress run"
   },
   "devDependencies": {
-    "cypress": "^13.17.0"
+    "cypress": "^16.5.1"
   }
 }

@@ -1,16 +1,29 @@
 # Cypress E2E – DonaTrack frontend
 
-## Setup
-1. Start the frontend with `./run-frontend-e2e.sh` (Linux/Mac) or `powershell -ExecutionPolicy Bypass -File .\cypress-e2e\run-frontend-e2e.ps1` (Windows). It only sets environment variables (the ones your
-   `application.properties` already reads) and the `dev` profile, so `application.properties` is NOT modified.
-   Ports 8080, 8082, 8083, 8085 and 8090 must be free (the real services must NOT be running).
-2. `npm install` and then `npm run cy:open` (or `npm run cy:run` for headless).
+## Setup (todo simulado: no hay que levantar nada)
+```powershell
+cd cypress-e2e
+npm install
+npm run selftest        # opcional: prueba rapida sin navegador (17 chequeos)
+npm run test            # corre los 4 specs en Chrome, sin ventana
+npm run test:headed     # igual, pero viendo Chrome mientras corre
+```
+Al arrancar, Cypress levanta solo: los servicios falsos (donaciones 8080, incentivos 8082, logistica 8083,
+autenticacion 8085, Catbox 8090) y un **front simulado** en el puerto 8084 (`cypress/mock/fakeFront.js`).
+Esos puertos tienen que estar libres.
 
-**How it works.** The frontend calls its services from the server, so `cy.intercept` cannot stub them.
-`cypress.config.js` starts fake donaciones / incentivos / logistica / autenticacion / Catbox services
-(`cypress/mock/servers.js`) when Cypress starts, and the specs control them with `cy.task`
-(`mock:reset`, `mock:flag`, `mock:award`, ...). Login uses the dev-only `/dev/ingresar?rol=...` endpoint.
-Each test checks both the screen and the requests the frontend sent (`cy.mockRequests()`).
+**Importante:** el front simulado reproduce la logica de los controladores y sus mensajes, pero su HTML es una
+aproximacion, no las plantillas Thymeleaf reales. Sirve para validar el flujo, los datos enviados a cada servicio
+y las pantallas de error. Para probar contra el front real (con `run-frontend-e2e.ps1` corriendo):
+`$env:E2E_FRONT="real"; npm run test`.
+
+Si un test falla, la terminal imprime las requests que recibieron los servicios falsos y Cypress guarda una
+captura en `cypress/screenshots/`.
+
+**How it works.** `cy.intercept` no puede simular los servicios porque el front los llama desde el servidor.
+`cypress.config.js` arranca los servicios falsos y el front simulado, y los specs los controlan con `cy.task`
+(`mock:reset`, `mock:flag`, `mock:award`, ...). El login usa `/dev/ingresar?rol=...`.
+Cada test verifica la pantalla y tambien las requests enviadas (`cy.mockRequests()`).
 
 ## Test cases
 

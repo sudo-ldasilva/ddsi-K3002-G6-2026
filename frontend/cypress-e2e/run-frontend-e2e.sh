@@ -28,5 +28,6 @@ export TRACING_SAMPLING=0.0
 export APP_ENV=e2e
 export OTLP_BASE_URL=http://localhost:4318
 export OTLP_AUTH_HEADER=none
+export MANAGEMENT_LOGGING_EXPORT_OTLP_ENABLED=false   # sin colector OTLP en local: evita los errores en consola
 
 ./mvnw spring-boot:run

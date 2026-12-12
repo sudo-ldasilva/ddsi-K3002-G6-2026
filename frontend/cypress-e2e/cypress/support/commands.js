@@ -32,10 +32,23 @@ Cypress.Commands.add('attachPhoto', (name, scope = 'body') => {
   );
 });
 
-// Clicks the submit button of the form whose action ends with the given path.
+// Submits the form whose action ends with the given path. Reports (in the terminal) any invalid field
+// that would make the browser block the submit, and fills empty required <select>s with their first option.
 Cypress.Commands.add('submitForm', (actionEndsWith) => {
-  cy.get(`form[action$="${actionEndsWith}"]`).first()
-    .find('[type="submit"], button:not([type])').first().click({ force: true });
+  const sel = `form[action$="${actionEndsWith}"]`;
+  cy.get(sel).first().then(($form) => {
+    $form.find(':invalid').toArray().forEach((el) => {
+      if (el.tagName === 'SELECT' && !el.value) {
+        const opt = Array.from(el.options).find((o) => o.value);
+        if (opt) { el.value = opt.value; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+    });
+    const pendientes = $form.find(':invalid').toArray().map((e) => e.name || e.id || e.tagName);
+    cy.task('log', pendientes.length
+      ? `[submitForm ${actionEndsWith}] campos invalidos que bloquean el envio: ${pendientes.join(', ')}`
+      : `[submitForm ${actionEndsWith}] formulario valido, se envia`);
+  });
+  cy.get(sel).first().find('[type="submit"], button:not([type])').first().click({ force: true });
 });
 
 // Request log of the fake services: cy.mockRequests().then(log => ...)

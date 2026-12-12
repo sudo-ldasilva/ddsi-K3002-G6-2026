@@ -29,6 +29,7 @@ $env:TRACING_SAMPLING = "0.0"
 $env:APP_ENV = "e2e"
 $env:OTLP_BASE_URL = "http://localhost:4318"
 $env:OTLP_AUTH_HEADER = "none"
+$env:MANAGEMENT_LOGGING_EXPORT_OTLP_ENABLED = "false"   # sin colector OTLP en local: evita los errores en consola
 
 # Siempre se ejecuta desde la raiz del proyecto (donde esta mvnw.cmd), este donde este el script
 Set-Location (Split-Path -Parent $PSScriptRoot)
