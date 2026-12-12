@@ -2,4 +2,6 @@
 docker
 **/.env
 **/.env-docker
+**/.env-docker-local
+**/.env-docker-nube
 **/node_modules

@@ -1,0 +1,18 @@
+20-88-54-255.sslip.io {
+    @admin path /admin* /realms/master*
+    respond @admin 403
+    reverse_proxy keycloak:8080
+}
+
+donatrack-grupo6.duckdns.org {
+    reverse_proxy frontend:8084
+}
+
+autenticacion-donatrack-grupo6.duckdns.org {
+    reverse_proxy autenticacion:8085
+}
+
+auth-donatrack-grupo6.duckdns.org {
+    reverse_proxy keycloak:8080
+}
+
