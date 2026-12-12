@@ -1,7 +1,6 @@
 package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.model.EstadoDonacionVista;
-import com.ddsi.frontend.panel.Historial;
 import com.ddsi.frontend.panel.Modelos.DonacionEntidad;
 import com.ddsi.frontend.panel.Modelos.NecesidadEntidad;
 import com.ddsi.frontend.panel.Modelos.Opcion;
@@ -64,6 +63,7 @@ public class EntidadPanelController {
         model.addAttribute("bienes", bienes);
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
+        model.addAttribute("bienes", bienes);
         model.addAttribute("periodos", EntidadPanelService.PERIODOS);
         return "entidad/mis-necesidades";
     }
@@ -202,7 +202,6 @@ public class EntidadPanelController {
                 .orElseGet(() -> donaciones.stream().filter(DonacionEntidad::isPendienteDeConfirmar).findFirst().orElse(null));
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", false);
-        model.addAttribute("historial", Historial.de(donacion == null ? EstadoDonacionVista.ENTREGADA : donacion.estado));
         migaAsignaciones(model);
         return "entidad/confirmar-recepcion";
     }

@@ -37,10 +37,20 @@ class DonacionesPublicasServiceTest {
     void usaLaFotoDelBienYNoLaDeRecepcion() {
         UUID conFoto = UUID.randomUUID();
         UUID sinFoto = UUID.randomUUID();
-        Entrega entrega = new Entrega(UUID.randomUUID(), List.of(
+    // public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
+    //                       String fotoConfirmacion, String estado, Parada parada) {
+        Entrega entrega = new Entrega(
+            UUID.randomUUID(),
+            List.of(
                 new DonacionEnEntrega(conFoto, "Comedor", UUID.randomUUID(), DESTINO, null),
-                new DonacionEnEntrega(sinFoto, "Comedor", UUID.randomUUID(), DESTINO, null)),
-                "Comedor", UUID.randomUUID(), "https://files.catbox.moe/recepcion.jpg", "ENTREGADA", null);
+                new DonacionEnEntrega(sinFoto, "Comedor", UUID.randomUUID(), DESTINO, null)
+            ),
+            "Comedor",
+            DESTINO,
+            "https://files.catbox.moe/recepcion.jpg",
+            "ENTREGADA",
+            null
+        );
         when(logistica.entregas("ENTREGADA")).thenReturn(List.of(entrega));
         when(donaciones.todasLasIndependientes()).thenReturn(List.of(
                 independiente(conFoto, List.of(" https://files.catbox.moe/bien.jpg ", "https://files.catbox.moe/otra.jpg")),

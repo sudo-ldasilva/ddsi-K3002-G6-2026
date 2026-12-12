@@ -63,9 +63,13 @@
                           class="mt-5 space-y-5 rounded-lg border border-primario-borde bg-white p-5 sm:ml-14">
                         <fieldset>
                             <legend class="mb-2 text-base font-bold text-tinta-fuerte">Estado de la entrega</legend>
-                            <div class="grupo-opciones">
-                                <label class="opcion-tarjeta"><input type="radio" name="estado" value="ENTREGADA" required> Entregada</label>
-                                <label class="opcion-tarjeta"><input type="radio" name="estado" value="FALLIDA" required> Fallida</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border-2 border-borde-control bg-white px-4 py-3 text-center text-base font-bold text-tinta-fuerte transition has-[:checked]:border-primario has-[:checked]:bg-primario-suave has-[:checked]:text-primario">
+                                    <input type="radio" name="estado" value="ENTREGADA" required class="sr-only"> Entregada
+                                </label>
+                                <label class="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border-2 border-borde-control bg-white px-4 py-3 text-center text-base font-bold text-tinta-fuerte transition has-[:checked]:border-error has-[:checked]:bg-red-50 has-[:checked]:text-error">
+                                    <input type="radio" name="estado" value="FALLIDA" required class="sr-only"> Fallida
+                                </label>
                             </div>
                         </fieldset>
                         <div>

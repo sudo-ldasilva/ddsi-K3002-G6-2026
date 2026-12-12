@@ -86,13 +86,14 @@ public class ChoferService {
         if (r.paradas() != null) {
             for (Parada p : r.paradas()) {
                 if (p.entregas() == null) continue;
-                for (UUID id : p.entregas()) {
-                    Entrega e = logistica.entrega(id);
+                for (Entrega e : p.entregas()) {
                     if (e == null) continue;
-                    String direccion = e.donaciones() == null ? null : e.donaciones().stream()
-                            .map(DonacionEnEntrega::direccionEntidad).filter(Objects::nonNull)
-                            .map(LogisticaClient.DireccionLogistica::direccion).filter(Objects::nonNull)
-                            .findFirst().orElse(null);
+                    String direccion = e.direccionEntidad() != null && e.direccionEntidad().direccion() != null
+                            ? e.direccionEntidad().direccion()
+                            : (e.donaciones() == null ? null : e.donaciones().stream()
+                                .map(DonacionEnEntrega::direccionEntidad).filter(Objects::nonNull)
+                                .map(LogisticaClient.DireccionLogistica::direccion).filter(Objects::nonNull)
+                                .findFirst().orElse(null));
                     List<String> donaciones = e.donaciones() == null ? List.of()
                             : e.donaciones().stream().map(d -> d.uuid().toString()).toList();
                     EntregaRuta vista = new EntregaRuta(e.uuid().toString(), e.razonSocial(),

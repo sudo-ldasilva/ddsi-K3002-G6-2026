@@ -125,6 +125,15 @@
                     </select>
                 </div>
                 <div>
+                    <label for="nec-bien" class="mb-2 block text-base font-bold text-tinta-fuerte">Bien o material</label>
+                    <select th:if="${!#lists.isEmpty(bienes)}" id="nec-bien" name="bien" required data-depende-de="nec-subcategoria" th:class="${campo}">
+                        <option value="">Elegí un bien del catálogo</option>
+                        <option th:each="b : ${bienes}" th:value="${b.nombre}" th:text="${b.nombre}" th:attr="data-padre=${b.padre}">Bien</option>
+                    </select>
+                    <input th:if="${#lists.isEmpty(bienes)}" id="nec-bien" name="bien" required placeholder="Ej.: Arroz largo fino" th:class="${campo}">
+                    <p class="ayuda-campo">Se listan los bienes de la subcategoría elegida.</p>
+                </div>
+                <div>
                     <label for="nec-descripcion" class="mb-2 block text-base font-bold text-tinta-fuerte">Descripción</label>
                     <textarea id="nec-descripcion" name="descripcion" required rows="4" placeholder="Indicá presentación, estado aceptado u otra información útil."
                               class="w-full resize-none rounded-md border border-borde-fuerte bg-white px-3 py-3 text-base leading-6 text-tinta-fuerte outline-none placeholder:text-tinta-tenue focus:border-primario"></textarea>

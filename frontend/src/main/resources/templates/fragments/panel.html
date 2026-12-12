@@ -176,7 +176,7 @@
         </div>
         <time class="text-right text-xs leading-5 text-tinta-tenue">
             <span th:text="${evento.fecha}">18 jun 2025</span>
-            <span class="block" th:text="${evento.hora} + ' h'">09:12 h</span>
+            <span class="block" th:if="${evento.hora != null and !evento.hora.isBlank()}" th:text="${evento.hora} + ' h'">09:12 h</span>
         </time>
     </li>
 </ol>

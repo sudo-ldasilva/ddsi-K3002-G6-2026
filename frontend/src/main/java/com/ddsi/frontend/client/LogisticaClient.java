@@ -2,27 +2,29 @@ package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.security.SesionFrontend;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Cliente HTTP del servicio de logística (por defecto http://localhost:8083): camiones, rutas y entregas.
+ * Cliente del servicio de logistica via GraphQL (/graphql).
  * URL base: servicios.logistica.direccion (variable de entorno SERVICIOS_LOGISTICA_DIRECCION).
  */
 @Component
 public class LogisticaClient {
 
-    /** Camión tal como lo devuelve GET /camiones (CamionDTO). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class CamionApi {
         public String patente;
@@ -30,7 +32,6 @@ public class LogisticaClient {
         public double capacidadCarga;
         public double altura;
         public boolean disponible;
-        /** CamionDTO ya no lo informa: si no viene, el camión está activo. */
         public Boolean activo;
     }
 
@@ -44,92 +45,121 @@ public class LogisticaClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Parada(UUID uuid, List<UUID> entregas, UUID direccion, UUID ruta) {
+    public record Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Ruta(UUID uuid, List<Parada> paradas, CamionApi camion, LocalDate fecha) {
     }
 
-    /** GET /entregas/{uuid} (EntregaDTO). Estado: PENDIENTE, EN_TRASLADO, ENTREGADA o NO_RECIBIDA. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, UUID direccionEntidad,
+    public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
                           String fotoConfirmacion, String estado, Parada parada) {
     }
 
+    private static final String CAMPOS_CAMION = "patente capacidadVolumen capacidadCarga altura disponible";
+    private static final String CAMPOS_DIR = "uuid direccion ciudad pais latitud longitud";
+    private static final String CAMPOS_DONACION = "uuid razonSocial uuidEntidad direccionEntidad { " + CAMPOS_DIR + " } direccionDeposito { " + CAMPOS_DIR + " }";
+    private static final String CAMPOS_ENTREGA = "uuid razonSocial fotoConfirmacion estado direccionEntidad { " + CAMPOS_DIR + " } donaciones { " + CAMPOS_DONACION + " }";
+    private static final String CAMPOS_RUTA = "uuid fecha camion { " + CAMPOS_CAMION + " } paradas { uuid ruta direccion { " + CAMPOS_DIR + " } entregas { " + CAMPOS_ENTREGA + " } }";
+
     private final RestClient restClient;
+    private final ObjectMapper mapper;
 
     public LogisticaClient(@Value("${servicios.logistica.direccion}") String direccion,
                            @Value("${servicios.logistica.timeout:3s}") Duration timeout,
-                           SesionFrontend sesiones) {
+                           SesionFrontend sesiones, ObjectMapper mapper) {
         this.restClient = DonacionesClient.crear(direccion, timeout, timeout, sesiones);
+        this.mapper = mapper;
     }
 
-    // ---------- Camiones (CamionesController) ----------
+    private Map<String, Object> gql(String query, Map<String, Object> variables) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("query", query);
+        body.put("variables", variables == null ? Map.of() : variables);
+        Map<String, Object> resp = restClient.post().uri("/graphql").contentType(MediaType.APPLICATION_JSON).body(body)
+                .retrieve().body(new ParameterizedTypeReference<Map<String, Object>>() {});
+        if (resp == null) throw new IllegalStateException("Respuesta GraphQL vacia");
+        Object errors = resp.get("errors");
+        if (errors instanceof List<?> list && !list.isEmpty()) {
+            Object primero = list.get(0);
+            String msg = primero instanceof Map<?, ?> m && m.get("message") != null ? String.valueOf(m.get("message")) : String.valueOf(primero);
+            throw new RestClientException("Error GraphQL: " + msg) {};
+        }
+        Object data = resp.get("data");
+        if (data instanceof Map<?, ?> m) {
+            @SuppressWarnings("unchecked") Map<String, Object> out = (Map<String, Object>) m;
+            return out;
+        }
+        return Map.of();
+    }
+
+    private <T> T conv(Object valor, ParameterizedTypeReference<T> tipo) {
+        if (valor == null) return null;
+        return mapper.convertValue(valor, mapper.getTypeFactory().constructType(tipo.getType()));
+    }
 
     public List<CamionApi> camiones() {
-        List<CamionApi> camiones = restClient.get().uri("/camiones").retrieve()
-                .body(new ParameterizedTypeReference<List<CamionApi>>() {});
-        return camiones == null ? List.of()
-                : camiones.stream().filter(c -> c != null && !Boolean.FALSE.equals(c.activo)).toList();
+        List<CamionApi> camiones = conv(gql("query { camiones { " + CAMPOS_CAMION + " } }", null).get("camiones"),
+                new ParameterizedTypeReference<List<CamionApi>>() {});
+        return camiones == null ? List.of() : camiones.stream().filter(c -> c != null && !Boolean.FALSE.equals(c.activo)).toList();
     }
 
     public void agregar(Map<String, Object> camion) {
-        restClient.post().uri("/camiones").body(camion).retrieve().toBodilessEntity();
+        gql("mutation($input: CamionInput!) { crearCamion(input: $input) { patente } }", Map.of("input", camion));
     }
 
     public void actualizar(String patente, Map<String, Object> camion) {
-        restClient.put().uri("/camiones/{patente}", patente).body(camion).retrieve().toBodilessEntity();
+        Map<String, Object> input = new LinkedHashMap<>();
+        input.put("capacidadVolumen", camion.get("capacidadVolumen"));
+        input.put("capacidadCarga", camion.get("capacidadCarga"));
+        input.put("altura", camion.get("altura"));
+        input.put("disponible", camion.get("disponible"));
+        gql("mutation($patente: String!, $input: CamionUpdateInput!) { actualizarCamion(patente: $patente, input: $input) { patente } }",
+                Map.of("patente", patente, "input", input));
     }
 
     public void darDeBaja(String patente) {
-        restClient.delete().uri("/camiones/{patente}", patente).retrieve().toBodilessEntity();
+        gql("mutation($patente: String!) { eliminarCamion(patente: $patente) { patente } }", Map.of("patente", patente));
     }
 
-    // ---------- Rutas y entregas (RutasController, EntregaController) ----------
-
-    /** GET /rutas/ruta_de_hoy: recorridos del día con sus paradas y camión. */
     public List<Ruta> rutasDeHoy() {
-        List<Ruta> rutas = restClient.get().uri("/rutas/ruta_de_hoy").retrieve()
-                .body(new ParameterizedTypeReference<List<Ruta>>() {});
+        List<Ruta> rutas = conv(gql("query { rutasDeHoy { " + CAMPOS_RUTA + " } }", null).get("rutasDeHoy"),
+                new ParameterizedTypeReference<List<Ruta>>() {});
         return rutas == null ? List.of() : rutas.stream().filter(Objects::nonNull).toList();
     }
 
-    /** GET /rutas/{uuid}/mapa: enlace al recorrido en Google Maps. */
     public String mapaDeRuta(UUID ruta) {
-        return restClient.get().uri("/rutas/{uuid}/mapa", ruta).retrieve().body(String.class);
+        Object v = gql("query($uuid: ID!) { mapaDeRuta(uuid: $uuid) }", Map.of("uuid", ruta.toString())).get("mapaDeRuta");
+        return v == null ? null : String.valueOf(v);
     }
 
-    /** GET /entregas?estado=...: entregas en ese estado (PENDIENTE, EN_TRASLADO, ENTREGADA o NO_RECIBIDA). */
     public List<Entrega> entregas(String estado) {
-        List<Entrega> entregas = restClient.get().uri(b -> b.path("/entregas").queryParam("estado", estado).build())
-                .retrieve().body(new ParameterizedTypeReference<List<Entrega>>() {});
+        List<Entrega> entregas = conv(gql("query($estado: Estado) { entregas(filtro: { estado: $estado }) { " + CAMPOS_ENTREGA + " } }",
+                Map.of("estado", estado)).get("entregas"), new ParameterizedTypeReference<List<Entrega>>() {});
         return entregas == null ? List.of() : entregas.stream().filter(Objects::nonNull).toList();
     }
 
     public Entrega entrega(UUID uuid) {
-        return restClient.get().uri("/entregas/{uuid}", uuid).retrieve().body(Entrega.class);
+        return conv(gql("query($uuid: ID!) { entrega(uuid: $uuid) { " + CAMPOS_ENTREGA + " } }", Map.of("uuid", uuid.toString())).get("entrega"),
+                new ParameterizedTypeReference<Entrega>() {});
     }
 
-    /** PUT /entregas/{uuid}/foto: URL de la foto que confirma la recepción. */
     public void cargarFoto(UUID entrega, String urlFoto) {
-        restClient.put().uri("/entregas/{uuid}/foto", entrega).contentType(MediaType.TEXT_PLAIN)
-                .body(urlFoto).retrieve().toBodilessEntity();
+        gql("mutation($uuid: ID!, $foto: String!) { registrarFotoEntrega(uuid: $uuid, foto: $foto) { uuid } }",
+                Map.of("uuid", entrega.toString(), "foto", urlFoto));
     }
 
-    /** POST /entregas/{uuid}/estado/entregada: la entidad confirmó la recepción. */
     public void marcarEntregada(UUID entrega) {
-        restClient.post().uri("/entregas/{uuid}/estado/entregada", entrega).retrieve().toBodilessEntity();
+        gql("mutation($uuid: ID!) { registrarEntregaExitosa(uuid: $uuid) { uuid } }", Map.of("uuid", entrega.toString()));
     }
 
-    /** POST /entregas/{uuid}/estado/no_entregada: la entrega falló (exige una justificación). */
     public void marcarNoEntregada(UUID entrega, String justificacion) {
-        restClient.post().uri("/entregas/{uuid}/estado/no_entregada", entrega).contentType(MediaType.TEXT_PLAIN)
-                .body(justificacion).retrieve().toBodilessEntity();
+        gql("mutation($uuid: ID!, $justificacion: String!) { registrarEntregaFallida(uuid: $uuid, justificacion: $justificacion) { uuid } }",
+                Map.of("uuid", entrega.toString(), "justificacion", justificacion));
     }
 
-    /** POST /rutas/{uuid}/iniciar: el chofer salió a hacer el recorrido (las entregas pasan a EN_TRASLADO). */
     public void iniciarRuta(UUID ruta) {
-        restClient.post().uri("/rutas/{uuid}/iniciar", ruta).retrieve().toBodilessEntity();
+        gql("mutation($uuid: ID!) { iniciarRuta(uuid: $uuid) { uuid } }", Map.of("uuid", ruta.toString()));
     }
 }
