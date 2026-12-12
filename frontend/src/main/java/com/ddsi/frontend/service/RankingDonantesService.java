@@ -5,10 +5,8 @@ import com.ddsi.frontend.client.IncentivosClient.Ranking;
 import com.ddsi.frontend.panel.Modelos.PosicionRanking;
 import org.springframework.stereotype.Service;
 
-import java.time.Month;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.time.format.TextStyle;
 import java.util.*;
 
 /**
@@ -19,11 +17,7 @@ import java.util.*;
 @Service
 public class RankingDonantesService {
 
-    /** Cantidad de años que se ofrecen en el selector, empezando por el del último mes cerrado. */
-    static final int ANIOS_EN_SELECTOR = 5;
-
-    private static final Locale ES = Locale.forLanguageTag("es-AR");
-    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("MMMM yyyy", ES);
+    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"));
 
     private final IncentivosClient incentivos;
 
@@ -41,14 +35,6 @@ public class RankingDonantesService {
         return mes.isBefore(YearMonth.now());
     }
 
-    /** Años del selector, del más reciente al más antiguo. */
-    public List<Integer> aniosDisponibles() {
-        int ultimo = ultimoMesCerrado().getYear();
-        List<Integer> anios = new ArrayList<>();
-        for (int i = 0; i < ANIOS_EN_SELECTOR; i++) anios.add(ultimo - i);
-        return anios;
-    }
-
     /** Ranking del mes, en el orden que lo devuelve incentivos. */
     public List<PosicionRanking> ranking(YearMonth mes) {
         Ranking ranking = incentivos.ranking(mes);
@@ -62,11 +48,6 @@ public class RankingDonantesService {
     /** "Noviembre 2026". */
     public static String nombre(YearMonth mes) {
         return capitalizar(MES.format(mes));
-    }
-
-    /** 11 -> "Noviembre". */
-    public static String nombreMes(int mes) {
-        return capitalizar(Month.of(mes).getDisplayName(TextStyle.FULL_STANDALONE, ES));
     }
 
     private static String capitalizar(String texto) {

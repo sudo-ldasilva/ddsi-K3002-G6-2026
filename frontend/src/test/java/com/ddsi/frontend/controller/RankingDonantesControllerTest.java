@@ -15,11 +15,10 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** Página /ranking-donantes: selector de año y mes, y solo meses ya cerrados. */
+/** Página /ranking-donantes: selector de mes y año sin límite hacia atrás, y solo meses ya cerrados. */
 class RankingDonantesControllerTest {
 
     private final IncentivosClient incentivos = mock(IncentivosClient.class);
@@ -40,15 +39,12 @@ class RankingDonantesControllerTest {
         assertEquals(ultimo.getMonthValue(), model.get("mes"));
         assertNull(model.get("error"));
         assertEquals(1, ((List<?>) model.get("entradas")).size());
-        assertEquals(12, ((List<?>) model.get("meses")).size());
-        assertInstanceOf(Integer.class, ((List<?>) model.get("anios")).getFirst());
+        assertEquals(ultimo.getYear(), model.get("ultimoAnio"));
+        assertEquals(ultimo.getMonthValue(), model.get("ultimoMes"));
     }
 
     @Test
     void elMesEnCursoNoSeConsultaYSeAvisa() {
-        YearMonth ultimo = YearMonth.now().minusMonths(1);
-        // En enero el último mes cerrado es diciembre del año anterior y no hay mes "en curso" elegible en el selector.
-        assumeTrue(ultimo.getMonthValue() < 12);
         YearMonth actual = YearMonth.now();
         ExtendedModelMap model = new ExtendedModelMap();
 
@@ -60,16 +56,26 @@ class RankingDonantesControllerTest {
     }
 
     @Test
-    void enElAnioActualLosMesesQueNoCerraronQuedanDeshabilitados() {
-        YearMonth ultimo = YearMonth.now().minusMonths(1);
-        when(incentivos.ranking(any())).thenReturn(new Ranking(ultimo.getYear(), ultimo.getMonthValue(), List.of()));
+    void unMesViejoSeConsultaSinLimiteDeAnio() {
+        YearMonth viejo = YearMonth.of(2001, 3);
+        when(incentivos.ranking(viejo)).thenReturn(new Ranking(2001, 3, List.of()));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller.rankingDonantes(ultimo.getYear(), ultimo.getMonthValue(), model);
+        controller.rankingDonantes(2001, 3, model);
 
-        @SuppressWarnings("unchecked")
-        List<PaginasPublicasController.OpcionMes> meses = (List<PaginasPublicasController.OpcionMes>) model.get("meses");
-        for (PaginasPublicasController.OpcionMes m : meses)
-            assertEquals(YearMonth.of(ultimo.getYear(), m.numero).isBefore(YearMonth.now()), m.cerrado, m.nombre);
+        assertNull(model.get("error"));
+        assertEquals(2001, model.get("anio"));
+        assertEquals("Marzo 2001", model.get("mesNombre"));
+        verify(incentivos).ranking(viejo);
+    }
+
+    @Test
+    void unAnioFuturoNoSeConsultaYSeAvisa() {
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        controller.rankingDonantes(YearMonth.now().getYear() + 1, 1, model);
+
+        assertNotNull(model.get("error"));
+        verify(incentivos, never()).ranking(any());
     }
 }

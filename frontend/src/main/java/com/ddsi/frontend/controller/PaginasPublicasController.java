@@ -157,29 +157,16 @@ public class PaginasPublicasController {
         }
     }
 
-    /** Opción del selector de mes: número (lo que viaja en ?mes=), nombre y si ese mes ya cerró en el año elegido. */
-    public static class OpcionMes {
-        public final int numero;
-        public final String nombre;
-        public final boolean cerrado;
-
-        OpcionMes(int numero, String nombre, boolean cerrado) {
-            this.numero = numero;
-            this.nombre = nombre;
-            this.cerrado = cerrado;
-        }
-    }
-
     /**
-     * ?anio=2026&mes=11. Sin parámetros muestra el último mes cerrado.
-     * Solo hay ranking de meses anteriores al actual: si se elige el mes en curso o uno futuro se avisa y no se consulta.
+     * ?anio=2026&mes=11 (lo arma el selector de mes y año, static/js/selector-mes.js). Sin parámetros muestra el último mes cerrado.
+     * No hay límite hacia atrás, pero solo hay ranking de meses anteriores al actual: si llega el mes en curso o uno futuro
+     * se avisa y no se consulta a incentivos.
      */
     @GetMapping("/ranking-donantes")
     public String rankingDonantes(@RequestParam(required = false) Integer anio,
                                   @RequestParam(required = false) Integer mes, Model model) {
         YearMonth ultimoCerrado = rankingService.ultimoMesCerrado();
-        List<Integer> anios = rankingService.aniosDisponibles();
-        int anioElegido = anio != null && anios.contains(anio) ? anio : ultimoCerrado.getYear();
+        int anioElegido = anio != null && anio >= 1 && anio <= 9999 ? anio : ultimoCerrado.getYear();
         int mesElegido = mes != null && mes >= 1 && mes <= 12 ? mes : ultimoCerrado.getMonthValue();
         YearMonth pedido = YearMonth.of(anioElegido, mesElegido);
 
@@ -199,18 +186,14 @@ public class PaginasPublicasController {
             }
         }
 
-        List<OpcionMes> meses = new ArrayList<>();
-        for (int m = 1; m <= 12; m++)
-            meses.add(new OpcionMes(m, RankingDonantesService.nombreMes(m), rankingService.estaCerrado(YearMonth.of(anioElegido, m))));
-
         List<Podio> podio = new ArrayList<>();
         if (entradas.size() > 1) podio.add(new Podio(2, entradas.get(1)));
         if (!entradas.isEmpty()) podio.add(new Podio(1, entradas.get(0)));
         if (entradas.size() > 2) podio.add(new Podio(3, entradas.get(2)));
-        model.addAttribute("anios", anios);
-        model.addAttribute("meses", meses);
         model.addAttribute("anio", anioElegido);
         model.addAttribute("mes", mesElegido);
+        model.addAttribute("ultimoAnio", ultimoCerrado.getYear());
+        model.addAttribute("ultimoMes", ultimoCerrado.getMonthValue());
         model.addAttribute("mesNombre", RankingDonantesService.nombre(pedido));
         model.addAttribute("entradas", entradas);
         model.addAttribute("podio", podio);

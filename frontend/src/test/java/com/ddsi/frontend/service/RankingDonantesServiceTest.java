@@ -52,16 +52,7 @@ class RankingDonantesServiceTest {
     }
 
     @Test
-    void elSelectorDeAniosEmpiezaPorElDelUltimoMesCerrado() {
-        List<Integer> anios = servicio.aniosDisponibles();
-
-        assertEquals(RankingDonantesService.ANIOS_EN_SELECTOR, anios.size());
-        assertEquals(servicio.ultimoMesCerrado().getYear(), anios.getFirst());
-    }
-
-    @Test
     void nombreDelMesEnCastellano() {
         assertEquals("Noviembre 2026", RankingDonantesService.nombre(YearMonth.of(2026, 11)));
-        assertEquals("Enero", RankingDonantesService.nombreMes(1));
     }
 }

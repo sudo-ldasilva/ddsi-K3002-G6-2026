@@ -16,23 +16,41 @@
                 <h1 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl">Ranking de donantes</h1>
                 <p class="mt-5 max-w-[650px] text-base leading-6 text-tinta-suave">Donantes que más insignias obtuvieron en el mes seleccionado. Solo se muestran meses ya cerrados.</p>
             </div>
-            <form method="get" th:action="@{/ranking-donantes}" class="flex items-end gap-3">
-                <div>
-                    <label for="ranking-mes" class="mb-2 block text-xs font-bold text-tinta-media">Mes</label>
-                    <select id="ranking-mes" name="mes" onchange="this.form.submit()"
-                            class="h-12 min-w-[150px] rounded-md border border-borde-fuerte bg-white px-3 text-base font-bold text-tinta-fuerte outline-none focus:border-primario">
-                        <option th:each="m : ${meses}" th:value="${m.numero}" th:text="${m.nombre}"
-                                th:selected="${m.numero == mes}" th:disabled="${!m.cerrado}">Noviembre</option>
-                    </select>
+            <!-- Selector de mes y año: popup con el año y los 12 meses (static/js/selector-mes.js).
+                 Solo se pueden elegir meses ya cerrados; hacia atrás no hay límite. -->
+            <form method="get" th:action="@{/ranking-donantes}">
+                <input type="hidden" name="anio" th:value="${anio}">
+                <input type="hidden" name="mes" th:value="${mes}">
+                <span id="ranking-mes-etiqueta" class="mb-2 block text-xs font-bold text-tinta-media">Mes y año</span>
+                <div class="relative" data-selector-mes
+                     th:attr="data-anio=${anio},data-mes=${mes},data-ultimo-anio=${ultimoAnio},data-ultimo-mes=${ultimoMes}">
+                    <button type="button" data-selector-mes-boton aria-haspopup="dialog" aria-expanded="false"
+                            aria-labelledby="ranking-mes-etiqueta ranking-mes-valor"
+                            class="flex h-12 min-w-[230px] items-center gap-3 rounded-md border border-borde-fuerte bg-white px-3 text-left text-base font-bold text-tinta-fuerte outline-none hover:border-primario focus:border-primario">
+                        <svg aria-hidden="true" class="h-5 w-5 shrink-0 text-tinta-tenue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>
+                        </svg>
+                        <span id="ranking-mes-valor" th:text="${mesNombre}">Noviembre 2026</span>
+                        <svg aria-hidden="true" class="ml-auto h-4 w-4 shrink-0 text-tinta-tenue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div data-selector-mes-panel role="dialog" aria-label="Elegir mes y año" hidden
+                         class="absolute right-0 z-50 mt-2 w-72 rounded-lg border border-borde-fuerte bg-white p-3 shadow-lg">
+                        <div class="mb-3 flex items-center justify-between">
+                            <button type="button" data-selector-mes-anterior aria-label="Año anterior"
+                                    class="flex h-9 w-9 items-center justify-center rounded-md text-tinta-fuerte hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-40">
+                                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <span data-selector-mes-anio aria-live="polite" class="font-display text-lg font-semibold text-tinta-fuerte">2026</span>
+                            <button type="button" data-selector-mes-siguiente aria-label="Año siguiente"
+                                    class="flex h-9 w-9 items-center justify-center rounded-md text-tinta-fuerte hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-40">
+                                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                        </div>
+                        <div data-selector-mes-grilla class="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-borde bg-borde"></div>
+                    </div>
                 </div>
-                <div>
-                    <label for="ranking-anio" class="mb-2 block text-xs font-bold text-tinta-media">Año</label>
-                    <select id="ranking-anio" name="anio" onchange="this.form.submit()"
-                            class="h-12 min-w-[110px] rounded-md border border-borde-fuerte bg-white px-3 text-base font-bold text-tinta-fuerte outline-none focus:border-primario">
-                        <option th:each="a : ${anios}" th:value="${a}" th:text="${a}" th:selected="${a == anio}">2026</option>
-                    </select>
-                </div>
-                <noscript><button type="submit" class="mb-3 text-xs font-bold text-primario underline">Ver</button></noscript>
             </form>
         </div>
     </section>
@@ -66,5 +84,6 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/selector-mes.js}" defer></script>
 </body>
 </html>
