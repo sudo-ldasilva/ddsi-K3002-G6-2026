@@ -381,7 +381,7 @@ public final class Modelos {
 
         public boolean isPendienteDeConfirmar() {
             if (confirmable != null) return confirmable && !recepcionConfirmada;
-                return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
+            return estado == EstadoDonacionVista.ENTREGADA && !recepcionConfirmada;
         }
     }
 
@@ -472,6 +472,8 @@ public final class Modelos {
         public final String entidad;
         /** Campaña de necesidad a la que se asigna (servicio de donaciones). Null en los datos de ejemplo. */
         public String campania;
+        /** Situación excepcional que la entidad declaró en la campaña de necesidad. Null o vacío si no tiene. */
+        public String situacionExcepcional;
         public final List<String> motivos;
 
         public Sugerencia(String entidad, List<String> motivos) {
