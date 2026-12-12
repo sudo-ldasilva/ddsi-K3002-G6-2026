@@ -211,10 +211,20 @@ public class DonantePanelService {
         List<EntidadDirectorio> lista = new ArrayList<>();
         for (EntidadBeneficiaria e : donaciones.entidadesBeneficiarias()) {
             List<NecesidadResumen> necesidades = new ArrayList<>();
+            List<CampaniaResumen> campanias = new ArrayList<>();
             for (CampaniaNecesidad c : donaciones.necesidadesDeEntidad(e.id())) {
                 if (c.necesidades() == null) continue;
-                c.necesidades().forEach(n -> necesidades.add(new NecesidadResumen(cat.nombreSubcategoria(n.subcategoria()),
+                List<NecesidadResumen> deCampania = new ArrayList<>();
+                c.necesidades().forEach(n -> deCampania.add(new NecesidadResumen(cat.nombreSubcategoria(n.subcategoria()),
                         cat.cantidad(n.cantidadNecesaria(), n.subcategoria()), cat.nombreCategoria(n.subcategoria()))));
+                necesidades.addAll(deCampania);
+                String situacion = c.situacionExcepcional() == null || c.situacionExcepcional().isBlank()
+                        ? null : c.situacionExcepcional().trim();
+                String descripcionCampania = c.descripcion() == null || c.descripcion().isBlank() ? null : c.descripcion().trim();
+                // Si la entidad no escribió una situación, el panel guarda la descripción como situación:
+                // en ese caso no hay una situación aparte y se muestra solo la descripción.
+                if (situacion != null && situacion.equals(descripcionCampania)) situacion = null;
+                campanias.add(new CampaniaResumen(situacion, descripcionCampania, deCampania));
             }
             String direccion = null;
             try {
@@ -224,7 +234,7 @@ public class DonantePanelService {
             }
             String descripcion = e.telefono() == null ? "" : "Teléfono de contacto: " + e.telefono() + ".";
             lista.add(new EntidadDirectorio(e.id().toString(), e.razonSocial(), iniciales(e.razonSocial()),
-                    direccion, descripcion, "Entidad registrada", necesidades));
+                    direccion, descripcion, "Entidad registrada", necesidades, campanias));
         }
         return lista;
     }

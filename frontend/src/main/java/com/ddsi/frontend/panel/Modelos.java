@@ -238,6 +238,27 @@ public final class Modelos {
         }
     }
 
+    /**
+     * Campaña de necesidad de una entidad, vista por el donante: lo que la entidad declaró (situación excepcional y
+     * descripción, ambas opcionales) y las necesidades de esa campaña.
+     */
+    public static class CampaniaResumen {
+        public final String situacionExcepcional;
+        public final String descripcion;
+        public final List<NecesidadResumen> necesidades;
+
+        public CampaniaResumen(String situacionExcepcional, String descripcion, List<NecesidadResumen> necesidades) {
+            this.situacionExcepcional = situacionExcepcional;
+            this.descripcion = descripcion;
+            this.necesidades = necesidades;
+        }
+
+        public boolean isTieneTexto() {
+            return (situacionExcepcional != null && !situacionExcepcional.isBlank())
+                    || (descripcion != null && !descripcion.isBlank());
+        }
+    }
+
     public static class EntidadDirectorio {
         public final String id;
         public final String nombre;
@@ -247,9 +268,20 @@ public final class Modelos {
         public final String descripcion;
         public final String verificadaDesde;
         public final List<NecesidadResumen> necesidades;
+        /** Las mismas necesidades agrupadas por campaña, con la situación excepcional y la descripción de cada una. */
+        public final List<CampaniaResumen> campanias;
 
+        /** Datos de ejemplo: una sola campaña con todas las necesidades y sin textos. */
         public EntidadDirectorio(String id, String nombre, String iniciales, String direccion,
                                  String descripcion, String verificadaDesde, List<NecesidadResumen> necesidades) {
+            this(id, nombre, iniciales, direccion, descripcion, verificadaDesde, necesidades,
+                    List.of(new CampaniaResumen(null, null, necesidades)));
+        }
+
+        public EntidadDirectorio(String id, String nombre, String iniciales, String direccion,
+                                 String descripcion, String verificadaDesde, List<NecesidadResumen> necesidades,
+                                 List<CampaniaResumen> campanias) {
+            this.campanias = campanias;
             this.id = id;
             this.nombre = nombre;
             this.iniciales = iniciales;
@@ -283,6 +315,8 @@ public final class Modelos {
         public String campaniaRecurrente;
         /** Período de repetición (SEMANAL, MENSUAL, ...) si es recurrente; null si es extraordinaria. */
         public String periodo;
+        /** Cuántas necesidades tiene la campaña de esta fila. Desactivar una desactiva la campaña entera. */
+        public int necesidadesEnCampania = 1;
 
         public NecesidadEntidad(String id, String bien, String categoria, String subcategoria, String cantidad,
                                 String estado, String descripcion) {
@@ -302,6 +336,15 @@ public final class Modelos {
         /** "Extraordinaria" o "Se repite cada mes", para la columna Tipo. */
         public String getTipo() {
             return isRecurrente() ? "Recurrente" : "Extraordinaria";
+        }
+
+        /** Texto de confirmación de "Desactivar": avisa si la campaña tiene más necesidades, porque se desactivan todas. */
+        public String getTextoDesactivar() {
+            String base = "La necesidad de " + bien + " (" + cantidad + ") dejará de estar publicada"
+                    + (isRecurrente() ? " y no se volverá a publicar en los próximos períodos." : " para las personas donantes.");
+            return necesidadesEnCampania > 1
+                    ? base + " Forma parte de una campaña con " + necesidadesEnCampania + " necesidades: se van a desactivar todas."
+                    : base;
         }
 
         public String getDetalleTipo() {
@@ -474,6 +517,8 @@ public final class Modelos {
         public String campania;
         /** Situación excepcional que la entidad declaró en la campaña de necesidad. Null o vacío si no tiene. */
         public String situacionExcepcional;
+        /** Descripción de la campaña de necesidad. Null o vacío si no tiene. */
+        public String descripcion;
         public final List<String> motivos;
 
         public Sugerencia(String entidad, List<String> motivos) {

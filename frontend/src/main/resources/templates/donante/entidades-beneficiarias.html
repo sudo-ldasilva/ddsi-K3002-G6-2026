@@ -84,13 +84,26 @@
                         <h3 class="font-display text-2xl font-semibold text-tinta">Necesidades abiertas</h3>
                         <span class="text-xs text-tinta-tenue" th:text="${#lists.size(e.necesidades)} + ' activas'">3 activas</span>
                     </div>
-                    <div class="mt-4 divide-y divide-borde border-y border-borde">
-                        <div th:each="n : ${e.necesidades}" class="flex items-start justify-between gap-4 py-4">
-                            <div>
-                                <p class="text-base font-bold text-tinta-fuerte" th:text="${n.bien}">Bien</p>
-                                <p class="mt-1 text-xs text-tinta-tenue" th:text="${n.categoria}">Categoría</p>
+                    <!-- Una campaña por bloque: lo que la entidad declaró (si lo hizo) y sus necesidades -->
+                    <div th:each="c : ${e.campanias}" class="mt-4">
+                        <div th:if="${c.tieneTexto}" class="mb-3 space-y-3 rounded-lg border border-borde-medio bg-fondo-apagado px-4 py-3">
+                            <div th:if="${c.situacionExcepcional != null and !c.situacionExcepcional.isBlank()}">
+                                <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Situación excepcional</p>
+                                <p class="mt-1 text-base leading-6 text-tinta-fuerte" th:text="${c.situacionExcepcional}">Ej.: Inundación en el barrio</p>
                             </div>
-                            <span class="whitespace-nowrap text-base font-bold text-primario" th:text="${n.cantidad}">1</span>
+                            <div th:if="${c.descripcion != null and !c.descripcion.isBlank()}">
+                                <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Descripción</p>
+                                <p class="mt-1 text-base leading-6 text-tinta-fuerte" th:text="${c.descripcion}">Ej.: Necesitamos abrigo para 30 familias</p>
+                            </div>
+                        </div>
+                        <div class="divide-y divide-borde border-y border-borde">
+                            <div th:each="n : ${c.necesidades}" class="flex items-start justify-between gap-4 py-4">
+                                <div>
+                                    <p class="text-base font-bold text-tinta-fuerte" th:text="${n.bien}">Bien</p>
+                                    <p class="mt-1 text-xs text-tinta-tenue" th:text="${n.categoria}">Categoría</p>
+                                </div>
+                                <span class="whitespace-nowrap text-base font-bold text-primario" th:text="${n.cantidad}">1</span>
+                            </div>
                         </div>
                     </div>
                 </div>

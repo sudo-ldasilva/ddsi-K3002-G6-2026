@@ -336,14 +336,15 @@ public class AdminPanelService {
                         EntidadBeneficiaria e = entidades.get(c.entidadBeneficiaria());
                         String situacion = c.situacionExcepcional() == null || c.situacionExcepcional().isBlank()
                                 ? null : c.situacionExcepcional().trim();
-                        // Si la entidad no escribió una situación, el panel guarda el texto de la necesidad como situación:
-                        // en ese caso la descripción ya se muestra como situación y no se repite como motivo.
-                        boolean descripcionRepetida = situacion != null && situacion.equals(c.descripcion() == null ? null : c.descripcion().trim());
-                        List<String> motivos = c.descripcion() != null && !c.descripcion().isBlank() && !descripcionRepetida
-                                ? List.of(c.descripcion()) : List.of();
-                        Sugerencia s = new Sugerencia(e == null ? "Entidad beneficiaria" : e.razonSocial(), motivos);
+                        String descripcion = c.descripcion() == null || c.descripcion().isBlank() ? null : c.descripcion().trim();
+                        // Si la entidad no escribió una situación, el panel guarda la descripción como situación:
+                        // en ese caso no hay una situación aparte y se muestra solo la descripción.
+                        if (situacion != null && situacion.equals(descripcion)) situacion = null;
+                        // Sin motivos: la descripción se muestra aparte, con su rótulo.
+                        Sugerencia s = new Sugerencia(e == null ? "Entidad beneficiaria" : e.razonSocial(), List.of());
                         s.campania = c.uuid().toString();
                         s.situacionExcepcional = situacion;
+                        s.descripcion = descripcion;
                         ordenadas.add(s);
                     }
                     String algoritmo = algoritmo(r.algoritmo());
