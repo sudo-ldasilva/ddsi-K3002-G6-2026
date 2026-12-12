@@ -4,6 +4,7 @@ import org.springframework.graphql.execution.DataFetcherExceptionResolverAdapter
 import org.springframework.graphql.execution.ErrorType;
 import org.springframework.stereotype.Component;
 
+import com.ddsi.logistica.errors.CamionConChoferException;
 import com.ddsi.logistica.errors.CamionNotFoundException;
 import com.ddsi.logistica.errors.CamionYaExistenteException;
 import com.ddsi.logistica.errors.DireccionNotFoundException;
@@ -49,6 +50,7 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
             return ErrorType.NOT_FOUND;
         }
         if (ex instanceof CamionYaExistenteException
+                || ex instanceof CamionConChoferException
                 || ex instanceof TransicionDeEstadoDeEntregaNoValidoException
                 || ex instanceof JustificacionDeEntregaFallidaVaciaException
                 || ex instanceof FiltroInvalidoException

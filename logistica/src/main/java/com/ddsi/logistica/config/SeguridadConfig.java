@@ -30,7 +30,7 @@ import java.util.Set;
  * <p>
  * {@code seguridad.jwt.habilitada=false} (por defecto) deja todo público para el modo demostración.
  * Con {@code true} los GET siguen siendo públicos y las mutaciones exigen un access token de Keycloak
- * con rol ADMIN, CHOFER o ENTIDAD_BENEFICIARIA. GraphiQL queda público para desarrollo.
+ * con rol ADMIN, CHOFER o ENTIDAD_BENEFICIARIA (las de camiones, solo ADMIN). GraphiQL queda público para desarrollo.
  */
 @Configuration
 @EnableWebSecurity
@@ -52,6 +52,8 @@ public class SeguridadConfig {
                         .requestMatchers("/health", "/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/graphiql", "/graphiql/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
+                        // Alta, cambios, baja y chofer de camiones: solo ADMIN (las mutations GraphQL lo controlan con AccesoAdmin)
+                        .requestMatchers("/camiones", "/camiones/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("ADMIN", "CHOFER", "ENTIDAD_BENEFICIARIA"))
                 .oauth2ResourceServer(recurso -> recurso.jwt(jwt -> jwt.jwtAuthenticationConverter(new ConvertidorRolKeycloak())));
         return http.build();

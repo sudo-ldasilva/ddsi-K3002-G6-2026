@@ -16,6 +16,7 @@ import com.ddsi.frontend.service.AlmacenFotos;
 import com.ddsi.frontend.service.CatalogoService;
 import com.ddsi.frontend.service.ChoferService;
 import com.ddsi.frontend.service.DepositosService;
+import com.ddsi.frontend.service.RegistroUsuariosService;
 import com.ddsi.frontend.service.UbicacionesService;
 import com.ddsi.frontend.service.UbicacionesService.Ubicacion;
 import org.slf4j.Logger;
@@ -49,8 +50,9 @@ import static com.ddsi.frontend.controller.Respaldo.esDemostracion;
 
 /**
  * Panel de administración.
- * - Registrar donante, ingreso al depósito, depósito, asignaciones, ranking e importar CSV: servicio de donaciones.
- * - Registrar donante también crea el usuario en el servicio de autenticación (rol DONANTE).
+ * - Registrar usuario (donante, entidad beneficiaria o chofer): servicio de donaciones o de logística, más el usuario
+ *   con su rol en el servicio de autenticación (Keycloak).
+ * - Ingreso al depósito, depósito, asignaciones, ranking e importar CSV: servicio de donaciones.
  * - Camiones: servicio de logística.
  * Si un servicio no responde se muestran (y modifican en memoria) los datos de ejemplo de {@link DatosPanel}.
  */
@@ -69,10 +71,12 @@ public class AdminPanelController {
     private final ChoferService choferes;
     private final UbicacionesService ubicaciones;
     private final DepositosService depositosService;
+    private final RegistroUsuariosService registroUsuarios;
 
     public AdminPanelController(DatosPanel datos, LogisticaClient logistica, DonacionesClient donaciones,
                                 AdminPanelService servicio, CatalogoService catalogo, ChoferService choferes,
-                                UbicacionesService ubicaciones, DepositosService depositosService) {
+                                UbicacionesService ubicaciones, DepositosService depositosService,
+                                RegistroUsuariosService registroUsuarios) {
         this.datos = datos;
         this.logistica = logistica;
         this.donaciones = donaciones;
@@ -81,6 +85,7 @@ public class AdminPanelController {
         this.choferes = choferes;
         this.ubicaciones = ubicaciones;
         this.depositosService = depositosService;
+        this.registroUsuarios = registroUsuarios;
     }
 
     /** La página principal de la administración es el depósito. */
@@ -89,99 +94,215 @@ public class AdminPanelController {
         return "redirect:/admin/deposito";
     }
 
-    // ---------- Registrar donante (servicio de donaciones + autenticación) ----------
+    // ---------- Registrar usuario: donante, entidad beneficiaria o chofer ----------
 
-    @GetMapping("/admin/donantes/nuevo")
-    public String registrarDonante(Model model) {
+    static final String VISTA_REGISTRO = "admin/registrar-usuario";
+    static final String TIPO_DONANTE = "donante";
+    static final String TIPO_ENTIDAD = "entidad";
+    static final String TIPO_CHOFER = "chofer";
+    private static final List<String> TIPOS_USUARIO = List.of(TIPO_DONANTE, TIPO_ENTIDAD, TIPO_CHOFER);
+
+    @GetMapping("/admin/usuarios/nuevo")
+    public String registrarUsuario(@RequestParam(required = false) String tipo, Model model) {
         cargarUbicaciones(model);
-        return "admin/registrar-donante";
+        return vistaRegistro(model, tipo);
     }
 
-    @PostMapping("/admin/donantes/nuevo")
-    public String procesarDonante(@RequestParam String tipo, @RequestParam(defaultValue = "DNI") String tipoDocumento,
-                                  @RequestParam String documento, @RequestParam String nombre,
-                                  @RequestParam(required = false) String apellido, @RequestParam(required = false) Integer edad,
-                                  @RequestParam(required = false) String genero, @RequestParam String email,
-                                  @RequestParam(required = false) String codigoPais,
-                                  @RequestParam(required = false) String telefono, @RequestParam(required = false) String calle,
-                                  @RequestParam(required = false) String altura, @RequestParam(required = false) String provincia,
-                                  @RequestParam(required = false) String ciudad,
-                                  @RequestParam(required = false) String tipoJuridica,
-                                  @RequestParam(required = false) String rubro, Model model) {
-        boolean humana = AdminPanelService.HUMANA.equals(tipo);
-        String telCompleto = telefono == null ? "" : telefono.trim();
-        if (!vacio(codigoPais) && !vacio(telCompleto)) telCompleto = codigoPais.trim() + " " + telCompleto;
-        if (!humana && !AdminPanelService.JURIDICA.equals(tipo)) {
-            return rechazarDonante(model, "El tipo de donante tiene que ser persona humana o persona jurídica.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-        }
-        if (humana && (vacio(provincia) || vacio(ciudad))) {
-            return rechazarDonante(model, "Elegí la provincia y la ciudad de la persona donante.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-        }
-        // POST /donantes/humanos necesita el id de una ciudad del servicio de donaciones (las opciones del
-        // formulario vienen de GET /provincias/{id}/ciudades, así que siempre es un id del servicio).
-        Long ciudadId = ciudad != null && ciudad.matches("\\d+") ? Long.valueOf(ciudad) : null;
-        if (humana && ciudadId == null) {
-            return rechazarDonante(model, "Elegí una ciudad de la lista.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-        }
-        try {
-            Optional<String> aviso = servicio.registrarDonante(new AdminPanelService.AltaDonante(tipo, tipoDocumento, documento,
-                    nombre, apellido, edad, genero, email, telCompleto, calle, altura, ciudadId, tipoJuridica, rubro));
-            model.addAttribute("mensaje", aviso.orElse("Donante registrado correctamente."));
-            aviso.ifPresent(a -> model.addAttribute("mensajeError", true));
-            model.addAttribute("registrado", true);
-        } catch (RestClientResponseException e) {
-            log.warn("El servicio de donaciones rechazó el donante ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
-            model.addAttribute("mensaje", "No pudimos registrar al donante: " + motivoRechazoDonante(e));
-            model.addAttribute("mensajeError", true);
-            conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-            cargarUbicaciones(model, provincia, ciudad);
-        } catch (RestClientException e) {
-            // Sin servicio: se guarda en los datos de ejemplo para seguir recorriendo el prototipo
-            String nombreCompleto = humana ? nombre + " " + (apellido == null ? "" : apellido) : nombre;
-            datos.donantes.add(new DonanteBusqueda(datos.siguienteId("D"), nombreCompleto.trim(), tipoDocumento + " " + documento, tipo));
-            model.addAttribute("mensaje", "No pudimos conectarnos con el servicio de donaciones: el donante se guardó solo en los datos de ejemplo.");
-            model.addAttribute("mensajeError", true);
-            model.addAttribute("registrado", true);
-        }
-        return "admin/registrar-donante";
+    /** La antigua pestaña "Registrar donante" lleva al formulario de donante de "Registrar usuario". */
+    @GetMapping("/admin/donantes/nuevo")
+    public String registrarDonante() {
+        return "redirect:/admin/usuarios/nuevo?tipo=" + TIPO_DONANTE;
     }
+
     /**
-     * Traduce el error de POST /donantes/humanos|juridicos. El ErrorHandler del servicio de donaciones devuelve
-     * {"status", "message", "date"} con el nombre de la excepción en "message".
+     * Arma la página de registro con el formulario del tipo elegido visible. Los camiones sin chofer
+     * (opciones del formulario de chofer) se piden siempre, porque el tipo se puede cambiar sin recargar.
      */
-    private static String motivoRechazoDonante(RestClientResponseException e) {
-        String cuerpo = e.getResponseBodyAsString();
-        if (cuerpo.contains("DonanteYaExistente")) return "ya hay un donante activo con ese email.";
-        if (cuerpo.contains("DireccionNoUbicada")) return "no encontramos la dirección en el mapa. Revisá la calle y la altura.";
-        if (cuerpo.contains("GeolocalizadorCaido")) return "el servicio de mapas no respondió. Probá de nuevo en unos minutos.";
-        if (cuerpo.contains("CiudadNotFound")) return "la ciudad elegida no está cargada en el servicio de donaciones.";
-        if (cuerpo.contains("ErrorConexionConIncentivos")) return "el servicio de incentivos no respondió, así que no se guardó el donante. Probá de nuevo cuando esté disponible.";
-        if (cuerpo.contains("Unprocessable") || e.getStatusCode().value() == 422) return "faltan datos obligatorios o tienen un formato inválido.";
-        if (e.getStatusCode().value() == 409) return "el email o el documento ya están registrados.";
-        return "revisá los datos (puede que el email o el documento ya existan).";
+    private String vistaRegistro(Model model, String tipo) {
+        model.addAttribute("tipoUsuario", tipo != null && TIPOS_USUARIO.contains(tipo) ? tipo : TIPO_DONANTE);
+        if (!model.containsAttribute("camionesSinChofer")) {
+            try {
+                model.addAttribute("camionesSinChofer", registroUsuarios.camionesSinChofer());
+            } catch (RestClientException e) {
+                log.warn("No se pudieron consultar los camiones: {}", e.getMessage());
+                model.addAttribute("camionesSinChofer", List.of());
+                model.addAttribute("camionesNoDisponibles", true);
+            }
+        }
+        return VISTA_REGISTRO;
     }
 
-    private String rechazarDonante(Model model, String mensaje, String tipo, String tipoDocumento, String documento,
-                                   String nombre, String apellido, Integer edad, String genero, String email,
-                                   String telefono, String codigoPais, String calle, String altura, String provincia, String ciudad,
-                                   String tipoJuridica, String rubro) {
+    private String registroExitoso(Model model, String tipo, String mensaje, Optional<String> aviso) {
+        model.addAttribute("mensaje", aviso.orElse(mensaje));
+        aviso.ifPresent(a -> model.addAttribute("mensajeError", true));
+        model.addAttribute("registrado", true);
+        model.addAttribute("tipoRegistrado", tipo);
+        return vistaRegistro(model, tipo);
+    }
+
+    /**
+     * Vuelve a mostrar el formulario con lo que ya estaba cargado y los errores marcados en cada campo.
+     * mensajeGeneral: aviso para un problema que no es de un campo (por ejemplo, un servicio caído); si es null,
+     * el aviso indica cuántos campos hay que revisar.
+     */
+    private String rechazarRegistro(Model model, String tipo, String mensajeGeneral, Map<String, String> errores,
+                                    Map<String, String> form) {
+        String mensaje = mensajeGeneral != null ? mensajeGeneral
+                : errores.size() == 1 ? "Revisá el campo marcado en rojo."
+                  : "Revisá los " + errores.size() + " campos marcados en rojo.";
         model.addAttribute("mensaje", mensaje);
         model.addAttribute("mensajeError", true);
-        conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-        cargarUbicaciones(model, provincia, ciudad);
-        return "admin/registrar-donante";
+        model.addAttribute("form" + Character.toUpperCase(tipo.charAt(0)) + tipo.substring(1), form);
+        model.addAttribute("erroresCampo", errores);
+        cargarUbicaciones(model, form.get("pais"), form.get("provincia"), form.get("ciudad"));
+        return vistaRegistro(model, tipo);
     }
 
-    private void conservarDonante(Model model, String tipo, String tipoDocumento, String documento, String nombre,
-                                  String apellido, Integer edad, String genero, String email, String telefono, String codigoPais,
-                                  String calle, String altura, String provincia, String ciudad, String tipoJuridica, String rubro) {
-        Map<String, Object> form = new LinkedHashMap<>();
-        form.put("tipo", tipo); form.put("tipoDocumento", tipoDocumento); form.put("documento", documento);
-        form.put("nombre", nombre); form.put("apellido", apellido); form.put("edad", edad); form.put("genero", genero);
-        form.put("email", email); form.put("telefono", telefono); form.put("codigoPais", codigoPais); form.put("calle", calle); form.put("altura", altura);
-        form.put("provincia", provincia); form.put("ciudad", ciudad); form.put("tipoJuridica", tipoJuridica); form.put("rubro", rubro);
-        model.addAttribute("formDonante", form);
+    /** Lo enviado por el formulario, sin el token CSRF (es lo que se vuelve a mostrar si hay errores). */
+    private static Map<String, String> datosFormulario(Map<String, String> params) {
+        Map<String, String> form = new LinkedHashMap<>(params);
+        form.remove("_csrf");
+        return form;
     }
+
+    private static Map<String, String> errores(String... campoYMensaje) {
+        Map<String, String> errores = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < campoYMensaje.length; i += 2) errores.put(campoYMensaje[i], campoYMensaje[i + 1]);
+        return errores;
+    }
+
+    /** Errores de dirección que informa el servicio de donaciones al guardar (los mismos para donante y entidad). */
+    private static Map<String, String> erroresDireccion(String cuerpo) {
+        if (cuerpo.contains("DireccionNoUbicada")) {
+            return errores("calle", "No encontramos esta dirección en el mapa. Revisá la calle y la altura.",
+                    "altura", "Revisá la altura.");
+        }
+        if (cuerpo.contains("CiudadNotFound")) return errores("ciudad", "Esta ciudad no está cargada en el servicio de donaciones.");
+        return errores();
+    }
+
+    // ---------- Entidad beneficiaria (servicio de donaciones + autenticación) ----------
+
+    @PostMapping("/admin/usuarios/nuevo/entidad")
+    public String procesarEntidad(@RequestParam Map<String, String> params, Model model) {
+        Map<String, String> form = datosFormulario(params);
+        Map<String, String> errores = ValidacionRegistro.entidad(form);
+        if (!errores.isEmpty()) return rechazarRegistro(model, TIPO_ENTIDAD, null, errores, form);
+
+        // El teléfono se guarda sin espacios y con el código de país (como +5491125608707).
+        String telCompleto = ValidacionRegistro.valor(form, "codigoPais") + ValidacionRegistro.digitosTelefono(form.get("telefono"));
+        try {
+            Optional<String> aviso = registroUsuarios.registrarEntidad(new RegistroUsuariosService.AltaEntidad(
+                    form.get("razonSocial"), form.get("tipoEntidad"), telCompleto, form.get("email"), form.get("calle"),
+                    form.get("entreCalle1"), form.get("entreCalle2"), form.get("altura"), form.get("departamento"),
+                    Long.valueOf(form.get("ciudad"))));
+            return registroExitoso(model, TIPO_ENTIDAD, "Entidad beneficiaria registrada correctamente.", aviso);
+        } catch (IllegalStateException e) {
+            return rechazarRegistro(model, TIPO_ENTIDAD, e.getMessage(), errores(), form);
+        } catch (RestClientResponseException e) {
+            log.warn("El servicio de donaciones rechazó la entidad ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            String cuerpo = e.getResponseBodyAsString();
+            Map<String, String> delServicio = erroresDireccion(cuerpo);
+            if (cuerpo.contains("EntidadBeneficiariaYaExiste") || (delServicio.isEmpty() && e.getStatusCode().value() == 409)) {
+                delServicio = errores("telefono", "Ya hay una entidad activa con este teléfono.");
+            }
+            return rechazarRegistro(model, TIPO_ENTIDAD, delServicio.isEmpty() ? "No pudimos registrar la entidad: " + motivoGeneral(e) : null,
+                    delServicio, form);
+        } catch (RestClientException e) {
+            log.warn("No se pudo registrar la entidad: {}", e.getMessage());
+            return rechazarRegistro(model, TIPO_ENTIDAD, "No pudimos conectarnos con el servicio de donaciones. Probá de nuevo en unos minutos.",
+                    errores(), form);
+        }
+    }
+
+    /** Motivo de un rechazo que no se puede atribuir a un campo del formulario. */
+    private static String motivoGeneral(RestClientResponseException e) {
+        String cuerpo = e.getResponseBodyAsString();
+        if (cuerpo.contains("GeolocalizadorCaido")) return "el servicio de mapas no respondió. Probá de nuevo en unos minutos.";
+        if (cuerpo.contains("ErrorConexionConIncentivos")) return "el servicio de incentivos no respondió, así que no se guardó. Probá de nuevo cuando esté disponible.";
+        if (cuerpo.contains("Unprocessable") || e.getStatusCode().value() == 422) return "faltan datos obligatorios o tienen un formato inválido.";
+        if (e.getStatusCode().value() == 403) return "tu usuario no tiene permiso para hacer esta operación.";
+        return "revisá los datos e intentá de nuevo.";
+    }
+
+    // ---------- Chofer (servicio de logística + autenticación) ----------
+
+    @PostMapping("/admin/usuarios/nuevo/chofer")
+    public String procesarChofer(@RequestParam Map<String, String> params, Model model) {
+        Map<String, String> form = datosFormulario(params);
+        Map<String, String> errores = ValidacionRegistro.chofer(form);
+        if (!errores.isEmpty()) return rechazarRegistro(model, TIPO_CHOFER, null, errores, form);
+        String patente = form.get("patente");
+        try {
+            registroUsuarios.registrarChofer(new RegistroUsuariosService.AltaChofer(form.get("nombre"), form.get("email"), patente));
+            return registroExitoso(model, TIPO_CHOFER, "Chofer registrado y asignado al camión " + patente + ".", Optional.empty());
+        } catch (IllegalStateException e) {
+            return rechazarRegistro(model, TIPO_CHOFER, e.getMessage(), errores(), form);
+        } catch (IllegalArgumentException e) { // el camión no existe, fue dado de baja o ya tiene chofer
+            return rechazarRegistro(model, TIPO_CHOFER, null, errores("patente", e.getMessage()), form);
+        } catch (RestClientResponseException e) {
+            log.warn("No se pudo registrar el chofer ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            if (e.getStatusCode().value() == 409) {
+                return rechazarRegistro(model, TIPO_CHOFER, null, errores("email", "Ya existe un usuario con este email."), form);
+            }
+            return rechazarRegistro(model, TIPO_CHOFER, "No pudimos registrar al chofer: " + motivoGeneral(e), errores(), form);
+        } catch (RestClientException e) {
+            log.warn("No se pudo registrar el chofer: {}", e.getMessage());
+            if (e.getMessage() != null && e.getMessage().contains("CamionConChofer")) {
+                return rechazarRegistro(model, TIPO_CHOFER, null, errores("patente", "Este camión ya tiene otro chofer asignado."), form);
+            }
+            return rechazarRegistro(model, TIPO_CHOFER,
+                    "No pudimos registrar al chofer: el servicio de logística o el de autenticación no respondió. Probá de nuevo en unos minutos.",
+                    errores(), form);
+        }
+    }
+
+    // ---------- Donante (servicio de donaciones + autenticación) ----------
+
+    @PostMapping("/admin/usuarios/nuevo/donante")
+    public String procesarDonante(@RequestParam Map<String, String> params, Model model) {
+        Map<String, String> form = datosFormulario(params);
+        Map<String, String> errores = ValidacionRegistro.donante(form);
+        if (!errores.isEmpty()) return rechazarRegistro(model, TIPO_DONANTE, null, errores, form);
+
+        String tipo = form.get("tipo");
+        boolean humana = AdminPanelService.HUMANA.equals(tipo);
+        String tipoDocumento = humana ? form.get("tipoDocumento") : "CUIT";
+        String documento = ValidacionRegistro.documentoNormalizado(tipoDocumento, form.get("documento"));
+        String telCompleto = ValidacionRegistro.digitosTelefono(form.get("telefono"));
+        if (!vacio(form.get("codigoPais"))) telCompleto = form.get("codigoPais").trim() + " " + telCompleto;
+        String nombre = ValidacionRegistro.valor(form, "nombre");
+        String apellido = humana ? ValidacionRegistro.valor(form, "apellido") : null;
+        // POST /donantes/humanos necesita el id de una ciudad del servicio de donaciones (las opciones del
+        // formulario vienen de GET /provincias/{id}/ciudades, así que siempre es un id del servicio).
+        try {
+            Optional<String> aviso = servicio.registrarDonante(new AdminPanelService.AltaDonante(tipo, tipoDocumento, documento,
+                    nombre, apellido, humana ? Integer.valueOf(form.get("edad").trim()) : null, humana ? form.get("genero") : null,
+                    form.get("email").trim(), telCompleto, humana ? form.get("calle").trim() : null, humana ? form.get("altura").trim() : null,
+                    humana ? Long.valueOf(form.get("ciudad")) : null, humana ? null : form.get("tipoJuridica"),
+                    humana ? null : form.get("rubro")));
+            return registroExitoso(model, TIPO_DONANTE, "Donante registrado correctamente.", aviso);
+        } catch (RestClientResponseException e) {
+            log.warn("El servicio de donaciones rechazó el donante ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            String cuerpo = e.getResponseBodyAsString();
+            Map<String, String> delServicio = erroresDireccion(cuerpo);
+            if (cuerpo.contains("DonanteYaExistente")) {
+                delServicio = errores("email", "Ya hay un donante activo con este email.");
+            } else if (delServicio.isEmpty() && e.getStatusCode().value() == 409) {
+                delServicio = errores("email", "Puede que este email ya esté registrado.",
+                        "documento", "Puede que este documento ya esté registrado.");
+            }
+            return rechazarRegistro(model, TIPO_DONANTE, delServicio.isEmpty() ? "No pudimos registrar al donante: " + motivoGeneral(e) : null,
+                    delServicio, form);
+        } catch (RestClientException e) {
+            // Sin servicio: se guarda en los datos de ejemplo para seguir recorriendo el prototipo
+            String nombreCompleto = humana ? nombre + " " + apellido : nombre;
+            datos.donantes.add(new DonanteBusqueda(datos.siguienteId("D"), nombreCompleto.trim(), tipoDocumento + " " + documento, tipo));
+            return registroExitoso(model, TIPO_DONANTE, null,
+                    Optional.of("No pudimos conectarnos con el servicio de donaciones: el donante se guardó solo en los datos de ejemplo."));
+        }
+    }
+
     private static boolean vacio(String valor) {
         return valor == null || valor.isBlank();
     }
@@ -468,23 +589,26 @@ public class AdminPanelController {
      * Si el servicio no responde, los selects quedan vacíos y se avisa: no hay una lista propia del frontend.
      */
     private void cargarUbicaciones(Model model) {
-        cargarUbicaciones(model, null, null);
+        cargarUbicaciones(model, null, null, null);
     }
 
     /**
-     * Igual que {@link #cargarUbicaciones(Model)} pero conservando la provincia y la ciudad ya elegidas
-     * (útil al re-renderizar el formulario de donante después de un error de validación).
+     * Igual que {@link #cargarUbicaciones(Model)} pero conservando el país, la provincia y la ciudad ya elegidos
+     * (al volver a mostrar un formulario con errores). Si no viene un país válido se usa el país por defecto.
      */
-    private void cargarUbicaciones(Model model, String provinciaElegida, String ciudadElegida) {
+    private void cargarUbicaciones(Model model, String paisPedido, String provinciaElegida, String ciudadElegida) {
         List<Ubicacion> paises = List.of();
         List<Ubicacion> provincias = List.of();
         List<Ubicacion> ciudades = List.of();
         String paisElegido = null;
         try {
             paises = ubicaciones.paises();
-            Optional<Ubicacion> porDefecto = ubicaciones.paisPorDefecto(paises);
-            if (porDefecto.isPresent()) {
-                paisElegido = porDefecto.get().id();
+            Optional<Ubicacion> pais = paisPedido != null && paisPedido.matches("\\d+")
+                    ? paises.stream().filter(p -> paisPedido.equals(p.id())).findFirst()
+                    : Optional.empty();
+            if (pais.isEmpty()) pais = ubicaciones.paisPorDefecto(paises);
+            if (pais.isPresent()) {
+                paisElegido = pais.get().id();
                 provincias = ubicaciones.provincias(Integer.valueOf(paisElegido));
             }
             if (provinciaElegida != null && provinciaElegida.matches("\\d+")) {

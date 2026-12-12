@@ -1,5 +1,6 @@
 package com.ddsi.logistica.domain.Camion;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -13,6 +14,7 @@ public class Camion {
     private float altura;
     private boolean disponible;
     private boolean activo; // Camion eliminado (eliminado lógico)
+    private String email;   // Mail del chofer asignado: null hasta que se registre un chofer con esta patente
 
     public Camion() { }
 
@@ -79,6 +81,20 @@ public class Camion {
 
     public boolean soportaEntrega(double pesoEntrega, double volumenEntrega) {
         return this.soportaPeso(pesoEntrega) && this.soportaVolumen(volumenEntrega);
+    }
+
+    /** No viaja en el JSON de las rutas: el mail del chofer solo lo ve un administrador (ver CamionesController y GraphQL). */
+    @JsonIgnore
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public boolean tieneChofer() {
+        return email != null && !email.isBlank();
     }
 
     public boolean getActivo() {

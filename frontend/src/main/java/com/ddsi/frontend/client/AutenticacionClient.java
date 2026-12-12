@@ -1,13 +1,15 @@
 package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.security.SesionUsuario;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
-import java.util.UUID;
+import java.util.List;
 
 /**
  * Cliente HTTP del servicio de autenticación (por defecto http://localhost:8085).
@@ -21,8 +23,13 @@ import java.util.UUID;
 @Component
 public class AutenticacionClient {
 
-    /** UsuarioRequestDTO del servicio de autenticación (un único rol del sistema). */
-    public record UsuarioPedido(String email, String nombre, String rol, UUID referenciaId) {
+    /** UsuarioRequestDTO del servicio de autenticación (un único rol). referenciaId: UUID del donante o la entidad, o patente del camión del chofer. */
+    public record UsuarioPedido(String email, String nombre, String rol, String referenciaId) {
+    }
+
+    /** UsuarioResponseDTO del servicio de autenticación (solo lo que usa el front). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record UsuarioApi(String email, String rol, String referenciaId, boolean activo) {
     }
 
     /** Respuesta de GET /sesion/canje: la sesión y la cookie de la sesión HTTP de autenticación (para renovar). */
@@ -60,5 +67,13 @@ public class AutenticacionClient {
         restClient.post().uri("/api/admin/usuarios")
                 .header("Authorization", "Bearer " + tokenAdministrador)
                 .body(usuario).retrieve().toBodilessEntity();
+    }
+
+    /** GET /api/admin/usuarios */
+    public List<UsuarioApi> listarUsuarios(String tokenAdministrador) {
+        List<UsuarioApi> usuarios = restClient.get().uri("/api/admin/usuarios")
+                .header("Authorization", "Bearer " + tokenAdministrador)
+                .retrieve().body(new ParameterizedTypeReference<List<UsuarioApi>>() { });
+        return usuarios == null ? List.of() : usuarios;
     }
 }

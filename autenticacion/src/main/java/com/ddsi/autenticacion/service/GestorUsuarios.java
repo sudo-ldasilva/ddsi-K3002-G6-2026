@@ -108,8 +108,8 @@ public class GestorUsuarios {
             usuario.put("firstName", partes[0]);
             if (partes.length > 1) usuario.put("lastName", partes[1]);
         }
-        if (dto.referenciaId() != null) {
-            usuario.put("attributes", Map.of(ATRIBUTO_REFERENCIA, List.of(dto.referenciaId().toString())));
+        if (dto.referenciaId() != null && !dto.referenciaId().isBlank()) {
+            usuario.put("attributes", Map.of(ATRIBUTO_REFERENCIA, List.of(dto.referenciaId().trim())));
         }
         return usuario;
     }
@@ -282,15 +282,13 @@ public class GestorUsuarios {
                 Boolean.TRUE.equals(u.get("enabled")));
     }
 
-    private static UUID referenciaDe(Map<String, Object> u) {
+    // UUID del donante / entidad, o patente del camión si es un chofer
+    private static String referenciaDe(Map<String, Object> u) {
         if (u.get("attributes") instanceof Map<?, ?> atributos
                 && atributos.get(ATRIBUTO_REFERENCIA) instanceof List<?> valores
                 && !valores.isEmpty() && valores.get(0) != null) {
-            try {
-                return UUID.fromString(valores.get(0).toString());
-            } catch (IllegalArgumentException e) {
-                return null;
-            }
+            String valor = valores.get(0).toString().trim();
+            return valor.isEmpty() ? null : valor;
         }
         return null;
     }

@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.dto.CamionDTO;
+import com.ddsi.logistica.errors.CamionConChoferException;
 import com.ddsi.logistica.errors.CamionNotFoundException;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.CamionRepository;
@@ -47,6 +48,63 @@ class GestorCamionTest {
         when(camionRepository.findById("ZZZ999")).thenReturn(Optional.empty());
 
         assertThrows(CamionNotFoundException.class, () -> gestor.buscarCamion("ZZZ999"));
+    }
+
+    @Test
+    void camionNuevo_noTieneChofer() {
+        assertEquals(null, camion.getEmail());
+        assertFalse(camion.tieneChofer());
+    }
+
+    @Test
+    void asignarChofer_guardaElMailNormalizado() {
+        when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
+        when(camionRepository.save(camion)).thenReturn(camion);
+
+        CamionDTO actualizado = gestor.asignarChofer("AB123CD", "  Chofer@Correo.com ");
+
+        assertEquals("chofer@correo.com", actualizado.getEmail());
+        assertTrue(camion.tieneChofer());
+    }
+
+    @Test
+    void asignarChofer_conOtroChoferYaAsignado_lanzaCamionConChoferYNoGuarda() {
+        camion.setEmail("otro@correo.com");
+        when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
+
+        assertThrows(CamionConChoferException.class, () -> gestor.asignarChofer("AB123CD", "nuevo@correo.com"));
+
+        verify(camionRepository, never()).save(any());
+    }
+
+    @Test
+    void asignarChofer_aUnCamionDadoDeBaja_lanzaCamionNotFound() {
+        camion.setActivo(false);
+        when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
+
+        assertThrows(CamionNotFoundException.class, () -> gestor.asignarChofer("AB123CD", "chofer@correo.com"));
+    }
+
+    @Test
+    void asignarChofer_sinMail_dejaElCamionSinChofer() {
+        camion.setEmail("chofer@correo.com");
+        when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
+        when(camionRepository.save(camion)).thenReturn(camion);
+
+        gestor.asignarChofer("AB123CD", null);
+
+        assertFalse(camion.tieneChofer());
+    }
+
+    @Test
+    void actualizarCamion_conservaElChoferAsignado() {
+        camion.setEmail("chofer@correo.com");
+        when(camionRepository.findById("AB123CD")).thenReturn(Optional.of(camion));
+        when(camionRepository.save(camion)).thenReturn(camion);
+
+        CamionDTO actualizado = gestor.actualizarCamion("AB123CD", new CamionDTO("AB123CD", 1f, 1f, 1f, true));
+
+        assertEquals("chofer@correo.com", actualizado.getEmail());
     }
 
     @Test

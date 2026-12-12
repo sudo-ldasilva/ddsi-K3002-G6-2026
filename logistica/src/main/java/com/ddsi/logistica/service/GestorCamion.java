@@ -72,6 +72,24 @@ public class GestorCamion {
         return mapper.toDTO(camionRepository.save(camion));
     }
 
+    /**
+     * Asocia el mail del chofer al camión (al registrar el usuario de un chofer con esta patente).
+     * Con email null o vacío el camión queda sin chofer.
+     * Un camión dado de baja no puede recibir chofer, y uno que ya tiene otro chofer tampoco.
+     */
+    public CamionDTO asignarChofer(String patente, String email) {
+        Camion camion = camionRepository.findById(patente).orElseThrow(CamionNotFoundException::new);
+        String normalizado = email == null || email.isBlank() ? null : email.trim().toLowerCase(Locale.ROOT);
+        if (normalizado != null) {
+            if (!camion.getActivo()) throw new CamionNotFoundException();
+            if (camion.tieneChofer() && !normalizado.equalsIgnoreCase(camion.getEmail())) {
+                throw new CamionConChoferException();
+            }
+        }
+        camion.setEmail(normalizado);
+        return mapper.toDTO(camionRepository.save(camion));
+    }
+
     public CamionDTO eliminarCamion(String patente) {
         Camion camion = camionRepository.findById(patente).orElseThrow(CamionNotFoundException::new);
         camion.setActivo(false);

@@ -20,6 +20,8 @@ type Camion {
     capacidadCarga: Float!
     altura: Float!
     disponible: Boolean!
+    # Mail del chofer asignado; null hasta que se registra un chofer con esta patente
+    email: String
 }
 
 type Direccion {
@@ -168,6 +170,8 @@ type Mutation {
     crearCamion(input: CamionInput!): Camion!
     actualizarCamion(patente: String!, input: CamionUpdateInput!): Camion!
     eliminarCamion(patente: String!): Camion!
+    # Asocia el mail del chofer al camión; email null lo deja sin chofer
+    asignarChofer(patente: String!, email: String): Camion!
 
     generarRutas(donaciones: [DonacionIndependienteInput!]!): [Ruta!]!
     iniciarRuta(uuid: ID!): Ruta!

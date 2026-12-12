@@ -176,6 +176,11 @@ public final class DonacionesApiDTOs {
     public record RepresentantePedido(ContactoPedido contacto) {
     }
 
+    /** POST /entidadesBeneficiarias (EntidadBeneficiariaRequestDTO). El mail del representante es el de su usuario. */
+    public record EntidadBeneficiariaPedido(String razonSocial, String tipo, String telefono, DireccionPedido direccion,
+                                            List<RepresentantePedido> representantes) {
+    }
+
     /** POST /donantes/juridicos */
     public record PersonaJuridicaPedido(String mail, DocumentoPedido documento, String razonSocial,
                                         String tipoPersonaJuridica, String tipo, String rubro,

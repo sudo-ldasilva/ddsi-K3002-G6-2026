@@ -6,10 +6,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.util.UUID;
-
+/**
+ * Alta de un usuario. referenciaId vincula la cuenta con su registro en el sistema:
+ * el UUID del donante o de la entidad beneficiaria, o la patente del camión en el caso de un chofer.
+ */
 public record UsuarioRequestDTO(
         @NotBlank @Email @Size(max = 100) String email,
         @Size(max = 100) String nombre,
         @NotNull Rol rol,
-        UUID referenciaId) { }
+        @Size(max = 100) String referenciaId) { }

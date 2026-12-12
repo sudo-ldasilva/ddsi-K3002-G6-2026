@@ -187,6 +187,11 @@ public class DonacionesClient {
         return lista("/entidadesBeneficiarias", new ParameterizedTypeReference<>() {});
     }
 
+    /** POST /entidadesBeneficiarias (409 EntidadBeneficiariaYaExisteException si ya hay una activa con ese teléfono) */
+    public EntidadBeneficiaria crearEntidadBeneficiaria(EntidadBeneficiariaPedido pedido) {
+        return restClient.post().uri("/entidadesBeneficiarias").body(pedido).retrieve().body(EntidadBeneficiaria.class);
+    }
+
     /** GET /entidadesBeneficiarias/{uuid} (404 EntidadBeneficiariaNotFoundException si no existe) */
     public EntidadBeneficiaria entidadBeneficiaria(UUID uuid) {
         return restClient.get().uri("/entidadesBeneficiarias/{uuid}", uuid).retrieve().body(EntidadBeneficiaria.class);

@@ -97,7 +97,8 @@ public class Mapper {
                 camion.getCapacidadVolumen(),
                 camion.getCapacidadCarga(),
                 camion.getAltura(),
-                camion.getDisponible()
+                camion.getDisponible(),
+                camion.getEmail()
         );
     }
 

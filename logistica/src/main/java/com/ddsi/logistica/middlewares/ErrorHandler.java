@@ -56,6 +56,20 @@ public class ErrorHandler {
                 .body(response);
     }
 
+    @ExceptionHandler(CamionConChoferException.class)
+    @ApiResponse(responseCode = "409", description = "El camión ya tiene otro chofer asignado")
+    public ResponseEntity<ErrorResponse> handleCamionConChoferException(CamionConChoferException e) {
+        ErrorResponse response = new ErrorResponse(
+                409,
+                e.getClass().getSimpleName(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(response.getStatus())
+                .body(response);
+    }
+
     @ExceptionHandler(CamionNotFoundException.class)
     @ApiResponse(responseCode = "404", description = "Camion no encontrado")
     public ResponseEntity<ErrorResponse> handleCamionNotFoundException(CamionNotFoundException e) {

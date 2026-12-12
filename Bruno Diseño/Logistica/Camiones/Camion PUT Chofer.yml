@@ -1,0 +1,21 @@
+info:
+  name: Camion PUT Chofer
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: http://localhost:8083/camiones/STR4CC14/chofer
+  body:
+    type: json
+    data: |-
+      {
+        "email": "chofer@correo.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

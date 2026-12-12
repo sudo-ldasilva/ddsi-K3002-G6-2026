@@ -34,6 +34,12 @@ public class LogisticaClient {
         public double altura;
         public boolean disponible;
         public Boolean activo;
+        /** Mail del chofer asignado; null si el camión todavía no tiene chofer. */
+        public String email;
+
+        public boolean tieneChofer() {
+            return email != null && !email.isBlank();
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -75,7 +81,7 @@ public class LogisticaClient {
                           String estado, Parada parada, LocalDateTime fechaLimiteConfirmacion) {
     }
 
-    private static final String CAMPOS_CAMION = "patente capacidadVolumen capacidadCarga altura disponible";
+    private static final String CAMPOS_CAMION = "patente capacidadVolumen capacidadCarga altura disponible email";
     private static final String CAMPOS_DIR = "uuid direccion ciudad pais latitud longitud";
     private static final String CAMPOS_DONACION = "uuid razonSocial uuidEntidad direccionEntidad { " + CAMPOS_DIR + " } direccionDeposito { " + CAMPOS_DIR + " }";
     private static final String CAMPOS_ENTREGA = "uuid razonSocial estado fechaLimiteConfirmacion direccionEntidad { " + CAMPOS_DIR + " } donaciones { " + CAMPOS_DONACION + " }";
@@ -135,6 +141,14 @@ public class LogisticaClient {
         input.put("disponible", camion.get("disponible"));
         gql("mutation($patente: String!, $input: CamionUpdateInput!) { actualizarCamion(patente: $patente, input: $input) { patente } }",
                 Map.of("patente", patente, "input", input));
+    }
+
+    /** Asocia el mail del chofer al camión; con email null el camión queda sin chofer. */
+    public void asignarChofer(String patente, String email) {
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put("patente", patente);
+        variables.put("email", email);
+        gql("mutation($patente: String!, $email: String) { asignarChofer(patente: $patente, email: $email) { patente email } }", variables);
     }
 
     public void darDeBaja(String patente) {

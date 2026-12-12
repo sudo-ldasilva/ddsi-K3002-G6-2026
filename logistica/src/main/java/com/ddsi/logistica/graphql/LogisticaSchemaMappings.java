@@ -6,9 +6,12 @@ import java.util.UUID;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
+import com.ddsi.logistica.config.AccesoAdmin;
+import com.ddsi.logistica.domain.Camion.Camion;
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.DonacionIndependiente;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
+import com.ddsi.logistica.dto.CamionDTO;
 import com.ddsi.logistica.dto.EntregaDTO;
 import com.ddsi.logistica.dto.ParadaDTO;
 import com.ddsi.logistica.dto.RutaDTO;
@@ -22,7 +25,8 @@ import com.ddsi.logistica.service.GestorEntrega;
  *       que espera GraphQL (graphql-java busca {@code getUuid()}), así que se mapean a mano;</li>
  *   <li>las direcciones y entregas de {@code Parada}/{@code Entrega} viajan como UUID en los DTOs
  *       y acá se resuelven a su objeto completo, sólo si el cliente las pide;</li>
- *   <li>las fechas se exponen como String ISO-8601.</li>
+ *   <li>las fechas se exponen como String ISO-8601;</li>
+ *   <li>el mail del chofer de un camión solo se devuelve a un administrador.</li>
  * </ul>
  */
 @Controller
@@ -30,10 +34,12 @@ public class LogisticaSchemaMappings {
 
     private final GestorDireccion gestorDireccion;
     private final GestorEntrega gestorEntrega;
+    private final AccesoAdmin acceso;
 
-    public LogisticaSchemaMappings(GestorDireccion gestorDireccion, GestorEntrega gestorEntrega) {
+    public LogisticaSchemaMappings(GestorDireccion gestorDireccion, GestorEntrega gestorEntrega, AccesoAdmin acceso) {
         this.gestorDireccion = gestorDireccion;
         this.gestorEntrega = gestorEntrega;
+        this.acceso = acceso;
     }
 
     // ---------- uuid ----------
@@ -61,6 +67,16 @@ public class LogisticaSchemaMappings {
     @SchemaMapping(typeName = "Notificacion", field = "uuid")
     public UUID uuid(Notificacion notificacion) {
         return notificacion.getUuid();
+    }
+
+    // ---------- camión ----------
+
+    /** Camion llega como CamionDTO (consultas de camiones) o como Camion de dominio (dentro de una Ruta). */
+    @SchemaMapping(typeName = "Camion", field = "email")
+    public String email(Object camion) {
+        String email = camion instanceof CamionDTO dto ? dto.getEmail()
+                : camion instanceof Camion c ? c.getEmail() : null;
+        return acceso.emailChoferVisible(email);
     }
 
     // ---------- fechas ----------
