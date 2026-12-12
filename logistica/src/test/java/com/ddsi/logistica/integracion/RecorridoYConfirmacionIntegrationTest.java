@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -129,12 +130,12 @@ class RecorridoYConfirmacionIntegrationTest {
                 .thenAnswer(inv -> ctx.entregas.values().stream().filter(e -> e.getEstado() == Estado.EN_TRASLADO).toList());
 
         // Mismo día: todavía está en plazo
-        assertEquals(0, ctx.gestorEntrega.registrarEntregasNoConfirmadas(LocalDate.now()));
+        assertEquals(0, ctx.gestorEntrega.registrarEntregasNoConfirmadas(LocalDateTime.now()));
         assertEquals(Estado.EN_TRASLADO, entrega.getEstado());
 
         // Día siguiente
-        assertTrue(entrega.plazoDeConfirmacionVencido(LocalDate.now().plusDays(1)));
-        assertEquals(1, ctx.gestorEntrega.registrarEntregasNoConfirmadas(LocalDate.now().plusDays(1)));
+        assertTrue(entrega.plazoDeConfirmacionVencido(LocalDateTime.now().plusDays(1)));
+        assertEquals(1, ctx.gestorEntrega.registrarEntregasNoConfirmadas(LocalDateTime.now().plusDays(1)));
 
         assertEquals(Estado.NO_RECIBIDA, entrega.getEstado());
         assertEquals(TipoNotificacion.ENTREGA_FALLIDA, ctx.notificaciones.get(0).getTipoNotificacion());
