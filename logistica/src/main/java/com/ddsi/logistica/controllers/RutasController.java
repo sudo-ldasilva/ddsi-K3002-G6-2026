@@ -72,6 +72,12 @@ public class RutasController {
         return ResponseEntity.ok(gestorRecorrido.registrarVisitaParada(uuid, parada));
     }
 
+    /*el chofer informa que no paso por la parada: sus entregas quedan como fallidas y sigue con la proxima*/
+    @PostMapping("/{uuid}/paradas/{parada}/no_visitada")
+    public ResponseEntity<RutaDTO> registrarParadaNoVisitada(@PathVariable UUID uuid, @PathVariable UUID parada) {
+        return ResponseEntity.ok(gestorRecorrido.registrarParadaNoVisitada(uuid, parada));
+    }
+
     /* cuando el chofer llegue al deposito marca si esta disponible o no el camion para la proxima entrega*/
     @PostMapping("/{uuid}/camion/disponibilidad")
     public ResponseEntity<RutaDTO> informarDisponibilidadCamion(@PathVariable UUID uuid,

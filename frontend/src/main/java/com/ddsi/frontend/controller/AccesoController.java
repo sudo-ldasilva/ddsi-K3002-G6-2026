@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.client.RestClientException;
 
+import java.util.Optional;
+
 /**
  * Inicio de sesión con Google.
  * <p>
@@ -41,8 +43,18 @@ public class AccesoController {
         this.urlIngreso = sinBarraFinal(urlAutenticacion) + "/oauth2/authorization/" + registrationId;
     }
 
+    /**
+     * Pantalla de ingreso. Si ya hay una sesión iniciada y utilizable, no se vuelve a pedir el ingreso: se lleva a la
+     * persona a su panel. Si la sesión quedó guardada pero el token venció y no se pudo renovar, se muestra el ingreso
+     * para que pueda volver a entrar (si no, quedaría sin forma de hacerlo salvo cerrando sesión).
+     */
     @GetMapping("/iniciar-sesion")
     public String iniciarSesion(Model model) {
+        Optional<SesionUsuario> sesion = sesiones.actual();
+        if (sesion.isPresent() && sesiones.tokenActual().isPresent()) {
+            String panel = panelDe(sesion.get().rol());
+            if (panel != null) return "redirect:" + panel;
+        }
         model.addAttribute("urlIngreso", urlIngreso);
         return "iniciar-sesion";
     }
@@ -80,14 +92,20 @@ public class AccesoController {
         }
     }
 
-    private static String destino(String rol) {
+    /** Página principal del rol, o null si el rol no tiene panel. */
+    private static String panelDe(String rol) {
         return switch (rol == null ? "" : rol) {
             case "ADMIN" -> "/admin/deposito";
             case "ENTIDAD_BENEFICIARIA" -> "/entidad/mis-necesidades";
             case "DONANTE" -> "/donante/mis-donaciones";
             case "CHOFER" -> "/chofer/mis-rutas";
-            default -> "/acceso-denegado";
+            default -> null;
         };
+    }
+
+    private static String destino(String rol) {
+        String panel = panelDe(rol);
+        return panel == null ? "/acceso-denegado" : panel;
     }
 
     private static String sinBarraFinal(String url) {

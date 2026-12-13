@@ -41,7 +41,6 @@ import com.ddsi.logistica.errors.RutaNotFoundException;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.DonacionIndependienteRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
-import com.ddsi.logistica.repository.ParadaRepository;
 import com.ddsi.logistica.repository.RutaRepository;
 import com.ddsi.logistica.repository.EntregaRepository;
 
@@ -57,7 +56,6 @@ class GestorRutaTest {
     @Mock private DonacionIndependienteRepository donacionIndependienteRepository;
     @Mock private NotificacionesRepository notificacionesRepository;
     @Mock private RutaRepository rutaRepository;
-    @Mock private ParadaRepository paradaRepository;
     @Mock private EntregaRepository entregaRepository;
     @Mock private Mapper mapper;
     @Mock private ArmadorDeEntregas armadorDeEntregas;
@@ -84,7 +82,7 @@ class GestorRutaTest {
 
     /** Ruta con una parada a la entidad A que lleva una entrega con las donaciones indicadas. */
     private Ruta rutaConUnaEntrega(Entrega entrega) {
-        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
+        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA);
         return new Ruta(new ArrayList<>(List.of(parada)), camion, LocalDate.now());
     }
 
@@ -143,7 +141,6 @@ class GestorRutaTest {
         ArrayList<RutaDTO> resultado = gestor.crearRutas(List.of(donacionDTO(10)));
 
         assertTrue(resultado.isEmpty());
-        verify(paradaRepository, never()).save(any());
         verify(gestorEntrega, never()).actualizarEntrega(any());
     }
 
@@ -168,9 +165,9 @@ class GestorRutaTest {
     @Test
     void getMapa_armaElLinkDeGoogleMapsConLasDireccionesDeLasParadas() {
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
-                new Parada(new ArrayList<>(), deposito, null),
-                new Parada(new ArrayList<>(), dirA, null),
-                new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
+                new Parada(new ArrayList<>(), deposito),
+                new Parada(new ArrayList<>(), dirA),
+                new Parada(new ArrayList<>(), deposito))), camion, LocalDate.now());
         when(rutaRepository.findById(ruta.getUuid())).thenReturn(Optional.of(ruta));
 
         String mapa = gestor.getMapa(ruta.getUuid());
@@ -212,7 +209,7 @@ class GestorRutaTest {
         assertEquals(List.of(d1.getUuid(), d2.getUuid()), n.getDonacionesIndependientes());
         assertEquals(List.of("Entidad A"), n.getEntidadBeneficiaria());
         assertEquals("AAA111", n.getCamion());
-        assertEquals("https://www.google.com/maps/dir/Av.+Medrano+951", n.getMapa());
+        assertEquals("https://www.google.com/maps/dir/Mercedes+1951/Av.+Medrano+951", n.getMapa());
         assertNull(n.getJustificacion());
     }
 
@@ -221,9 +218,9 @@ class GestorRutaTest {
         // Paradas del depósito (sin entregas) no deben figurar como entidad beneficiaria
         Entrega entrega = new Entrega(new ArrayList<>(), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 1f, 1f);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
-                new Parada(new ArrayList<>(), deposito, null),
-                new Parada(new ArrayList<>(List.of(entrega)), dirA, null),
-                new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
+                new Parada(new ArrayList<>(), deposito),
+                new Parada(new ArrayList<>(List.of(entrega)), dirA),
+                new Parada(new ArrayList<>(), deposito))), camion, LocalDate.now());
         when(rutaRepository.findById(ruta.getUuid())).thenReturn(Optional.of(ruta));
         when(mapper.toDTO(ruta)).thenReturn(new RutaDTO(ruta.getUuid(), new ArrayList<>(), camion, LocalDate.now()));
 

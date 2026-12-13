@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,13 +25,13 @@ public class Mapper {
     }
 
     // Parada
-    public ParadaDTO toDTO(Parada p) {
+    public ParadaDTO toDTO(Parada p, UUID rutaUuid) {
         if(p == null) return null;
         ParadaDTO dto = new ParadaDTO(
                 p.getUuid(),
                 p.getEntregas().stream().map(e -> e.getUuid()).collect(Collectors.toCollection(ArrayList::new)),
                 p.getDireccion().getUuid(),
-                p.getRuta().getUuid()
+                rutaUuid
         );
         dto.setVisitada(p.isVisitada());
         dto.setFechaVisita(p.getFechaVisita());
@@ -42,7 +43,7 @@ public class Mapper {
         RutaDTO dto = new RutaDTO(
                 r.getUuid(),
                 r.getParadas().stream()
-                        .map(p -> this.toDTO(p))
+                        .map(p -> this.toDTO(p, r.getUuid()))
                         .collect(Collectors.toCollection(ArrayList::new)),
                 r.getCamion(),
                 r.getFecha()
@@ -70,7 +71,7 @@ public class Mapper {
                 e.getPeso(),
                 e.getVolumen(),
                 e.getEstado(),
-                this.toDTO(e.getParada())
+                e.getRuta() == null ? null : this.toDTO(e.getParada(), e.getRuta().getUuid())
         );
         dto.setFechaLimiteConfirmacion(e.fechaLimiteConfirmacion());
         return dto;

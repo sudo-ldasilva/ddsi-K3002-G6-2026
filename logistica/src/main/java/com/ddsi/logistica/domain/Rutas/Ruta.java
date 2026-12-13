@@ -111,7 +111,7 @@ public class Ruta {
         if (paradas == null) return null;
         Parada ultima = null;
         for (Parada p : paradas) {
-            if (p.isVisitada()) ultima = p;
+            if (p.isVisitada() && !p.isOmitida()) ultima = p;
         }
         return ultima;
     }

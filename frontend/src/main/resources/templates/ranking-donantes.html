@@ -7,53 +7,83 @@
 
 <th:block th:if="${datosDeDemostracion}"><div th:replace="~{fragments/layout :: aviso-demo}"></div></th:block>
 
-<!-- Ranking público: se calcula automáticamente con las donaciones registradas (nadie lo administra). -->
+<!-- Ranking público: lo calcula el servicio de incentivos al cerrar cada mes (nadie lo administra). -->
 <main class="flex-1">
     <section class="border-b border-borde">
         <div class="mx-auto flex max-w-[1080px] flex-col justify-between gap-6 px-5 py-14 sm:flex-row sm:items-end sm:px-8 lg:px-10 lg:py-16">
             <div>
                 <p class="text-xs font-bold uppercase tracking-etiqueta text-primario">Actividad mensual</p>
                 <h1 class="mt-4 font-display text-5xl leading-none font-semibold tracking-titulo text-primario-oscuro sm:text-6xl">Ranking de donantes</h1>
-                <p class="mt-5 max-w-[650px] text-base leading-6 text-tinta-suave">Donantes con mayor cantidad de donaciones realizadas en el mes seleccionado.</p>
+                <p class="mt-5 max-w-[650px] text-base leading-6 text-tinta-suave">Donantes que más insignias obtuvieron en el mes seleccionado. Solo se muestran meses ya cerrados.</p>
             </div>
+            <!-- Selector de mes y año: popup con el año y los 12 meses (static/js/selector-mes.js).
+                 Solo se pueden elegir meses ya cerrados; hacia atrás no hay límite. -->
             <form method="get" th:action="@{/ranking-donantes}">
-                <label for="ranking-mes" class="mb-2 block text-xs font-bold text-tinta-media">Mes</label>
-                <select id="ranking-mes" name="mes" onchange="this.form.submit()"
-                        class="h-12 min-w-[190px] rounded-md border border-borde-fuerte bg-white px-3 text-base font-bold text-tinta-fuerte outline-none focus:border-primario">
-                    <option th:each="m : ${meses}" th:value="${m}" th:text="${m}" th:selected="${m == mes}">Junio 2025</option>
-                </select>
-                <noscript><button type="submit" class="ml-2 text-xs font-bold text-primario underline">Ver</button></noscript>
+                <input type="hidden" name="anio" th:value="${anio}">
+                <input type="hidden" name="mes" th:value="${mes}">
+                <span id="ranking-mes-etiqueta" class="mb-2 block text-xs font-bold text-tinta-media">Mes y año</span>
+                <div class="relative" data-selector-mes
+                     th:attr="data-anio=${anio},data-mes=${mes},data-ultimo-anio=${ultimoAnio},data-ultimo-mes=${ultimoMes}">
+                    <button type="button" data-selector-mes-boton aria-haspopup="dialog" aria-expanded="false"
+                            aria-labelledby="ranking-mes-etiqueta ranking-mes-valor"
+                            class="flex h-12 min-w-[230px] items-center gap-3 rounded-md border border-borde-fuerte bg-white px-3 text-left text-base font-bold text-tinta-fuerte outline-none hover:border-primario focus:border-primario">
+                        <svg aria-hidden="true" class="h-5 w-5 shrink-0 text-tinta-tenue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>
+                        </svg>
+                        <span id="ranking-mes-valor" th:text="${mesNombre}">Noviembre 2026</span>
+                        <svg aria-hidden="true" class="ml-auto h-4 w-4 shrink-0 text-tinta-tenue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div data-selector-mes-panel role="dialog" aria-label="Elegir mes y año" hidden
+                         class="absolute right-0 z-50 mt-2 w-72 rounded-lg border border-borde-fuerte bg-white p-3 shadow-lg">
+                        <div class="mb-3 flex items-center justify-between">
+                            <button type="button" data-selector-mes-anterior aria-label="Año anterior"
+                                    class="flex h-9 w-9 items-center justify-center rounded-md text-tinta-fuerte hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-40">
+                                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <span data-selector-mes-anio aria-live="polite" class="font-display text-lg font-semibold text-tinta-fuerte">2026</span>
+                            <button type="button" data-selector-mes-siguiente aria-label="Año siguiente"
+                                    class="flex h-9 w-9 items-center justify-center rounded-md text-tinta-fuerte hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-40">
+                                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                        </div>
+                        <div data-selector-mes-grilla class="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-borde bg-borde"></div>
+                    </div>
+                </div>
             </form>
         </div>
     </section>
 
     <div class="mx-auto max-w-[1080px] px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
-        <th:block th:if="${#lists.isEmpty(entradas)}"><section class="rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('Todavía no hay donaciones registradas en este mes.', 'Ver cómo donar', '/quiero-donar')}"></div></section></th:block>
-        <section th:unless="${#lists.isEmpty(entradas)}" th:attr="aria-label='Podio de ' + ${mes}">
+        <p th:if="${error}" role="alert" class="rounded-lg border border-error-borde bg-error-fondo px-4 py-3 text-sm text-error" th:text="${error}">Ese mes todavía no terminó.</p>
+        <th:block th:if="${#lists.isEmpty(entradas) and error == null}"><section class="rounded-lg border border-borde-medio bg-fondo"><div th:replace="~{fragments/layout :: vacio('Nadie obtuvo insignias en este mes.', 'Ver cómo donar', '/quiero-donar')}"></div></section></th:block>
+        <section th:unless="${#lists.isEmpty(entradas)}" th:attr="aria-label='Podio de ' + ${mesNombre}">
             <div class="grid items-end gap-3 sm:grid-cols-3">
                 <article th:each="p : ${podio}" class="rounded-lg border p-5 text-center"
                          th:classappend="${p.posicion == 1} ? 'border-primario bg-primario py-8 text-white' : 'border-borde-fuerte bg-fondo text-tinta'">
                     <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full border font-display text-lg font-semibold"
                           th:classappend="${p.posicion == 1} ? 'border-sobre-primario text-white' : 'border-primario-borde text-primario'" th:text="${p.posicion}">1</span>
                     <h2 class="mt-4 text-base font-bold" th:text="${p.entrada.donante}">Donante</h2>
-                    <p class="mt-5 font-display text-4xl font-semibold" th:text="${p.entrada.donaciones}">17</p>
-                    <p class="mt-1 text-xs" th:classappend="${p.posicion == 1} ? 'text-sobre-primario' : 'text-tinta-tenue'" th:text="${p.entrada.donaciones == 1} ? 'donación' : 'donaciones'">donaciones</p>
+                    <p class="mt-5 font-display text-4xl font-semibold" th:text="${p.entrada.insignias}">17</p>
+                    <p class="mt-1 text-xs" th:classappend="${p.posicion == 1} ? 'text-sobre-primario' : 'text-tinta-tenue'" th:text="${p.entrada.insignias == 1} ? 'insignia' : 'insignias'">insignias</p>
                 </article>
             </div>
         </section>
 
-        <section th:if="${#lists.size(entradas) > 3}" class="mt-8 overflow-hidden rounded-lg border border-borde-medio bg-fondo" th:attr="aria-label='Ranking completo de ' + ${mes}">            <ol class="divide-y divide-borde">
-                <li th:each="e, iter : ${entradas}" th:if="${iter.index >= 3}" class="flex items-center gap-5 px-5 py-4 text-base hover:bg-white">
-                    <span class="w-10 shrink-0 font-display text-xl font-semibold text-primario" th:text="${iter.count}">4</span>
-                    <span class="flex-1 font-bold text-tinta-fuerte" th:text="${e.donante}">Donante</span>
-                    <span class="whitespace-nowrap text-tinta-suave" th:text="${e.donaciones} + (${e.donaciones == 1} ? ' donación' : ' donaciones')">9 donaciones</span>
-                </li>
-            </ol>
+        <section th:if="${#lists.size(entradas) > 3}" class="mt-8 overflow-hidden rounded-lg border border-borde-medio bg-fondo" th:attr="aria-label='Ranking completo de ' + ${mesNombre}">            <ol class="divide-y divide-borde">
+            <li th:each="e, iter : ${entradas}" th:if="${iter.index >= 3}" class="flex items-center gap-5 px-5 py-4 text-base hover:bg-white">
+                <span class="w-10 shrink-0 font-display text-xl font-semibold text-primario" th:text="${iter.count}">4</span>
+                <span class="flex-1 font-bold text-tinta-fuerte" th:text="${e.donante}">Donante</span>
+                <span class="whitespace-nowrap text-tinta-suave" th:text="${e.insignias} + (${e.insignias == 1} ? ' insignia' : ' insignias')">9 insignias</span>
+            </li>
+        </ol>
         </section>
-        <p class="mt-4 text-xs leading-5 text-tinta-tenue">El ranking cuenta donaciones individuales, no la cantidad total de bienes entregados.</p>
+        <p class="mt-4 text-xs leading-5 text-tinta-tenue">El ranking cuenta las insignias obtenidas en el mes. El mes en curso se suma cuando termina.</p>
     </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/selector-mes.js}" defer></script>
 </body>
 </html>

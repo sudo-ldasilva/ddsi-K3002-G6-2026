@@ -410,6 +410,9 @@ public final class Modelos {
         /** Con datos reales: true si la donación está en una entrega de logística que se puede confirmar. */
         public Boolean confirmable;
 
+        /** Fecha y hora límite para confirmar (24 h desde la llegada del camión), ya formateada. */
+        public String confirmarHasta;
+
         /** Historial real (servicio de logística/donaciones). Si es null se usa el historial de ejemplo. */
         public List<EventoEstado> historialReal;
 
@@ -598,15 +601,16 @@ public final class Modelos {
         }
     }
 
+    /** Fila del ranking de donantes: nombre e insignias obtenidas en el mes (lo calcula incentivos). */
     public static class PosicionRanking {
         public final String donante;
         public final String tipo;
-        public final int donaciones;
+        public final int insignias;
 
-        public PosicionRanking(String donante, String tipo, int donaciones) {
+        public PosicionRanking(String donante, String tipo, int insignias) {
             this.donante = donante;
             this.tipo = tipo;
-            this.donaciones = donaciones;
+            this.insignias = insignias;
         }
     }
 
@@ -650,6 +654,8 @@ public final class Modelos {
         public boolean visitada;
         /** Hora en que el chofer informó la llegada (HH:mm), si ya llegó. */
         public String horaVisita;
+        /** El chofer informó que no pasó (queda resuelta, pero no visitada). */
+        public boolean omitida;
 
         public ParadaRuta(String id, int orden, String nombre, String direccion, boolean deposito, List<String> bienes) {
             this.id = id;
@@ -661,11 +667,12 @@ public final class Modelos {
         }
 
         public String getEtiquetaEstado() {
+            if (omitida) return "No pasó";
             return visitada ? "Visitada" : "Pendiente";
         }
 
         public String getClaseEstado() {
-            return visitada ? "border-primario-borde bg-primario text-white"
+            return visitada && !omitida ? "border-primario-borde bg-primario text-white"
                     : "border-borde-medio bg-fondo-tabla text-tinta-suave";
         }
     }
@@ -710,7 +717,7 @@ public final class Modelos {
         }
 
         public long getEntidadesVisitadas() {
-            return paradas.stream().filter(p -> !p.deposito && p.visitada).count();
+            return paradas.stream().filter(p -> !p.deposito && p.visitada && !p.omitida).count();
         }
 
         /** Paradas que quedan después de la siguiente (no se muestran: el chofer solo ve la próxima). */

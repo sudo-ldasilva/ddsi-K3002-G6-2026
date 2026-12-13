@@ -165,7 +165,10 @@ public class Mapper {
             donacionIndependiente.getBienes().stream().map(b -> b.getId()).toList(),
             // Fotos de los bienes donados (links cargados desde el back); se muestran en las donaciones entregadas
             donacionIndependiente.getBienes().stream().map(b -> b.getFoto())
-                    .filter(f -> f != null && !f.isBlank()).map(String::trim).toList()
+                    .filter(f -> f != null && !f.isBlank()).map(String::trim).toList(),
+            donacionIndependiente.getHistorialEstados().stream()
+                    .map(e -> new DonacionIndependienteDTO.CambioDeEstadoDTO(e.getEstado(), e.getFechaInicio()))
+                    .toList()
         );
     }
 

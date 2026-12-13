@@ -91,11 +91,11 @@ public class TrasladosService {
                     .filter(Objects::nonNull).findFirst().orElse(null);
             if (direccionDeposito == null && referencia != null) direccionDeposito = referencia.direccionDeposito();
             DireccionLogistica destino = parada.direccion() != null ? parada.direccion()
-                : (referencia == null ? null : referencia.direccionEntidad());
+                    : (referencia == null ? null : referencia.direccionEntidad());
             String nombre = referencia != null && referencia.razonSocial() != null ? referencia.razonSocial()
                     : entregas.getFirst().razonSocial();
             // La informa el chofer al llegar a la parada
-            boolean visitada = parada.visitada();
+            boolean visitada = parada.visitada() && !parada.noVisitada();
             paradas.add(new ParadaConEntregas(punto(paradas.size() + 1, nombre, destino, visitada), entregas));
         }
         if (paradas.isEmpty()) return;

@@ -74,7 +74,7 @@
                         Tu usuario es el mismo y tus donaciones quedan guardadas en tu historial.
                     </p>
                 </div>
-                <a th:href="@{/iniciar-sesion}" class="inline-flex min-h-12 w-fit shrink-0 items-center rounded-lg border border-primario bg-white px-5 py-3 text-base font-bold text-primario hover:bg-fondo-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario focus-visible:ring-offset-2">Iniciar sesión</a>
+                <a th:href="${panelUsuario} ? @{${panelUsuario}} : @{/iniciar-sesion}" class="inline-flex min-h-12 w-fit shrink-0 items-center rounded-lg border border-primario bg-white px-5 py-3 text-base font-bold text-primario hover:bg-fondo-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario focus-visible:ring-offset-2"><span th:text="${panelUsuario} ? 'Mi panel' : 'Iniciar sesión'">Iniciar sesión</span></a>
             </div>
         </div>
     </section>
@@ -109,7 +109,7 @@
                    class="inline-flex min-h-12 items-center rounded-lg border border-acento-oscuro bg-acento px-7 py-3 text-base font-bold text-white transition-colors hover:bg-acento-oscuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acento focus-visible:ring-offset-2">
                     Quiero donar
                 </a>
-                <a th:href="@{/iniciar-sesion}" class="inline-flex min-h-12 items-center rounded-md px-1 text-base font-bold text-primario underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario">Iniciar sesión</a>
+                <a th:href="${panelUsuario} ? @{${panelUsuario}} : @{/iniciar-sesion}" class="inline-flex min-h-12 items-center rounded-md px-1 text-base font-bold text-primario underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario"><span th:text="${panelUsuario} ? 'Mi panel' : 'Iniciar sesión'">Iniciar sesión</span></a>
             </div>
         </div>
     </section>

@@ -62,7 +62,7 @@ public class DonantePanelService {
                             cat.cantidad(d.cantidadBienes(), d.subcategoria()), DatosPanel.formatear(d.fecha()), estado,
                             d.necesidad() == null ? null : entidadPorNecesidad.get(d.necesidad()), coordinacion,
                             "Donación registrada en el depósito.");
-                    vista.historialReal = List.of(new EventoEstado(estado, DatosPanel.formatear(d.fecha()), "—"));
+                    vista.historialReal = List.of(new EventoEstado(estado, DatosPanel.formatear(d.fecha()), null));
                     return vista;
                 })
                 .toList();

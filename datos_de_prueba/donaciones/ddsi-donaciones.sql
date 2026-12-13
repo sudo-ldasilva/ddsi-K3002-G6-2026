@@ -76,7 +76,25 @@ INSERT INTO "bien" ("activo", "peso", "volumen", "id", "id_subcategoria", "descr
 ('t',	0.1,	0.1,	50,	20,	'Paquete de tijeras normales'),
 ('t',	0.1,	0.1,	51,	21,	'Bote de boligoma'),
 ('t',	0.1,	0.1,	52,	21,	'Bote de plasticola blanca'),
-('t',	0.1,	0.1,	53,	21,	'Bote de plasticola con brillos');
+('t',	0.1,	0.1,	53,	21,	'Bote de plasticola con brillos'),
+('t',   0.1,    0.1,    54, 22, 'Jabón de tocador'),
+('t',   0.8,    0.8,    55, 22, 'Jabón en polvo'),
+('t',   0.1,    0.1,    56, 23, 'Cepillo de dientes'),
+('t',   0.15,   0.1,    57, 23, 'Pasta dental'),
+('t',   1.5,    3,      58, 24, 'Paquete de pañales talle M'),
+('t',   1.8,    3.5,    59, 24, 'Paquete de pañales talle G'),
+('t',   55,     50,     60, 25, 'Heladera con freezer'),
+('t',   30,     25,     61, 25, 'Heladera bajo mesada'),
+('t',   12,     6,      62, 26, 'Estufa a gas'),
+('t',   3,      2,      63, 26, 'Caloventor'),
+('t',   35,     30,     64, 27, 'Cocina de cuatro hornallas'),
+('t',   8,      4,      65, 27, 'Anafe eléctrico'),
+('t',   0.8,    0.5,    66, 28, 'Ludo'),
+('t',   0.9,    0.6,    67, 28, 'Ajedrez'),
+('t',   0.4,    2,      68, 29, 'Oso de peluche'),
+('t',   0.3,    1,      69, 29, 'Perro de peluche'),
+('t',   0.45,   3,      70, 30, 'Pelota de fútbol'),
+('t',   0.6,    4,      71, 30, 'Pelota de básquet');
 
 CREATE TABLE "bien_donado" (
     "cantidad" integer,
@@ -100,7 +118,22 @@ INSERT INTO "bien_donado" ("cantidad", "es_usado", "fecha_vencimiento", "id", "i
 (10,	't',	NULL,	2,	1,	'Usable',	'39758dad-6ec2-4344-9c2c-33d3fccd9755',	'4362ba7f-ca1a-42a1-b215-2fd83cccba32',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
 (10,	't',	NULL,	3,	1,	'Usable',	'4aad1772-9b01-4ed2-8b72-e6215d055ea9',	'c3f1fecf-29ab-4f79-80c4-9e2ca6eb4405',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
 (10,	't',	NULL,	4,	1,	'Usable',	'b271e51a-2d49-493e-a787-fd53e21bc938',	'32859cc5-f6e7-4e88-ae9d-eed1452b1e1a',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
-(10,	't',	NULL,	5,	1,	'Usable',	'42f526f8-f818-4eb9-9ea1-b29624724f64',	'f3d285ad-fed4-4740-bedf-c621fbf6ccba',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp');
+(10,	't',	NULL,	5,	1,	'Usable',	'42f526f8-f818-4eb9-9ea1-b29624724f64',	'f3d285ad-fed4-4740-bedf-c621fbf6ccba',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
+(20,    NULL, '2027-08-01',  6, 11, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', NULL),
+(10,    NULL, '2027-06-15',  7, 14, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', NULL),
+(6,     NULL, '2027-10-01',  8, 22, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', NULL),
+(10,    NULL, '2027-05-20',  9, 12, 'Perecedero', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000004', NULL),
+(40,    NULL,   NULL,  10, 54,  'Normal','10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000005', NULL),
+(15,    NULL,   NULL,  11, 58,  'Normal','10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000006', NULL),
+(12,    'f',    NULL,  12, 68,  'Usable','10000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000007', NULL),
+(5,     't',    NULL,  13, 70,  'Usable','10000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000008', NULL),
+(3,     't',    NULL,  14, 66,  'Usable','10000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000009', NULL),
+(1,     'f',    NULL,  15, 60,  'Usable','10000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000010', NULL),
+(4,     'f',    NULL,  16, 63,  'Usable','10000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000011', NULL),
+(25,    't',    NULL,  17,  4,  'Usable','10000000-0000-4000-8000-000000000005', NULL, NULL),
+(30,    NULL, '2027-03-10', 18, 24, 'Perecedero', '10000000-0000-4000-8000-000000000006', NULL, NULL),
+(12,    NULL, '2027-04-22', 19, 18, 'Perecedero', '10000000-0000-4000-8000-000000000006', NULL, NULL),
+(8,     NULL, '2026-12-01', 20, 20, 'Perecedero', '10000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000012', NULL);
 
 CREATE TABLE "campania_necesidad" (
     "activo" boolean,
@@ -116,7 +149,13 @@ CREATE TABLE "campania_necesidad" (
 );
 
 INSERT INTO "campania_necesidad" ("activo", "fecha_inicio", "id_campania_necesidad_recurrente", "id_entidad_beneficiaria", "uuid", "tipo_campania", "situacion_excepcional", "descripcion") VALUES
-('t',	'2026-12-09',	NULL,	'428eb75b-ab55-46de-ba97-718430fa013f',	'3b154f50-c92a-4d40-9a78-40ed2f8b9826',	'Extraordinaria',	'Se acerca el invierno',	'Tenemos frío');
+('t',	'2026-12-09',	NULL,	'428eb75b-ab55-46de-ba97-718430fa013f',	'3b154f50-c92a-4d40-9a78-40ed2f8b9826',	'Extraordinaria',	'Se acerca el invierno',	'Tenemos frío'),
+('t',   '2026-12-02',   NULL,   '428eb75b-ab55-46de-ba97-718430fa013f', 'c0000000-0000-4000-8000-000000000004', 'Extraordinaria',   'Inundación en La Plata',   'Reponer electrodomésticos dañados'),
+('t',   '2026-12-05',   NULL,   '428eb75b-ab55-46de-ba97-718430fa013f', 'c0000000-0000-4000-8000-000000000005', 'Extraordinaria',   'Fiestas de fin de año',    'Juguetes para Navidad'),
+('t',   '2026-12-01',   'b0000000-0000-4000-8000-000000000001', '428eb75b-ab55-46de-ba97-718430fa013f','c0000000-0000-4000-8000-000000000001','Periodo',NULL,'Alimentos de diciembre'),
+('t',   '2026-09-01',   'b0000000-0000-4000-8000-000000000002', '428eb75b-ab55-46de-ba97-718430fa013f','c0000000-0000-4000-8000-000000000002','Periodo',NULL,'Higiene septiembre a diciembre'),
+('t',   '2026-03-01',   'b0000000-0000-4000-8000-000000000003', '428eb75b-ab55-46de-ba97-718430fa013f','c0000000-0000-4000-8000-000000000003','Periodo',NULL,'Útiles y sillas ciclo 2026');
+
 
 CREATE TABLE "campania_necesidad_recurrente" (
     "activo" boolean,
@@ -128,6 +167,10 @@ CREATE TABLE "campania_necesidad_recurrente" (
     CONSTRAINT "campania_necesidad_recurrente_periodo_check" CHECK ((((periodo)::text = ANY ((ARRAY['ANUAL'::character varying, 'MENSUAL'::character varying, 'CUATRIMESTRAL'::character varying, 'SEMANAL'::character varying])::text[]))))
 );
 
+INSERT INTO campania_necesidad_recurrente (activo, id_entidad_beneficiaria, uuid, descripcion, periodo) VALUES
+('t','428eb75b-ab55-46de-ba97-718430fa013f','b0000000-0000-4000-8000-000000000001','Alimentos para el comedor','MENSUAL'),
+('t','428eb75b-ab55-46de-ba97-718430fa013f','b0000000-0000-4000-8000-000000000002','Higiene para residentes','CUATRIMESTRAL'),
+('t','428eb75b-ab55-46de-ba97-718430fa013f','b0000000-0000-4000-8000-000000000003','Inicio del ciclo lectivo','ANUAL');
 
 CREATE TABLE "categoria" (
     "activo" boolean,
@@ -142,7 +185,10 @@ INSERT INTO "categoria" ("activo", "es_perecedero", "es_usable", "id", "nombre")
 ('t',	'f',	't',	1,	'Vestimenta'),
 ('t',	't',	'f',	2,	'Alimentos'),
 ('t',	'f',	'f',	3,	'Muebles'),
-('t',	'f',	't',	4,	'Utiles');
+('t',	'f',	't',	4,	'Utiles'),
+('t',   'f',    'f',    5,  'Higiene'),
+('t',   'f',    't',    6,  'Electrodomesticos'),
+('t',   'f',    't',    7,  'Juguetes');
 
 CREATE TABLE "ciudad" (
     "id" bigint GENERATED BY DEFAULT AS IDENTITY NOT NULL,
@@ -228,7 +274,14 @@ INSERT INTO "donacion" ("fecha", "fue_segmentada", "direccion_deposito_uuid", "i
 ('2026-10-09',	't',	'1c0e51db-09d8-4571-818a-3db30773ee14',	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'9f67c61b-3159-43e0-acc8-6e936552c292',	'Camperas en muy buen estado'),
 ('2026-11-09',	't',	'1c0e51db-09d8-4571-818a-3db30773ee14',	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'4aad1772-9b01-4ed2-8b72-e6215d055ea9',	'Camperas en muy buen estado'),
 ('2026-09-09',	't',	'1c0e51db-09d8-4571-818a-3db30773ee14',	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'b271e51a-2d49-493e-a787-fd53e21bc938',	'Camperas en muy buen estado'),
-('2026-12-09',	't',	'1c0e51db-09d8-4571-818a-3db30773ee14',	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'42f526f8-f818-4eb9-9ea1-b29624724f64',	'Camperas en muy buen estado');
+('2026-12-09',	't',	'1c0e51db-09d8-4571-818a-3db30773ee14',	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'42f526f8-f818-4eb9-9ea1-b29624724f64',	'Camperas en muy buen estado'),
+('2026-12-03',  't',    '1c0e51db-09d8-4571-818a-3db30773ee14', 'af39665c-f53b-4d82-ac11-a460f8138617', '10000000-0000-4000-8000-000000000001', 'Alimentos no perecederos'),
+('2026-12-04',  't',    '1c0e51db-09d8-4571-818a-3db30773ee14', 'af39665c-f53b-4d82-ac11-a460f8138617', '10000000-0000-4000-8000-000000000002', 'Excedente de stock del supermercado'),
+('2026-12-06',  't',    '1c0e51db-09d8-4571-818a-3db30773ee14', '3c400e4e-6bfa-432e-affb-c0300ca939f5', '10000000-0000-4000-8000-000000000003', 'Juguetes para las fiestas'),
+('2026-12-07',  't',    '1c0e51db-09d8-4571-818a-3db30773ee14', '3c400e4e-6bfa-432e-affb-c0300ca939f5', '10000000-0000-4000-8000-000000000004', 'Electrodomésticos de exhibición'),
+('2026-12-12',  'f',    '1c0e51db-09d8-4571-818a-3db30773ee14', '3c400e4e-6bfa-432e-affb-c0300ca939f5', '10000000-0000-4000-8000-000000000005', 'Remeras de verano'),
+('2026-12-13',  'f',    '1c0e51db-09d8-4571-818a-3db30773ee14', 'af39665c-f53b-4d82-ac11-a460f8138617', '10000000-0000-4000-8000-000000000006', 'Salsa y legumbres'),
+('2026-11-16',  't',    '1c0e51db-09d8-4571-818a-3db30773ee14', 'af39665c-f53b-4d82-ac11-a460f8138617', '10000000-0000-4000-8000-000000000007', 'Legumbres próximas a vencer');
 
 CREATE TABLE "donacion_independiente" (
     "fecha_creacion" date NOT NULL,
@@ -247,7 +300,19 @@ INSERT INTO "donacion_independiente" ("fecha_creacion", "id_comprobante_recepcio
 ('2026-12-09',	NULL,	1,	'4aad1772-9b01-4ed2-8b72-e6215d055ea9',	NULL,	'c3f1fecf-29ab-4f79-80c4-9e2ca6eb4405'),
 ('2026-12-09',	NULL,	1,	'b271e51a-2d49-493e-a787-fd53e21bc938',	NULL,	'32859cc5-f6e7-4e88-ae9d-eed1452b1e1a'),
 ('2026-12-09',	NULL,	1,	'42f526f8-f818-4eb9-9ea1-b29624724f64',	NULL,	'f3d285ad-fed4-4740-bedf-c621fbf6ccba'),
-('2026-12-09',	NULL,	1,	'9f67c61b-3159-43e0-acc8-6e936552c292',	'70b7d4b2-8609-4a37-b52e-7e7384e47b7f',	'53cfdf47-4015-4af8-aa5a-31db22a1e19b');
+('2026-12-09',	NULL,	1,	'9f67c61b-3159-43e0-acc8-6e936552c292',	'70b7d4b2-8609-4a37-b52e-7e7384e47b7f',	'53cfdf47-4015-4af8-aa5a-31db22a1e19b'),
+('2026-12-03',  NULL,   5,  '10000000-0000-4000-8000-000000000001','f0000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001'),
+('2026-12-03',  NULL,   6,  '10000000-0000-4000-8000-000000000001','f0000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002'),
+('2026-12-03',  NULL,   8,  '10000000-0000-4000-8000-000000000001',NULL,    '20000000-0000-4000-8000-000000000003'),
+('2026-12-04',  NULL,   5,  '10000000-0000-4000-8000-000000000002','f0000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000004'),
+('2026-12-04',  NULL,  22,  '10000000-0000-4000-8000-000000000002','f0000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000005'),
+('2026-12-04',  NULL,  24,  '10000000-0000-4000-8000-000000000002',NULL,    '20000000-0000-4000-8000-000000000006'),
+('2026-12-06',  NULL,  29,  '10000000-0000-4000-8000-000000000003','f0000000-0000-4000-8000-000000000011','20000000-0000-4000-8000-000000000007'),
+('2026-12-06',  NULL,  30,  '10000000-0000-4000-8000-000000000003','f0000000-0000-4000-8000-000000000012','20000000-0000-4000-8000-000000000008'),
+('2026-12-06',  NULL,  28,  '10000000-0000-4000-8000-000000000003',NULL,    '20000000-0000-4000-8000-000000000009'),
+('2026-12-07',  NULL,  25,  '10000000-0000-4000-8000-000000000004','f0000000-0000-4000-8000-000000000009','20000000-0000-4000-8000-000000000010'),
+('2026-12-07',  NULL,  26,  '10000000-0000-4000-8000-000000000004','f0000000-0000-4000-8000-000000000010','20000000-0000-4000-8000-000000000011'),
+('2026-11-16',  NULL,   7,  '10000000-0000-4000-8000-000000000007',NULL,    '20000000-0000-4000-8000-000000000012');
 
 CREATE TABLE "donante" (
     "activo" boolean,
@@ -320,7 +385,43 @@ INSERT INTO "estado_donacion" ("tipo_estado", "fecha_inicio", "id", "id_donacion
 (0,	'2026-12-09 21:31:47.022464',	5,	'f3d285ad-fed4-4740-bedf-c621fbf6ccba',	NULL,	'EN_DEPOSITO'),
 (0,	'2026-12-09 21:46:15.170031',	6,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'ASIGNACION_REALIZADA'),
 (0,	'2026-12-09 21:46:18.293549',	7,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'LISTA_PARA_ENTREGAR'),
-(0,	'2026-12-09 21:48:00.013837',	8,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'EN_TRASLADO');
+(0,	'2026-12-09 21:48:00.013837',	8,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-03 10:00:00',	9,	'20000000-0000-4000-8000-000000000001',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-03 15:00:00',	10,	'20000000-0000-4000-8000-000000000001',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-04 09:00:00',	11,	'20000000-0000-4000-8000-000000000001',	NULL,	'LISTA_PARA_ENTREGAR'),
+(0,	'2026-12-05 08:30:00',	12,	'20000000-0000-4000-8000-000000000001',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-05 11:30:00',	13,	'20000000-0000-4000-8000-000000000001',	NULL,	'ENTREGADA'),
+(0,	'2026-12-03 10:00:00',	14,	'20000000-0000-4000-8000-000000000002',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-03 15:00:00',	15,	'20000000-0000-4000-8000-000000000002',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-04 09:00:00',	16,	'20000000-0000-4000-8000-000000000002',	NULL,	'LISTA_PARA_ENTREGAR'),
+(0,	'2026-12-08 08:30:00',	17,	'20000000-0000-4000-8000-000000000002',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-08 12:00:00',	18,	'20000000-0000-4000-8000-000000000002',	'No había nadie para recibir',	'ENTREGA_FALLIDA'),
+(0,	'2026-12-03 10:00:00',	19,	'20000000-0000-4000-8000-000000000003',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-04 10:00:00',	20,	'20000000-0000-4000-8000-000000000004',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-04 17:00:00',	21,	'20000000-0000-4000-8000-000000000004',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-04 10:00:00',	22,	'20000000-0000-4000-8000-000000000005',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-04 17:00:00',	23,	'20000000-0000-4000-8000-000000000005',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-09 09:00:00',	24,	'20000000-0000-4000-8000-000000000005',	NULL,	'LISTA_PARA_ENTREGAR'),
+(0,	'2026-12-04 10:00:00',	25,	'20000000-0000-4000-8000-000000000006',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-06 11:00:00',	26,	'20000000-0000-4000-8000-000000000007',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-07 09:00:00',	27,	'20000000-0000-4000-8000-000000000007',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-12 09:00:00',	28,	'20000000-0000-4000-8000-000000000007',	NULL,	'LISTA_PARA_ENTREGAR'),
+(0,	'2026-12-13 08:00:00',	29,	'20000000-0000-4000-8000-000000000007',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-06 11:00:00',	30,	'20000000-0000-4000-8000-000000000008',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-07 09:00:00',	31,	'20000000-0000-4000-8000-000000000008',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-09 09:00:00',	32,	'20000000-0000-4000-8000-000000000008',	NULL,	'LISTA_PARA_ENTREGAR'),
+(0,	'2026-12-10 14:00:00',	33,	'20000000-0000-4000-8000-000000000008',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-10 16:00:00',	34,	'20000000-0000-4000-8000-000000000008',	NULL,	'ENTREGADA'),
+(0,	'2026-12-06 11:00:00',	35,	'20000000-0000-4000-8000-000000000009',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-07 12:00:00',	36,	'20000000-0000-4000-8000-000000000010',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-08 09:00:00',	37,	'20000000-0000-4000-8000-000000000010',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-12-10 09:00:00',	38,	'20000000-0000-4000-8000-000000000010',	NULL,	'LISTA_PARA_ENTREGAR'),
+(0,	'2026-12-11 08:00:00',	39,	'20000000-0000-4000-8000-000000000010',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-11 10:15:00',	40,	'20000000-0000-4000-8000-000000000010',	NULL,	'ENTREGADA'),
+(0,	'2026-12-07 12:00:00',	41,	'20000000-0000-4000-8000-000000000011',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-08 09:00:00',	42,	'20000000-0000-4000-8000-000000000011',	NULL,	'ASIGNACION_REALIZADA'),
+(0,	'2026-11-16 10:00:00',	43,	'20000000-0000-4000-8000-000000000012',	NULL,	'EN_DEPOSITO'),
+(0,	'2026-12-02 00:00:00',	44,	'20000000-0000-4000-8000-000000000012',	'Superó la fecha de vencimiento',	'VENCIDA');
 
 CREATE TABLE "foto_comprobante" (
     "comprobante_id" bigint NOT NULL,
@@ -337,6 +438,16 @@ CREATE TABLE "necesidad_base" (
     CONSTRAINT "necesidad_base_cantidad_necesaria_check" CHECK (((cantidad_necesaria >= 0)))
 );
 
+INSERT INTO necesidad_base (cantidad_necesaria, id_subcategoria, id, id_campania_necesidad_recurrente) VALUES
+(30,5,'ba000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001'),
+(25,6,'ba000000-0000-4000-8000-000000000002','b0000000-0000-4000-8000-000000000001'),
+(10,8,'ba000000-0000-4000-8000-000000000003','b0000000-0000-4000-8000-000000000001'),
+(50,22,'ba000000-0000-4000-8000-000000000004','b0000000-0000-4000-8000-000000000002'),
+(40,24,'ba000000-0000-4000-8000-000000000005','b0000000-0000-4000-8000-000000000002'),
+(100,14,'ba000000-0000-4000-8000-000000000006','b0000000-0000-4000-8000-000000000003'),
+(100,15,'ba000000-0000-4000-8000-000000000007','b0000000-0000-4000-8000-000000000003'),
+(20,10,'ba000000-0000-4000-8000-000000000008','b0000000-0000-4000-8000-000000000003');
+
 
 CREATE TABLE "necesidad_individual" (
     "cantidad_necesaria" integer NOT NULL,
@@ -349,7 +460,19 @@ CREATE TABLE "necesidad_individual" (
 
 INSERT INTO "necesidad_individual" ("cantidad_necesaria", "id_subcategoria", "id_campania_necesidad", "uuid") VALUES
 (10,	1,	'3b154f50-c92a-4d40-9a78-40ed2f8b9826',	'70b7d4b2-8609-4a37-b52e-7e7384e47b7f'),
-(20,	3,	'3b154f50-c92a-4d40-9a78-40ed2f8b9826',	'1f2721f0-403f-4653-af21-8eb09f76b1b8');
+(20,	3,	'3b154f50-c92a-4d40-9a78-40ed2f8b9826',	'1f2721f0-403f-4653-af21-8eb09f76b1b8'),
+(30,    5,  'c0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000001'),
+(25,    6,  'c0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002'),
+(10,    8,  'c0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000003'),
+(50,    22, 'c0000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000004'),
+(40,    24, 'c0000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-000000000005'),
+(100,   14, 'c0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000006'),
+(100,   15, 'c0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000007'),
+(20,    10, 'c0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000008'),
+(2,     25, 'c0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000009'),
+(8,     26, 'c0000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-000000000010'),
+(30,    29, 'c0000000-0000-4000-8000-000000000005', 'f0000000-0000-4000-8000-000000000011'),
+(15,    30, 'c0000000-0000-4000-8000-000000000005', 'f0000000-0000-4000-8000-000000000012');
 
 CREATE TABLE "pais" (
     "id" integer GENERATED BY DEFAULT AS IDENTITY NOT NULL,
@@ -492,7 +615,16 @@ INSERT INTO "subcategoria" ("activo", "id", "id_categoria", "unidad_de_conteo", 
 ('t',	18,	4,	'Unidades',	'Tizas'),
 ('t',	19,	4,	'Unidades',	'Marcadores'),
 ('t',	20,	4,	'Unidades',	'Tijeras'),
-('t',	21,	4,	'Unidades',	'Pegamento');
+('t',	21,	4,	'Unidades',	'Pegamento'),
+('t',   22, 5,  'Unidades', 'Jabones'),
+('t',   23, 5,  'Unidades', 'Cuidado bucal'),
+('t',   24, 5,  'Unidades', 'Pañales'),
+('t',   25, 6,  'Unidades', 'Heladeras'),
+('t',   26, 6,  'Unidades', 'Estufas'),
+('t',   27, 6,  'Unidades', 'Cocinas'),
+('t',   28, 7,  'Unidades', 'Juegos de mesa'),
+('t',   29, 7,  'Unidades', 'Peluches'),
+('t',   30, 7,  'Unidades', 'Pelotas');
 
 ALTER TABLE ONLY "bien" ADD CONSTRAINT "fkl1nrmrcs4wls3lrm0up5iyw9t" FOREIGN KEY (id_subcategoria) REFERENCES "subcategoria"(id);
 
@@ -547,3 +679,18 @@ ALTER TABLE ONLY "representante" ADD CONSTRAINT "fkq2uyv2ge5xxgqjucuk6p5a738" FO
 ALTER TABLE ONLY "subcategoria" ADD CONSTRAINT "fk5n9f7pm966nyw6mue7994u3bl" FOREIGN KEY (id_categoria) REFERENCES "categoria"(id);
 
 -- 2026-12-09 22:02:48 UTC
+
+-- Sincronizar las secuencias IDENTITY con los datos cargados
+SELECT setval(pg_get_serial_sequence('bien', 'id'),                  COALESCE(MAX(id), 0) + 1, false) FROM bien;
+SELECT setval(pg_get_serial_sequence('bien_donado', 'id'),           COALESCE(MAX(id), 0) + 1, false) FROM bien_donado;
+SELECT setval(pg_get_serial_sequence('categoria', 'id'),             COALESCE(MAX(id), 0) + 1, false) FROM categoria;
+SELECT setval(pg_get_serial_sequence('ciudad', 'id'),                COALESCE(MAX(id), 0) + 1, false) FROM ciudad;
+SELECT setval(pg_get_serial_sequence('comprobante_recepcion', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM comprobante_recepcion;
+SELECT setval(pg_get_serial_sequence('contacto', 'id'),              COALESCE(MAX(id), 0) + 1, false) FROM contacto;
+SELECT setval(pg_get_serial_sequence('documento', 'id'),             COALESCE(MAX(id), 0) + 1, false) FROM documento;
+SELECT setval(pg_get_serial_sequence('estado_donacion', 'id'),       COALESCE(MAX(id), 0) + 1, false) FROM estado_donacion;
+SELECT setval(pg_get_serial_sequence('pais', 'id'),                  COALESCE(MAX(id), 0) + 1, false) FROM pais;
+SELECT setval(pg_get_serial_sequence('provincia', 'id'),             COALESCE(MAX(id), 0) + 1, false) FROM provincia;
+SELECT setval(pg_get_serial_sequence('ranking', 'id'),               COALESCE(MAX(id), 0) + 1, false) FROM ranking;
+SELECT setval(pg_get_serial_sequence('representante', 'id'),         COALESCE(MAX(id), 0) + 1, false) FROM representante;
+SELECT setval(pg_get_serial_sequence('subcategoria', 'id'),          COALESCE(MAX(id), 0) + 1, false) FROM subcategoria;

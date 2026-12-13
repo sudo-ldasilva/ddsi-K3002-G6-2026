@@ -31,9 +31,11 @@
         <th:block th:if="${!confirmada and !rechazada and donacion != null}">
             <div class="mt-6">
                 <h1 class="font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Confirmar recepción</h1>
-                <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Revisá el resumen y cargá al menos una foto de los bienes recibidos.</p>
+                <p class="mt-3 max-w-[680px] text-base leading-6 text-tinta-suave">Revisá el resumen e indicá si recibiste la entrega.</p>
+                <p th:if="${donacion.confirmarHasta}" class="mt-2 text-base font-bold text-tinta-fuerte"
+                   th:text="'Podés confirmar hasta el ' + ${donacion.confirmarHasta} + ' h.'">Plazo</p>
             </div>
-            <div th:replace="~{fragments/panel :: pista('confirmar-recepcion', '¿Cómo confirmar una recepción?', 'Revisá que lo recibido coincida con el resumen, cargá una o varias fotos de los bienes y confirmá. Tenés tiempo hasta el final del día en que llega el camión: si no confirmás, la entrega queda como no recibida. Al confirmar, la persona donante recibe el aviso de que su donación llegó.')}"></div>
+            <div th:replace="~{fragments/panel :: pista('confirmar-recepcion', '¿Cómo confirmar una recepción?', 'Revisá que lo recibido coincida con el resumen e indicá si recibiste la entrega. Si la recibiste, cargá una o varias fotos de los bienes y confirmá; si no, solo contanos qué pasó. Tenés 24 horas desde que llega el camión: si no confirmás, la entrega queda como no recibida. Al confirmar, la persona donante recibe el aviso de que su donación llegó.')}"></div>
 
             <section class="mt-8 rounded-lg border border-borde-fuerte bg-fondo p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-4">
@@ -52,7 +54,15 @@
                 </div>
             </section>
 
-            <form class="mt-5 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post" enctype="multipart/form-data"
+            <fieldset class="mt-5 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7">
+                <legend class="text-base font-bold text-tinta-fuerte">¿Recibiste la entrega?</legend>
+                <div class="grupo-opciones">
+                    <label class="opcion-tarjeta"><input type="radio" name="resultado" value="form-recepcion"> Sí, la recibí</label>
+                    <label class="opcion-tarjeta"><input type="radio" name="resultado" value="form-no-recibida"> No, no la recibí</label>
+                </div>
+            </fieldset>
+
+            <form hidden class="mt-5 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post" enctype="multipart/form-data"
                   th:action="@{/entidad/confirmar-recepcion}" id="form-recepcion"
                   data-confirmar-titulo="Confirmar recepción" data-confirmar-boton="Confirmar" data-cargando="Subiendo fotos…"
                   th:attr="data-confirmar='¿Confirmás que recibiste ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '? Esta acción no se puede deshacer.'">
@@ -79,12 +89,12 @@
                 </div>
             </form>
 
-            <form class="mt-5 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post"
+            <form hidden class="mt-5 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post" id="form-no-recibida"
                   th:action="@{/entidad/rechazar-recepcion}"
                   data-confirmar-titulo="Informar entrega no recibida" data-confirmar-boton="Informar" data-cargando="Enviando…"
                   th:attr="data-confirmar='¿Confirmás que NO recibiste correctamente ' + ${donacion.cantidad} + ' de ' + ${donacion.bien} + '? Esta acción no se puede deshacer.'">
                 <input type="hidden" name="id" th:value="${donacion.id}">
-                <label for="motivo-no-recibida" class="text-base font-bold text-tinta-fuerte">¿No pudiste recibir la entrega?</label>
+                <label for="motivo-no-recibida" class="text-base font-bold text-tinta-fuerte">¿Por qué no se pudo recibir?</label>
                 <p class="mt-1 text-xs text-tinta-tenue">Contanos qué pasó. No se genera comprobante y la donación queda como entrega fallida.</p>
                 <textarea id="motivo-no-recibida" name="motivo" required rows="3" maxlength="500"
                           class="mt-3 w-full rounded-lg border border-borde-medio bg-white p-3 text-base text-tinta-fuerte"></textarea>
@@ -97,6 +107,15 @@
 </main>
 
 <div id="extras">
+    <script>
+        // Solo se muestra el formulario de la opción elegida: las fotos se piden únicamente si la entrega se recibió.
+        document.querySelectorAll('input[name="resultado"]').forEach((opcion) => {
+            opcion.addEventListener('change', () => {
+                document.getElementById('form-recepcion').hidden = opcion.value !== 'form-recepcion'
+                document.getElementById('form-no-recibida').hidden = opcion.value !== 'form-no-recibida'
+            })
+        })
+    </script>
     <script>
         // Vista previa de las fotos seleccionadas (se mantienen en un DataTransfer para poder quitarlas).
         (() => {

@@ -3,30 +3,33 @@ package com.ddsi.logistica.service;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ddsi.logistica.domain.Camion.Camion;
+import com.ddsi.logistica.domain.Entregas.Estado;
 import com.ddsi.logistica.domain.Rutas.Parada;
 import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.dto.RutaDTO;
 import com.ddsi.logistica.errors.*;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.CamionRepository;
-import com.ddsi.logistica.repository.ParadaRepository;
 import com.ddsi.logistica.repository.RutaRepository;
 
 @Service
 public class GestorRecorrido {
 
     private final RutaRepository rutaRepository;
-    private final ParadaRepository paradaRepository;
     private final CamionRepository camionRepository;
     private final Mapper mapper;
 
-    public GestorRecorrido(RutaRepository rutaRepository, ParadaRepository paradaRepository,
-                           CamionRepository camionRepository, Mapper mapper) {
+    public static final String JUSTIFICACION_NO_VISITADA = "El chofer informó que no pasó por la parada";
+
+    @Autowired
+    private GestorEntrega gestorEntrega;
+
+    public GestorRecorrido(RutaRepository rutaRepository, CamionRepository camionRepository, Mapper mapper) {
         this.rutaRepository = rutaRepository;
-        this.paradaRepository = paradaRepository;
         this.camionRepository = camionRepository;
         this.mapper = mapper;
     }
@@ -43,7 +46,26 @@ public class GestorRecorrido {
         if (siguiente == null || !siguiente.getUuid().equals(paradaUuid)) throw new ParadaFueraDeOrdenException();
 
         siguiente.registrarVisita(LocalDateTime.now());
-        paradaRepository.save(siguiente);
+        rutaRepository.save(ruta);
+        return mapper.toDTO(ruta);
+    }
+
+    /** El chofer no pasó por la parada (siempre la siguiente): sus entregas quedan como fallidas. */
+    public RutaDTO registrarParadaNoVisitada(UUID rutaUuid, UUID paradaUuid) {
+        Ruta ruta = this.buscarRuta(rutaUuid);
+        if (!ruta.iniciada()) throw new RutaNoIniciadaException();
+
+        Parada siguiente = ruta.siguienteParada();
+        // El regreso al depósito no se puede saltear
+        if (siguiente == null || !siguiente.getUuid().equals(paradaUuid) || siguiente.esDeposito()) {
+            throw new ParadaFueraDeOrdenException();
+        }
+
+        siguiente.getEntregas().stream()
+                .filter(e -> e.getEstado() == Estado.EN_TRASLADO)
+                .forEach(e -> gestorEntrega.registrarEntregaFallida(e.getUuid(), JUSTIFICACION_NO_VISITADA));
+
+        siguiente.registrarOmision();
         rutaRepository.save(ruta);
         return mapper.toDTO(ruta);
     }

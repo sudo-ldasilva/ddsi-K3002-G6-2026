@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
@@ -196,6 +197,10 @@ public class EntidadPanelService {
                             && "EN_TRASLADO".equals(t.estadoEntrega())
                             && (t.fechaLimiteConfirmacion() == null
                             || LocalDateTime.now().isBefore(t.fechaLimiteConfirmacion()));
+            if (t != null && t.fechaLimiteConfirmacion() != null) {
+                vista.confirmarHasta = t.fechaLimiteConfirmacion()
+                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm"));
+            }
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }
@@ -203,11 +208,20 @@ public class EntidadPanelService {
     }
 
     /**
-     * Historial con las fechas reales disponibles: ingreso desde el servicio de donaciones, salida en la ruta de
-     * logística y entrega desde el comprobante. Los estados intermedios no tienen fecha en los servicios, por eso
-     * no se incluyen (antes se mostraba un historial de ejemplo con fechas fijas).
+     * Historial de estados con las fechas y horas reales. Lo ideal es el historial que guarda el servicio de
+     * donaciones (cada estado con el momento en que empezó). Si la respuesta no lo trae, se arma solo con lo que se
+     * sabe: ingreso desde el servicio de donaciones, salida en la ruta de logística y entrega desde el comprobante.
+     * Nunca se muestran fechas de ejemplo.
      */
     private static List<EventoEstado> historialDe(DonacionIndependiente d, InfoTraslado t) {
+        if (d.historial() != null) {
+            List<EventoEstado> real = d.historial().stream()
+                    .filter(c -> c.estado() != null && c.fechaInicio() != null)
+                    .sorted(Comparator.comparing(CambioDeEstado::fechaInicio))
+                    .map(c -> new EventoEstado(estado(c.estado()), DatosPanel.formatear(c.fechaInicio().toLocalDate()), hora(c.fechaInicio())))
+                    .toList();
+            if (!real.isEmpty()) return real;
+        }
         List<EventoEstado> historial = new ArrayList<>();
         if (d.fecha() != null) {
             historial.add(new EventoEstado(EstadoDonacionVista.EN_DEPOSITO, DatosPanel.formatear(d.fecha()), null));
@@ -217,10 +231,13 @@ public class EntidadPanelService {
         }
         LocalDateTime entrega = d.comprobante() == null ? null : d.comprobante().fechaHora();
         if (entrega != null) {
-            historial.add(new EventoEstado(EstadoDonacionVista.ENTREGADA, DatosPanel.formatear(entrega.toLocalDate()),
-                    String.format("%02d:%02d", entrega.getHour(), entrega.getMinute())));
+            historial.add(new EventoEstado(EstadoDonacionVista.ENTREGADA, DatosPanel.formatear(entrega.toLocalDate()), hora(entrega)));
         }
         return historial;
+    }
+
+    private static String hora(LocalDateTime momento) {
+        return String.format("%02d:%02d", momento.getHour(), momento.getMinute());
     }
 
     /**

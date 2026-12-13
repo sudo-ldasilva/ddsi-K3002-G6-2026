@@ -602,22 +602,22 @@ public class AdminPanelController {
 
     /**
      * Igual que {@link #cargarUbicaciones(Model)} pero conservando el país, la provincia y la ciudad ya elegidos
-     * (al volver a mostrar un formulario con errores). Si no viene un país válido se usa el país por defecto.
+     * (útil al re-renderizar el formulario de donante después de un error de validación).
      */
-    private void cargarUbicaciones(Model model, String paisPedido, String provinciaElegida, String ciudadElegida) {
+    private void cargarUbicaciones(Model model, String paisElegido, String provinciaElegida, String ciudadElegida) {
         List<Ubicacion> paises = List.of();
         List<Ubicacion> provincias = List.of();
         List<Ubicacion> ciudades = List.of();
-        String paisElegido = null;
+        String paisSeleccionado = null;
         try {
             paises = ubicaciones.paises();
-            Optional<Ubicacion> pais = paisPedido != null && paisPedido.matches("\\d+")
-                    ? paises.stream().filter(p -> paisPedido.equals(p.id())).findFirst()
-                    : Optional.empty();
-            if (pais.isEmpty()) pais = ubicaciones.paisPorDefecto(paises);
-            if (pais.isPresent()) {
-                paisElegido = pais.get().id();
-                provincias = ubicaciones.provincias(Integer.valueOf(paisElegido));
+            final List<Ubicacion> paisesCargados = paises;
+            Optional<Ubicacion> elegido = paisElegido == null ? Optional.empty()
+                    : paisesCargados.stream().filter(p -> p.id().equals(paisElegido)).findFirst();
+            if (elegido.isEmpty()) elegido = ubicaciones.paisPorDefecto(paisesCargados);
+            if (elegido.isPresent()) {
+                paisSeleccionado = elegido.get().id();
+                provincias = ubicaciones.provincias(Integer.valueOf(paisSeleccionado));
             }
             if (provinciaElegida != null && provinciaElegida.matches("\\d+")) {
                 ciudades = ubicaciones.ciudades(Long.valueOf(provinciaElegida));
@@ -627,7 +627,7 @@ public class AdminPanelController {
             model.addAttribute("ubicacionesNoDisponibles", true);
         }
         model.addAttribute("paises", paises);
-        model.addAttribute("paisElegido", paisElegido);
+        model.addAttribute("paisElegido", paisSeleccionado);
         model.addAttribute("provincias", provincias);
         model.addAttribute("ciudades", ciudades);
         model.addAttribute("provinciaElegida", provinciaElegida);

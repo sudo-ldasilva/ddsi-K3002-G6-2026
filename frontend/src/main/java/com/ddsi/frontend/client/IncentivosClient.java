@@ -9,13 +9,14 @@ import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Cliente HTTP del servicio de incentivos (por defecto http://localhost:8082): categorías, misiones e insignias.
+ * Cliente HTTP del servicio de incentivos (por defecto http://localhost:8082): categorías, misiones, insignias y ranking.
  * URL base: servicios.incentivos.direccion (variable de entorno SERVICIOS_INCENTIVOS_DIRECCION).
  */
 @Component
@@ -38,6 +39,15 @@ public class IncentivosClient {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DonanteIncentivos(UUID uuid, Categoria categoriaActual, int indiceMisionActual,
                                     List<Insignia> insignias, boolean mostrarInsignias) {
+    }
+
+    /** RankingResponseDTO de incentivos: ranking del último mes cerrado, ya ordenado. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Ranking(int anio, int mes, List<PosicionRanking> posiciones) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PosicionRanking(int posicion, UUID uuid, String nombre, long insignias) {
     }
 
     private final RestClient restClient;
@@ -72,6 +82,12 @@ public class IncentivosClient {
     public int progreso(UUID uuid) {
         Integer progreso = restClient.get().uri("/donantes/{uuid}/metricas", uuid).retrieve().body(Integer.class);
         return progreso == null ? 0 : progreso;
+    }
+
+    /** GET /donantes/ranking?anio=&mes=: ranking de un mes ya cerrado, que calcula y guarda incentivos. */
+    public Ranking ranking(YearMonth mes) {
+        return restClient.get().uri("/donantes/ranking?anio={anio}&mes={mes}", mes.getYear(), mes.getMonthValue())
+                .retrieve().body(Ranking.class);
     }
 
     /** PATCH /donantes/{uuid}/mostrarInsignias */

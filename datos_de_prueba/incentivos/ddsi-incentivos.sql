@@ -27,18 +27,19 @@ INSERT INTO "categoria" ("categoria_siguiente_id", "id", "nombre") VALUES
 
 CREATE TABLE "categoria_misiones" (
     "categoria_id" bigint NOT NULL,
-    "misionesacompletar_id" bigint NOT NULL
+    "misionesacompletar_id" bigint NOT NULL,
+    "orden" int NOT NULL
 );
 
-INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id") VALUES
-(1,	1),
-(1,	3),
-(1,	5),
-(1,	7),
-(2,	2),
-(2,	4),
-(2,	6),
-(2,	8);
+INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id", "orden") VALUES
+(1,	1, 1),
+(1,	3, 2),
+(1,	5, 3),
+(1,	7, 4),
+(2,	2, 1),
+(2,	4, 2),
+(2,	6, 3),
+(2,	8, 4);
 
 CREATE TABLE "contacto" (
     "id" bigint NOT NULL,
@@ -157,3 +158,7 @@ ALTER TABLE ONLY "ranking_donante" ADD CONSTRAINT "fk1y4ghsj2ckbysyk9o5k5b31yx" 
 ALTER TABLE ONLY "ranking_donante" ADD CONSTRAINT "fkbubm8pu93e4geeblxtkwplmce" FOREIGN KEY (donante_id) REFERENCES "donante"(uuid);
 
 -- 2026-12-09 22:03:20 UTC
+
+-- Sincronizar las secuencias IDENTITY con los datos cargados
+SELECT setval(pg_get_serial_sequence('categoria', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM categoria;
+SELECT setval(pg_get_serial_sequence('mision', 'id'),    COALESCE(MAX(id), 0) + 1, false) FROM mision;

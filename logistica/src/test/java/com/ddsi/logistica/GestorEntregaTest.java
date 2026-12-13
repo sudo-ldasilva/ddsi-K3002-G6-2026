@@ -123,7 +123,7 @@ class GestorEntregaTest {
     @Test
     void obtenerEntregasPendientes_pideAlRepositorioLasEnEstadoPendiente() {
         ArrayList<Entrega> pendientes = new ArrayList<>();
-        when(entregaRepository.findAllByEstadoAndParadaIsNull(Estado.PENDIENTE)).thenReturn(pendientes);
+        when(entregaRepository.findAllByEstadoAndRutaIsNull(Estado.PENDIENTE)).thenReturn(pendientes);
 
         assertSame(pendientes, gestor.obtenerEntregasPendientes());
     }
@@ -141,11 +141,10 @@ class GestorEntregaTest {
     void registrarEntregaExitosa_reenviaLasFotosEnLaNotificacionSinGuardarlasEnLaEntrega() {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 10f, 1f);
-        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
+        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
-        parada.setRuta(ruta);
         parada.registrarVisita(java.time.LocalDateTime.now());
-        entrega.setParada(parada);
+        entrega.asignarParada(ruta, parada);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
 
         when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
@@ -183,10 +182,10 @@ class GestorEntregaTest {
     void registrarEntregaExitosa_marcaLaEntregaComoEntregadaYGuardaUnaNotificacionDeEntregaExitosa() {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 10f, 1f);
-        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA, null);
+        Parada parada = new Parada(new ArrayList<>(List.of(entrega)), dirA);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
-        parada.setRuta(ruta);
-        entrega.setParada(parada);
+        parada.registrarVisita(java.time.LocalDateTime.now());   // el camión ya llegó a la entidad
+        entrega.asignarParada(ruta, parada);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);   // simula que la ruta ya inició
         EntregaDTO dto = dtoDe(entrega, null);
 
@@ -216,11 +215,10 @@ class GestorEntregaTest {
         DonacionIndependiente d1 = donacion("Entidad A", dirA, 10, 1);
         Entrega entrega = new Entrega(new ArrayList<>(List.of(d1)), "Entidad A", UUID.randomUUID(), UUID.randomUUID(), dirA, deposito, 10f, 1f);
         UUID uuidRuta = UUID.randomUUID();
-        Parada parada = new Parada(List.of(entrega), dirA, null);
-        EntregaDTO dto = dtoDe(entrega, mapper.toDTO(parada));
+        Parada parada = new Parada(List.of(entrega), dirA);
+        EntregaDTO dto = dtoDe(entrega, null);
         Ruta ruta = new Ruta(List.of(parada), new Camion("AAA111", 20f, 1000f, 3f, true), LocalDate.now());
-        parada.setRuta(ruta);
-        entrega.setParada(parada);
+        entrega.asignarParada(ruta, parada);
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
 
         when(entregaRepository.findById(entrega.getUuid())).thenReturn(Optional.of(entrega));
