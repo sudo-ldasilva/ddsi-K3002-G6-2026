@@ -66,7 +66,6 @@ public class GestorRecorrido {
                 .forEach(e -> gestorEntrega.registrarEntregaFallida(e.getUuid(), JUSTIFICACION_NO_VISITADA));
 
         siguiente.registrarOmision();
-        paradaRepository.save(siguiente);
         rutaRepository.save(ruta);
         return mapper.toDTO(ruta);
     }
