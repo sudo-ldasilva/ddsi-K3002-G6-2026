@@ -14,12 +14,8 @@
           "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
         }
       },
-      "ruta": {
-        "$ref": "ruta",
-        "$id": {
-          "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
-        }
-      }
+      "visitada": false,
+      "fechaVisita": null
     },
     {
       "_id": {
@@ -39,12 +35,8 @@
           "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
         }
       },
-      "ruta": {
-        "$ref": "ruta",
-        "$id": {
-          "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
-        }
-      }
+      "visitada": false,
+      "fechaVisita": null
     },
     {
       "_id": {
@@ -57,12 +49,8 @@
           "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
         }
       },
-      "ruta": {
-        "$ref": "ruta",
-        "$id": {
-          "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
-        }
-      }
+      "visitada": false,
+      "fechaVisita": null
     }
   ],
   "camion": {
