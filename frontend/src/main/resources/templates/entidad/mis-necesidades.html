@@ -12,7 +12,7 @@
             <button type="button" data-abrir="form-necesidad" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar necesidad</button>
         </div>
 
-        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá una o más necesidades, cada una con su categoría, subcategoría y cantidad (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar campaña” (se desactivan todas las necesidades de esa campaña).')}"></div>
+        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá una o más necesidades, cada una con su categoría, subcategoría y cantidad (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar campaña” (se desactivan todas las necesidades de esa campaña). Si la campaña ya tiene donaciones asignadas, no se puede desactivar.')}"></div>
         <div class="mt-8 grid grid-cols-3 gap-3">
             <div th:each="r : ${resumen}" class="rounded-lg border border-borde-medio bg-fondo p-4">
                 <p class="font-display text-2xl font-semibold text-tinta" th:text="${r.value}">2</p>
@@ -35,11 +35,12 @@
                         <p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${c.resumen}">2 necesidades</p>
                         <p th:if="${c.descripcion != null and !c.descripcion.isBlank()}" class="mt-1 text-xs text-tinta-suave" th:text="${c.descripcion}">Descripción de la campaña</p>
                     </div>
-                    <form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${c.id})}" data-confirmar-titulo="Desactivar campaña" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${c.textoDesactivar}">
+                    <form th:unless="${c.conAsignaciones}" method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${c.id})}" data-confirmar-titulo="Desactivar campaña" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${c.textoDesactivar}">
                         <input th:if="${c.campania}" type="hidden" name="campania" th:value="${c.campania}">
                         <input th:if="${c.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${c.campaniaRecurrente}">
                         <button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar la campaña (' + ${c.resumen} + ')'">Desactivar campaña</button>
                     </form>
+                    <p th:if="${c.conAsignaciones}" class="max-w-[220px] text-right text-xs text-tinta-tenue">No se puede desactivar: ya tiene donaciones asignadas.</p>
                 </div>
                 <ul class="divide-y divide-borde">
                     <li th:each="n : ${c.necesidades}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-base">

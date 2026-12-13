@@ -150,6 +150,14 @@ public class EntidadPanelController {
         public String getDetalleTipo() { return primera().getDetalleTipo(); }
         public String getDescripcion() { return primera().descripcion; }
 
+        /**
+         * True si alguna de sus necesidades ya recibió una asignación (está "Parcialmente cubierta" o "Cubierta").
+         * Una campaña así no se puede desactivar.
+         */
+        public boolean isConAsignaciones() {
+            return necesidades.stream().anyMatch(n -> !"Abierta".equals(n.estado));
+        }
+
         /** "1 necesidad" o "3 necesidades". */
         public String getResumen() {
             return necesidades.size() + (necesidades.size() == 1 ? " necesidad" : " necesidades");
@@ -196,20 +204,30 @@ public class EntidadPanelController {
     }
 
     /**
-     * La entidad da por terminada una necesidad activa (no hay fecha límite: se desactiva a mano).
+     * La entidad da por terminada una campaña de necesidad activa (no hay fecha límite: se desactiva a mano).
      * Elimina la campaña en el servicio de donaciones (y, si es recurrente, deja de repetirla).
+     * Una campaña que ya tiene donaciones asignadas no se puede desactivar.
      */
     @PostMapping("/entidad/mis-necesidades/{id}/desactivar")
     public String desactivarNecesidad(@PathVariable String id, @RequestParam(required = false) String campania,
                                       @RequestParam(required = false) String campaniaRecurrente,
-                                      RedirectAttributes redirect) {
+                                      Model model, RedirectAttributes redirect) {
         if (campania != null && !campania.isBlank()) {
             try {
                 UUID recurrente = campaniaRecurrente == null || campaniaRecurrente.isBlank() ? null : UUID.fromString(campaniaRecurrente);
+                // Se vuelve a consultar el estado actual: el botón puede estar desactualizado (la asignación pudo ocurrir
+                // después de cargar la página) y el servicio de donaciones no valida esto por su cuenta.
+                boolean conAsignaciones = agruparPorCampania(servicio.necesidades(entidadId(model))).stream()
+                        .anyMatch(c -> campania.equals(c.getCampania()) && c.isConAsignaciones());
+                if (conAsignaciones) {
+                    redirect.addFlashAttribute("mensaje", "No se puede desactivar la campaña porque ya tiene donaciones asignadas.");
+                    redirect.addFlashAttribute("mensajeError", true);
+                    return "redirect:/entidad/mis-necesidades";
+                }
                 servicio.desactivarNecesidad(UUID.fromString(campania), recurrente);
                 redirect.addFlashAttribute("mensaje", recurrente == null ? "La campaña quedó desactivada."
                         : "La campaña quedó desactivada y no se va a volver a publicar.");
-            } catch (RestClientException | IllegalArgumentException e) {
+            } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
                 log.warn("No se pudo desactivar la campaña: {}", e.getMessage());
                 redirect.addFlashAttribute("mensaje", "No pudimos desactivar la campaña. Intentá de nuevo.");
                 redirect.addFlashAttribute("mensajeError", true);
