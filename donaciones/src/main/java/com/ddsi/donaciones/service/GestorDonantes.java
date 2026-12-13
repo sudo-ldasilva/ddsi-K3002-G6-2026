@@ -112,6 +112,9 @@ public class GestorDonantes {
         if (donanteRepository.existsByMailAndActivoTrue(dto.getMail()))
             throw new DonanteYaExistenteException();
 
+        if (dto.getDocumento() == null)
+            throw new UnprocessableEntityException("El documento es obligatorio");
+
         // Mismo documento ya registrado
         var porDoc = donanteRepository
             .findByDocumento_TipoDocumentoAndDocumento_NumeroDocumento(
@@ -133,9 +136,9 @@ public class GestorDonantes {
         if (donanteRepository.existsByMailAndActivoTrue(dto.getMail())) throw new  DonanteYaExistenteException();
 
         final Donante donante;
-        if (dto.getTipo().equals("Humana")) {
+        if ("Humana".equals(dto.getTipo())) {
             donante = donanteRepository.save(this.toPersonaHumana((PersonaHumanaRequestPostDTO) dto));
-        } else if(dto.getTipo().equals("Juridica")) {
+        } else if("Juridica".equals(dto.getTipo())) {
             donante = donanteRepository.save(this.toPersonaJuridica((PersonaJuridicaRequestDTO) dto));
         } else {
             throw new UnprocessableEntityException();

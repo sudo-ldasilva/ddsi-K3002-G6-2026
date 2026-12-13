@@ -21,8 +21,12 @@ public class Notificacion {
     private String camion;
     private LocalDateTime fechaHora;
     private String justificacion;
+    /** Solo ENTREGA_EXITOSA: fotos de la recepción (pasamanos hacia donaciones, que arma el comprobante). */
+    private List<String> fotos;
 
-    public Notificacion(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion) {
+    public Notificacion(TipoNotificacion tipoNotificacion, List<UUID> donacionesIndependientes, List<String> entidadBeneficiaria, String mapa, String camion, LocalDateTime fechaHora,  String justificacion,
+                        List<String> fotos) {
+        this.fotos = fotos;
         this.uuid = UUID.randomUUID();
         this.tipoNotificacion = tipoNotificacion;
         this.donacionesIndependientes = donacionesIndependientes;
@@ -92,5 +96,13 @@ public class Notificacion {
 
     public void setJustificacion(String justificacion) {
         this.justificacion = justificacion;
+    }
+
+    public List<String> getFotos() {
+        return fotos;
+    }
+
+    public void setFotos(List<String> fotos) {
+        this.fotos = fotos;
     }
 }

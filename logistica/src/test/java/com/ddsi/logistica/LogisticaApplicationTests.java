@@ -88,8 +88,7 @@ class LogisticaApplicationTests {
 
         assertEquals(1, rutas.size());
         assertEquals(camion1, rutas.getFirst().getCamion());
-        assertEquals(5, rutas.getFirst().getParadas().size());
-        assertEquals(deposito, rutas.getFirst().getParadas().getFirst().getDireccion());
+        assertEquals(4, rutas.getFirst().getParadas().size());
         assertEquals(deposito, rutas.getFirst().getParadas().getLast().getDireccion());
 	}
     */

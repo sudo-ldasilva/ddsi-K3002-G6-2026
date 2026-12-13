@@ -212,7 +212,7 @@ class GestorRutaTest {
         assertEquals(List.of(d1.getUuid(), d2.getUuid()), n.getDonacionesIndependientes());
         assertEquals(List.of("Entidad A"), n.getEntidadBeneficiaria());
         assertEquals("AAA111", n.getCamion());
-        assertEquals("https://www.google.com/maps/dir/Av.+Medrano+951", n.getMapa());
+        assertEquals("https://www.google.com/maps/dir/Mercedes+1951/Av.+Medrano+951", n.getMapa());
         assertNull(n.getJustificacion());
     }
 
@@ -239,7 +239,7 @@ class GestorRutaTest {
     @Test
     void leerNotificaciones_devuelveTodasYLasBorraDelRepositorio() {
         Notificacion n = new Notificacion(TipoNotificacion.INICIO_RUTA, new ArrayList<>(), new ArrayList<>(),
-                "mapa", "AAA111", null, null);
+                "mapa", "AAA111", null, null, null);
         when(notificacionesRepository.findAll()).thenReturn(List.of(n));
 
         ArrayList<Notificacion> leidas = gestor.leerNotificaciones();

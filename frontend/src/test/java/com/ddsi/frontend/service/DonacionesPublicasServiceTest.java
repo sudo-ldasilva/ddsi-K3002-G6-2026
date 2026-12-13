@@ -37,8 +37,6 @@ class DonacionesPublicasServiceTest {
     void usaLaFotoDelBienYNoLaDeRecepcion() {
         UUID conFoto = UUID.randomUUID();
         UUID sinFoto = UUID.randomUUID();
-    // public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
-    //                       String fotoConfirmacion, String estado, Parada parada) {
         Entrega entrega = new Entrega(
             UUID.randomUUID(),
             List.of(
@@ -47,8 +45,8 @@ class DonacionesPublicasServiceTest {
             ),
             "Comedor",
             DESTINO,
-            "https://files.catbox.moe/recepcion.jpg",
             "ENTREGADA",
+            null,
             null
         );
         when(logistica.entregas("ENTREGADA")).thenReturn(List.of(entrega));

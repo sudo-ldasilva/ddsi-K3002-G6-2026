@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,23 +46,40 @@ public class LogisticaClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta) {
+    public record Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta, boolean visitada,
+                         LocalDateTime fechaVisita) {
+        public Parada(UUID uuid, List<Entrega> entregas, DireccionLogistica direccion, UUID ruta) {
+            this(uuid, entregas, direccion, ruta, false, null);
+        }
+
+        public boolean esDeposito() {
+            return entregas == null || entregas.isEmpty();
+        }
     }
 
+    /**
+     * Ruta (RutaDTO) con su seguimiento: {@code siguienteParada} es a donde va el camión y
+     * {@code camionDisponibleAlFinalizar} lo que informó el chofer al volver al depósito (null si todavía no).
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Ruta(UUID uuid, List<Parada> paradas, CamionApi camion, LocalDate fecha) {
+    public record Ruta(UUID uuid, List<Parada> paradas, CamionApi camion, LocalDate fecha, boolean iniciada,
+                       boolean finalizada, UUID siguienteParada, UUID ultimaParadaVisitada,
+                       Boolean camionDisponibleAlFinalizar) {
+        public Ruta(UUID uuid, List<Parada> paradas, CamionApi camion, LocalDate fecha) {
+            this(uuid, paradas, camion, fecha, false, false, null, null, null);
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Entrega(UUID uuid, List<DonacionEnEntrega> donaciones, String razonSocial, DireccionLogistica direccionEntidad,
-                          String fotoConfirmacion, String estado, Parada parada) {
+                          String estado, Parada parada, LocalDateTime fechaLimiteConfirmacion) {
     }
 
     private static final String CAMPOS_CAMION = "patente capacidadVolumen capacidadCarga altura disponible";
     private static final String CAMPOS_DIR = "uuid direccion ciudad pais latitud longitud";
     private static final String CAMPOS_DONACION = "uuid razonSocial uuidEntidad direccionEntidad { " + CAMPOS_DIR + " } direccionDeposito { " + CAMPOS_DIR + " }";
-    private static final String CAMPOS_ENTREGA = "uuid razonSocial fotoConfirmacion estado direccionEntidad { " + CAMPOS_DIR + " } donaciones { " + CAMPOS_DONACION + " }";
-    private static final String CAMPOS_RUTA = "uuid fecha camion { " + CAMPOS_CAMION + " } paradas { uuid ruta direccion { " + CAMPOS_DIR + " } entregas { " + CAMPOS_ENTREGA + " } }";
+    private static final String CAMPOS_ENTREGA = "uuid razonSocial estado fechaLimiteConfirmacion direccionEntidad { " + CAMPOS_DIR + " } donaciones { " + CAMPOS_DONACION + " }";
+    private static final String CAMPOS_RUTA = "uuid fecha iniciada finalizada siguienteParada ultimaParadaVisitada camionDisponibleAlFinalizar camion { " + CAMPOS_CAMION + " } paradas { uuid ruta visitada fechaVisita direccion { " + CAMPOS_DIR + " } entregas { " + CAMPOS_ENTREGA + " } }";
 
     private final RestClient restClient;
     private final ObjectMapper mapper;
@@ -145,6 +163,38 @@ public class LogisticaClient {
                 new ParameterizedTypeReference<Entrega>() {});
     }
 
+    /**
+     * POST /entregas/{uuid}/estado/entregada: la ENTIDAD BENEFICIARIA confirma la recepción con las fotos
+     * (links) de lo que recibió, sin descripción. Solo se puede el día de llegada del camión.
+     * Logística no las guarda: las reenvía a donaciones, que crea el comprobante de entrega.
+     */
+    public void confirmarRecepcion(UUID entrega, List<String> urlsFotos) {
+        restClient.post().uri("/entregas/{uuid}/estado/entregada", entrega).contentType(MediaType.APPLICATION_JSON)
+                .body(urlsFotos == null ? List.of() : urlsFotos).retrieve().toBodilessEntity();
+    }
+
+    public void informarNoRecibida(UUID entrega, String justificacion) {
+        restClient.post().uri("/entregas/{uuid}/estado/no_entregada", entrega).contentType(MediaType.TEXT_PLAIN)
+                .body(justificacion).retrieve().toBodilessEntity();
+    }
+
+    /** GET /rutas/{uuid}/mapa/siguiente: link al tramo actual del chofer (null si la ruta ya terminó). */
+    public String mapaSiguienteTramo(UUID ruta) {
+        return restClient.get().uri("/rutas/{uuid}/mapa/siguiente", ruta).retrieve().body(String.class);
+    }
+
+    /** POST /rutas/{uuid}/paradas/{parada}/visitada: el chofer llegó a la siguiente parada de la ruta. */
+    public void registrarParadaVisitada(UUID ruta, UUID parada) {
+        restClient.post().uri("/rutas/{uuid}/paradas/{parada}/visitada", ruta, parada).retrieve().toBodilessEntity();
+    }
+
+    /** POST /rutas/{uuid}/camion/disponibilidad: de vuelta en el depósito, si el camión queda disponible. */
+    public void informarDisponibilidadCamion(UUID ruta, boolean disponible) {
+        restClient.post().uri(b -> b.path("/rutas/{uuid}/camion/disponibilidad").queryParam("disponible", disponible).build(ruta))
+                .retrieve().toBodilessEntity();
+    }
+
+    /** POST /rutas/{uuid}/iniciar: el chofer salió a hacer el recorrido (las entregas pasan a EN_TRASLADO). */
     public void cargarFoto(UUID entrega, String urlFoto) {
         gql("mutation($uuid: ID!, $foto: String!) { registrarFotoEntrega(uuid: $uuid, foto: $foto) { uuid } }",
                 Map.of("uuid", entrega.toString(), "foto", urlFoto));

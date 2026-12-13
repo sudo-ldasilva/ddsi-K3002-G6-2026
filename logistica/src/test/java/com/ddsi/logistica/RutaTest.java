@@ -3,6 +3,7 @@ package com.ddsi.logistica;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -76,5 +77,16 @@ class RutaTest {
         String mapa = ruta.crearMapa();
 
         assertEquals("https://www.google.com/maps/dir/Mercedes+1951/Av.+Medrano+951/Dr.+Guillermo+Rawson+783/Mercedes+1951", mapa);
+    }
+
+    @Test
+    void sinParadaDeSalida_elDepositoEsElOrigenDelMapaYDelPrimerTramo() {
+        Parada paradaA = new Parada(new ArrayList<>(List.of(entregaA())), entidadA, null);
+        Parada regreso = new Parada(new ArrayList<>(), deposito, null);
+        Ruta ruta = new Ruta(new ArrayList<>(List.of(paradaA, regreso)), camion, LocalDate.now());
+
+        String desdeDeposito = "https://www.google.com/maps/dir/" + deposito.getDireccion().replace(" ", "+") + "/";
+        assertTrue(ruta.crearMapa().startsWith(desdeDeposito + entidadA.getDireccion().replace(" ", "+")));
+        assertEquals(desdeDeposito + entidadA.getDireccion().replace(" ", "+"), ruta.crearMapaSiguienteTramo());
     }
 }

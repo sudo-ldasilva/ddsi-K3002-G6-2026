@@ -1,8 +1,11 @@
 package com.ddsi.logistica.domain.Entregas;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.time.LocalDateTime;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
@@ -17,7 +20,6 @@ public class Entrega {
 
     private float peso;
     private float volumen;
-    private String fotoConfirmacion;
     private List<DonacionIndependiente> donaciones;
     private String razonSocial;
     private UUID uuidEntidad;
@@ -62,14 +64,6 @@ public class Entrega {
         return razonSocial;
     }
 
-    public String getFotoConfirmacion() {
-        return this.fotoConfirmacion;
-    }
-
-    public void setFotoConfirmacion(String foto) {
-        this.fotoConfirmacion = foto;
-    }
-
     public Estado getEstado() {
         return estado;
     }
@@ -109,5 +103,30 @@ public class Entrega {
 
     public void setParada(Parada parada) {
         this.parada = parada;
+    }
+
+    public LocalDateTime fechaLimiteConfirmacion() {
+        if (parada == null || !parada.isVisitada()
+                || parada.getFechaVisita() == null) {
+            return null;
+        }
+
+        return parada.getFechaVisita().plusHours(24);
+    }
+
+    public boolean plazoDeConfirmacionVencido(LocalDateTime ahora) {
+        LocalDateTime limite = fechaLimiteConfirmacion();
+
+        return estado == Estado.EN_TRASLADO
+                && limite != null
+                && !ahora.isBefore(limite);
+    }
+
+    public boolean puedeConfirmarse(LocalDateTime ahora) {
+        LocalDateTime limite = fechaLimiteConfirmacion();
+
+        return estado == Estado.EN_TRASLADO
+                && limite != null
+                && ahora.isBefore(limite);
     }
 }

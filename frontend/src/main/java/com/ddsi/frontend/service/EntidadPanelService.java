@@ -190,7 +190,12 @@ public class EntidadPanelService {
             vista.entregaId = t == null ? null : t.entrega().toString();
             vista.historialReal = historialDe(d, t);
             // Se puede confirmar cuando el camión la está llevando y logística tiene la entrega abierta.
-            vista.confirmable = t != null && estado == EstadoDonacionVista.EN_TRASLADO;
+            vista.confirmable =
+                    t != null
+                            && t.paradaVisitada()
+                            && "EN_TRASLADO".equals(t.estadoEntrega())
+                            && (t.fechaLimiteConfirmacion() == null
+                            || LocalDateTime.now().isBefore(t.fechaLimiteConfirmacion()));
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }
@@ -226,11 +231,23 @@ public class EntidadPanelService {
     public void confirmarRecepcion(DonacionEntidad donacion, MultipartFile[] archivos) throws IOException {
         if (donacion.entregaId == null) throw new RestClientException("La donación no tiene una entrega de logística");
         UUID entrega = UUID.fromString(donacion.entregaId);
-        List<MultipartFile> cargadas = Arrays.stream(archivos).filter(f -> f != null && !f.isEmpty()).toList();
-        cargadas.forEach(AlmacenFotos::validar);
-        String primeraFoto = cargadas.isEmpty() ? null : fotos.guardar(cargadas.getFirst());
-        if (primeraFoto != null) logistica.cargarFoto(entrega, primeraFoto);
-        logistica.marcarEntregada(entrega);
+        List<MultipartFile> cargadas = archivos == null ? List.of()
+                : Arrays.stream(archivos).filter(f -> f != null && !f.isEmpty()).toList();
+        if (cargadas.isEmpty()) throw new IllegalArgumentException("Para confirmar necesitás cargar al menos una foto.");
+        cargadas.forEach(AlmacenFotos::validar); // antes de subir nada, para no dejar fotos sueltas si alguna es inválida
+        List<String> links = new ArrayList<>();
+        for (MultipartFile foto : cargadas) {
+            links.add(fotos.guardar(foto));
+        }
+        logistica.confirmarRecepcion(entrega, links);
+    }
+
+    public void informarNoRecibida(DonacionEntidad donacion, String motivo) {
+        if (donacion.entregaId == null) throw new RestClientException("La donación no tiene una entrega de logística");
+        if (motivo == null || motivo.isBlank()) {
+            throw new IllegalArgumentException("Contanos por qué no se pudo recibir la entrega.");
+        }
+        logistica.informarNoRecibida(UUID.fromString(donacion.entregaId), motivo.trim());
     }
 
     /** Donaciones de la entidad que están viajando, con camión y destino de logística. */
