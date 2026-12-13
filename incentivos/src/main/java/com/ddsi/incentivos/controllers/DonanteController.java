@@ -42,9 +42,10 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.eliminarDonante(id));
     }
 
-    /**
-     * Ranking de un mes ya cerrado: ?anio=2026&mes=11. Sin parámetros devuelve el del último mes cerrado.
-     * El mes en curso o uno futuro -> 400 (MesDeRankingInvalidoException).
+    /*
+     ranking de un mes ya cerrado, por ejemplo: ?anio=2026&mes=11
+     Si no hay parámetros, devuelve el del último mes cerrado!
+     Peeero si el mes es el actual o uno futuro -> 400 (MesDeRankingInvalidoException)
      */
     @GetMapping("/ranking")
     public ResponseEntity<RankingResponseDTO> getRanking(@RequestParam(required = false) Integer anio,
