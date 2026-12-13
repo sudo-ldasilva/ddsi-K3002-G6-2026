@@ -23,59 +23,47 @@ document.addEventListener('DOMContentLoaded', () => {
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   })
-    .on('load', () => quitarCarga())
-    .on('tileerror', () => setTimeout(quitarCarga, 1500))
-    .addTo(mapa)
+      .on('load', () => quitarCarga())
+      .on('tileerror', () => setTimeout(quitarCarga, 1500))
+      .addTo(mapa)
   // Aviso de carga (skeleton) hasta que llegan los mosaicos del mapa
   function quitarCarga() {
     contenedor.parentElement.querySelectorAll('[data-cargando-mapa]').forEach((el) => el.remove())
   }
   setTimeout(quitarCarga, 8000)
 
-  // Varias donaciones pueden ir a la misma dirección (mismas coordenadas): sus marcadores quedarían uno encima
-  // del otro y solo se vería uno. Se abren en círculo con un desplazamiento fijo en píxeles (no en metros), así
-  // siguen separados a cualquier zoom y cada marcador conserva su posición geográfica real.
-  const SIN_DESPLAZAMIENTO = { dx: 0, dy: 0 }
+  // Varias donaciones pueden ir a la misma dirección (mismas coordenadas): se agrupan para dibujar un solo pin
+  // por destino, en su posición geográfica real.
   const claveCoordenadas = (t) => `${Number(t.latitud).toFixed(4)},${Number(t.longitud).toFixed(4)}`
-  const desplazamientos = new Map()
   const grupos = new Map()
-  ;(window.TRASLADOS || []).forEach((t) => {
+  traslados.forEach((t) => {
     const clave = claveCoordenadas(t)
     if (!grupos.has(clave)) grupos.set(clave, [])
     grupos.get(clave).push(t)
   })
-  grupos.forEach((grupo) => {
-    if (grupo.length < 2) return
-    const radio = Math.max(30, (grupo.length * 36) / (2 * Math.PI)) // separación mínima de ~36 px entre marcadores
-    grupo.forEach((t, i) => {
-      const angulo = (2 * Math.PI * i) / grupo.length - Math.PI / 2
-      desplazamientos.set(t.id, { dx: Math.round(radio * Math.cos(angulo)), dy: Math.round(radio * Math.sin(angulo)) })
-    })
-  })
-  const desplazamientoDe = (id) => desplazamientos.get(id) || SIN_DESPLAZAMIENTO
 
   const SVG_CAMION = (tam) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>`
 
   // Camión: ubicación real (última parada visitada)
-  const iconoCamion = (seleccionado, d = SIN_DESPLAZAMIENTO) => {
+  const iconoCamion = (seleccionado) => {
     const tam = seleccionado ? 44 : 38
     return L.divIcon({
       className: '',
       iconSize: [tam, tam],
-      iconAnchor: [tam / 2 - d.dx, tam / 2 - d.dy],
+      iconAnchor: [tam / 2, tam / 2],
       html: `<div style="width:${tam}px;height:${tam}px;display:flex;align-items:center;justify-content:center;border:3px solid ${FONDO};border-radius:9px;background:${seleccionado ? TINTA : PRIMARIO};box-shadow:0 2px 6px rgba(0,0,0,.25);">
         ${SVG_CAMION(seleccionado ? 25 : 21)}</div>`,
     })
   }
 
   // Destino de la donación (pin)
-  const iconoDestino = (seleccionado, d = SIN_DESPLAZAMIENTO) => {
+  const iconoDestino = (seleccionado) => {
     const tam = seleccionado ? 34 : 26
     return L.divIcon({
       className: '',
       iconSize: [tam, tam],
-      iconAnchor: [tam / 2 - d.dx, tam - d.dy],
+      iconAnchor: [tam / 2, tam],
       html: `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" aria-hidden="true">
         <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="${seleccionado ? ACENTO : PRIMARIO}" stroke="${FONDO}" stroke-width="1.6"/>
         <circle cx="12" cy="10" r="2.6" fill="${FONDO}"/></svg>`,
@@ -108,15 +96,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const coordenadas = (p) => [p.latitud, p.longitud]
 
   // Destinos: siempre visibles y seleccionables
-  const destinos = new Map()
-  traslados.forEach((t) => {
-    const conRecorrido = (t.recorrido || []).length > 0
-    const d = desplazamientoDe(t.id)
-    const marcador = L.marker([t.latitud, t.longitud], { icon: conRecorrido ? iconoDestino(false, d) : iconoCamion(false, d) })
-      .addTo(mapa)
-      .bindTooltip(tooltip(conRecorrido ? 'Destino de tu donación' : t.camion, t.detalle), { direction: 'top', offset: [d.dx, d.dy - 22] })
-      .on('click', () => window.seleccionar?.('traslados', t.id))
-    destinos.set(t.id, { marcador, conRecorrido })
+  let seleccionado = null
+  const destinos = []
+  grupos.forEach((grupo) => {
+    const [primero] = grupo
+    const varias = grupo.length > 1
+    const conRecorrido = (primero.recorrido || []).length > 0
+    const titulo = varias ? `${grupo.length} donaciones con este destino` : conRecorrido ? 'Destino de tu donación' : primero.camion
+    const marcador = L.marker([primero.latitud, primero.longitud], { icon: conRecorrido ? iconoDestino(false) : iconoCamion(false) })
+        .addTo(mapa)
+        .bindTooltip(tooltip(titulo, ...grupo.map((t) => t.detalle)), { direction: 'top', offset: [0, -22] })
+        // Cada clic en un pin compartido pasa a la siguiente donación de ese destino
+        .on('click', () => {
+          const siguiente = (grupo.findIndex((t) => t.id === seleccionado) + 1) % grupo.length
+          window.seleccionar?.('traslados', grupo[siguiente].id)
+        })
+    destinos.push({ marcador, conRecorrido, grupo })
   })
 
   // Capa con el recorrido de la donación seleccionada
@@ -142,26 +137,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // Depósito y paradas previas (el destino ya tiene su pin)
     puntos.slice(0, -1).forEach((p) => {
       L.marker(coordenadas(p), { icon: iconoParada(p), keyboard: false })
-        .bindTooltip(tooltip(etiquetaPunto(p), p.direccion, estadoPunto(p)), { direction: 'top', offset: [0, -14] })
-        .addTo(capaRecorrido)
+          .bindTooltip(tooltip(etiquetaPunto(p), p.direccion, estadoPunto(p)), { direction: 'top', offset: [0, -14] })
+          .addTo(capaRecorrido)
     })
 
     // Camión en su ubicación real (si está en la misma parada que otro marcador, queda por encima)
     if (t.camionEn) {
       const lugar = t.camionEn.orden === 0 ? 'En el depósito' : `Última parada visitada: ${t.camionEn.nombre || ''}`
       L.marker(coordenadas(t.camionEn), { icon: iconoCamion(true), zIndexOffset: 2000, keyboard: false })
-        .bindTooltip(tooltip(t.camion, lugar), { direction: 'top', offset: [0, -24] })
-        .addTo(capaRecorrido)
+          .bindTooltip(tooltip(t.camion, lugar), { direction: 'top', offset: [0, -24] })
+          .addTo(capaRecorrido)
     }
     return L.latLngBounds(puntos.map(coordenadas))
   }
 
   const marcar = (id) => {
+    seleccionado = id
     let encuadre = null
-    destinos.forEach(({ marcador, conRecorrido }, key) => {
-      const activo = key === id
-      const d = desplazamientoDe(key)
-      marcador.setIcon(conRecorrido ? iconoDestino(activo, d) : iconoCamion(activo, d))
+    destinos.forEach(({ marcador, conRecorrido, grupo }) => {
+      const activo = grupo.some((t) => t.id === id)
+      marcador.setIcon(conRecorrido ? iconoDestino(activo) : iconoCamion(activo))
       marcador.setZIndexOffset(activo ? 1000 : 0)
       if (activo && !conRecorrido) encuadre = marcador.getLatLng()
     })

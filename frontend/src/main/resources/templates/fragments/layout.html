@@ -46,31 +46,31 @@
         <!-- Navegación de escritorio -->
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
             <th:block th:each="item, iter : ${@navegacion.items()}">
-            <a th:if="${item.directo}" th:href="@{${item.href}}" th:text="${item.etiqueta}"
-               th:classappend="${@navegacion.esActivo(item, rutaActual)} ? 'bg-primario-suave text-primario underline decoration-2 underline-offset-8'"
-               th:attr="aria-current=${item.href == rutaActual} ? 'page' : null"
-               class="flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-primario-texto transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">Preguntas frecuentes</a>
-            <div th:unless="${item.directo}" class="relative" data-menu>
-                <button type="button" data-menu-toggle
-                        th:attr="aria-controls='menu-' + ${iter.index}"
-                        class="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-primario-texto transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio"
-                        th:classappend="${@navegacion.esActivo(item, rutaActual)} ? 'bg-primario-suave text-primario underline decoration-2 underline-offset-8'"
-                        aria-expanded="false" aria-haspopup="true">
-                    <span th:text="${item.etiqueta}">Entregas</span>
-                    <span th:if="${@navegacion.esActivo(item, rutaActual)}" class="sr-only">(sección actual)</span>
-                    <svg viewBox="0 0 16 16" class="chevron h-4 w-4" fill="none" aria-hidden="true">
-                        <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </button>
-                <div th:id="'menu-' + ${iter.index}" hidden data-menu-panel
-                     class="absolute left-0 top-[calc(100%+12px)] w-[220px] rounded-xl border border-borde bg-fondo p-2 shadow-[0_16px_40px_rgba(15,69,64,0.14)]">
-                    <a th:each="link : ${item.links}" th:href="@{${link.href}}"
-                       th:attr="aria-current=${link.href == rutaActual} ? 'page' : null"
-                       th:classappend="${link.href == rutaActual} ? 'bg-primario-suave'"
-                       class="group block min-w-0 rounded-lg px-3 py-2.5 text-sm font-bold text-primario-oscuro transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio"
-                       th:text="${link.etiqueta}">Galería</a>
+                <a th:if="${item.directo}" th:href="@{${item.href}}" th:text="${item.etiqueta}"
+                   th:classappend="${@navegacion.esActivo(item, rutaActual)} ? 'bg-primario-suave text-primario underline decoration-2 underline-offset-8'"
+                   th:attr="aria-current=${item.href == rutaActual} ? 'page' : null"
+                   class="flex items-center rounded-xl px-4 py-2.5 text-sm font-semibold text-primario-texto transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio">Preguntas frecuentes</a>
+                <div th:unless="${item.directo}" class="relative" data-menu>
+                    <button type="button" data-menu-toggle
+                            th:attr="aria-controls='menu-' + ${iter.index}"
+                            class="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-primario-texto transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio"
+                            th:classappend="${@navegacion.esActivo(item, rutaActual)} ? 'bg-primario-suave text-primario underline decoration-2 underline-offset-8'"
+                            aria-expanded="false" aria-haspopup="true">
+                        <span th:text="${item.etiqueta}">Entregas</span>
+                        <span th:if="${@navegacion.esActivo(item, rutaActual)}" class="sr-only">(sección actual)</span>
+                        <svg viewBox="0 0 16 16" class="chevron h-4 w-4" fill="none" aria-hidden="true">
+                            <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <div th:id="'menu-' + ${iter.index}" hidden data-menu-panel
+                         class="absolute left-0 top-[calc(100%+12px)] w-[220px] rounded-xl border border-borde bg-fondo p-2 shadow-[0_16px_40px_rgba(15,69,64,0.14)]">
+                        <a th:each="link : ${item.links}" th:href="@{${link.href}}"
+                           th:attr="aria-current=${link.href == rutaActual} ? 'page' : null"
+                           th:classappend="${link.href == rutaActual} ? 'bg-primario-suave'"
+                           class="group block min-w-0 rounded-lg px-3 py-2.5 text-sm font-bold text-primario-oscuro transition-colors hover:bg-primario-suave hover:text-primario-medio focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-medio"
+                           th:text="${link.etiqueta}">Galería</a>
+                    </div>
                 </div>
-            </div>
             </th:block>
         </nav>
 
@@ -105,32 +105,32 @@
          aria-label="Navegación móvil">
         <div class="mx-auto max-w-2xl">
             <th:block th:each="item, iter : ${@navegacion.items()}">
-            <div th:if="${item.directo}" class="border-b border-borde">
-                <a th:href="@{${item.href}}" th:text="${item.etiqueta}"
-                   class="flex w-full items-center py-4 text-left text-base font-bold text-primario-oscuro">Preguntas frecuentes</a>
-            </div>
-            <div th:unless="${item.directo}" class="border-b border-borde" data-menu>
-                <button type="button" data-menu-toggle
-                        th:attr="aria-controls='menu-movil-' + ${iter.index}"
-                        class="flex w-full items-center justify-between py-4 text-left text-base font-bold text-primario-oscuro"
-                        aria-expanded="false">
-                    <span th:text="${item.etiqueta}">Entregas</span>
-                    <span th:if="${@navegacion.esActivo(item, rutaActual)}" class="sr-only">(sección actual)</span>
-                    <svg viewBox="0 0 16 16" class="chevron h-4 w-4" fill="none" aria-hidden="true">
-                        <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </button>
-                <div th:id="'menu-movil-' + ${iter.index}" hidden data-menu-panel class="space-y-1 pb-3">
-                    <a th:each="link : ${item.links}" th:href="@{${link.href}}" th:text="${link.etiqueta}"
-                       th:attr="aria-current=${link.href == rutaActual} ? 'page' : null"
-                       th:classappend="${link.href == rutaActual} ? 'underline decoration-2 underline-offset-4 text-primario'"
-                       class="block rounded-xl bg-white px-4 py-3 text-base font-semibold text-primario-texto">Link</a>
+                <div th:if="${item.directo}" class="border-b border-borde">
+                    <a th:href="@{${item.href}}" th:text="${item.etiqueta}"
+                       class="flex w-full items-center py-4 text-left text-base font-bold text-primario-oscuro">Preguntas frecuentes</a>
                 </div>
-            </div>
+                <div th:unless="${item.directo}" class="border-b border-borde" data-menu>
+                    <button type="button" data-menu-toggle
+                            th:attr="aria-controls='menu-movil-' + ${iter.index}"
+                            class="flex w-full items-center justify-between py-4 text-left text-base font-bold text-primario-oscuro"
+                            aria-expanded="false">
+                        <span th:text="${item.etiqueta}">Entregas</span>
+                        <span th:if="${@navegacion.esActivo(item, rutaActual)}" class="sr-only">(sección actual)</span>
+                        <svg viewBox="0 0 16 16" class="chevron h-4 w-4" fill="none" aria-hidden="true">
+                            <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <div th:id="'menu-movil-' + ${iter.index}" hidden data-menu-panel class="space-y-1 pb-3">
+                        <a th:each="link : ${item.links}" th:href="@{${link.href}}" th:text="${link.etiqueta}"
+                           th:attr="aria-current=${link.href == rutaActual} ? 'page' : null"
+                           th:classappend="${link.href == rutaActual} ? 'underline decoration-2 underline-offset-4 text-primario'"
+                           class="block rounded-xl bg-white px-4 py-3 text-base font-semibold text-primario-texto">Link</a>
+                    </div>
+                </div>
             </th:block>
             <div class="mt-6">
                 <a th:href="${panelUsuario} ? @{${panelUsuario}} : @{/iniciar-sesion}"
-                   class="block rounded-lg border border-acento-oscuro bg-acento px-5 py-3.5 text-center text-base font-bold text-white">
+                   class="block wrap-anywhere rounded-lg border border-acento-oscuro bg-acento px-5 py-3.5 text-center text-base font-bold text-white">
                     <span th:text="${panelUsuario} ? (${usuarioPanel != null} ? ${usuarioPanel.nombre()} + ' · Mi panel' : 'Mi panel') : 'Iniciar sesión'">Iniciar sesión</span>
                 </a>
             </div>

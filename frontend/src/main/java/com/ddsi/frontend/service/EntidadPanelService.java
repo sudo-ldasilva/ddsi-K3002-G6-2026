@@ -276,7 +276,7 @@ public class EntidadPanelService {
         for (DonacionIndependiente d : donaciones.donacionesAsignadasAEntidad(entidad)) {
             if (estado(d.estadoActual()) != EstadoDonacionVista.EN_TRASLADO) continue;
             InfoTraslado t = enViaje.get(d.uuid());
-            Traslado traslado = new Traslado(corto(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
+            Traslado traslado = new Traslado(String.valueOf(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
                     cat.cantidad(d.cantidadBienes(), d.subcategoria()), t == null || t.camion() == null ? "Sin asignar" : t.camion(),
                     null, null, null, nombresDonantes.getOrDefault(d.donante(), "Donante"),
                     t == null || t.direccion() == null ? "Sin ubicación informada" : t.direccion(), null, null, null,

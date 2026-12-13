@@ -75,9 +75,9 @@
                 <div id="menu-usuario" hidden class="absolute right-0 top-14 z-[60] w-[250px] rounded-lg border border-borde-fuerte bg-fondo p-2">
                     <div class="border-b border-borde px-3 py-2.5">
                         <div class="flex items-center gap-2">
-                            <p class="text-base font-bold text-tinta-fuerte" th:text="${nombreUsuario}">Usuario</p>
+                            <p class="min-w-0 wrap-anywhere text-base font-bold text-tinta-fuerte" th:text="${nombreUsuario}">Usuario</p>
                             <span th:if="${insigniaUsuario}" th:text="${insigniaUsuario}"
-                                  class="rounded-full border border-primario-borde px-2 py-0.5 text-micro font-bold uppercase tracking-chip text-primario">Insignia</span>
+                                  class="shrink-0 rounded-full border border-primario-borde px-2 py-0.5 text-micro font-bold uppercase tracking-chip text-primario">Insignia</span>
                         </div>
                         <p class="mt-1 text-xs text-tinta-tenue" th:text="${panel.subtituloMenu}">Rol</p>
                     </div>
