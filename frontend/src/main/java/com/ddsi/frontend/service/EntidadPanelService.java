@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static com.ddsi.frontend.service.DonantePanelService.corto;
@@ -196,6 +197,10 @@ public class EntidadPanelService {
                             && "EN_TRASLADO".equals(t.estadoEntrega())
                             && (t.fechaLimiteConfirmacion() == null
                             || LocalDateTime.now().isBefore(t.fechaLimiteConfirmacion()));
+            if (t != null && t.fechaLimiteConfirmacion() != null) {
+                vista.confirmarHasta = t.fechaLimiteConfirmacion()
+                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm"));
+            }
             vista.recepcionConfirmada = estado == EstadoDonacionVista.ENTREGADA;
             lista.add(vista);
         }

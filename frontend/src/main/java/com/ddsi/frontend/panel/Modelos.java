@@ -410,6 +410,9 @@ public final class Modelos {
         /** Con datos reales: true si la donación está en una entrega de logística que se puede confirmar. */
         public Boolean confirmable;
 
+        /** Fecha y hora límite para confirmar (24 h desde la llegada del camión), ya formateada. */
+        public String confirmarHasta;
+
         /** Historial real (servicio de logística/donaciones). Si es null se usa el historial de ejemplo. */
         public List<EventoEstado> historialReal;
 

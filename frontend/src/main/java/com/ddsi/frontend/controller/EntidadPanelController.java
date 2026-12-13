@@ -252,7 +252,7 @@ public class EntidadPanelController {
             return confirmarRecepcion(id, model);
         } catch (HttpClientErrorException.Conflict e) {
             log.warn("Logística rechazó la confirmación de la recepción: {}", e.getMessage());
-            model.addAttribute("mensaje", "Esta entrega ya no se puede confirmar: la recepción se confirma el mismo día en que llega el camión.");
+            model.addAttribute("mensaje", "Esta entrega ya no se puede confirmar: hay 24 horas desde que llega el camión para confirmarla.");
             model.addAttribute("mensajeError", true);
             return confirmarRecepcion(id, model);
         } catch (RestClientException | IOException e) {
