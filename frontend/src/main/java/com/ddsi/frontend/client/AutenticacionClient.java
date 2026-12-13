@@ -1,12 +1,14 @@
 package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.security.SesionUsuario;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -14,7 +16,7 @@ import java.util.UUID;
  * Se usa para:
  * <ul>
  *   <li>canjear el código de ingreso por la sesión (token de Keycloak),</li>
- *   <li>dar de alta el usuario de un donante registrado en el depósito, así puede ingresar con Google.</li>
+ *   <li>dar de alta los usuarios de donantes, entidades beneficiarias y choferes, así pueden ingresar con Google.</li>
  * </ul>
  * La API de administración exige el token de una persona con rol ADMIN.
  */
@@ -55,10 +57,26 @@ public class AutenticacionClient {
                 .retrieve().body(SesionUsuario.class);
     }
 
-    /** POST /api/admin/usuarios */
-    public void crearUsuario(UsuarioPedido usuario, String tokenAdministrador) {
-        restClient.post().uri("/api/admin/usuarios")
+    /** UsuarioResponseDTO del servicio de autenticación: solo se usa el id del usuario creado. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record UsuarioCreado(UUID id) {
+    }
+
+    /** POST /api/admin/usuarios. Devuelve el id del usuario en Keycloak (null si la respuesta no lo trae). */
+    public UUID crearUsuario(UsuarioPedido usuario, String tokenAdministrador) {
+        UsuarioCreado creado = restClient.post().uri("/api/admin/usuarios")
                 .header("Authorization", "Bearer " + tokenAdministrador)
-                .body(usuario).retrieve().toBodilessEntity();
+                .body(usuario).retrieve().body(UsuarioCreado.class);
+        return creado == null ? null : creado.id();
+    }
+
+    /**
+     * PUT /api/admin/usuarios/{id}/referencia: guarda un texto libre como referencia_id del usuario.
+     * Se usa para el chofer, cuya referencia es la patente del camión (no un UUID).
+     */
+    public void asignarReferencia(UUID idUsuario, String referencia, String tokenAdministrador) {
+        restClient.put().uri("/api/admin/usuarios/{id}/referencia", idUsuario)
+                .header("Authorization", "Bearer " + tokenAdministrador)
+                .body(Map.of("referenciaId", referencia)).retrieve().toBodilessEntity();
     }
 }

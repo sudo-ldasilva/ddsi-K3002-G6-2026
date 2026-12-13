@@ -187,7 +187,8 @@
     if (idError) document.getElementById(idError)?.remove()
   }
 
-  const mostrarError = (campo, texto) => {
+  // mensaje: texto propio (por ejemplo, un error que devolvió el servidor); si no viene, se deduce de la validación.
+  const mostrarError = (campo, mensaje = null) => {
     limpiarError(campo)
     const grupo = grupoDe(campo)
     const id = `${idPara(grupo[0])}-error`
@@ -195,7 +196,7 @@
     error.id = id
     error.className = 'error-campo'
     error.innerHTML = ICONO_ERROR_CAMPO
-    error.append(texto || mensajeDeError(campo))
+    error.append(mensaje || mensajeDeError(campo))
     // El error va debajo del campo (o debajo de su contenedor si el campo está oculto, como los archivos;
     // en los radios, debajo del grupo de opciones; si el campo comparte fila con otro elemento, como la unidad
     // de medida, debajo de toda la fila marcada con data-contenedor-campo)
@@ -245,6 +246,22 @@
     form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) limpiarError(e.target) })
     form.addEventListener('change', (e) => { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) limpiarError(e.target) })
 
+    // Errores por campo que devolvió el servidor al rechazar el envío:
+    //   <p hidden data-error-servidor data-campo="nombreDelCampo">Mensaje</p> dentro del formulario.
+    // Se marcan igual que los del navegador y se quitan cuando la persona corrige ese campo.
+    const conErrorServidor = []
+    form.querySelectorAll('[data-error-servidor]').forEach((aviso) => {
+      const campo = form.querySelector(`[name="${CSS.escape(aviso.dataset.campo)}"]:not([type=hidden])`)
+      aviso.remove()
+      if (!campo) return
+      mostrarError(campo, aviso.textContent.trim())
+      conErrorServidor.push(campo)
+    })
+    if (conErrorServidor.length && !form.hidden) {
+      conErrorServidor[0].scrollIntoView({ block: 'center' })
+      conErrorServidor[0].focus({ preventScroll: true })
+    }
+
     form.addEventListener('submit', (e) => {
       // Un grupo de radios cuenta como un solo campo
       const gruposVistos = new Set()
@@ -253,7 +270,7 @@
       campos().forEach(limpiarError)
       if (invalidos.length) {
         e.preventDefault()
-        invalidos.forEach(mostrarError)
+        invalidos.forEach((c) => mostrarError(c))
         invalidos[0].focus()
         mostrarToast(invalidos.length === 1 ? 'Revisá el campo marcado en rojo.' : `Revisá los ${invalidos.length} campos marcados en rojo.`, 'error')
         return
@@ -279,22 +296,6 @@
     prepararFormulario(form)
   })
   agregarAyudas(document)
-
-  // Errores devueltos por el servidor (por ejemplo, al rechazar un registro): se marcan igual que los
-  // del navegador para que la persona vea qué campo está mal sin perder lo que ya había cargado.
-  // El servidor los publica en window.ERRORES_CAMPOS = { nombreDelCampo: 'mensaje' }.
-  const erroresDelServidor = window.ERRORES_CAMPOS
-  if (erroresDelServidor && typeof erroresDelServidor === 'object') {
-    let primero = null
-    Object.entries(erroresDelServidor).forEach(([nombre, texto]) => {
-      if (!texto) return
-      const campo = document.querySelector(`[name="${CSS.escape(nombre)}"]`)
-      if (!campo || campo.disabled) return
-      mostrarError(campo, String(texto))
-      primero = primero || campo
-    })
-    primero?.focus()
-  }
 
   // ---------- Pistas de ayuda (onboarding), descartables y solo la primera vez ----------
   document.querySelectorAll('[data-pista]').forEach((pista) => {
