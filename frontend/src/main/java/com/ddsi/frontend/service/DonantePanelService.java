@@ -62,10 +62,26 @@ public class DonantePanelService {
                             cat.cantidad(d.cantidadBienes(), d.subcategoria()), DatosPanel.formatear(d.fecha()), estado,
                             d.necesidad() == null ? null : entidadPorNecesidad.get(d.necesidad()), coordinacion,
                             "Donación registrada en el depósito.");
-                    vista.historialReal = List.of(new EventoEstado(estado, DatosPanel.formatear(d.fecha()), null));
+                    vista.historialReal = historialDe(d, estado);
                     return vista;
                 })
                 .toList();
+    }
+
+    /*
+     Se muestra el historial de los estados de una donación. Si la respuesta no trae el
+     historial, se muestra solo el estado actual con la fecha de ingreso
+     */
+    private static List<EventoEstado> historialDe(DonacionIndependiente d, EstadoDonacionVista estadoActual) {
+        if (d.historial() != null) {
+            List<EventoEstado> real = d.historial().stream()
+                    .filter(c -> c.estado() != null && c.fechaInicio() != null)
+                    .sorted(Comparator.comparing(CambioDeEstado::fechaInicio))
+                    .map(c -> new EventoEstado(estado(c.estado()), DatosPanel.formatear(c.fechaInicio().toLocalDate()), null))
+                    .toList();
+            if (!real.isEmpty()) return real;
+        }
+        return List.of(new EventoEstado(estadoActual, DatosPanel.formatear(d.fecha()), null));
     }
 
     // ---------- Seguimiento ----------
