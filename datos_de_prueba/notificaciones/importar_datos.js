@@ -23,10 +23,10 @@ async function importarDatos() {
 
         const db = client.db(DATABASE_NAME);
 
-        if (RESET) {
-            console.log(`Eliminando base de datos ${DATABASE_NAME}...`);
-            await db.dropDatabase();
-        }
+        console.log(`Eliminando base de datos ${DATABASE_NAME} si existe...`);
+        await db.dropDatabase();
+
+        console.log(`Base de datos ${DATABASE_NAME} eliminada (si existía).`);
 
         // Crear la colección si no existe.
         const exists = await db

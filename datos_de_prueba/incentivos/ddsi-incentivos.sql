@@ -31,7 +31,7 @@ CREATE TABLE "categoria_misiones" (
     "orden" int NOT NULL
 );
 
-INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id") VALUES
+INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id", "orden") VALUES
 (1,	1, 1),
 (1,	3, 2),
 (1,	5, 3),

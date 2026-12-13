@@ -16,7 +16,6 @@ const COLLECTIONS = [
     { name: "donacionIndependiente", file: "ddsi-logistica.donacionIndependiente.json" },
     { name: "entregas", file: "ddsi-logistica.entregas.json" },
     { name: "notificaciones", file: "ddsi-logistica.notificaciones.json" },
-    { name: "paradas", file: "ddsi-logistica.paradas.json" },
     { name: "ruta", file: "ddsi-logistica.ruta.json" }
 ];
 
@@ -30,10 +29,10 @@ async function importarDatos() {
 
         const db = client.db(DATABASE_NAME);
 
-        if (RESET) {
-            console.log(`Eliminando base de datos ${DATABASE_NAME}...`);
-            await db.dropDatabase();
-        }
+        console.log(`Eliminando base de datos ${DATABASE_NAME} si existe...`);
+        await db.dropDatabase();
+
+        console.log(`Base de datos ${DATABASE_NAME} eliminada (si existía).`);
 
         // Crear las colecciones.
         for (const collection of COLLECTIONS) {
