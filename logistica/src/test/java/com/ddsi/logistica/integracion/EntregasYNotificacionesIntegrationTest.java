@@ -52,7 +52,7 @@ class EntregasYNotificacionesIntegrationTest {
     }
 
     private UUID rutaId() {
-        return entrega.getParada().getRuta().getUuid();
+        return entrega.getRuta().getUuid();
     }
 
     // ================================================================== inicio de ruta

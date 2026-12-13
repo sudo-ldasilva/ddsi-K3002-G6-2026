@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.ddsi.logistica.domain.Rutas.Parada;
+import com.ddsi.logistica.domain.Rutas.Ruta;
 
 @Document(collection = "entregas")
 public class Entrega {
@@ -34,7 +35,9 @@ public class Entrega {
     private Direccion direccionDeposito;
 
     @DBRef
-    private Parada parada;
+    private Ruta ruta;
+
+    private UUID paradaId;
 
     public Entrega() { }
 
@@ -49,7 +52,6 @@ public class Entrega {
         this.peso = peso;
         this.volumen = volumen;
         this.estado = Estado.PENDIENTE;
-        this.parada = null;
     }
 
     public UUID getUuidEntidad() {
@@ -89,8 +91,15 @@ public class Entrega {
         this.estado = estadoEntrega;
     }
 
+    public Ruta getRuta() {
+        return ruta;
+    }
+
     public Parada getParada() {
-        return parada;
+        if (ruta == null || ruta.getParadas() == null) return null;
+        return ruta.getParadas().stream()
+                .filter(p -> p.getUuid().equals(paradaId))
+                .findFirst().orElse(null);
     }
 
     public Direccion getDireccionEntidad() {
@@ -101,11 +110,13 @@ public class Entrega {
         return direccionDeposito;
     }
 
-    public void setParada(Parada parada) {
-        this.parada = parada;
+    public void asignarParada(Ruta ruta, Parada parada) {
+        this.ruta = ruta;
+        this.paradaId = parada.getUuid();
     }
 
     public LocalDateTime fechaLimiteConfirmacion() {
+        Parada parada = getParada();
         if (parada == null || !parada.isVisitada()
                 || parada.getFechaVisita() == null) {
             return null;

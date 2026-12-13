@@ -43,16 +43,16 @@ class RecorridoYConfirmacionIntegrationTest {
     @BeforeEach
     void setUp() {
         ctx = new ContextoLogistica();
-        gestorRecorrido = new GestorRecorrido(ctx.rutaRepository, ctx.paradaRepository, ctx.camionRepository, ctx.mapper);
+        gestorRecorrido = new GestorRecorrido(ctx.rutaRepository, ctx.camionRepository, ctx.mapper);
         camion = ctx.agregarCamion("AB123CD", 100, 100);
         camion.setDisponible(false); // lo deja así ArmadorDeRuta al asignarle la ruta
         Direccion deposito = new Direccion(UUID.randomUUID(), "Deposito Central 100", "CABA", "Argentina");
         Direccion direccionEntidad = new Direccion(UUID.randomUUID(), "Calle Entidad 22", "CABA", "Argentina");
         DonacionIndependiente donacion = new DonacionIndependiente(UUID.randomUUID(), 10, 1, UUID.randomUUID(), UUID.randomUUID(), "Comedor Esperanza", direccionEntidad, deposito);
         entrega = ctx.rutaConUnaEntrega(camion, deposito, direccionEntidad, "Comedor Esperanza", donacion);
-        ruta = entrega.getParada().getRuta();
+        ruta = entrega.getRuta();
         // Regreso al depósito (última parada de toda ruta)
-        Parada regreso = new Parada(new java.util.ArrayList<>(), deposito, ruta);
+        Parada regreso = new Parada(new java.util.ArrayList<>(), deposito);
         ruta.getParadas().add(regreso);
     }
 

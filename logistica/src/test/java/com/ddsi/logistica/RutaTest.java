@@ -60,7 +60,7 @@ class RutaTest {
 
     @Test
     void inicio_devuelveElDepositoDeLaPrimeraEntregaDeLaPrimeraParada() {
-        Parada parada = new Parada(new ArrayList<>(List.of(entregaA())), entidadA, null);
+        Parada parada = new Parada(new ArrayList<>(List.of(entregaA())), entidadA);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), camion, LocalDate.now());
 
         assertSame(deposito, ruta.inicio());
@@ -69,10 +69,10 @@ class RutaTest {
     @Test
     void crearMapa_armaElLinkConLasDireccionesDeLasParadasEnOrden() {
         Ruta ruta = new Ruta(new ArrayList<>(List.of(
-                new Parada(new ArrayList<>(), deposito, null),
-                new Parada(new ArrayList<>(), entidadA, null),
-                new Parada(new ArrayList<>(), entidadB, null),
-                new Parada(new ArrayList<>(), deposito, null))), camion, LocalDate.now());
+                new Parada(new ArrayList<>(), deposito),
+                new Parada(new ArrayList<>(), entidadA),
+                new Parada(new ArrayList<>(), entidadB),
+                new Parada(new ArrayList<>(), deposito))), camion, LocalDate.now());
 
         String mapa = ruta.crearMapa();
 
@@ -81,8 +81,8 @@ class RutaTest {
 
     @Test
     void sinParadaDeSalida_elDepositoEsElOrigenDelMapaYDelPrimerTramo() {
-        Parada paradaA = new Parada(new ArrayList<>(List.of(entregaA())), entidadA, null);
-        Parada regreso = new Parada(new ArrayList<>(), deposito, null);
+        Parada paradaA = new Parada(new ArrayList<>(List.of(entregaA())), entidadA);
+        Parada regreso = new Parada(new ArrayList<>(), deposito);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(paradaA, regreso)), camion, LocalDate.now());
 
         String desdeDeposito = "https://www.google.com/maps/dir/" + deposito.getDireccion().replace(" ", "+") + "/";
