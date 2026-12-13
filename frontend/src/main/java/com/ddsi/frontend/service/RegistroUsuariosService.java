@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -26,8 +27,8 @@ import java.util.UUID;
  * Alta de entidades beneficiarias y choferes desde "Registrar usuario" (el alta de donantes está en
  * {@link AdminPanelService#registrarDonante}). Cada alta crea el usuario en autenticación (Keycloak) con su rol:
  * <ul>
- *   <li>Entidad beneficiaria: POST /entidadesBeneficiarias (donaciones) + usuario ENTIDAD_BENEFICIARIA cuya
- *       referencia es el UUID de la entidad. El email es el del representante.</li>
+ *   <li>Entidad beneficiaria: POST /entidadesBeneficiarias (donaciones) con uno o más representantes + un usuario
+ *       ENTIDAD_BENEFICIARIA por representante (su email), todos con el UUID de la entidad como referencia.</li>
  *   <li>Chofer: solo el usuario CHOFER, con el mail del chofer y como referencia la patente del camión (el
  *       identificador del camión en logística). Logística no guarda nada del chofer: se consulta solo para
  *       ofrecer los camiones cargados.</li>
@@ -59,41 +60,59 @@ public class RegistroUsuariosService {
 
     // ---------- Entidad beneficiaria ----------
 
-    /** Datos del formulario de entidad beneficiaria. */
-    public record AltaEntidad(String razonSocial, String tipo, String telefono, String email, String calle,
+    /** Datos del formulario de entidad beneficiaria. emails: el de cada representante (al menos uno). */
+    public record AltaEntidad(String razonSocial, String tipo, String telefono, List<String> emails, String calle,
                               String entreCalle1, String entreCalle2, String altura, String departamento, Long ciudad) {
     }
 
     /**
-     * Registra la entidad en el servicio de donaciones (con su representante, contacto MAIL) y crea su usuario.
-     * Devuelve un aviso si la entidad quedó registrada pero el usuario no se pudo crear.
+     * Registra la entidad en el servicio de donaciones con todos sus representantes (contacto MAIL) y crea un usuario
+     * ENTIDAD_BENEFICIARIA por representante, todos con el UUID de la entidad como referencia: cada representante
+     * ingresa con su propio email y ve la misma entidad.
+     * Devuelve un aviso si la entidad quedó registrada pero algún usuario no se pudo crear.
      *
      * @throws IllegalStateException si no hay sesión de administrador (no se registra nada)
      * @throws RestClientException   si donaciones rechaza la entidad o no responde (no se registra nada)
      */
     public Optional<String> registrarEntidad(AltaEntidad alta) {
         String token = token();
-        String email = normalizarEmail(alta.email());
+        List<String> emails = alta.emails().stream().map(RegistroUsuariosService::normalizarEmail).distinct().toList();
         EntidadBeneficiaria creada = donaciones.crearEntidadBeneficiaria(new EntidadBeneficiariaPedido(
                 alta.razonSocial().trim(), alta.tipo().trim(), alta.telefono(),
                 new DireccionPedido(alta.calle().trim(), vacioANull(alta.entreCalle1()), vacioANull(alta.entreCalle2()),
                         alta.altura().trim(), vacioANull(alta.departamento()), alta.ciudad()),
-                List.of(new RepresentantePedido(new ContactoPedido(email, "MAIL")))));
+                emails.stream().map(email -> new RepresentantePedido(new ContactoPedido(email, "MAIL"))).toList()));
         if (creada == null || creada.id() == null) {
-            return Optional.of("La entidad quedó registrada, pero el servicio no devolvió su identificador y no pudimos crear su usuario.");
+            return Optional.of("La entidad quedó registrada, pero el servicio no devolvió su identificador y no pudimos crear los usuarios de sus representantes.");
         }
-        try {
-            autenticacion.crearUsuario(new UsuarioPedido(email, alta.razonSocial().trim(), ROL_ENTIDAD, creada.id()), token);
-            return Optional.empty();
-        } catch (RestClientResponseException e) {
-            log.warn("No se pudo crear el usuario de la entidad {} ({}): {}", creada.id(), e.getStatusCode(), e.getResponseBodyAsString());
-            return Optional.of(e.getStatusCode().value() == 409
-                    ? "La entidad quedó registrada, pero ya existe un usuario con ese email: no se creó uno nuevo."
-                    : "La entidad quedó registrada, pero no pudimos crear su usuario para ingresar.");
-        } catch (RestClientException e) {
-            log.warn("No se pudo crear el usuario de la entidad {}: {}", creada.id(), e.getMessage());
-            return Optional.of("La entidad quedó registrada, pero no pudimos crear su usuario: el servicio de autenticación no respondió.");
+        List<String> yaExistentes = new ArrayList<>();
+        List<String> sinCrear = new ArrayList<>();
+        for (String email : emails) {
+            try {
+                autenticacion.crearUsuario(new UsuarioPedido(email, alta.razonSocial().trim(), ROL_ENTIDAD, creada.id()), token);
+            } catch (RestClientResponseException e) {
+                log.warn("No se pudo crear el usuario {} de la entidad {} ({}): {}", email, creada.id(), e.getStatusCode(), e.getResponseBodyAsString());
+                (e.getStatusCode().value() == 409 ? yaExistentes : sinCrear).add(email);
+            } catch (RestClientException e) {
+                log.warn("No se pudo crear el usuario {} de la entidad {}: {}", email, creada.id(), e.getMessage());
+                sinCrear.add(email);
+            }
         }
+        return avisoUsuariosEntidad(yaExistentes, sinCrear);
+    }
+
+    /** Aviso para los representantes que quedaron sin usuario nuevo (vacío si se crearon todos). */
+    private static Optional<String> avisoUsuariosEntidad(List<String> yaExistentes, List<String> sinCrear) {
+        if (yaExistentes.isEmpty() && sinCrear.isEmpty()) return Optional.empty();
+        List<String> partes = new ArrayList<>();
+        if (!yaExistentes.isEmpty()) {
+            partes.add((yaExistentes.size() == 1 ? "ya existe un usuario con el email " : "ya existen usuarios con los emails ")
+                    + String.join(", ", yaExistentes) + " (no se creó uno nuevo)");
+        }
+        if (!sinCrear.isEmpty()) {
+            partes.add("no pudimos crear el usuario de " + String.join(", ", sinCrear));
+        }
+        return Optional.of("La entidad quedó registrada, pero " + String.join("; ", partes) + ".");
     }
 
     // ---------- Chofer ----------

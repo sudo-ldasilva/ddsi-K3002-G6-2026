@@ -122,9 +122,47 @@ class RegistroUsuariosServiceTest {
 
     // ---------- Entidad beneficiaria ----------
 
-    private static AltaEntidad entidad() {
-        return new AltaEntidad("Comedor Los Pibes", "Comedor comunitario", "+5491125608707", "Repre@Correo.com",
+    private static AltaEntidad entidad(String... emails) {
+        return new AltaEntidad("Comedor Los Pibes", "Comedor comunitario", "+5491125608707",
+                emails.length == 0 ? List.of("Repre@Correo.com") : List.of(emails),
                 "Av. Córdoba", "Medrano", "", "3821", null, 1L);
+    }
+
+    @Test
+    void registrarEntidad_conVariosRepresentantes_creaUnUsuarioPorCadaUnoConLaMismaEntidad() {
+        UUID uuid = UUID.randomUUID();
+        when(donaciones.crearEntidadBeneficiaria(any())).thenReturn(
+                new EntidadBeneficiaria(uuid, "Comedor Los Pibes", "Comedor comunitario", "+5491125608707", null, List.of()));
+
+        Optional<String> aviso = servicio.registrarEntidad(entidad("ana@correo.com", " Beto@Correo.com "));
+
+        assertTrue(aviso.isEmpty());
+        ArgumentCaptor<EntidadBeneficiariaPedido> pedido = ArgumentCaptor.forClass(EntidadBeneficiariaPedido.class);
+        verify(donaciones).crearEntidadBeneficiaria(pedido.capture());
+        assertEquals(List.of("ana@correo.com", "beto@correo.com"),
+                pedido.getValue().representantes().stream().map(r -> r.contacto().direccion()).toList());
+        verify(autenticacion).crearUsuario(new UsuarioPedido("ana@correo.com", "Comedor Los Pibes", "ENTIDAD_BENEFICIARIA", uuid), "token-admin");
+        verify(autenticacion).crearUsuario(new UsuarioPedido("beto@correo.com", "Comedor Los Pibes", "ENTIDAD_BENEFICIARIA", uuid), "token-admin");
+    }
+
+    @Test
+    void registrarEntidad_siFallaElUsuarioDeUnRepresentante_igualCreaElDeLosDemasYAvisaCuales() {
+        when(donaciones.crearEntidadBeneficiaria(any())).thenReturn(
+                new EntidadBeneficiaria(UUID.randomUUID(), "Comedor Los Pibes", "Comedor", "+5491125608707", null, List.of()));
+        when(autenticacion.crearUsuario(any(), anyString())).thenAnswer(inv -> {
+            String email = inv.getArgument(0, UsuarioPedido.class).email();
+            if (email.startsWith("ana")) throw HttpClientErrorException.create(HttpStatus.CONFLICT, "Conflict", null, null, null);
+            if (email.startsWith("beto")) throw new ResourceAccessException("caído");
+            return UUID.randomUUID();
+        });
+
+        Optional<String> aviso = servicio.registrarEntidad(entidad("ana@correo.com", "beto@correo.com", "caro@correo.com"));
+
+        verify(autenticacion, org.mockito.Mockito.times(3)).crearUsuario(any(), anyString());
+        assertTrue(aviso.isPresent());
+        assertTrue(aviso.get().contains("ya existe un usuario con el email ana@correo.com"));
+        assertTrue(aviso.get().contains("no pudimos crear el usuario de beto@correo.com"));
+        assertTrue(!aviso.get().contains("caro@correo.com"));
     }
 
     @Test

@@ -145,7 +145,7 @@
               th:with="f=${formEntidad}">
             <th:block th:if="${f != null and erroresCampo != null}"><p hidden data-error-servidor th:each="e : ${erroresCampo}" th:attr="data-campo=${e.key}" th:text="${e.value}">Error</p></th:block>
             <div class="grid gap-6 sm:grid-cols-2">
-                <div>
+                <div class="sm:col-span-2">
                     <label for="ent-razon" th:class="${etiqueta}">Razón social</label>
                     <input id="ent-razon" name="razonSocial" required maxlength="30" placeholder="Ej.: Comedor Los Pibes" th:value="${f != null ? f['razonSocial'] : ''}" th:class="${campo}">
                 </div>
@@ -156,11 +156,6 @@
                         <option value="Comedor comunitario"></option><option value="Merendero"></option><option value="Hogar"></option>
                         <option value="Escuela"></option><option value="ONG"></option><option value="Fundación"></option><option value="Parroquia"></option>
                     </datalist>
-                </div>
-                <div>
-                    <label for="ent-email" th:class="${etiqueta}">Email del representante</label>
-                    <input id="ent-email" name="email" type="email" required maxlength="100" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" data-error-formato="Ingresá un email válido, como nombre@correo.com." placeholder="representante@correo.com" autocomplete="email" th:value="${f != null ? f['email'] : ''}"
-                           data-ayuda="Con este email (de Google) la persona que representa a la entidad va a poder ingresar a DonaTrack." th:class="${campo}">
                 </div>
                 <div>
                     <label for="ent-tel" th:class="${etiqueta}">Teléfono</label>
@@ -207,6 +202,28 @@
                         <option th:each="c : ${ciudades}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${ciudadElegida != null and c.id.toString() == ciudadElegida.toString()}">Ciudad</option>
                     </select>
                 </div>
+                <!-- Representantes: cada uno recibe su propio usuario (con su email) asociado a la misma entidad -->
+                <fieldset class="sm:col-span-2" data-representantes th:attr="data-maximo=${maxRepresentantes}">
+                    <legend th:class="${etiqueta}">Emails de los representantes<span class="requerido" aria-hidden="true"> *</span></legend>
+                    <p id="ent-rep-ayuda" class="-mt-1 mb-3 text-base leading-6 text-tinta-suave">
+                        Cada representante va a poder ingresar a DonaTrack con su email (de Google) y ver esta entidad.
+                    </p>
+                    <div class="grid gap-3" data-lista-representantes>
+                        <div th:each="r, it : ${representantesEntidad}" class="grid grid-cols-[1fr_auto] gap-3" data-representante data-contenedor-campo>
+                            <label th:for="'ent-' + ${r.key}" class="sr-only" th:text="'Email del representante ' + ${it.count}">Email del representante 1</label>
+                            <input th:id="'ent-' + ${r.key}" th:name="${r.key}" type="email" required maxlength="100" pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                                   data-error-formato="Ingresá un email válido, como nombre@correo.com." placeholder="representante@correo.com"
+                                   autocomplete="off" aria-describedby="ent-rep-ayuda" th:value="${r.value}" th:class="${campo}">
+                            <button type="button" data-quitar-representante th:hidden="${#lists.size(representantesEntidad) == 1}"
+                                    class="inline-flex h-12 items-center rounded-lg border border-borde-fuerte bg-white px-4 text-base font-bold text-tinta-fuerte hover:border-primario"
+                                    th:attr="aria-label='Quitar el representante ' + ${it.count}">Quitar</button>
+                        </div>
+                    </div>
+                    <button type="button" data-agregar-representante th:hidden="${#lists.size(representantesEntidad) >= maxRepresentantes}"
+                            class="mt-3 inline-flex h-11 items-center rounded-lg border border-borde-fuerte bg-white px-4 text-base font-bold text-primario hover:border-primario">
+                        + Agregar representante
+                    </button>
+                </fieldset>
             </div>
             <label class="mt-6 flex items-start gap-3 text-base leading-6 text-tinta-suave">
                 <input type="checkbox" name="confirmado" value="si" required th:checked="${f != null}" class="mt-1 h-4 w-4 accent-primario">
@@ -318,6 +335,58 @@
             }
             enlazarUbicaciones('don')
             enlazarUbicaciones('ent')
+
+            // ----- Representantes de la entidad: agregar y quitar filas -----
+            // Cada fila es un campo representanteN (N no tiene que ser consecutivo: el servidor los ordena por número).
+            const bloqueRepresentantes = document.querySelector('[data-representantes]')
+            if (bloqueRepresentantes) {
+                const lista = bloqueRepresentantes.querySelector('[data-lista-representantes]')
+                const agregar = bloqueRepresentantes.querySelector('[data-agregar-representante]')
+                const maximo = Number(bloqueRepresentantes.dataset.maximo) || 5
+                const filas = () => [...lista.querySelectorAll('[data-representante]')]
+                const numeroDe = (fila) => Number(fila.querySelector('input').name.replace('representante', ''))
+
+                const actualizar = () => {
+                    const todas = filas()
+                    todas.forEach((fila, i) => {
+                        fila.querySelector('label').textContent = `Email del representante ${i + 1}`
+                        const quitar = fila.querySelector('[data-quitar-representante]')
+                        quitar.hidden = todas.length === 1
+                        quitar.setAttribute('aria-label', `Quitar el representante ${i + 1}`)
+                    })
+                    agregar.hidden = todas.length >= maximo
+                }
+
+                agregar.addEventListener('click', () => {
+                    const modelo = filas()[0]
+                    const nueva = modelo.cloneNode(true)
+                    const numero = Math.max(...filas().map(numeroDe)) + 1
+                    const campo = nueva.querySelector('input')
+                    campo.name = `representante${numero}`
+                    campo.id = `ent-representante${numero}`
+                    campo.value = ''
+                    campo.removeAttribute('aria-invalid')
+                    campo.setAttribute('aria-describedby', 'ent-rep-ayuda')
+                    nueva.querySelector('label').htmlFor = campo.id
+                    lista.append(nueva)
+                    actualizar()
+                    campo.focus()
+                })
+
+                lista.addEventListener('click', (e) => {
+                    const quitar = e.target.closest('[data-quitar-representante]')
+                    if (!quitar || filas().length === 1) return
+                    const fila = quitar.closest('[data-representante]')
+                    const resto = filas().filter((f) => f !== fila)
+                    const siguiente = resto[Math.min(filas().indexOf(fila), resto.length - 1)]
+                    document.getElementById(`${fila.querySelector('input').id}-error`)?.remove()
+                    fila.remove()
+                    actualizar()
+                    siguiente?.querySelector('input')?.focus()
+                })
+
+                actualizar()
+            }
 
             // ----- Formulario de donante -----
             const tipo = document.getElementById('don-tipo')

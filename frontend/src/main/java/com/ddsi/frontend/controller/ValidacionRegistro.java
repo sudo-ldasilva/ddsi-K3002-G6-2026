@@ -2,9 +2,13 @@ package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.service.AdminPanelService;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Validación de los formularios de "Registrar usuario". Cada método devuelve los errores por campo
@@ -17,6 +21,9 @@ final class ValidacionRegistro {
     private ValidacionRegistro() { }
 
     static final String OBLIGATORIO = "Este campo es obligatorio.";
+    /** Campos del email de cada representante de una entidad: representante0, representante1, ... */
+    static final String PREFIJO_REPRESENTANTE = "representante";
+    static final int MAX_REPRESENTANTES = 5;
     private static final String EMAIL = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$";
     private static final List<String> TIPOS_DOCUMENTO = List.of("DNI", "CUIL", "CUIT", "OTRO");
     private static final List<String> GENEROS = List.of("FEMENINO", "MASCULINO", "NOBINARIO", "OTRO");
@@ -51,7 +58,7 @@ final class ValidacionRegistro {
             if (!AdminPanelService.TIPOS_JURIDICA.contains(valor(f, "tipoJuridica"))) e.put("tipoJuridica", "Elegí una opción de la lista.");
             if (valor(f, "rubro").length() > 20) e.put("rubro", "Puede tener como máximo 20 caracteres.");
         }
-        email(e, f.get("email"));
+        email(e, "email", f.get("email"));
         telefono(e, "telefono", f.get("codigoPais"), f.get("telefono"), 0);
         if (humana) direccion(e, f, false);
         return e;
@@ -63,7 +70,7 @@ final class ValidacionRegistro {
         Map<String, String> e = new LinkedHashMap<>();
         largo(e, f, "razonSocial", 30);
         largo(e, f, "tipoEntidad", 30);
-        email(e, f.get("email"));
+        representantes(e, f);
         // El teléfono de la entidad se guarda junto con el código de país, en una columna de 15 caracteres.
         telefono(e, "telefono", f.get("codigoPais"), f.get("telefono"), 15);
         direccion(e, f, true);
@@ -75,7 +82,7 @@ final class ValidacionRegistro {
     static Map<String, String> chofer(Map<String, String> f) {
         Map<String, String> e = new LinkedHashMap<>();
         largo(e, f, "nombre", 100);
-        email(e, f.get("email"));
+        email(e, "email", f.get("email"));
         if (vacio(f.get("patente"))) e.put("patente", "Elegí el camión que va a manejar el chofer.");
         return e;
     }
@@ -115,10 +122,47 @@ final class ValidacionRegistro {
         }
     }
 
-    private static void email(Map<String, String> e, String valor) {
-        if (vacio(valor)) e.put("email", OBLIGATORIO);
-        else if (valor.trim().length() > 100) e.put("email", "Puede tener como máximo 100 caracteres.");
-        else if (!valor.trim().matches(EMAIL)) e.put("email", "Ingresá un email válido, como nombre@correo.com.");
+    private static void email(Map<String, String> e, String campo, String valor) {
+        if (vacio(valor)) e.put(campo, OBLIGATORIO);
+        else if (valor.trim().length() > 100) e.put(campo, "Puede tener como máximo 100 caracteres.");
+        else if (!valor.trim().matches(EMAIL)) e.put(campo, "Ingresá un email válido, como nombre@correo.com.");
+    }
+
+    /** Cada representante tiene un email válido, distinto de los demás; hay al menos uno y como máximo MAX_REPRESENTANTES. */
+    private static void representantes(Map<String, String> e, Map<String, String> f) {
+        List<Map.Entry<String, String>> representantes = representantes(f);
+        if (representantes.isEmpty()) {
+            e.put(PREFIJO_REPRESENTANTE + 0, "Cargá el email de al menos un representante.");
+            return;
+        }
+        Set<String> cargados = new HashSet<>();
+        for (Map.Entry<String, String> r : representantes) {
+            email(e, r.getKey(), r.getValue());
+            if (!e.containsKey(r.getKey()) && !cargados.add(r.getValue().trim().toLowerCase(Locale.ROOT))) {
+                e.put(r.getKey(), "Este email ya está cargado en otro representante.");
+            }
+        }
+        if (representantes.size() > MAX_REPRESENTANTES) {
+            e.putIfAbsent(representantes.get(representantes.size() - 1).getKey(),
+                    "Podés cargar hasta " + MAX_REPRESENTANTES + " representantes.");
+        }
+    }
+
+    /**
+     * Los campos de representantes del formulario (representante0, representante1, ...) con su email, en el orden
+     * de su número. Los números no tienen por qué ser consecutivos: el formulario permite quitar filas.
+     */
+    static List<Map.Entry<String, String>> representantes(Map<String, String> f) {
+        return f.entrySet().stream()
+                .filter(c -> c.getKey().matches(PREFIJO_REPRESENTANTE + "\\d{1,3}"))
+                .sorted(Comparator.comparingInt(c -> Integer.parseInt(c.getKey().substring(PREFIJO_REPRESENTANTE.length()))))
+                .map(c -> Map.entry(c.getKey(), c.getValue() == null ? "" : c.getValue()))
+                .toList();
+    }
+
+    /** Los emails de los representantes, sin espacios y en el orden del formulario. */
+    static List<String> emailsRepresentantes(Map<String, String> f) {
+        return representantes(f).stream().map(r -> r.getValue().trim()).toList();
     }
 
     /** maximoConCodigo: largo máximo del código de país más el número (0 = sin límite propio). */

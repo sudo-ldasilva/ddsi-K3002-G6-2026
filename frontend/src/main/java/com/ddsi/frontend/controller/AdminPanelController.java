@@ -121,6 +121,11 @@ public class AdminPanelController {
      */
     private String vistaRegistro(Model model, String tipo) {
         model.addAttribute("tipoUsuario", tipo != null && TIPOS_USUARIO.contains(tipo) ? tipo : TIPO_DONANTE);
+        // Filas de representantes de la entidad (campo -> email): una vacía si no hay nada cargado.
+        if (!model.containsAttribute("representantesEntidad")) {
+            model.addAttribute("representantesEntidad", List.of(Map.entry(ValidacionRegistro.PREFIJO_REPRESENTANTE + 0, "")));
+        }
+        model.addAttribute("maxRepresentantes", ValidacionRegistro.MAX_REPRESENTANTES);
         if (!model.containsAttribute("camionesRegistrados")) {
             try {
                 model.addAttribute("camionesRegistrados", registroUsuarios.camionesRegistrados());
@@ -155,6 +160,10 @@ public class AdminPanelController {
         model.addAttribute("mensajeError", true);
         model.addAttribute("form" + Character.toUpperCase(tipo.charAt(0)) + tipo.substring(1), form);
         model.addAttribute("erroresCampo", errores);
+        if (TIPO_ENTIDAD.equals(tipo)) {
+            List<Map.Entry<String, String>> representantes = ValidacionRegistro.representantes(form);
+            if (!representantes.isEmpty()) model.addAttribute("representantesEntidad", representantes);
+        }
         cargarUbicaciones(model, form.get("pais"), form.get("provincia"), form.get("ciudad"));
         return vistaRegistro(model, tipo);
     }
@@ -194,7 +203,7 @@ public class AdminPanelController {
         String telCompleto = ValidacionRegistro.valor(form, "codigoPais") + ValidacionRegistro.digitosTelefono(form.get("telefono"));
         try {
             Optional<String> aviso = registroUsuarios.registrarEntidad(new RegistroUsuariosService.AltaEntidad(
-                    form.get("razonSocial"), form.get("tipoEntidad"), telCompleto, form.get("email"), form.get("calle"),
+                    form.get("razonSocial"), form.get("tipoEntidad"), telCompleto, ValidacionRegistro.emailsRepresentantes(form), form.get("calle"),
                     form.get("entreCalle1"), form.get("entreCalle2"), form.get("altura"), form.get("departamento"),
                     Long.valueOf(form.get("ciudad"))));
             return registroExitoso(model, TIPO_ENTIDAD, "Entidad beneficiaria registrada correctamente.", aviso);
