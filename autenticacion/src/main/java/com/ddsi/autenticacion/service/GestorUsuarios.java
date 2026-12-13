@@ -18,6 +18,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -78,6 +80,33 @@ public class GestorUsuarios {
 
     public UsuarioResponseDTO actualizarReferencia(UUID id, String referenciaId) {
         return llamar(() -> vincularReferencia(id, referenciaId));
+    }
+
+    /** Elimina físicamente el usuario en Keycloak (derecho al olvido). */
+    public void eliminarDatos(UUID id) {
+        ejecutar(() -> eliminarUsuario(id));
+    }
+
+    /** Elimina físicamente todos los usuarios cuyo email coincida (derecho al olvido). */
+    public void eliminarDatosPorEmail(String email) {
+        String buscado = email.trim().toLowerCase(Locale.ROOT);
+        List<Map<String, Object>> usuarios = llamar(() ->
+                get("/users?email=" + URLEncoder.encode(buscado, StandardCharsets.UTF_8) + "&exact=true", LISTA));
+        if (usuarios == null || usuarios.isEmpty()) throw new UsuarioNotFoundException();
+        for (Map<String, Object> usuario : usuarios) {
+            eliminarUsuario(UUID.fromString((String) usuario.get("id")));
+        }
+    }
+
+    /** Elimina físicamente los usuarios vinculados a la referencia indicada (donante, entidad u otro). */
+    public void eliminarDatosPorReferencia(UUID referenciaId) {
+        List<UsuarioResponseDTO> coincidencias = listar().stream()
+                .filter(usuario -> referenciaId.equals(usuario.referenciaId()))
+                .toList();
+        if (coincidencias.isEmpty()) throw new UsuarioNotFoundException();
+        for (UsuarioResponseDTO usuario : coincidencias) {
+            eliminarUsuario(usuario.id());
+        }
     }
 
     private List<UsuarioResponseDTO> usuariosDeTodosLosRoles() {

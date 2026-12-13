@@ -12,8 +12,11 @@ import com.ddsi.notificaciones.metricas.MetricasNegocio;
 import com.ddsi.notificaciones.repository.NotificacionesRepository;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -162,5 +165,20 @@ public class GestorNotificaciones {
                 mensaje,
                 contactos
         ));
+    }
+
+    /** Elimina de las notificaciones históricas los contactos indicados (datos personales). */
+    public void eliminarDatosContactos(Collection<String> direcciones) {
+        if (direcciones == null || direcciones.isEmpty()) return;
+        Set<String> aEliminar = new HashSet<>(direcciones);
+        for (Notificacion notificacion : repository.findAll()) {
+            ArrayList<ContactoDeNotificacion> contactos = notificacion.getContactos();
+            if (contactos == null) continue;
+            boolean eliminado = contactos.removeIf(c ->
+                    c.getContacto() != null && aEliminar.contains(c.getContacto().getDireccion()));
+            if (!eliminado) continue;
+            if (contactos.isEmpty()) repository.delete(notificacion);
+            else repository.save(notificacion);
+        }
     }
 }

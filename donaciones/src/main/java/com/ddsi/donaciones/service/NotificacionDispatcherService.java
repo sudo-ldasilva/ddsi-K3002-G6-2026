@@ -5,6 +5,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,6 +36,18 @@ public class NotificacionDispatcherService {
                 .uri(direccionBase + "/notificaciones")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    /** Elimina las notificaciones históricas enviadas a los contactos indicados. */
+    public void eliminarDatosContactos(Collection<String> direcciones) {
+        if (direcciones == null || direcciones.isEmpty()) return;
+        restClient
+                .delete()
+                .uri(uriBuilder -> uriBuilder.path("/notificaciones/datos")
+                        .queryParam("contacto", direcciones.toArray())
+                        .build())
                 .retrieve()
                 .toBodilessEntity();
     }

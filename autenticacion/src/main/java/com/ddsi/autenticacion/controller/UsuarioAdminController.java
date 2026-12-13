@@ -56,6 +56,27 @@ public class UsuarioAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Baja física: elimina el usuario de Keycloak (derecho al olvido). */
+    @DeleteMapping("/{id}/datos")
+    public ResponseEntity<Void> eliminarDatos(@PathVariable UUID id) {
+        gestorUsuarios.eliminarDatos(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Baja física por email: elimina los usuarios de Keycloak con ese email. */
+    @DeleteMapping
+    public ResponseEntity<Void> eliminarDatosPorEmail(@RequestParam String email) {
+        gestorUsuarios.eliminarDatosPorEmail(email);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Baja física por referencia: elimina los usuarios vinculados a ese donante/entidad. */
+    @DeleteMapping("/por-referencia/{referenciaId}")
+    public ResponseEntity<Void> eliminarDatosPorReferencia(@PathVariable UUID referenciaId) {
+        gestorUsuarios.eliminarDatosPorReferencia(referenciaId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{id}/habilitar")
     public ResponseEntity<Void> habilitar(@PathVariable UUID id) {
         gestorUsuarios.habilitar(id);

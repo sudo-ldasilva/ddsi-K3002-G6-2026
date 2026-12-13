@@ -47,6 +47,14 @@ public class Notificacion {
         return mensaje;
     }
 
+    public ArrayList<ContactoDeNotificacion> getContactos() {
+        return contactos;
+    }
+
+    public void setContactos(ArrayList<ContactoDeNotificacion> contactos) {
+        this.contactos = contactos;
+    }
+
     public LocalDate getFecha() {
         return fecha;
     }

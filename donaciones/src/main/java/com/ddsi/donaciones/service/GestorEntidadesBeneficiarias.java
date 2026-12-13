@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.ddsi.donaciones.domain.EntidadBeneficiaria.*;
+import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Representante.Representante;
 import com.ddsi.donaciones.dto.*;
 import com.ddsi.donaciones.errors.CategoriaNotFoundException;
@@ -16,12 +17,15 @@ import com.ddsi.donaciones.errors.NecesidadNotFoundException;
 import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.*;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GestorEntidadesBeneficiarias {
+    private static final Logger log = LoggerFactory.getLogger(GestorEntidadesBeneficiarias.class);
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final CampaniaNecesidadRepository campaniaNecesidadRepository;
     private final CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository;
@@ -29,10 +33,11 @@ public class GestorEntidadesBeneficiarias {
     private final SubcategoriaRepository subcategoriaRepository;
     private final Mapper mapper;
     private final GestorDirecciones gestorDirecciones;
+    private final NotificacionDispatcherService notificacionDispatcherService;
 
     //Constructor
     @Autowired
-    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, NecesidadIndividualRepository necesidadIndividualRepository, SubcategoriaRepository subcategoriaRepository, GestorDirecciones gestorDirecciones) {
+    public GestorEntidadesBeneficiarias(Mapper mapper, EntidadBeneficiariaRepository entidadBeneficiariaRepository,  CampaniaNecesidadRepository campaniaNecesidadRepository, CampaniaNecesidadRecurrenteRepository campaniaNecesidadRecurrenteRepository, NecesidadIndividualRepository necesidadIndividualRepository, SubcategoriaRepository subcategoriaRepository, GestorDirecciones gestorDirecciones, NotificacionDispatcherService notificacionDispatcherService) {
         this.mapper = mapper;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.campaniaNecesidadRepository = campaniaNecesidadRepository;
@@ -40,6 +45,7 @@ public class GestorEntidadesBeneficiarias {
         this.necesidadIndividualRepository = necesidadIndividualRepository;
         this.subcategoriaRepository = subcategoriaRepository;
         this.gestorDirecciones = gestorDirecciones;
+        this.notificacionDispatcherService = notificacionDispatcherService;
     }
 
 
@@ -66,6 +72,32 @@ public class GestorEntidadesBeneficiarias {
         eb.setActivo(false);
         entidadBeneficiariaRepository.save(eb);
         return mapper.toDTO(eb);
+    }
+
+    /** Anonimiza los datos personales de la entidad beneficiaria y de sus representantes. */
+    @Transactional
+    public void anonimizarEntidad(UUID uuid) {
+        EntidadBeneficiaria eb = this.getEntidad(uuid);
+        List<String> direcciones = eb.getRepresentantes().stream()
+                .map(Representante::getContacto)
+                .filter(contacto -> contacto != null && contacto.getDireccion() != null && !contacto.getDireccion().isBlank())
+                .map(Contacto::getDireccion)
+                .toList();
+
+        String telefonoAnonimo = "ANON" + uuid.toString().replace("-", "").substring(0, 10);
+        eb.setRazonSocial("Entidad anónima");
+        eb.setTipo("Anónima");
+        eb.setTelefono(telefonoAnonimo);
+        eb.setDireccion(null);
+        eb.getRepresentantes().clear();
+        eb.setActivo(false);
+        entidadBeneficiariaRepository.save(eb);
+
+        try {
+            notificacionDispatcherService.eliminarDatosContactos(direcciones);
+        } catch (RuntimeException e) {
+            log.warn("No se pudieron eliminar las notificaciones de la entidad {}: {}", uuid, e.getMessage());
+        }
     }
 
     @Transactional

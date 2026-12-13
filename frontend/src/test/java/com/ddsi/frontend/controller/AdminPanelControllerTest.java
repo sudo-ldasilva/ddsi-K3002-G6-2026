@@ -14,11 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,7 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** Tests del formulario "Registrar donante": al fallar no se borran los datos y se marcan los campos con error. */
@@ -91,5 +95,25 @@ class AdminPanelControllerTest {
         Map<?, ?> form = (Map<?, ?>) modelo.get("formDonante");
         assertEquals("28456921", form.get("documento"));
         assertEquals("ana@correo.com", form.get("email"));
+    }
+
+    @Test
+    void eliminarDatosDeUnDonanteDelegaEnElServicioYRedirige() {
+        UUID id = UUID.randomUUID();
+
+        String vista = controlador.eliminarDatosDonante(id.toString(), mock(RedirectAttributes.class));
+
+        assertEquals("redirect:/admin/privacidad", vista);
+        verify(servicio).eliminarDatosDonante(eq(id));
+    }
+
+    @Test
+    void eliminarDatosDeUnChoferDelegaEnElServicioYRedirige() {
+        UUID id = UUID.randomUUID();
+
+        String vista = controlador.eliminarDatosUsuario(id.toString(), mock(RedirectAttributes.class));
+
+        assertEquals("redirect:/admin/privacidad", vista);
+        verify(servicio).eliminarDatosUsuario(eq(id));
     }
 }

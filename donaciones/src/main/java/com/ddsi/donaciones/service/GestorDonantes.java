@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import com.ddsi.donaciones.domain.Donante.Donante;
 import com.ddsi.donaciones.domain.Donante.PersonaHumana;
 import com.ddsi.donaciones.domain.Donante.PersonaJuridica;
+import com.ddsi.donaciones.domain.Donante.TipoDocumento;
 import com.ddsi.donaciones.domain.Locacion.Contacto;
 import com.ddsi.donaciones.domain.Locacion.TipoContacto;
 import com.ddsi.donaciones.domain.Representante.Representante;
@@ -18,11 +19,14 @@ import com.ddsi.donaciones.mapper.Mapper;
 import com.ddsi.donaciones.repository.ContactoRepository;
 import com.ddsi.donaciones.repository.DonanteRepository;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GestorDonantes {
+    private static final Logger log = LoggerFactory.getLogger(GestorDonantes.class);
     private final DonanteRepository donanteRepository;
     private final ContactoRepository contactoRepository;
     private final Mapper mapper;
@@ -65,6 +69,58 @@ public class GestorDonantes {
         Donante eliminado = donanteRepository.save(d);
         incentivosService.eliminarDonante(eliminado.getId());
         return mapper.toDTO(eliminado);
+    }
+
+    /** Anonimiza los datos personales del donante y elimina su cuenta de acceso (la hace el frontend). */
+    @Transactional
+    public void anonimizarDonante(UUID uuid) {
+        Donante d = this.obtenerDonante(uuid);
+        List<String> direcciones = new ArrayList<>();
+        d.getMediosDeContacto().stream()
+                .map(Contacto::getDireccion)
+                .filter(direccion -> direccion != null && !direccion.isBlank())
+                .forEach(direcciones::add);
+        if (d instanceof PersonaJuridica juridica) {
+            juridica.getRepresentantes().stream()
+                    .map(Representante::getContacto)
+                    .filter(contacto -> contacto != null && contacto.getDireccion() != null && !contacto.getDireccion().isBlank())
+                    .map(Contacto::getDireccion)
+                    .forEach(direcciones::add);
+        }
+
+        String mailAnonimo = "anon-" + uuid + "@anonimo.local";
+        String documentoAnonimo = "ANON" + uuid.toString().replace("-", "").substring(0, 16);
+
+        if (d instanceof PersonaHumana humana) {
+            humana.setNombreYApellido("Donante anónimo");
+            humana.setEdad(null);
+            humana.setGenero(null);
+            humana.setDireccion(null);
+        } else if (d instanceof PersonaJuridica juridica) {
+            juridica.setRazonSocial("Donante anónimo");
+            juridica.setTipo(null);
+            juridica.setRubro(null);
+            juridica.getRepresentantes().clear();
+        }
+
+        d.setMail(mailAnonimo);
+        d.getDocumento().setTipoDocumento(TipoDocumento.OTRO);
+        d.getDocumento().setNumeroDocumento(documentoAnonimo);
+        d.getMediosDeContacto().forEach(contacto ->
+                contacto.setDireccion("anon-" + contacto.getId() + "@anonimo.local"));
+        d.setActivo(false);
+        donanteRepository.save(d);
+
+        try {
+            incentivosService.eliminarDonante(uuid);
+        } catch (RuntimeException e) {
+            log.warn("No se pudieron anonimizar los datos del donante {} en incentivos: {}", uuid, e.getMessage());
+        }
+        try {
+            notificacionDispatcherService.eliminarDatosContactos(direcciones);
+        } catch (RuntimeException e) {
+            log.warn("No se pudieron eliminar las notificaciones del donante {}: {}", uuid, e.getMessage());
+        }
     }
 
     //POST

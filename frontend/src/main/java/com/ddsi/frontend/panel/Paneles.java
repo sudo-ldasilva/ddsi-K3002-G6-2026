@@ -43,7 +43,8 @@ public class Paneles {
                     new ItemMenu("Asignar donación", "/admin/asignaciones-pendientes", "route"),
                     new ItemMenu("Registrar donante", "/admin/donantes/nuevo", "userPlus"),
                     new ItemMenu("Importar CSV", "/admin/donantes/importar", "upload"),
-                    new ItemMenu("Camiones", "/admin/camiones", "truck")), 6,
+                    new ItemMenu("Camiones", "/admin/camiones", "truck"),
+                    new ItemMenu("Privacidad", "/admin/privacidad", "user")), 7,
                     "Sofía Romero", "Sofía Romero", "SR", "Administradora", "Persona administradora", null,
                     "Panel de administración", true, "/admin/deposito",
                     "/admin/deposito", "Depósito");

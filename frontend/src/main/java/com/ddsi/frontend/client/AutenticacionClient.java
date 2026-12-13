@@ -2,11 +2,13 @@ package com.ddsi.frontend.client;
 
 import com.ddsi.frontend.security.SesionUsuario;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -27,6 +29,10 @@ public class AutenticacionClient {
 
     /** Respuesta de GET /sesion/canje: la sesión y la cookie de la sesión HTTP de autenticación (para renovar). */
     public record CanjeIngreso(SesionUsuario sesion, String cookieSesion) {
+    }
+
+    /** UsuarioResponseDTO del servicio de autenticacion. */
+    public record UsuarioApi(UUID id, String email, String nombre, String rol, UUID referenciaId, boolean activo) {
     }
 
     private final RestClient restClient;
@@ -60,5 +66,27 @@ public class AutenticacionClient {
         restClient.post().uri("/api/admin/usuarios")
                 .header("Authorization", "Bearer " + tokenAdministrador)
                 .body(usuario).retrieve().toBodilessEntity();
+    }
+
+    /** GET /api/admin/usuarios */
+    public List<UsuarioApi> listarUsuarios(String tokenAdministrador) {
+        List<UsuarioApi> usuarios = restClient.get().uri("/api/admin/usuarios")
+                .header("Authorization", "Bearer " + tokenAdministrador)
+                .retrieve().body(new ParameterizedTypeReference<>() {});
+        return usuarios == null ? List.of() : usuarios;
+    }
+
+    /** DELETE /api/admin/usuarios/{id}/datos: elimina fisicamente el usuario en Keycloak. */
+    public void eliminarUsuario(UUID id, String tokenAdministrador) {
+        restClient.delete().uri("/api/admin/usuarios/{id}/datos", id)
+                .header("Authorization", "Bearer " + tokenAdministrador)
+                .retrieve().toBodilessEntity();
+    }
+
+    /** DELETE /api/admin/usuarios/por-referencia/{referenciaId}: elimina el acceso del donante/entidad. */
+    public void eliminarPorReferencia(UUID referenciaId, String tokenAdministrador) {
+        restClient.delete().uri("/api/admin/usuarios/por-referencia/{referenciaId}", referenciaId)
+                .header("Authorization", "Bearer " + tokenAdministrador)
+                .retrieve().toBodilessEntity();
     }
 }

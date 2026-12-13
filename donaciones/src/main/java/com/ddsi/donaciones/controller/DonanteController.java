@@ -68,6 +68,13 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorDonantes.eliminarDonante(uuid));
     }
 
+    /** Anonimiza los datos personales del donante conservando su historial de donaciones. */
+    @DeleteMapping("/{uuid}/datos")
+    public ResponseEntity<Void> eliminarDatosDonante(@PathVariable UUID uuid) {
+        gestorDonantes.anonimizarDonante(uuid);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{uuid}")
     public ResponseEntity<DonanteResponseDTO> getDonante(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorDonantes.getDonante(uuid));

@@ -115,6 +115,11 @@ public class DonacionesClient {
         return lista("/donantes/{uuid}/contactos", new ParameterizedTypeReference<>() {}, donante);
     }
 
+    /** DELETE /donantes/{uuid}/datos: anonimiza los datos personales del donante. */
+    public void eliminarDatosDonante(UUID donante) {
+        restClient.delete().uri("/donantes/{uuid}/datos", donante).retrieve().toBodilessEntity();
+    }
+
     /** POST /donantes/humanos */
     public DonanteApi crearPersonaHumana(PersonaHumanaPedido pedido) {
         return restClient.post().uri("/donantes/humanos").body(pedido).retrieve().body(DonanteApi.class);
@@ -190,6 +195,11 @@ public class DonacionesClient {
     /** GET /entidadesBeneficiarias/{uuid} (404 EntidadBeneficiariaNotFoundException si no existe) */
     public EntidadBeneficiaria entidadBeneficiaria(UUID uuid) {
         return restClient.get().uri("/entidadesBeneficiarias/{uuid}", uuid).retrieve().body(EntidadBeneficiaria.class);
+    }
+
+    /** DELETE /entidadesBeneficiarias/{uuid}/datos: anonimiza los datos personales de la entidad. */
+    public void eliminarDatosEntidad(UUID entidad) {
+        restClient.delete().uri("/entidadesBeneficiarias/{uuid}/datos", entidad).retrieve().toBodilessEntity();
     }
 
     /** Página de GET /entidadesBeneficiarias/{uuid}/donacionesAsignadas (Page de Spring: solo se lee el contenido). */

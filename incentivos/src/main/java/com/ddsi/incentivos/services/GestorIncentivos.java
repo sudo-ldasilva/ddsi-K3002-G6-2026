@@ -22,6 +22,7 @@ import com.ddsi.incentivos.errors.MesDeRankingInvalidoException;
 import com.ddsi.incentivos.repository.*;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ddsi.incentivos.errors.DonanteNotFoundException;
 import com.ddsi.incentivos.domain.Donante.Contacto;
@@ -283,8 +284,11 @@ public class GestorIncentivos {
         return new DonanteResponseDTO(donanteRepository.save(donante));
     }
 
+    @Transactional
     public DonanteResponseDTO eliminarDonante(UUID uuid) {
         Donante donante = getDonante(uuid);
+        donante.setNombre("Donante anónimo");
+        if (donante.getContactos() != null) donante.getContactos().clear();
         donante.setActivo(false);
         donanteRepository.save(donante);
         return new DonanteResponseDTO(donante);

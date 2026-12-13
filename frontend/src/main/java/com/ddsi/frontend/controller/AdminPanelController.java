@@ -2,6 +2,7 @@ package com.ddsi.frontend.controller;
 
 import com.ddsi.frontend.client.DonacionesApiDTOs.BienDonadoPedido;
 import com.ddsi.frontend.client.DonacionesApiDTOs.DireccionPedido;
+import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiaria;
 import com.ddsi.frontend.client.DonacionesClient;
 import com.ddsi.frontend.client.LogisticaClient;
 import com.ddsi.frontend.model.EstadoDonacionVista;
@@ -579,6 +580,99 @@ public class AdminPanelController {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    // ---------- Privacidad y protección de datos ----------
+
+    @GetMapping("/admin/privacidad")
+    public String privacidad(Model model) {
+        List<DonanteBusqueda> donantes = conRespaldo(model, DONACIONES, servicio::donantes, () -> datos.donantes);
+        boolean demo = esDemostracion(model);
+        List<EntidadBeneficiaria> entidades = List.of();
+        List<AdminPanelService.UsuarioVista> choferes = List.of();
+        if (!demo) {
+            try {
+                entidades = servicio.entidades();
+            } catch (RestClientException e) {
+                log.warn("No se pudieron consultar las entidades beneficiarias: {}", e.getMessage());
+                model.addAttribute("avisoDemostracion", "No pudimos consultar las entidades beneficiarias. Se muestran sin datos.");
+            }
+            try {
+                choferes = servicio.choferes();
+            } catch (RestClientException e) {
+                log.warn("No se pudieron consultar los choferes: {}", e.getMessage());
+                model.addAttribute("avisoDemostracion", "No pudimos consultar los choferes. Se muestran sin datos.");
+            }
+        }
+        model.addAttribute("donantes", donantes);
+        model.addAttribute("entidades", entidades);
+        model.addAttribute("choferes", choferes);
+        return "admin/privacidad";
+    }
+
+    @PostMapping("/admin/privacidad/donantes/{id}")
+    public String eliminarDatosDonante(@PathVariable String id, RedirectAttributes redirect) {
+        if (!esUuid(id)) {
+            boolean eliminado = datos.donantes.removeIf(d -> d.id.equals(id));
+            redirigir(redirect, eliminado
+                    ? "Se eliminaron los datos personales del donante (datos de ejemplo)."
+                    : "No encontramos el donante en los datos de ejemplo.", !eliminado);
+            return "redirect:/admin/privacidad";
+        }
+        try {
+            servicio.eliminarDatosDonante(UUID.fromString(id));
+            redirigir(redirect, "Se anonimizaron los datos personales del donante y se eliminó su acceso.", false);
+        } catch (RestClientResponseException e) {
+            log.warn("No se pudieron eliminar los datos del donante {}: {}", id, e.getStatusCode());
+            redirigir(redirect, "No encontramos el donante o sus datos ya no están disponibles.", true);
+        } catch (RestClientException e) {
+            log.warn("No se pudieron eliminar los datos del donante {}: {}", id, e.getMessage());
+            redirigir(redirect, "No pudimos conectarnos con los servicios. Intentá de nuevo en unos minutos.", true);
+        }
+        return "redirect:/admin/privacidad";
+    }
+
+    @PostMapping("/admin/privacidad/entidades/{id}")
+    public String eliminarDatosEntidad(@PathVariable String id, RedirectAttributes redirect) {
+        if (!esUuid(id)) {
+            redirigir(redirect, "No encontramos la entidad en los datos de ejemplo.", true);
+            return "redirect:/admin/privacidad";
+        }
+        try {
+            servicio.eliminarDatosEntidad(UUID.fromString(id));
+            redirigir(redirect, "Se anonimizaron los datos personales de la entidad beneficiaria.", false);
+        } catch (RestClientResponseException e) {
+            log.warn("No se pudieron eliminar los datos de la entidad {}: {}", id, e.getStatusCode());
+            redirigir(redirect, "No encontramos la entidad o sus datos ya no están disponibles.", true);
+        } catch (RestClientException e) {
+            log.warn("No se pudieron eliminar los datos de la entidad {}: {}", id, e.getMessage());
+            redirigir(redirect, "No pudimos conectarnos con los servicios. Intentá de nuevo en unos minutos.", true);
+        }
+        return "redirect:/admin/privacidad";
+    }
+
+    @PostMapping("/admin/privacidad/usuarios/{id}")
+    public String eliminarDatosUsuario(@PathVariable String id, RedirectAttributes redirect) {
+        if (!esUuid(id)) {
+            redirigir(redirect, "No encontramos el usuario en los datos de ejemplo.", true);
+            return "redirect:/admin/privacidad";
+        }
+        try {
+            servicio.eliminarDatosUsuario(UUID.fromString(id));
+            redirigir(redirect, "Se eliminó el usuario y su acceso al sistema.", false);
+        } catch (RestClientResponseException e) {
+            log.warn("No se pudo eliminar el usuario {}: {}", id, e.getStatusCode());
+            redirigir(redirect, "No encontramos el usuario o ya no está disponible.", true);
+        } catch (RestClientException e) {
+            log.warn("No se pudo eliminar el usuario {}: {}", id, e.getMessage());
+            redirigir(redirect, "No pudimos conectarnos con el servicio de autenticación. Intentá de nuevo en unos minutos.", true);
+        }
+        return "redirect:/admin/privacidad";
+    }
+
+    private static void redirigir(RedirectAttributes redirect, String mensaje, boolean error) {
+        redirect.addFlashAttribute("mensaje", mensaje);
+        if (error) redirect.addFlashAttribute("mensajeError", true);
     }
 
     // ---------- Camiones (servicio de logística) ----------

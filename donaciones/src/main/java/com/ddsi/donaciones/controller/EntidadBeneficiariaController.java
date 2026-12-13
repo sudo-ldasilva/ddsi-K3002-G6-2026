@@ -52,6 +52,13 @@ public class EntidadBeneficiariaController {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.eliminarEntidad(uuid));
     }
 
+    /** Anonimiza los datos personales de la entidad y de sus representantes. */
+    @DeleteMapping("/{uuid}/datos")
+    public ResponseEntity<Void> eliminarDatosEntidadBeneficiaria(@PathVariable UUID uuid) {
+        gestorEntidadesBeneficiarias.anonimizarEntidad(uuid);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{uuid}/necesidadesRecurrentes")
     public ResponseEntity<List<CampaniaNecesidadRecurrenteResponseDTO>> getCampaniasNecesidadRecurrente(@PathVariable UUID uuid) {
         return ResponseEntity.status(200).body(gestorEntidadesBeneficiarias.getNecesidadesRecurrentesEntidad(uuid));

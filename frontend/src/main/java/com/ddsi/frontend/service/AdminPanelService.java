@@ -61,6 +61,59 @@ public class AdminPanelService {
                 .toList();
     }
 
+    // ---------- Privacidad y protección de datos ----------
+
+    /** Entidades beneficiarias para la pantalla de privacidad. */
+    public List<EntidadBeneficiaria> entidades() {
+        return donaciones.entidadesBeneficiarias();
+    }
+
+    /** Usuario con acceso al sistema (se listan los choferes, cuyo PII vive solo en autenticación). */
+    public record UsuarioVista(String id, String nombre, String email) {
+    }
+
+    /** Choferes registrados en autenticación (rol CHOFER). */
+    public List<UsuarioVista> choferes() {
+        Optional<String> token = usuarioActual.tokenDeAcceso();
+        if (token.isEmpty()) return List.of();
+        return autenticacion.listarUsuarios(token.get()).stream()
+                .filter(u -> "CHOFER".equalsIgnoreCase(u.rol()))
+                .map(u -> new UsuarioVista(u.id() == null ? null : u.id().toString(),
+                        u.nombre() == null || u.nombre().isBlank() ? u.email() : u.nombre(), u.email()))
+                .toList();
+    }
+
+    /** Anonimiza al donante y elimina su acceso a Keycloak. */
+    public void eliminarDatosDonante(UUID uuid) {
+        eliminarAccesoPorReferencia(uuid);
+        donaciones.eliminarDatosDonante(uuid);
+    }
+
+    /** Anonimiza a la entidad beneficiaria y elimina el acceso vinculado, si existiera. */
+    public void eliminarDatosEntidad(UUID uuid) {
+        eliminarAccesoPorReferencia(uuid);
+        donaciones.eliminarDatosEntidad(uuid);
+    }
+
+    /** Elimina físicamente un usuario de Keycloak (por ejemplo, un chofer). */
+    public void eliminarDatosUsuario(UUID id) {
+        String token = usuarioActual.tokenDeAcceso()
+                .orElseThrow(() -> new RestClientException("Volvé a iniciar sesión para eliminar el usuario."));
+        autenticacion.eliminarUsuario(id, token);
+    }
+
+    private void eliminarAccesoPorReferencia(UUID referencia) {
+        usuarioActual.tokenDeAcceso().ifPresent(token -> {
+            try {
+                autenticacion.eliminarPorReferencia(referencia, token);
+            } catch (RestClientResponseException e) {
+                log.warn("No se encontró un usuario de Keycloak para la referencia {}: {}", referencia, e.getStatusCode());
+            } catch (RestClientException e) {
+                log.warn("No se pudo eliminar el acceso de la referencia {} en autenticación: {}", referencia, e.getMessage());
+            }
+        });
+    }
+
     /** Únicos tipos de donante. */
     public static final String HUMANA = "Persona humana";
     public static final String JURIDICA = "Persona jurídica";
