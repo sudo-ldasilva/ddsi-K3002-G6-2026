@@ -8,7 +8,6 @@ import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 
-import com.ddsi.logistica.config.AccesoAdmin;
 import com.ddsi.logistica.domain.Notificacion.Notificacion;
 import com.ddsi.logistica.dto.CamionDTO;
 import com.ddsi.logistica.dto.DonacionIndependienteDTO;
@@ -35,14 +34,11 @@ public class LogisticaGraphQlController {
     private final GestorCamion gestorCamion;
     private final GestorEntrega gestorEntrega;
     private final GestorRuta gestorRuta;
-    private final AccesoAdmin acceso;
 
-    public LogisticaGraphQlController(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorRuta gestorRuta,
-                                      AccesoAdmin acceso) {
+    public LogisticaGraphQlController(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorRuta gestorRuta) {
         this.gestorCamion = gestorCamion;
         this.gestorEntrega = gestorEntrega;
         this.gestorRuta = gestorRuta;
-        this.acceso = acceso;
     }
 
     // ---------- Queries ----------
@@ -90,11 +86,10 @@ public class LogisticaGraphQlController {
         return gestorRuta.getMapa(uuid);
     }
 
-    // ---------- Mutations: camiones (solo ADMIN, igual que en REST) ----------
+    // ---------- Mutations: camiones ----------
 
     @MutationMapping
     public CamionDTO crearCamion(@Argument CamionInput input) {
-        acceso.exigirAdmin();
         CamionDTO dto = new CamionDTO();
         dto.setPatente(input.patente());
         dto.setCapacidadVolumen((float) input.capacidadVolumen());
@@ -106,7 +101,6 @@ public class LogisticaGraphQlController {
 
     @MutationMapping
     public CamionDTO actualizarCamion(@Argument String patente, @Argument CamionUpdateInput input) {
-        acceso.exigirAdmin();
         CamionDTO dto = new CamionDTO();
         dto.setPatente(patente);
         dto.setCapacidadVolumen((float) input.capacidadVolumen());
@@ -117,14 +111,7 @@ public class LogisticaGraphQlController {
     }
 
     @MutationMapping
-    public CamionDTO asignarChofer(@Argument String patente, @Argument String email) {
-        acceso.exigirAdmin();
-        return gestorCamion.asignarChofer(patente, email);
-    }
-
-    @MutationMapping
     public CamionDTO eliminarCamion(@Argument String patente) {
-        acceso.exigirAdmin();
         return gestorCamion.eliminarCamion(patente);
     }
 

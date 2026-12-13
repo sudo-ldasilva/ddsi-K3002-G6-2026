@@ -50,7 +50,8 @@ import static com.ddsi.frontend.controller.Respaldo.esDemostracion;
 
 /**
  * Panel de administración.
- * - Registrar usuario (donante, entidad beneficiaria o chofer): servicio de donaciones o de logística, más el usuario
+ * - Registrar usuario (donante, entidad beneficiaria o chofer): servicio de donaciones (el chofer solo consulta los
+ *   camiones de logística), más el usuario
  *   con su rol en el servicio de autenticación (Keycloak).
  * - Ingreso al depósito, depósito, asignaciones, ranking e importar CSV: servicio de donaciones.
  * - Camiones: servicio de logística.
@@ -115,17 +116,17 @@ public class AdminPanelController {
     }
 
     /**
-     * Arma la página de registro con el formulario del tipo elegido visible. Los camiones sin chofer
+     * Arma la página de registro con el formulario del tipo elegido visible. Los camiones cargados
      * (opciones del formulario de chofer) se piden siempre, porque el tipo se puede cambiar sin recargar.
      */
     private String vistaRegistro(Model model, String tipo) {
         model.addAttribute("tipoUsuario", tipo != null && TIPOS_USUARIO.contains(tipo) ? tipo : TIPO_DONANTE);
-        if (!model.containsAttribute("camionesSinChofer")) {
+        if (!model.containsAttribute("camionesRegistrados")) {
             try {
-                model.addAttribute("camionesSinChofer", registroUsuarios.camionesSinChofer());
+                model.addAttribute("camionesRegistrados", registroUsuarios.camionesRegistrados());
             } catch (RestClientException e) {
                 log.warn("No se pudieron consultar los camiones: {}", e.getMessage());
-                model.addAttribute("camionesSinChofer", List.of());
+                model.addAttribute("camionesRegistrados", List.of());
                 model.addAttribute("camionesNoDisponibles", true);
             }
         }
@@ -234,11 +235,12 @@ public class AdminPanelController {
         if (!errores.isEmpty()) return rechazarRegistro(model, TIPO_CHOFER, null, errores, form);
         String patente = form.get("patente");
         try {
-            registroUsuarios.registrarChofer(new RegistroUsuariosService.AltaChofer(form.get("nombre"), form.get("email"), patente));
-            return registroExitoso(model, TIPO_CHOFER, "Chofer registrado y asignado al camión " + patente + ".", Optional.empty());
+            Optional<String> aviso = registroUsuarios.registrarChofer(
+                    new RegistroUsuariosService.AltaChofer(form.get("nombre"), form.get("email"), patente));
+            return registroExitoso(model, TIPO_CHOFER, "Chofer registrado con el camión " + patente + ".", aviso);
         } catch (IllegalStateException e) {
             return rechazarRegistro(model, TIPO_CHOFER, e.getMessage(), errores(), form);
-        } catch (IllegalArgumentException e) { // el camión no existe, fue dado de baja o ya tiene chofer
+        } catch (IllegalArgumentException e) { // el camión no existe o fue dado de baja
             return rechazarRegistro(model, TIPO_CHOFER, null, errores("patente", e.getMessage()), form);
         } catch (RestClientResponseException e) {
             log.warn("No se pudo registrar el chofer ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
@@ -248,9 +250,6 @@ public class AdminPanelController {
             return rechazarRegistro(model, TIPO_CHOFER, "No pudimos registrar al chofer: " + motivoGeneral(e), errores(), form);
         } catch (RestClientException e) {
             log.warn("No se pudo registrar el chofer: {}", e.getMessage());
-            if (e.getMessage() != null && e.getMessage().contains("CamionConChofer")) {
-                return rechazarRegistro(model, TIPO_CHOFER, null, errores("patente", "Este camión ya tiene otro chofer asignado."), form);
-            }
             return rechazarRegistro(model, TIPO_CHOFER,
                     "No pudimos registrar al chofer: el servicio de logística o el de autenticación no respondió. Probá de nuevo en unos minutos.",
                     errores(), form);

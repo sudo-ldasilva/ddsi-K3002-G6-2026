@@ -217,7 +217,7 @@
             </div>
         </form>
 
-        <!-- Chofer: asigna su mail al camión en el servicio de logística + usuario CHOFER (referencia = patente) -->
+        <!-- Chofer: solo el usuario CHOFER en autenticación, con la patente del camión como referencia (logística no lo guarda) -->
         <form th:unless="${registrado}" data-formulario-usuario="chofer" th:hidden="${tipoActual != 'chofer'}" data-cargando="Registrando…"
               class="mt-8 rounded-lg border border-borde-medio bg-fondo p-5 sm:p-7" method="post" th:action="@{/admin/usuarios/nuevo/chofer}"
               th:with="f=${formChofer}">
@@ -234,10 +234,10 @@
                 </div>
                 <div class="sm:col-span-2">
                     <label for="cho-patente" th:class="${etiqueta}">Camión</label>
-                    <select id="cho-patente" name="patente" required th:disabled="${#lists.isEmpty(camionesSinChofer)}" th:class="${campo}"
-                            data-ayuda="Solo aparecen los camiones activos que todavía no tienen chofer. Los camiones se cargan en la sección Camiones.">
-                        <option value="" th:text="${#lists.isEmpty(camionesSinChofer)} ? 'No hay camiones sin chofer' : 'Elegí la patente del camión'">Elegí la patente del camión</option>
-                        <option th:each="c : ${camionesSinChofer}" th:value="${c.patente}"
+                    <select id="cho-patente" name="patente" required th:disabled="${#lists.isEmpty(camionesRegistrados)}" th:class="${campo}"
+                            data-ayuda="Aparecen los camiones activos cargados en DonaTrack. Los camiones se cargan en la sección Camiones.">
+                        <option value="" th:text="${#lists.isEmpty(camionesRegistrados)} ? 'No hay camiones cargados' : 'Elegí la patente del camión'">Elegí la patente del camión</option>
+                        <option th:each="c : ${camionesRegistrados}" th:value="${c.patente}"
                                 th:text="${c.patente + ' · ' + #numbers.formatDecimal(c.capacidadCarga, 1, 0) + ' kg · ' + #numbers.formatDecimal(c.capacidadVolumen, 1, 1) + ' m³'}"
                                 th:selected="${f != null and c.patente == f['patente']}">AB123CD</option>
                     </select>
@@ -245,8 +245,8 @@
                 <p th:if="${camionesNoDisponibles}" role="alert" class="error-campo sm:col-span-2">
                     No pudimos consultar los camiones del servicio de logística. Para registrar un chofer, probá de nuevo cuando esté disponible.
                 </p>
-                <p th:if="${camionesNoDisponibles == null and #lists.isEmpty(camionesSinChofer)}" class="sm:col-span-2 text-base leading-6 text-tinta-suave">
-                    Todos los camiones activos ya tienen chofer. Agregá uno nuevo en <a th:href="@{/admin/camiones}" class="font-bold text-primario underline underline-offset-4">Camiones</a> para poder asignarlo.
+                <p th:if="${camionesNoDisponibles == null and #lists.isEmpty(camionesRegistrados)}" class="sm:col-span-2 text-base leading-6 text-tinta-suave">
+                    Todavía no hay camiones cargados. Agregá uno en <a th:href="@{/admin/camiones}" class="font-bold text-primario underline underline-offset-4">Camiones</a> para poder asignarlo.
                 </p>
             </div>
             <label class="mt-6 flex items-start gap-3 text-base leading-6 text-tinta-suave">
@@ -254,7 +254,7 @@
                 <span>Confirmo que los datos fueron informados por el chofer.</span>
             </label>
             <div class="mt-7 flex justify-end border-t border-borde pt-6">
-                <button type="submit" th:disabled="${#lists.isEmpty(camionesSinChofer)}" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-6 text-base font-bold text-white hover:bg-acento-oscuro disabled:cursor-not-allowed disabled:opacity-60">Registrar chofer</button>
+                <button type="submit" th:disabled="${#lists.isEmpty(camionesRegistrados)}" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-6 text-base font-bold text-white hover:bg-acento-oscuro disabled:cursor-not-allowed disabled:opacity-60">Registrar chofer</button>
             </div>
         </form>
     </div>

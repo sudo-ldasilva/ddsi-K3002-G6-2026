@@ -111,7 +111,7 @@ public class AdminPanelService {
             return Optional.of("No pudimos crear su usuario para ingresar: volvé a iniciar sesión.");
         }
         try {
-            autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(alta.email(), nombre, "DONANTE", uuid.toString()), token.get());
+            autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(alta.email(), nombre, "DONANTE", uuid), token.get());
             return Optional.empty();
         } catch (RestClientException e) {
             log.warn("No se pudo crear el usuario en autenticación: {}", e.getMessage());
@@ -146,7 +146,7 @@ public class AdminPanelService {
                 avance[0]++;
                 if (d.id() == null || d.email() == null) continue;
                 try {
-                    autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id().toString()), token.get());
+                    autenticacion.crearUsuario(new AutenticacionClient.UsuarioPedido(d.email(), d.nombre(), "DONANTE", d.id()), token.get());
                     resultado.usuariosCreados++;
                 } catch (RestClientResponseException e) {
                     if (e.getStatusCode().value() == 409) {

@@ -20,17 +20,17 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
 /**
  * Alta de entidades beneficiarias y choferes desde "Registrar usuario" (el alta de donantes está en
- * {@link AdminPanelService#registrarDonante}). Cada alta registra el objeto en su servicio y crea el usuario
- * en autenticación (Keycloak) con el rol que corresponde:
+ * {@link AdminPanelService#registrarDonante}). Cada alta crea el usuario en autenticación (Keycloak) con su rol:
  * <ul>
  *   <li>Entidad beneficiaria: POST /entidadesBeneficiarias (donaciones) + usuario ENTIDAD_BENEFICIARIA cuya
  *       referencia es el UUID de la entidad. El email es el del representante.</li>
- *   <li>Chofer: asigna su mail al camión (logística) + usuario CHOFER cuya referencia es la patente.</li>
+ *   <li>Chofer: solo el usuario CHOFER, con el mail del chofer y como referencia la patente del camión (el
+ *       identificador del camión en logística). Logística no guarda nada del chofer: se consulta solo para
+ *       ofrecer los camiones cargados.</li>
  * </ul>
  */
 @Service
@@ -83,7 +83,7 @@ public class RegistroUsuariosService {
             return Optional.of("La entidad quedó registrada, pero el servicio no devolvió su identificador y no pudimos crear su usuario.");
         }
         try {
-            autenticacion.crearUsuario(new UsuarioPedido(email, alta.razonSocial().trim(), ROL_ENTIDAD, creada.id().toString()), token);
+            autenticacion.crearUsuario(new UsuarioPedido(email, alta.razonSocial().trim(), ROL_ENTIDAD, creada.id()), token);
             return Optional.empty();
         } catch (RestClientResponseException e) {
             log.warn("No se pudo crear el usuario de la entidad {} ({}): {}", creada.id(), e.getStatusCode(), e.getResponseBodyAsString());
@@ -102,44 +102,25 @@ public class RegistroUsuariosService {
     public record AltaChofer(String nombre, String email, String patente) {
     }
 
-    /**
-     * Camiones activos que todavía no tienen chofer (opciones del formulario), ordenados por patente.
-     * Además del mail en logística, deja afuera las patentes que ya son referencia de un usuario CHOFER activo:
-     * los choferes creados antes de que el camión guardara el mail no lo tienen cargado.
-     * Si autenticación no responde, filtra solo por el mail (el alta vuelve a controlarlo).
-     */
-    public List<CamionApi> camionesSinChofer() {
-        Set<String> conUsuario;
-        try {
-            conUsuario = patentesConUsuarioChofer(token());
-        } catch (IllegalStateException | RestClientException e) {
-            log.warn("No se pudieron consultar los usuarios chofer: {}", e.getMessage());
-            conUsuario = Set.of();
-        }
-        Set<String> ocupadas = conUsuario;
+    /** Camiones activos cargados en logística (opciones del formulario), ordenados por patente. */
+    public List<CamionApi> camionesRegistrados() {
         return logistica.camiones().stream()
-                .filter(c -> c.patente != null && !c.tieneChofer() && !ocupadas.contains(normalizarPatente(c.patente)))
+                .filter(c -> c.patente != null && !c.patente.isBlank())
                 .sorted(Comparator.comparing(c -> c.patente))
                 .toList();
     }
 
-    /** Patentes (normalizadas) que son referencia de un usuario CHOFER activo en autenticación. */
-    private Set<String> patentesConUsuarioChofer(String token) {
-        return autenticacion.listarUsuarios(token).stream()
-                .filter(u -> u.activo() && ROL_CHOFER.equals(u.rol()) && u.referenciaId() != null)
-                .map(u -> normalizarPatente(u.referenciaId()))
-                .collect(Collectors.toSet());
-    }
-
     /**
-     * Asigna el mail del chofer al camión y crea su usuario (rol CHOFER, referencia = patente).
-     * Si el usuario no se puede crear, el camión vuelve a quedar sin chofer.
+     * Crea el usuario del chofer (rol CHOFER) y le asocia como referencia la patente del camión.
+     * El servicio de autenticación recibe la referencia como UUID al crear el usuario, así que la patente se
+     * guarda en un segundo paso (PUT /api/admin/usuarios/{id}/referencia, que acepta texto).
+     * Devuelve un aviso si el usuario quedó creado pero no se le pudo asociar el camión.
      *
      * @throws IllegalStateException    si no hay sesión de administrador
-     * @throws IllegalArgumentException si el camión no existe, está dado de baja o ya tiene chofer
-     * @throws RestClientException      si logística o autenticación rechazan el alta o no responden
+     * @throws IllegalArgumentException si el camión no existe o fue dado de baja
+     * @throws RestClientException      si logística no responde o autenticación rechaza el usuario
      */
-    public void registrarChofer(AltaChofer alta) {
+    public Optional<String> registrarChofer(AltaChofer alta) {
         String token = token();
         String email = normalizarEmail(alta.email());
         String patente = normalizarPatente(alta.patente());
@@ -147,24 +128,20 @@ public class RegistroUsuariosService {
                 .filter(c -> patente.equals(normalizarPatente(c.patente)))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("El camión " + patente + " no existe o fue dado de baja."));
-        if (camion.tieneChofer() || patentesConUsuarioChofer(token).contains(patente)) {
-            throw new IllegalArgumentException("El camión " + patente + " ya tiene un chofer asignado.");
-        }
-        logistica.asignarChofer(camion.patente, email);
-        try {
-            autenticacion.crearUsuario(new UsuarioPedido(email, alta.nombre().trim(), ROL_CHOFER, camion.patente), token);
-        } catch (RestClientException e) {
-            liberarCamion(camion.patente);
-            throw e;
-        }
-    }
 
-    /** Deshace la asignación del camión cuando no se pudo crear el usuario del chofer. */
-    private void liberarCamion(String patente) {
+        UUID idUsuario = autenticacion.crearUsuario(new UsuarioPedido(email, alta.nombre().trim(), ROL_CHOFER, null), token);
+        String sinCamion = "El usuario del chofer quedó creado, pero no pudimos asociarle el camión " + camion.patente
+                + ": hasta que se lo asocien no va a ver sus rutas.";
+        if (idUsuario == null) {
+            log.warn("Autenticación no devolvió el id del usuario chofer {}", email);
+            return Optional.of(sinCamion);
+        }
         try {
-            logistica.asignarChofer(patente, null);
+            autenticacion.asignarReferencia(idUsuario, camion.patente, token);
+            return Optional.empty();
         } catch (RestClientException e) {
-            log.error("El camión {} quedó con un chofer sin usuario: no se pudo deshacer la asignación ({})", patente, e.getMessage());
+            log.warn("No se pudo asociar el camión {} al usuario chofer {}: {}", camion.patente, idUsuario, e.getMessage());
+            return Optional.of(sinCamion);
         }
     }
 

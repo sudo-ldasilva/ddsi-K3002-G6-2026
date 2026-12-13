@@ -1,6 +1,5 @@
 package com.ddsi.logistica;
 
-import com.ddsi.logistica.config.AccesoAdmin;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,7 +49,7 @@ class LogisticaGraphQlControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new LogisticaGraphQlController(gestorCamion, gestorEntrega, gestorRuta, new AccesoAdmin(false));
+        controller = new LogisticaGraphQlController(gestorCamion, gestorEntrega, gestorRuta);
     }
 
     @Test

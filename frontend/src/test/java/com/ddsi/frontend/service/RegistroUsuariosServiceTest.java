@@ -1,7 +1,6 @@
 package com.ddsi.frontend.service;
 
 import com.ddsi.frontend.client.AutenticacionClient;
-import com.ddsi.frontend.client.AutenticacionClient.UsuarioApi;
 import com.ddsi.frontend.client.AutenticacionClient.UsuarioPedido;
 import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiaria;
 import com.ddsi.frontend.client.DonacionesApiDTOs.EntidadBeneficiariaPedido;
@@ -26,12 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class RegistroUsuariosServiceTest {
@@ -42,94 +40,73 @@ class RegistroUsuariosServiceTest {
     private final UsuarioActual usuarioActual = mock(UsuarioActual.class);
     private final RegistroUsuariosService servicio = new RegistroUsuariosService(donaciones, logistica, autenticacion, usuarioActual);
 
+    private final UUID idUsuario = UUID.randomUUID();
+
     @BeforeEach
     void preparar() {
         when(usuarioActual.tokenDeAcceso()).thenReturn(Optional.of("token-admin"));
+        when(autenticacion.crearUsuario(any(), anyString())).thenReturn(idUsuario);
     }
 
-    private static CamionApi camion(String patente, String email) {
+    private static CamionApi camion(String patente) {
         CamionApi c = new CamionApi();
         c.patente = patente;
-        c.email = email;
         return c;
     }
 
     // ---------- Chofer ----------
 
     @Test
-    void camionesSinChofer_dejaAfueraLosQueYaTienenChoferYOrdenaPorPatente() {
-        when(logistica.camiones()).thenReturn(List.of(camion("ZZ999ZZ", null), camion("AB123CD", "otro@correo.com"), camion("AA111AA", " ")));
+    void camionesRegistrados_ofreceTodosLosCamionesCargadosOrdenadosPorPatente() {
+        when(logistica.camiones()).thenReturn(List.of(camion("ZZ999ZZ"), camion("AB123CD"), camion(null), camion("AA111AA")));
 
-        List<String> patentes = servicio.camionesSinChofer().stream().map(c -> c.patente).toList();
+        List<String> patentes = servicio.camionesRegistrados().stream().map(c -> c.patente).toList();
 
-        assertEquals(List.of("AA111AA", "ZZ999ZZ"), patentes);
+        assertEquals(List.of("AA111AA", "AB123CD", "ZZ999ZZ"), patentes);
     }
 
     @Test
-    void registrarChofer_asignaElMailAlCamionYCreaElUsuarioConLaPatenteComoReferencia() {
-        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD", null)));
+    void registrarChofer_creaElUsuarioChoferYLeAsociaLaPatenteComoReferencia() {
+        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD")));
 
-        servicio.registrarChofer(new AltaChofer("Martín Gómez", " Martin@Correo.com ", "ab 123 cd"));
+        Optional<String> aviso = servicio.registrarChofer(new AltaChofer("Martín Gómez", " Martin@Correo.com ", "ab 123 cd"));
 
-        verify(logistica).asignarChofer("AB123CD", "martin@correo.com");
-        verify(autenticacion).crearUsuario(new UsuarioPedido("martin@correo.com", "Martín Gómez", "CHOFER", "AB123CD"), "token-admin");
+        assertTrue(aviso.isEmpty());
+        verify(autenticacion).crearUsuario(new UsuarioPedido("martin@correo.com", "Martín Gómez", "CHOFER", null), "token-admin");
+        verify(autenticacion).asignarReferencia(idUsuario, "AB123CD", "token-admin");
     }
 
     @Test
-    void registrarChofer_conCamionOcupado_noAsignaNiCreaUsuario() {
-        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD", "otro@correo.com")));
+    void registrarChofer_conCamionInexistente_noCreaElUsuario() {
+        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD")));
 
         assertThrows(IllegalArgumentException.class,
-                () -> servicio.registrarChofer(new AltaChofer("Martín", "martin@correo.com", "AB123CD")));
+                () -> servicio.registrarChofer(new AltaChofer("Martín", "martin@correo.com", "ZZ999ZZ")));
 
-        verify(logistica, never()).asignarChofer(anyString(), anyString());
         verify(autenticacion, never()).crearUsuario(any(), anyString());
     }
 
     @Test
-    void camionesSinChofer_dejaAfueraLasPatentesDeChoferesYaRegistradosEnAutenticacion() {
-        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD", null), camion("ZZ999ZZ", null), camion("CC333CC", null)));
-        when(autenticacion.listarUsuarios("token-admin")).thenReturn(List.of(
-                new UsuarioApi("viejo@correo.com", "CHOFER", "ab 123 cd", true),
-                new UsuarioApi("baja@correo.com", "CHOFER", "CC333CC", false),
-                new UsuarioApi("donante@correo.com", "DONANTE", "ZZ999ZZ", true)));
-
-        List<String> patentes = servicio.camionesSinChofer().stream().map(c -> c.patente).toList();
-
-        assertEquals(List.of("CC333CC", "ZZ999ZZ"), patentes);
-    }
-
-    @Test
-    void camionesSinChofer_siAutenticacionNoResponde_filtraSoloPorElMailDelCamion() {
-        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD", null)));
-        when(autenticacion.listarUsuarios(anyString())).thenThrow(new ResourceAccessException("caído"));
-
-        assertEquals(1, servicio.camionesSinChofer().size());
-    }
-
-    @Test
-    void registrarChofer_conCamionDeUnChoferAnteriorSinMailEnLogistica_noAsignaNiCreaUsuario() {
-        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD", null)));
-        when(autenticacion.listarUsuarios("token-admin")).thenReturn(List.of(new UsuarioApi("viejo@correo.com", "CHOFER", "AB123CD", true)));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> servicio.registrarChofer(new AltaChofer("Martín", "martin@correo.com", "AB123CD")));
-
-        verify(logistica, never()).asignarChofer(anyString(), anyString());
-        verify(autenticacion, never()).crearUsuario(any(), anyString());
-    }
-
-    @Test
-    void registrarChofer_siNoSePuedeCrearElUsuario_liberaElCamion() {
-        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD", null)));
+    void registrarChofer_conEmailYaUsado_propagaElConflictoSinAsociarCamion() {
+        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD")));
         doThrow(HttpClientErrorException.create(HttpStatus.CONFLICT, "Conflict", null, null, null))
                 .when(autenticacion).crearUsuario(any(), anyString());
 
         assertThrows(HttpClientErrorException.class,
                 () -> servicio.registrarChofer(new AltaChofer("Martín", "martin@correo.com", "AB123CD")));
 
-        verify(logistica).asignarChofer("AB123CD", "martin@correo.com");
-        verify(logistica).asignarChofer(eq("AB123CD"), isNull());
+        verify(autenticacion, never()).asignarReferencia(any(), anyString(), anyString());
+    }
+
+    @Test
+    void registrarChofer_siNoSePuedeAsociarElCamion_avisaQueElUsuarioQuedoCreado() {
+        when(logistica.camiones()).thenReturn(List.of(camion("AB123CD")));
+        doThrow(new ResourceAccessException("caído")).when(autenticacion).asignarReferencia(any(), anyString(), anyString());
+
+        Optional<String> aviso = servicio.registrarChofer(new AltaChofer("Martín", "martin@correo.com", "AB123CD"));
+
+        assertTrue(aviso.isPresent());
+        assertTrue(aviso.get().contains("AB123CD"));
     }
 
     @Test
@@ -139,7 +116,8 @@ class RegistroUsuariosServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> servicio.registrarChofer(new AltaChofer("Martín", "martin@correo.com", "AB123CD")));
 
-        verify(logistica, never()).camiones();
+        verifyNoInteractions(logistica);
+        verify(autenticacion, never()).crearUsuario(any(), anyString());
     }
 
     // ---------- Entidad beneficiaria ----------
@@ -164,7 +142,7 @@ class RegistroUsuariosServiceTest {
         assertEquals("MAIL", pedido.getValue().representantes().get(0).contacto().tipoContacto());
         assertEquals(null, pedido.getValue().direccion().calleEntre2());
         verify(autenticacion).crearUsuario(
-                new UsuarioPedido("repre@correo.com", "Comedor Los Pibes", "ENTIDAD_BENEFICIARIA", uuid.toString()), "token-admin");
+                new UsuarioPedido("repre@correo.com", "Comedor Los Pibes", "ENTIDAD_BENEFICIARIA", uuid), "token-admin");
     }
 
     @Test

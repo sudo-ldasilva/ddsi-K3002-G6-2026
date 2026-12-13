@@ -3,33 +3,28 @@ package com.ddsi.frontend.client;
 import com.ddsi.frontend.security.SesionUsuario;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
-import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Cliente HTTP del servicio de autenticación (por defecto http://localhost:8085).
  * Se usa para:
  * <ul>
  *   <li>canjear el código de ingreso por la sesión (token de Keycloak),</li>
- *   <li>dar de alta el usuario de un donante registrado en el depósito, así puede ingresar con Google.</li>
+ *   <li>dar de alta los usuarios de donantes, entidades beneficiarias y choferes, así pueden ingresar con Google.</li>
  * </ul>
  * La API de administración exige el token de una persona con rol ADMIN.
  */
 @Component
 public class AutenticacionClient {
 
-    /** UsuarioRequestDTO del servicio de autenticación (un único rol). referenciaId: UUID del donante o la entidad, o patente del camión del chofer. */
-    public record UsuarioPedido(String email, String nombre, String rol, String referenciaId) {
-    }
-
-    /** UsuarioResponseDTO del servicio de autenticación (solo lo que usa el front). */
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record UsuarioApi(String email, String rol, String referenciaId, boolean activo) {
+    /** UsuarioRequestDTO del servicio de autenticación (un único rol del sistema). */
+    public record UsuarioPedido(String email, String nombre, String rol, UUID referenciaId) {
     }
 
     /** Respuesta de GET /sesion/canje: la sesión y la cookie de la sesión HTTP de autenticación (para renovar). */
@@ -62,18 +57,26 @@ public class AutenticacionClient {
                 .retrieve().body(SesionUsuario.class);
     }
 
-    /** POST /api/admin/usuarios */
-    public void crearUsuario(UsuarioPedido usuario, String tokenAdministrador) {
-        restClient.post().uri("/api/admin/usuarios")
-                .header("Authorization", "Bearer " + tokenAdministrador)
-                .body(usuario).retrieve().toBodilessEntity();
+    /** UsuarioResponseDTO del servicio de autenticación: solo se usa el id del usuario creado. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record UsuarioCreado(UUID id) {
     }
 
-    /** GET /api/admin/usuarios */
-    public List<UsuarioApi> listarUsuarios(String tokenAdministrador) {
-        List<UsuarioApi> usuarios = restClient.get().uri("/api/admin/usuarios")
+    /** POST /api/admin/usuarios. Devuelve el id del usuario en Keycloak (null si la respuesta no lo trae). */
+    public UUID crearUsuario(UsuarioPedido usuario, String tokenAdministrador) {
+        UsuarioCreado creado = restClient.post().uri("/api/admin/usuarios")
                 .header("Authorization", "Bearer " + tokenAdministrador)
-                .retrieve().body(new ParameterizedTypeReference<List<UsuarioApi>>() { });
-        return usuarios == null ? List.of() : usuarios;
+                .body(usuario).retrieve().body(UsuarioCreado.class);
+        return creado == null ? null : creado.id();
+    }
+
+    /**
+     * PUT /api/admin/usuarios/{id}/referencia: guarda un texto libre como referencia_id del usuario.
+     * Se usa para el chofer, cuya referencia es la patente del camión (no un UUID).
+     */
+    public void asignarReferencia(UUID idUsuario, String referencia, String tokenAdministrador) {
+        restClient.put().uri("/api/admin/usuarios/{id}/referencia", idUsuario)
+                .header("Authorization", "Bearer " + tokenAdministrador)
+                .body(Map.of("referenciaId", referencia)).retrieve().toBodilessEntity();
     }
 }
