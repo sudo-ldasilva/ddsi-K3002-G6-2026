@@ -194,15 +194,12 @@ public class GestorIncentivos {
         progresarEnMision(donante, donacion);
     }
 
-    /** Ranking del último mes cerrado: el mes en curso todavía no terminó y la gente sigue donando. */
+    // ranking del mes anterior al actual
     public RankingResponseDTO rankingMensual() {
         return rankingDelMes(YearMonth.now().minusMonths(1));
     }
 
-    /**
-     * Ranking de un mes puntual. Sin anio ni mes devuelve el del último mes cerrado.
-     * Solo acepta meses anteriores al actual: el mes en curso (y los futuros) todavía no cerraron.
-     */
+    // para ranking de un mes en particular (q sea anterior al actual) y si no especifica año ni mes hace lo de arriba
     public RankingResponseDTO rankingMensual(Integer anio, Integer mes) {
         if (anio == null && mes == null) return rankingMensual();
         if (anio == null || mes == null) throw new MesDeRankingInvalidoException("Hay que indicar anio y mes juntos");
@@ -219,7 +216,6 @@ public class GestorIncentivos {
         return rankingDelMes(pedido);
     }
 
-    /** Se calcula la primera vez que se pide y se guarda; como ese mes ya cerró, no vuelve a cambiar. */
     private RankingResponseDTO rankingDelMes(YearMonth mes) {
         LocalDate inicioMes = mes.atDay(1);
         LocalDate inicioMesSiguiente = mes.plusMonths(1).atDay(1);

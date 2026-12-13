@@ -22,7 +22,19 @@ public final class DonacionesApiDTOs {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DonacionIndependiente(UUID uuid, Long subcategoria, UUID donante, int cantidadBienes,
                                         String estadoActual, LocalDate fecha, Comprobante comprobante,
-                                        UUID necesidad, UUID donacion, List<String> fotos) {
+                                        UUID necesidad, UUID donacion, List<String> fotos,
+                                        List<CambioDeEstado> historial) {
+        /** Sin historial (respuestas que no lo traen): los paneles usan solo las fechas que sí conocen. */
+        public DonacionIndependiente(UUID uuid, Long subcategoria, UUID donante, int cantidadBienes,
+                                     String estadoActual, LocalDate fecha, Comprobante comprobante,
+                                     UUID necesidad, UUID donacion, List<String> fotos) {
+            this(uuid, subcategoria, donante, cantidadBienes, estadoActual, fecha, comprobante, necesidad, donacion, fotos, null);
+        }
+    }
+
+    /** Un estado por el que pasó la donación y la fecha y hora reales en que empezó. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CambioDeEstado(String estado, LocalDateTime fechaInicio) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
