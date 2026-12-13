@@ -187,7 +187,7 @@
     if (idError) document.getElementById(idError)?.remove()
   }
 
-  const mostrarError = (campo) => {
+  const mostrarError = (campo, texto) => {
     limpiarError(campo)
     const grupo = grupoDe(campo)
     const id = `${idPara(grupo[0])}-error`
@@ -195,7 +195,7 @@
     error.id = id
     error.className = 'error-campo'
     error.innerHTML = ICONO_ERROR_CAMPO
-    error.append(mensajeDeError(campo))
+    error.append(texto || mensajeDeError(campo))
     // El error va debajo del campo (o debajo de su contenedor si el campo está oculto, como los archivos;
     // en los radios, debajo del grupo de opciones; si el campo comparte fila con otro elemento, como la unidad
     // de medida, debajo de toda la fila marcada con data-contenedor-campo)
@@ -279,6 +279,22 @@
     prepararFormulario(form)
   })
   agregarAyudas(document)
+
+  // Errores devueltos por el servidor (por ejemplo, al rechazar un registro): se marcan igual que los
+  // del navegador para que la persona vea qué campo está mal sin perder lo que ya había cargado.
+  // El servidor los publica en window.ERRORES_CAMPOS = { nombreDelCampo: 'mensaje' }.
+  const erroresDelServidor = window.ERRORES_CAMPOS
+  if (erroresDelServidor && typeof erroresDelServidor === 'object') {
+    let primero = null
+    Object.entries(erroresDelServidor).forEach(([nombre, texto]) => {
+      if (!texto) return
+      const campo = document.querySelector(`[name="${CSS.escape(nombre)}"]`)
+      if (!campo || campo.disabled) return
+      mostrarError(campo, String(texto))
+      primero = primero || campo
+    })
+    primero?.focus()
+  }
 
   // ---------- Pistas de ayuda (onboarding), descartables y solo la primera vez ----------
   document.querySelectorAll('[data-pista]').forEach((pista) => {
