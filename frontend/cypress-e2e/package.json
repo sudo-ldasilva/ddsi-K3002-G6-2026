@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "selftest": "node cypress/mock/selftest.js",
-    "test": "cypress run --browser chrome",
-    "test:headed": "cypress run --headed --browser chrome",
+    "test": "cypress run --browser chromium",
+    "test:headed": "cypress run --headed --browser chromium",
     "cy:open": "cypress open",
     "cy:run": "cypress run"
   },
