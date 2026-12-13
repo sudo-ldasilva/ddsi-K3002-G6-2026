@@ -27,19 +27,19 @@ INSERT INTO "categoria" ("categoria_siguiente_id", "id", "nombre") VALUES
 
 CREATE TABLE "categoria_misiones" (
     "categoria_id" bigint NOT NULL,
-    "misionesacompletar_id" bigint NOT NULL,
+    "mision_id" bigint NOT NULL,
     "orden" int NOT NULL
 );
 
-INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id", "orden") VALUES
-(1,	1, 1),
-(1,	3, 2),
-(1,	5, 3),
-(1,	7, 4),
-(2,	2, 1),
-(2,	4, 2),
-(2,	6, 3),
-(2,	8, 4);
+INSERT INTO "categoria_misiones" ("categoria_id", "mision_id", "orden") VALUES
+(1,	1, 0),
+(1,	3, 1),
+(1,	5, 2),
+(1,	7, 3),
+(2,	2, 0),
+(2,	4, 1),
+(2,	6, 2),
+(2,	8, 3);
 
 CREATE TABLE "contacto" (
     "id" bigint NOT NULL,
@@ -128,7 +128,7 @@ CREATE TABLE "ranking" (
 );
 
 INSERT INTO "ranking" ("anio", "mes", "id") VALUES
-(2026,	12,	'6f4d09ea-9f91-4e6c-a595-d58c024c4452');
+(2026,	11,	'6f4d09ea-9f91-4e6c-a595-d58c024c4452');
 
 CREATE TABLE "ranking_donante" (
     "posicion" integer NOT NULL,
