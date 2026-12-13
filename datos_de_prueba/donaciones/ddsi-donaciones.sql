@@ -679,3 +679,18 @@ ALTER TABLE ONLY "representante" ADD CONSTRAINT "fkq2uyv2ge5xxgqjucuk6p5a738" FO
 ALTER TABLE ONLY "subcategoria" ADD CONSTRAINT "fk5n9f7pm966nyw6mue7994u3bl" FOREIGN KEY (id_categoria) REFERENCES "categoria"(id);
 
 -- 2026-12-09 22:02:48 UTC
+
+-- Sincronizar las secuencias IDENTITY con los datos cargados
+SELECT setval(pg_get_serial_sequence('bien', 'id'),                  COALESCE(MAX(id), 0) + 1, false) FROM bien;
+SELECT setval(pg_get_serial_sequence('bien_donado', 'id'),           COALESCE(MAX(id), 0) + 1, false) FROM bien_donado;
+SELECT setval(pg_get_serial_sequence('categoria', 'id'),             COALESCE(MAX(id), 0) + 1, false) FROM categoria;
+SELECT setval(pg_get_serial_sequence('ciudad', 'id'),                COALESCE(MAX(id), 0) + 1, false) FROM ciudad;
+SELECT setval(pg_get_serial_sequence('comprobante_recepcion', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM comprobante_recepcion;
+SELECT setval(pg_get_serial_sequence('contacto', 'id'),              COALESCE(MAX(id), 0) + 1, false) FROM contacto;
+SELECT setval(pg_get_serial_sequence('documento', 'id'),             COALESCE(MAX(id), 0) + 1, false) FROM documento;
+SELECT setval(pg_get_serial_sequence('estado_donacion', 'id'),       COALESCE(MAX(id), 0) + 1, false) FROM estado_donacion;
+SELECT setval(pg_get_serial_sequence('pais', 'id'),                  COALESCE(MAX(id), 0) + 1, false) FROM pais;
+SELECT setval(pg_get_serial_sequence('provincia', 'id'),             COALESCE(MAX(id), 0) + 1, false) FROM provincia;
+SELECT setval(pg_get_serial_sequence('ranking', 'id'),               COALESCE(MAX(id), 0) + 1, false) FROM ranking;
+SELECT setval(pg_get_serial_sequence('representante', 'id'),         COALESCE(MAX(id), 0) + 1, false) FROM representante;
+SELECT setval(pg_get_serial_sequence('subcategoria', 'id'),          COALESCE(MAX(id), 0) + 1, false) FROM subcategoria;

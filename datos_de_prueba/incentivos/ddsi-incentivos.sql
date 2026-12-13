@@ -158,3 +158,7 @@ ALTER TABLE ONLY "ranking_donante" ADD CONSTRAINT "fk1y4ghsj2ckbysyk9o5k5b31yx" 
 ALTER TABLE ONLY "ranking_donante" ADD CONSTRAINT "fkbubm8pu93e4geeblxtkwplmce" FOREIGN KEY (donante_id) REFERENCES "donante"(uuid);
 
 -- 2026-12-09 22:03:20 UTC
+
+-- Sincronizar las secuencias IDENTITY con los datos cargados
+SELECT setval(pg_get_serial_sequence('categoria', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM categoria;
+SELECT setval(pg_get_serial_sequence('mision', 'id'),    COALESCE(MAX(id), 0) + 1, false) FROM mision;
