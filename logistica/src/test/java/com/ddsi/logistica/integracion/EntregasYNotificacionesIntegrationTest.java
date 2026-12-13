@@ -52,7 +52,7 @@ class EntregasYNotificacionesIntegrationTest {
     }
 
     private UUID rutaId() {
-        return entrega.getParada().getRuta().getUuid();
+        return entrega.getRuta().getUuid();
     }
 
     // ================================================================== inicio de ruta
@@ -89,6 +89,7 @@ class EntregasYNotificacionesIntegrationTest {
     @DisplayName("Entrega exitosa: pasa a ENTREGADA y se guarda una notificación ENTREGA_EXITOSA con el camión")
     void entregaExitosa() {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
+        entrega.getParada().registrarVisita(java.time.LocalDateTime.now());
         EntregaDTO dto = ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid());
 
         assertEquals(Estado.ENTREGADA, entrega.getEstado());
@@ -126,6 +127,7 @@ class EntregasYNotificacionesIntegrationTest {
     @DisplayName("Confirmación de entrega: las fotos viajan en la notificación ENTREGA_EXITOSA; entrega inexistente -> EntregaNotFoundException")
     void confirmacionConFoto() {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
+        entrega.getParada().registrarVisita(java.time.LocalDateTime.now());
         ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid(), List.of("foto-base64"));
 
         Notificacion n = ctx.notificaciones.get(0);
@@ -149,6 +151,7 @@ class EntregasYNotificacionesIntegrationTest {
     @DisplayName("[A REVISAR] Registrar dos veces la entrega exitosa no debería generar dos notificaciones")
     void entregaExitosaDosVeces() {
         entrega.setEstadoEntrega(Estado.EN_TRASLADO);
+        entrega.getParada().registrarVisita(java.time.LocalDateTime.now());
         ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid());
         try {
             assertThrows(TransicionDeEstadoDeEntregaNoValidoException.class, () -> ctx.gestorEntrega.registrarEntregaExitosa(entrega.getUuid()));

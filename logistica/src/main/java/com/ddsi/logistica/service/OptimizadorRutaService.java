@@ -30,23 +30,6 @@ public class OptimizadorRutaService {
         direcciones.addAll(destinos);
         direcciones.add(base);
 
-        // Direccion pompas = new Direccion(
-        //     "Av. El Lucero 508", // Mar de las ~~Pompas~~ Pampas
-        //     "Provincia de Buenos Aires",
-        //     "Argentina"
-        // );
-        // Direccion alpargatas = new Direccion(
-        //     "Av. Jacinto Peralta Ramos 1434", // Mar del plata
-        //     "Provincia de Buenos Aires",
-        //     "Argentina"
-        // );
-        // ArrayList<Direccion> mdq = new ArrayList<>();
-        // mdq.add(pompas);
-        // mdq.add(alpargatas);
-        // new GeolocalizadorService().geolocalizarDirecciones(mdq);
-        // direcciones.addAll(mdq);
-        // direcciones.add(base);
-
         if (direcciones.size() <= 2) return direcciones;
 
         ValhallaRequest request = new ValhallaRequest(direcciones.stream()

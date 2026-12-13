@@ -12,7 +12,7 @@
             <button type="button" data-abrir="form-necesidad" class="h-12 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrar necesidad</button>
         </div>
 
-        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá una o más necesidades, cada una con su categoría, subcategoría y cantidad (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar”.')}"></div>
+        <div th:replace="~{fragments/panel :: pista('registrar-necesidad', '¿Cómo registrar una necesidad?', 'Tocá “Registrar necesidad”, elegí si es extraordinaria (una sola vez) o recurrente (se repite cada semana, mes, cuatrimestre o año), e indicá una o más necesidades, cada una con su categoría, subcategoría y cantidad (la unidad depende de la subcategoría). Cuando ya no la necesiten, tocá “Desactivar campaña” (se desactivan todas las necesidades de esa campaña). Si la campaña ya tiene donaciones asignadas, no se puede desactivar.')}"></div>
         <div class="mt-8 grid grid-cols-3 gap-3">
             <div th:each="r : ${resumen}" class="rounded-lg border border-borde-medio bg-fondo p-4">
                 <p class="font-display text-2xl font-semibold text-tinta" th:text="${r.value}">2</p>
@@ -26,39 +26,35 @@
                 <button type="button" data-abrir="form-necesidad" class="mt-5 rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Registrá la primera</button>
             </section>
         </th:block>
-        <section th:unless="${#lists.isEmpty(necesidades)}" class="mt-5 overflow-hidden rounded-lg border border-borde-medio bg-fondo" aria-label="Listado de necesidades">
-            <div class="tabla-scroll hidden md:block">
-                <table class="w-full border-collapse text-left">
-                    <thead>
-                    <tr class="border-b border-borde-medio bg-fondo-tabla text-micro font-bold uppercase tracking-chip text-tinta-suave">
-                        <th scope="col" class="px-5 py-3">Subcategoría</th><th scope="col" class="px-5 py-3">Categoría</th><th scope="col" class="px-5 py-3">Tipo</th><th scope="col" class="px-5 py-3">Cantidad requerida</th>
-                        <th scope="col" class="px-5 py-3">Estado</th><th scope="col" class="px-5 py-3"><span class="sr-only">Acción</span></th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-borde">
-                    <tr th:each="n : ${necesidades}" data-item data-grupo="necesidades" th:attr="data-id=${n.id}" class="text-base hover:bg-white">
-                        <td class="px-5 py-4"><p class="font-bold text-tinta-fuerte" th:text="${n.subcategoria}">Subcategoría</p></td>
-                        <td class="px-5 py-4 text-tinta-suave"><span class="block" th:text="${n.categoria}">Cat</span></td>
-                        <td class="px-5 py-4"><span class="block font-bold text-tinta-fuerte" th:text="${n.tipo}">Extraordinaria</span><span class="mt-1 block text-xs text-tinta-tenue" th:text="${n.detalleTipo}">Una sola vez</span></td>
-                        <td class="whitespace-nowrap px-5 py-4 font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</td>
-                        <td class="px-5 py-4"><span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span></td>
-                        <td class="px-5 py-4 text-right"><form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${n.textoDesactivar}"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><input th:if="${n.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${n.campaniaRecurrente}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar necesidad de ' + ${n.bien}">Desactivar</button></form></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="divide-y divide-borde md:hidden">
-                <article th:each="n : ${necesidades}" data-item data-grupo="necesidades" th:attr="data-id=${n.id}" class="p-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div><p class="font-bold text-tinta-fuerte" th:text="${n.subcategoria}">Subcategoría</p><p class="mt-1 text-xs text-tinta-tenue" th:text="${n.categoria}">Cat</p><p class="mt-1 text-xs text-tinta-suave" th:text="${n.tipo} + ' · ' + ${n.detalleTipo}">Extraordinaria · Una sola vez</p></div>
-                        <span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span>
+        <!-- Una campaña por bloque: la acción "Desactivar" es de la campaña (se desactivan todas sus necesidades) -->
+        <section th:unless="${#lists.isEmpty(necesidades)}" class="mt-5 space-y-4" aria-label="Listado de campañas de necesidades">
+            <article th:each="c : ${campanias}" data-item data-grupo="necesidades" th:attr="data-id=${c.id}" class="overflow-hidden rounded-lg border border-borde-medio bg-fondo">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-borde-medio bg-fondo-tabla px-5 py-4">
+                    <div>
+                        <p class="text-micro font-bold uppercase tracking-chip text-tinta-suave" th:text="${c.tipo} + ' · ' + ${c.detalleTipo}">Extraordinaria · Una sola vez</p>
+                        <p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${c.resumen}">2 necesidades</p>
+                        <p th:if="${c.descripcion != null and !c.descripcion.isBlank()}" class="mt-1 text-xs text-tinta-suave" th:text="${c.descripcion}">Descripción de la campaña</p>
                     </div>
-                    <div class="mt-4 flex items-center justify-between border-t border-borde pt-3 text-xs">
-                        <span class="font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</span>
-                        <form method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${n.id})}" data-confirmar-titulo="Desactivar necesidad" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${n.textoDesactivar}"><input th:if="${n.campania}" type="hidden" name="campania" th:value="${n.campania}"><input th:if="${n.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${n.campaniaRecurrente}"><button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar necesidad de ' + ${n.bien}">Desactivar</button></form>
-                    </div>
-                </article>
-            </div>
+                    <form th:unless="${c.conAsignaciones}" method="post" th:action="@{/entidad/mis-necesidades/{id}/desactivar(id=${c.id})}" data-confirmar-titulo="Desactivar campaña" data-confirmar-boton="Desactivar" th:attr="data-confirmar=${c.textoDesactivar}">
+                        <input th:if="${c.campania}" type="hidden" name="campania" th:value="${c.campania}">
+                        <input th:if="${c.campaniaRecurrente}" type="hidden" name="campaniaRecurrente" th:value="${c.campaniaRecurrente}">
+                        <button type="submit" class="whitespace-nowrap text-xs font-bold text-error underline underline-offset-4" th:attr="aria-label='Desactivar la campaña (' + ${c.resumen} + ')'">Desactivar campaña</button>
+                    </form>
+                    <p th:if="${c.conAsignaciones}" class="max-w-[220px] text-right text-xs text-tinta-tenue">No se puede desactivar: ya tiene donaciones asignadas.</p>
+                </div>
+                <ul class="divide-y divide-borde">
+                    <li th:each="n : ${c.necesidades}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-base">
+                        <div>
+                            <p class="font-bold text-tinta-fuerte" th:text="${n.subcategoria}">Subcategoría</p>
+                            <p class="mt-1 text-xs text-tinta-tenue" th:text="${n.categoria}">Categoría</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="whitespace-nowrap font-bold text-tinta-fuerte" th:text="${n.cantidad}">1</span>
+                            <span class="pill" th:classappend="${n.claseEstado}" th:text="${n.estado}">Abierta</span>
+                        </div>
+                    </li>
+                </ul>
+            </article>
             <div data-paginar="necesidades" data-por-pagina="10"></div>
         </section>
     </div>

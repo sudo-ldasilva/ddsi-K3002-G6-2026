@@ -63,16 +63,15 @@ public class GestorEntrega {
 
         return base.stream()
                 .filter(e -> patente == null || patente.isBlank()
-                        || (e.getParada() != null
-                        && e.getParada().getRuta() != null
-                        && e.getParada().getRuta().getCamion() != null
-                        && patente.trim().equalsIgnoreCase(e.getParada().getRuta().getCamion().getPatente())))
+                        || (e.getRuta() != null
+                        && e.getRuta().getCamion() != null
+                        && patente.trim().equalsIgnoreCase(e.getRuta().getCamion().getPatente())))
                 .map(e -> mapper.toDTO(e))
                 .toList();
     }
 
     public List<Entrega> obtenerEntregasPendientes() {
-        return entregaRepository.findAllByEstadoAndParadaIsNull(Estado.PENDIENTE);
+        return entregaRepository.findAllByEstadoAndRutaIsNull(Estado.PENDIENTE);
     }
 
     public EntregaDTO registrarEntregaExitosa(UUID uuid) {
@@ -86,6 +85,7 @@ public class GestorEntrega {
      */
     public EntregaDTO registrarEntregaExitosa(UUID uuid, List<String> fotos) {
         Entrega entrega = entregaRepository.findById(uuid).orElseThrow(EntregaNotFoundException::new);
+        if (entrega.getEstado() != Estado.EN_TRASLADO) throw new TransicionDeEstadoDeEntregaNoValidoException();
         if (!entrega.puedeConfirmarse(LocalDateTime.now())) {
             throw new PlazoDeConfirmacionVencidoException();
         }
@@ -99,9 +99,9 @@ public class GestorEntrega {
 
                 new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-                gestorRuta.getMapa(entrega.getParada().getRuta().getUuid()),
+                gestorRuta.getMapa(entrega.getRuta().getUuid()),
 
-                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUuid()).getCamion().getPatente(),
+                gestorRuta.buscarRuta(entrega.getRuta().getUuid()).getCamion().getPatente(),
 
                 LocalDateTime.now(),
 
@@ -158,9 +158,9 @@ public class GestorEntrega {
 
                 new ArrayList<>(List.of(entrega.getRazonSocial())),
 
-                gestorRuta.getMapa(entrega.getParada().getRuta().getUuid()),
+                gestorRuta.getMapa(entrega.getRuta().getUuid()),
 
-                gestorRuta.buscarRuta(entrega.getParada().getRuta().getUuid()).getCamion().getPatente(),
+                gestorRuta.buscarRuta(entrega.getRuta().getUuid()).getCamion().getPatente(),
 
                 LocalDateTime.now(),
 

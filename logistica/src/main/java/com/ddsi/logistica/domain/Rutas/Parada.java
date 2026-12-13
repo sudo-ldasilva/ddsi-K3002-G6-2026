@@ -7,12 +7,10 @@ import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.ddsi.logistica.domain.Entregas.Direccion;
 import com.ddsi.logistica.domain.Entregas.Entrega;
 
-@Document(collection = "paradas")
 public class Parada {
     @Id
     private UUID uuid;
@@ -23,20 +21,16 @@ public class Parada {
     @DBRef
     private Direccion direccion;
 
-    @DBRef
-    private Ruta ruta;
-
     private boolean visitada;
 
     private LocalDateTime fechaVisita;
 
     public Parada() { }
 
-    public Parada(List<Entrega> entregas, Direccion direccion, Ruta ruta) {
+    public Parada(List<Entrega> entregas, Direccion direccion) {
         this.uuid = UUID.randomUUID();
         this.entregas = entregas;
         this.direccion = direccion;
-        this.ruta = ruta;
         this.visitada = false;
         this.fechaVisita = null;
     }
@@ -44,14 +38,6 @@ public class Parada {
     @JsonProperty("uuid")
     public UUID getUuid() {
         return this.uuid;
-    }
-
-    public void setRuta(Ruta ruta) {
-        this.ruta = ruta;
-    }
-
-    public Ruta getRuta() {
-        return this.ruta;
     }
 
     public List<Entrega> getEntregas() {

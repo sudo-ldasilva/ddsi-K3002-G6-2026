@@ -174,7 +174,16 @@ class GestorDonantesTest {
         when(donanteRepository.existsByMailAndActivoTrue("x@mail.com")).thenReturn(false);
 
         assertThrows(UnprocessableEntityException.class,
-                () -> gestor.registrarDonanteSinNotificar(new DonanteRequestDTO("x@mail.com", null, "Marciano")));
+                () -> gestor.registrarDonanteSinNotificar(new DonanteRequestDTO("x@mail.com", new Documento(TipoDocumento.DNI, "30111222"), "Marciano")));
+
+        verify(donanteRepository, never()).save(any());
+        verifyNoInteractions(incentivosService);
+    }
+
+    @Test
+    void registrarDonanteSinNotificar_sinDocumento_lanzaUnprocessableEntity() {
+        assertThrows(UnprocessableEntityException.class,
+                () -> gestor.registrarDonanteSinNotificar(new DonanteRequestDTO("x@mail.com", null, "Humana")));
 
         verify(donanteRepository, never()).save(any());
         verifyNoInteractions(incentivosService);

@@ -94,6 +94,7 @@ public class AdminPanelController {
     @GetMapping("/admin/donantes/nuevo")
     public String registrarDonante(Model model) {
         cargarUbicaciones(model);
+        model.addAttribute("erroresCampo", Map.of());
         return "admin/registrar-donante";
     }
 
@@ -104,25 +105,30 @@ public class AdminPanelController {
                                   @RequestParam(required = false) String genero, @RequestParam String email,
                                   @RequestParam(required = false) String codigoPais,
                                   @RequestParam(required = false) String telefono, @RequestParam(required = false) String calle,
-                                  @RequestParam(required = false) String altura, @RequestParam(required = false) String provincia,
+                                  @RequestParam(required = false) String altura, @RequestParam(required = false) String pais,
+                                  @RequestParam(required = false) String provincia,
                                   @RequestParam(required = false) String ciudad,
                                   @RequestParam(required = false) String tipoJuridica,
                                   @RequestParam(required = false) String rubro, Model model) {
+        // Siempre se conservan los datos ingresados y la ubicación elegida: si algo falla, el formulario
+        // vuelve a mostrarse completo y con los campos con error marcados (no se borra lo ya cargado).
+        conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono,
+                codigoPais, calle, altura, pais, provincia, ciudad, tipoJuridica, rubro);
+        model.addAttribute("erroresCampo", Map.of());
         boolean humana = AdminPanelService.HUMANA.equals(tipo);
-        String telCompleto = telefono == null ? "" : telefono.trim();
-        if (!vacio(codigoPais) && !vacio(telCompleto)) telCompleto = codigoPais.trim() + " " + telCompleto;
         if (!humana && !AdminPanelService.JURIDICA.equals(tipo)) {
-            return rechazarDonante(model, "El tipo de donante tiene que ser persona humana o persona jurídica.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
+            return rechazarDonante(model, "El tipo de donante tiene que ser persona humana o persona jurídica.",
+                    Map.of("tipo", "Elegí si es una persona humana o una persona jurídica."), pais, provincia, ciudad);
         }
-        if (humana && (vacio(provincia) || vacio(ciudad))) {
-            return rechazarDonante(model, "Elegí la provincia y la ciudad de la persona donante.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
+        Map<String, String> errores = validarDonante(humana, tipoDocumento, documento, nombre, apellido, edad, genero,
+                email, telefono, calle, altura, pais, provincia, ciudad, tipoJuridica);
+        if (!errores.isEmpty()) {
+            return rechazarDonante(model, "Revisá los campos marcados para poder registrar al donante.", errores, pais, provincia, ciudad);
         }
+        String telCompleto = componerTelefono(codigoPais, telefono);
         // POST /donantes/humanos necesita el id de una ciudad del servicio de donaciones (las opciones del
         // formulario vienen de GET /provincias/{id}/ciudades, así que siempre es un id del servicio).
-        Long ciudadId = ciudad != null && ciudad.matches("\\d+") ? Long.valueOf(ciudad) : null;
-        if (humana && ciudadId == null) {
-            return rechazarDonante(model, "Elegí una ciudad de la lista.", tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-        }
+        Long ciudadId = humana ? Long.valueOf(ciudad.trim()) : null;
         try {
             Optional<String> aviso = servicio.registrarDonante(new AdminPanelService.AltaDonante(tipo, tipoDocumento, documento,
                     nombre, apellido, edad, genero, email, telCompleto, calle, altura, ciudadId, tipoJuridica, rubro));
@@ -131,10 +137,8 @@ public class AdminPanelController {
             model.addAttribute("registrado", true);
         } catch (RestClientResponseException e) {
             log.warn("El servicio de donaciones rechazó el donante ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
-            model.addAttribute("mensaje", "No pudimos registrar al donante: " + motivoRechazoDonante(e));
-            model.addAttribute("mensajeError", true);
-            conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-            cargarUbicaciones(model, provincia, ciudad);
+            return rechazarDonante(model, "No pudimos registrar al donante: " + motivoRechazoDonante(e),
+                    erroresDeRechazoDonante(e), pais, provincia, ciudad);
         } catch (RestClientException e) {
             // Sin servicio: se guarda en los datos de ejemplo para seguir recorriendo el prototipo
             String nombreCompleto = humana ? nombre + " " + (apellido == null ? "" : apellido) : nombre;
@@ -145,6 +149,53 @@ public class AdminPanelController {
         }
         return "admin/registrar-donante";
     }
+
+    private static String componerTelefono(String codigoPais, String telefono) {
+        String tel = telefono == null ? "" : telefono.trim();
+        if (!vacio(codigoPais) && !vacio(tel)) tel = codigoPais.trim() + " " + tel;
+        return tel;
+    }
+
+    /**
+     * Valida los datos del formulario en el servidor (el navegador ya lo hace, pero así también se marcan los
+     * campos cuando la petición llega por otra vía). Devuelve el mensaje de error por nombre de campo.
+     */
+    private static Map<String, String> validarDonante(boolean humana, String tipoDocumento, String documento, String nombre,
+                                                      String apellido, Integer edad, String genero, String email,
+                                                      String telefono, String calle, String altura, String pais,
+                                                      String provincia, String ciudad, String tipoJuridica) {
+        Map<String, String> errores = new LinkedHashMap<>();
+        if (vacio(documento)) {
+            errores.put("documento", "Ingresá el número de documento.");
+        } else if (vacio(tipoDocumento) || (!"OTRO".equals(tipoDocumento) && !documento.trim().matches("\\d+"))) {
+            errores.put("documento", "El documento tiene que contener solo números.");
+        }
+        if (vacio(nombre)) errores.put("nombre", humana ? "Ingresá el nombre." : "Ingresá la razón social.");
+        if (vacio(email)) {
+            errores.put("email", "Ingresá el email.");
+        } else if (!email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            errores.put("email", "Ingresá un email válido.");
+        }
+        if (vacio(telefono)) errores.put("telefono", "Ingresá el teléfono.");
+        if (humana) {
+            if (vacio(apellido)) errores.put("apellido", "Ingresá el apellido.");
+            if (edad == null) {
+                errores.put("edad", "Ingresá la edad.");
+            } else if (edad < 18 || edad > 120) {
+                errores.put("edad", "La edad tiene que estar entre 18 y 120 años.");
+            }
+            if (vacio(genero)) errores.put("genero", "Elegí el género.");
+            if (vacio(calle)) errores.put("calle", "Ingresá la calle.");
+            if (vacio(altura)) errores.put("altura", "Ingresá la altura.");
+            if (vacio(pais)) errores.put("pais", "Elegí el país.");
+            if (vacio(provincia)) errores.put("provincia", "Elegí la provincia.");
+            if (vacio(ciudad) || !ciudad.trim().matches("\\d+")) errores.put("ciudad", "Elegí la ciudad.");
+        } else if (vacio(tipoJuridica) || !AdminPanelService.TIPOS_JURIDICA.contains(tipoJuridica)) {
+            errores.put("tipoJuridica", "Elegí el tipo de persona jurídica.");
+        }
+        return errores;
+    }
+
     /**
      * Traduce el error de POST /donantes/humanos|juridicos. El ErrorHandler del servicio de donaciones devuelve
      * {"status", "message", "date"} con el nombre de la excepción en "message".
@@ -161,25 +212,41 @@ public class AdminPanelController {
         return "revisá los datos (puede que el email o el documento ya existan).";
     }
 
-    private String rechazarDonante(Model model, String mensaje, String tipo, String tipoDocumento, String documento,
-                                   String nombre, String apellido, Integer edad, String genero, String email,
-                                   String telefono, String codigoPais, String calle, String altura, String provincia, String ciudad,
-                                   String tipoJuridica, String rubro) {
+    /** Campos del formulario que quedaron mal según el rechazo del servicio de donaciones. */
+    private static Map<String, String> erroresDeRechazoDonante(RestClientResponseException e) {
+        String cuerpo = e.getResponseBodyAsString();
+        Map<String, String> errores = new LinkedHashMap<>();
+        if (cuerpo.contains("DonanteYaExistente") || e.getStatusCode().value() == 409) {
+            errores.put("email", "Ya existe un donante registrado con este email.");
+            errores.put("documento", "Ya existe un donante registrado con este documento.");
+        } else if (cuerpo.contains("DireccionNoUbicada")) {
+            errores.put("calle", "No pudimos ubicar la dirección en el mapa. Revisá la calle.");
+            errores.put("altura", "Revisá que la altura de la dirección sea correcta.");
+        } else if (cuerpo.contains("CiudadNotFound")) {
+            errores.put("ciudad", "La ciudad elegida no está cargada en el servicio de donaciones.");
+        }
+        return errores;
+    }
+
+    private String rechazarDonante(Model model, String mensaje, Map<String, String> errores,
+                                   String pais, String provincia, String ciudad) {
         model.addAttribute("mensaje", mensaje);
         model.addAttribute("mensajeError", true);
-        conservarDonante(model, tipo, tipoDocumento, documento, nombre, apellido, edad, genero, email, telefono, codigoPais, calle, altura, provincia, ciudad, tipoJuridica, rubro);
-        cargarUbicaciones(model, provincia, ciudad);
+        model.addAttribute("erroresCampo", errores);
+        cargarUbicaciones(model, pais, provincia, ciudad);
         return "admin/registrar-donante";
     }
 
     private void conservarDonante(Model model, String tipo, String tipoDocumento, String documento, String nombre,
                                   String apellido, Integer edad, String genero, String email, String telefono, String codigoPais,
-                                  String calle, String altura, String provincia, String ciudad, String tipoJuridica, String rubro) {
+                                  String calle, String altura, String pais, String provincia, String ciudad,
+                                  String tipoJuridica, String rubro) {
         Map<String, Object> form = new LinkedHashMap<>();
         form.put("tipo", tipo); form.put("tipoDocumento", tipoDocumento); form.put("documento", documento);
         form.put("nombre", nombre); form.put("apellido", apellido); form.put("edad", edad); form.put("genero", genero);
         form.put("email", email); form.put("telefono", telefono); form.put("codigoPais", codigoPais); form.put("calle", calle); form.put("altura", altura);
-        form.put("provincia", provincia); form.put("ciudad", ciudad); form.put("tipoJuridica", tipoJuridica); form.put("rubro", rubro);
+        form.put("pais", pais); form.put("provincia", provincia); form.put("ciudad", ciudad);
+        form.put("tipoJuridica", tipoJuridica); form.put("rubro", rubro);
         model.addAttribute("formDonante", form);
     }
     private static boolean vacio(String valor) {
@@ -468,24 +535,27 @@ public class AdminPanelController {
      * Si el servicio no responde, los selects quedan vacíos y se avisa: no hay una lista propia del frontend.
      */
     private void cargarUbicaciones(Model model) {
-        cargarUbicaciones(model, null, null);
+        cargarUbicaciones(model, null, null, null);
     }
 
     /**
-     * Igual que {@link #cargarUbicaciones(Model)} pero conservando la provincia y la ciudad ya elegidas
+     * Igual que {@link #cargarUbicaciones(Model)} pero conservando el país, la provincia y la ciudad ya elegidos
      * (útil al re-renderizar el formulario de donante después de un error de validación).
      */
-    private void cargarUbicaciones(Model model, String provinciaElegida, String ciudadElegida) {
+    private void cargarUbicaciones(Model model, String paisElegido, String provinciaElegida, String ciudadElegida) {
         List<Ubicacion> paises = List.of();
         List<Ubicacion> provincias = List.of();
         List<Ubicacion> ciudades = List.of();
-        String paisElegido = null;
+        String paisSeleccionado = null;
         try {
             paises = ubicaciones.paises();
-            Optional<Ubicacion> porDefecto = ubicaciones.paisPorDefecto(paises);
-            if (porDefecto.isPresent()) {
-                paisElegido = porDefecto.get().id();
-                provincias = ubicaciones.provincias(Integer.valueOf(paisElegido));
+            final List<Ubicacion> paisesCargados = paises;
+            Optional<Ubicacion> elegido = paisElegido == null ? Optional.empty()
+                    : paisesCargados.stream().filter(p -> p.id().equals(paisElegido)).findFirst();
+            if (elegido.isEmpty()) elegido = ubicaciones.paisPorDefecto(paisesCargados);
+            if (elegido.isPresent()) {
+                paisSeleccionado = elegido.get().id();
+                provincias = ubicaciones.provincias(Integer.valueOf(paisSeleccionado));
             }
             if (provinciaElegida != null && provinciaElegida.matches("\\d+")) {
                 ciudades = ubicaciones.ciudades(Long.valueOf(provinciaElegida));
@@ -495,7 +565,7 @@ public class AdminPanelController {
             model.addAttribute("ubicacionesNoDisponibles", true);
         }
         model.addAttribute("paises", paises);
-        model.addAttribute("paisElegido", paisElegido);
+        model.addAttribute("paisElegido", paisSeleccionado);
         model.addAttribute("provincias", provincias);
         model.addAttribute("ciudades", ciudades);
         model.addAttribute("provinciaElegida", provinciaElegida);

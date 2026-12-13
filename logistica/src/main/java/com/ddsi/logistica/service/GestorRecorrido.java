@@ -14,14 +14,12 @@ import com.ddsi.logistica.dto.RutaDTO;
 import com.ddsi.logistica.errors.*;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.CamionRepository;
-import com.ddsi.logistica.repository.ParadaRepository;
 import com.ddsi.logistica.repository.RutaRepository;
 
 @Service
 public class GestorRecorrido {
 
     private final RutaRepository rutaRepository;
-    private final ParadaRepository paradaRepository;
     private final CamionRepository camionRepository;
     private final Mapper mapper;
 
@@ -30,10 +28,8 @@ public class GestorRecorrido {
     @Autowired
     private GestorEntrega gestorEntrega;
 
-    public GestorRecorrido(RutaRepository rutaRepository, ParadaRepository paradaRepository,
-                           CamionRepository camionRepository, Mapper mapper) {
+    public GestorRecorrido(RutaRepository rutaRepository, CamionRepository camionRepository, Mapper mapper) {
         this.rutaRepository = rutaRepository;
-        this.paradaRepository = paradaRepository;
         this.camionRepository = camionRepository;
         this.mapper = mapper;
     }
@@ -50,7 +46,6 @@ public class GestorRecorrido {
         if (siguiente == null || !siguiente.getUuid().equals(paradaUuid)) throw new ParadaFueraDeOrdenException();
 
         siguiente.registrarVisita(LocalDateTime.now());
-        paradaRepository.save(siguiente);
         rutaRepository.save(ruta);
         return mapper.toDTO(ruta);
     }

@@ -112,7 +112,7 @@
                 </div>
             </div>
             <label class="mt-6 flex items-start gap-3 text-base leading-6 text-tinta-suave">
-                <input type="checkbox" required class="mt-1 h-4 w-4 accent-primario">
+                <input type="checkbox" required th:checked="${formDonante != null}" class="mt-1 h-4 w-4 accent-primario">
                 <span>Confirmo que los datos fueron informados por la persona donante.</span>
             </label>
             <div class="mt-7 flex justify-end border-t border-borde pt-6">
@@ -123,6 +123,8 @@
 </main>
 
 <div id="extras">
+    <!-- Errores de validación del servidor: interfaz.js marca el campo y muestra el mensaje -->
+    <script th:inline="javascript">window.ERRORES_CAMPOS = /*[[${erroresCampo}]]*/ {};</script>
     <script th:inline="javascript">
         (() => {
             const tipo = document.getElementById('don-tipo')

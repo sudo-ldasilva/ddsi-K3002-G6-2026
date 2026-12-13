@@ -31,7 +31,6 @@ import com.ddsi.logistica.repository.DireccionRepository;
 import com.ddsi.logistica.repository.DonacionIndependienteRepository;
 import com.ddsi.logistica.repository.EntregaRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
-import com.ddsi.logistica.repository.ParadaRepository;
 import com.ddsi.logistica.repository.RutaRepository;
 import com.ddsi.logistica.service.GestorCamion;
 import com.ddsi.logistica.service.GestorDireccion;
@@ -53,7 +52,6 @@ final class ContextoLogistica {
     final DireccionRepository direccionRepository = mock(DireccionRepository.class);
     final DonacionIndependienteRepository donacionRepository = mock(DonacionIndependienteRepository.class);
     final RutaRepository rutaRepository = mock(RutaRepository.class);
-    final ParadaRepository paradaRepository = mock(ParadaRepository.class);
     final NotificacionesRepository notificacionesRepository = mock(NotificacionesRepository.class);
     final Mapper mapper = new Mapper();
 
@@ -78,7 +76,7 @@ final class ContextoLogistica {
         gestorEntrega = new GestorEntrega(null, entregaRepository, notificacionesRepository, mapper);
         armadorDeEntregas = new ArmadorDeEntregas(gestorCamion, entregaRepository);
         optimizador = new OptimizadorRutaService();
-        armadorDeRuta = new ArmadorDeRuta(optimizador, paradaRepository, rutaRepository, entregaRepository, camionRepository);
+        armadorDeRuta = new ArmadorDeRuta(optimizador, rutaRepository, entregaRepository, camionRepository);
         gestorRuta = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion, donacionRepository,
                 notificacionesRepository, rutaRepository, mapper, armadorDeEntregas, armadorDeRuta, entregaRepository);
         ReflectionTestUtils.setField(gestorEntrega, "gestorRuta", gestorRuta);
@@ -112,7 +110,7 @@ final class ContextoLogistica {
             aGuardar.forEach(e -> { entregas.put(e.getUuid(), e); guardadas.add(e); });
             return guardadas;
         });
-        when(entregaRepository.findAllByEstadoAndParadaIsNull(any(Estado.class))).thenAnswer(inv ->
+        when(entregaRepository.findAllByEstadoAndRutaIsNull(any(Estado.class))).thenAnswer(inv ->
                 entregas.values().stream().filter(e -> e.getEstado() == inv.<Estado>getArgument(0))
                         .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
 
@@ -183,12 +181,10 @@ final class ContextoLogistica {
         }
         Entrega entrega = new Entrega(new ArrayList<>(List.of(donaciones)), razonSocial, UUID.randomUUID(), UUID.randomUUID(), direccionEntidad, deposito,
                 (float) peso, (float) volumen);
-        Parada paradaDeposito = new Parada(new ArrayList<>(), deposito, null);
-        Parada paradaEntidad = new Parada(new ArrayList<>(List.of(entrega)), direccionEntidad, null);
+        Parada paradaDeposito = new Parada(new ArrayList<>(), deposito);
+        Parada paradaEntidad = new Parada(new ArrayList<>(List.of(entrega)), direccionEntidad);
         Ruta ruta = new Ruta(new ArrayList<>(List.of(paradaDeposito, paradaEntidad)), camion, LocalDate.now());
-        paradaDeposito.setRuta(ruta);
-        paradaEntidad.setRuta(ruta);
-        entrega.setParada(paradaEntidad);
+        entrega.asignarParada(ruta, paradaEntidad);
         entregas.put(entrega.getUuid(), entrega);
         rutas.put(ruta.getUuid(), ruta);
         return entrega;

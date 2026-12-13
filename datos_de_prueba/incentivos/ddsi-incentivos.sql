@@ -27,18 +27,19 @@ INSERT INTO "categoria" ("categoria_siguiente_id", "id", "nombre") VALUES
 
 CREATE TABLE "categoria_misiones" (
     "categoria_id" bigint NOT NULL,
-    "misionesacompletar_id" bigint NOT NULL
+    "misionesacompletar_id" bigint NOT NULL,
+    "orden" int NOT NULL
 );
 
-INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id") VALUES
-(1,	1),
-(1,	3),
-(1,	5),
-(1,	7),
-(2,	2),
-(2,	4),
-(2,	6),
-(2,	8);
+INSERT INTO "categoria_misiones" ("categoria_id", "misionesacompletar_id", "orden") VALUES
+(1,	1, 1),
+(1,	3, 2),
+(1,	5, 3),
+(1,	7, 4),
+(2,	2, 1),
+(2,	4, 2),
+(2,	6, 3),
+(2,	8, 4);
 
 CREATE TABLE "contacto" (
     "id" bigint NOT NULL,

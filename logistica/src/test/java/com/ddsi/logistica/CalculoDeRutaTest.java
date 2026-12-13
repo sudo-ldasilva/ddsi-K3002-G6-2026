@@ -41,7 +41,6 @@ import com.ddsi.logistica.repository.*;
 class ArmadorDeRutaTest {
 
     @Mock private OptimizadorRutaService optimizador;
-    @Mock private ParadaRepository paradaRepository;
     @Mock private RutaRepository rutaRepository;
     @Mock private EntregaRepository entregaRepository;
     @Mock private CamionRepository camionRepository;
@@ -54,7 +53,7 @@ class ArmadorDeRutaTest {
 
     @BeforeEach
     void setUp() {
-        armador = new ArmadorDeRuta(optimizador, paradaRepository, rutaRepository, entregaRepository, camionRepository);
+        armador = new ArmadorDeRuta(optimizador, rutaRepository, entregaRepository, camionRepository);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
         dirB = new Direccion(UUID.randomUUID(), "Dr. Guillermo Rawson 783", "Buenos Aires", "Argentina");
@@ -150,11 +149,11 @@ class ArmadorDeRutaTest {
         assertTrue(paradas.get(2).getEntregas().isEmpty());
 
         for (Parada parada : paradas) {
-            assertSame(ruta, parada.getRuta(), "cada parada conoce su ruta");
+            parada.getEntregas().forEach(e -> assertSame(ruta, e.getRuta(), "cada entrega conoce su ruta"));
         }
-        assertSame(paradas.get(1), e1.getParada());
-        assertSame(paradas.get(1), e3.getParada());
-        assertSame(paradas.get(2), e2.getParada());
+        assertSame(paradas.get(0), e1.getParada());
+        assertSame(paradas.get(0), e3.getParada());
+        assertSame(paradas.get(1), e2.getParada());
     }
 
     @Test

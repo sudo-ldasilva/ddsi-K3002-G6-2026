@@ -4,6 +4,7 @@ import com.ddsi.donaciones.domain.Donacion.EstadoDeDonacion;
 import com.ddsi.donaciones.domain.Donacion.ComprobanteRecepcion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,8 +20,17 @@ public class DonacionIndependienteDTO {
     private final UUID donacion;
     private final List<Long> bienes;
     private final List<String> fotos;
+    private final List<CambioDeEstadoDTO> historial;
+
+    /** Un estado por el que pasó la donación y cuándo empezó (fecha y hora reales). */
+    public record CambioDeEstadoDTO(EstadoDeDonacion estado, LocalDateTime fechaInicio) {
+    }
 
     public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion, List<Long> bienes, List<String> fotos) {
+        this(uuid, subcategoriaBien, donante, cantidadBienes, estadoActual, fecha, comprobante, necesidad, donacion, bienes, fotos, List.of());
+    }
+
+    public DonacionIndependienteDTO(UUID uuid, Long subcategoriaBien, UUID donante, int cantidadBienes, EstadoDeDonacion estadoActual, LocalDate fecha, ComprobanteRecepcion comprobante, UUID necesidad, UUID donacion, List<Long> bienes, List<String> fotos, List<CambioDeEstadoDTO> historial) {
         this.uuid = uuid;
         this.subcategoria = subcategoriaBien;
         this.donante = donante;
@@ -32,6 +42,11 @@ public class DonacionIndependienteDTO {
         this.donacion = donacion;
         this.bienes = bienes;
         this.fotos = fotos == null ? List.of() : fotos;
+        this.historial = historial == null ? List.of() : historial;
+    }
+
+    public List<CambioDeEstadoDTO> getHistorial() {
+        return historial;
     }
 
     public UUID getUuid() {

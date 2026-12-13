@@ -4,14 +4,14 @@
 
 ```bash
 cd donaciones
-psql postgresql://localhost:5432/ddsi-donaciones postgres -v ON_ERROR_STOP=1 -f ddsi-donaciones.sql
+psql postgresql://localhost:5432 postgres -v ON_ERROR_STOP=1 -f ddsi-donaciones.sql
 ```
 
 ## Importar incentivos
 
 ```bash
 cd incentivos
-psql postgresql://localhost:5432/ddsi-incentivos postgres -v ON_ERROR_STOP=1 -f ddsi-incentivos.sql
+psql postgresql://localhost:5432 postgres -v ON_ERROR_STOP=1 -f ddsi-incentivos.sql
 ```
 
 ## Importar logística

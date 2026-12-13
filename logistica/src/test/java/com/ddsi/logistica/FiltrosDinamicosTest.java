@@ -108,8 +108,9 @@ class FiltrosDinamicosTest {
         Entrega e = new Entrega(new ArrayList<>(), razonSocial, UUID.randomUUID(), UUID.randomUUID(), dir, dir, 10f, 1f);
         e.setEstadoEntrega(estado);
         if (camion != null) {
-            Ruta ruta = new Ruta(new ArrayList<>(), camion, LocalDate.now());
-            e.setParada(new Parada(new ArrayList<>(), dir, ruta));
+            Parada parada = new Parada(new ArrayList<>(), dir);
+            Ruta ruta = new Ruta(new ArrayList<>(List.of(parada)), camion, LocalDate.now());
+            e.asignarParada(ruta, parada);
         }
         return e;
     }

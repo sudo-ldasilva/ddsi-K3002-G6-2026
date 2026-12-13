@@ -7,6 +7,7 @@ import com.ddsi.incentivos.dto.ContactoRequestDTO;
 import com.ddsi.incentivos.dto.DonanteRequestDTO;
 import com.ddsi.incentivos.dto.DonanteRequestPutDTO;
 import com.ddsi.incentivos.dto.DonanteResponseDTO;
+import com.ddsi.incentivos.dto.RankingResponseDTO;
 import com.ddsi.incentivos.domain.Incentivos.Mision;
 import com.ddsi.incentivos.domain.Donante.Contacto;
 import com.ddsi.incentivos.domain.Incentivos.Insignia;
@@ -41,10 +42,15 @@ public class DonanteController {
         return ResponseEntity.status(200).body(gestorIncentivos.eliminarDonante(id));
     }
 
-    // TODO Quizás reducir la información que se envía. Envia mucha info y consume tiempo
+    /*
+     ranking de un mes ya cerrado, por ejemplo: ?anio=2026&mes=11
+     Si no hay parámetros, devuelve el del último mes cerrado!
+     Peeero si el mes es el actual o uno futuro -> 400 (MesDeRankingInvalidoException)
+     */
     @GetMapping("/ranking")
-    public ResponseEntity<List<DonanteResponseDTO>> getRanking() {
-        return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual());
+    public ResponseEntity<RankingResponseDTO> getRanking(@RequestParam(required = false) Integer anio,
+                                                         @RequestParam(required = false) Integer mes) {
+        return ResponseEntity.status(200).body(gestorIncentivos.rankingMensual(anio, mes));
     }
 
     @GetMapping("/{uuid}")
