@@ -57,7 +57,7 @@ public class DonantePanelService {
                     if (estado == EstadoDonacionVista.ENTREGADA && d.comprobante() != null && d.comprobante().fechaHora() != null) {
                         coordinacion = "Entrega confirmada el " + DatosPanel.formatear(d.comprobante().fechaHora().toLocalDate()) + ".";
                     }
-                    DonacionDonante vista = new DonacionDonante(corto(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
+                    DonacionDonante vista = new DonacionDonante(String.valueOf(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
                             cat.nombreCategoria(d.subcategoria()), cat.nombreSubcategoria(d.subcategoria()),
                             cat.cantidad(d.cantidadBienes(), d.subcategoria()), DatosPanel.formatear(d.fecha()), estado,
                             d.necesidad() == null ? null : entidadPorNecesidad.get(d.necesidad()), coordinacion,
@@ -79,7 +79,7 @@ public class DonantePanelService {
         for (DonacionIndependiente d : donaciones.donacionesIndependientes(true)) {
             if (!donante.equals(d.donante()) || estado(d.estadoActual()) != EstadoDonacionVista.EN_TRASLADO) continue;
             InfoTraslado t = enViaje.get(d.uuid());
-            Traslado traslado = new Traslado(corto(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
+            Traslado traslado = new Traslado(String.valueOf(d.uuid()), cat.nombreSubcategoria(d.subcategoria()),
                     cat.cantidad(d.cantidadBienes(), d.subcategoria()),
                     t == null || t.camion() == null ? "Sin asignar" : t.camion(), null,
                     t != null && t.destino() != null ? t.destino() : entidadPorNecesidad.getOrDefault(d.necesidad(), "Entidad beneficiaria"),
