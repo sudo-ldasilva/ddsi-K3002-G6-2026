@@ -61,6 +61,7 @@ public class EntidadPanelController {
         CatalogoService.Catalogo cat = cargar(model, catalogo::cargar, null);
         Map<String, List<Opcion>> categorias = cat == null ? Map.of() : cat.opcionesSubcategorias();
         model.addAttribute("necesidades", necesidades);
+        model.addAttribute("campanias", agruparPorCampania(necesidades));
         model.addAttribute("resumen", resumen);
         model.addAttribute("categorias", categorias);
         model.addAttribute("periodos", EntidadPanelService.PERIODOS);
@@ -114,6 +115,57 @@ public class EntidadPanelController {
         return "redirect:/entidad/mis-necesidades";
     }
 
+    /**
+     * Agrupa las necesidades por campaña, respetando el orden en que llegan. Desactivar actúa sobre la campaña entera,
+     * así que el listado muestra una campaña por bloque y una sola acción "Desactivar" por campaña. Una necesidad sin
+     * campaña conocida (datos de ejemplo) queda como una campaña de una sola necesidad.
+     */
+    static List<CampaniaVista> agruparPorCampania(List<NecesidadEntidad> necesidades) {
+        Map<String, List<NecesidadEntidad>> grupos = new LinkedHashMap<>();
+        for (NecesidadEntidad n : necesidades) {
+            String clave = n.campania != null && !n.campania.isBlank() ? n.campania : "necesidad-" + n.id;
+            grupos.computeIfAbsent(clave, k -> new ArrayList<>()).add(n);
+        }
+        return grupos.values().stream().map(CampaniaVista::new).toList();
+    }
+
+    /** Una campaña de necesidad en el listado: sus datos y sus necesidades individuales. */
+    public static class CampaniaVista {
+        private final List<NecesidadEntidad> necesidades;
+
+        CampaniaVista(List<NecesidadEntidad> necesidades) {
+            this.necesidades = necesidades;
+        }
+
+        private NecesidadEntidad primera() { return necesidades.getFirst(); }
+
+        public List<NecesidadEntidad> getNecesidades() { return necesidades; }
+        /** Campaña del servicio de donaciones (lo que se desactiva). Null en los datos de ejemplo. */
+        public String getCampania() { return primera().campania; }
+        public String getCampaniaRecurrente() { return primera().campaniaRecurrente; }
+        /** Identificador del bloque en el listado (la paginación cuenta por este id). */
+        public String getId() { return getCampania() != null ? getCampania() : primera().id; }
+        public boolean isRecurrente() { return primera().isRecurrente(); }
+        public String getTipo() { return primera().getTipo(); }
+        public String getDetalleTipo() { return primera().getDetalleTipo(); }
+        public String getDescripcion() { return primera().descripcion; }
+
+        /** "1 necesidad" o "3 necesidades". */
+        public String getResumen() {
+            return necesidades.size() + (necesidades.size() == 1 ? " necesidad" : " necesidades");
+        }
+
+        /** Texto de confirmación de "Desactivar": deja claro que se desactiva la campaña con todas sus necesidades. */
+        public String getTextoDesactivar() {
+            NecesidadEntidad n = primera();
+            String que = necesidades.size() == 1
+                    ? "La necesidad de " + n.bien + " (" + n.cantidad + ")"
+                    : "La campaña con sus " + necesidades.size() + " necesidades";
+            return que + " dejará de estar publicada"
+                    + (isRecurrente() ? " y no se volverá a publicar en los próximos períodos." : " para las personas donantes.");
+        }
+    }
+
     /** Campaña de necesidad del formulario: los datos de la campaña y una fila por necesidad individual (necesidades[i].campo). */
     public static class NecesidadesForm {
         private String tipo = "EXTRAORDINARIA";
@@ -155,15 +207,15 @@ public class EntidadPanelController {
             try {
                 UUID recurrente = campaniaRecurrente == null || campaniaRecurrente.isBlank() ? null : UUID.fromString(campaniaRecurrente);
                 servicio.desactivarNecesidad(UUID.fromString(campania), recurrente);
-                redirect.addFlashAttribute("mensaje", recurrente == null ? "La necesidad quedó desactivada."
-                        : "La necesidad quedó desactivada y no se va a volver a publicar.");
+                redirect.addFlashAttribute("mensaje", recurrente == null ? "La campaña quedó desactivada."
+                        : "La campaña quedó desactivada y no se va a volver a publicar.");
             } catch (RestClientException | IllegalArgumentException e) {
-                log.warn("No se pudo desactivar la necesidad: {}", e.getMessage());
-                redirect.addFlashAttribute("mensaje", "No pudimos desactivar la necesidad. Intentá de nuevo.");
+                log.warn("No se pudo desactivar la campaña: {}", e.getMessage());
+                redirect.addFlashAttribute("mensaje", "No pudimos desactivar la campaña. Intentá de nuevo.");
                 redirect.addFlashAttribute("mensajeError", true);
             }
         } else {
-            redirect.addFlashAttribute("mensaje", "No pudimos identificar la necesidad. Actualizá la página e intentá de nuevo.");
+            redirect.addFlashAttribute("mensaje", "No pudimos identificar la campaña. Actualizá la página e intentá de nuevo.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";
