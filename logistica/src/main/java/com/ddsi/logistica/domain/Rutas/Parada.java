@@ -78,6 +78,19 @@ public class Parada {
         return entregas == null || entregas.isEmpty();
     }
 
+    /**
+     * El chofer informó que no pasó por la parada: queda resuelta (se sigue con la próxima) pero sin fecha de
+     * visita, que es lo que la distingue de una parada a la que sí llegó.
+     */
+    public void registrarOmision() {
+        this.visitada = true;
+        this.fechaVisita = null;
+    }
+
+    public boolean isOmitida() {
+        return visitada && fechaVisita == null;
+    }
+
     public void registrarVisita(LocalDateTime momento) {
         this.visitada = true;
         this.fechaVisita = momento;

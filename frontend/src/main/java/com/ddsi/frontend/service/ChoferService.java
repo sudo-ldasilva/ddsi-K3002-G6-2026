@@ -17,11 +17,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Recorrido del chofer con los datos de logística. El chofer NO informa el resultado de las entregas
- * (eso lo confirma la entidad beneficiaria): solo informa que llegó a cada parada, en orden, y al volver al
- * depósito si el camión queda disponible para nuevas entregas.
- */
 @Service
 public class ChoferService {
 
@@ -61,6 +56,13 @@ public class ChoferService {
     public void registrarLlegada(RutaChofer ruta, ParadaRuta parada) {
         logistica.registrarParadaVisitada(UUID.fromString(ruta.id), UUID.fromString(parada.id));
         parada.visitada = true;
+    }
+
+    /** El chofer no pasó por la parada: logística marca sus entregas como fallidas. */
+    public void registrarNoVisita(RutaChofer ruta, ParadaRuta parada) {
+        logistica.registrarParadaNoVisitada(UUID.fromString(ruta.id), UUID.fromString(parada.id));
+        parada.visitada = true;
+        parada.omitida = true;
     }
 
     /** De vuelta en el depósito: si el camión queda disponible para cargarlo con nuevas entregas. */
@@ -159,6 +161,7 @@ public class ChoferService {
 
             }
             vista.visitada = p.visitada();
+            vista.omitida = p.noVisitada();
             vista.horaVisita = p.fechaVisita() == null ? null : p.fechaVisita().format(HORA);
             paradas.add(vista);
         }

@@ -71,13 +71,26 @@ public class ChoferPanelController {
     }
 
     @PostMapping("/chofer/rutas/{id}/paradas/{parada}/visitada")
-    public String registrarLlegada(@PathVariable String id, @PathVariable String parada, RedirectAttributes redirect) {
+    public String registrarLlegada(@PathVariable String id, @PathVariable String parada,
+                                   @RequestParam(defaultValue = "true") boolean paso, RedirectAttributes redirect) {
         RutaChofer ruta = rutaActual();
         if (ruta == null || !ruta.id.equals(id)) return error(redirect, "La ruta ya no está asignada a tu camión.");
         if (!ruta.iniciada) return error(redirect, "Primero marcá “Inicié mi recorrido”.");
         ParadaRuta siguiente = ruta.getSiguiente();
         if (siguiente == null) return error(redirect, "Ya volviste al depósito: no quedan paradas por registrar.");
         if (!siguiente.id.equals(parada)) return error(redirect, "Registrá las paradas en orden: la próxima es " + siguiente.nombre + ".");
+        if (!paso) {
+            if (siguiente.deposito) return error(redirect, "El regreso al depósito no se puede saltear.");
+            try {
+                servicio.registrarNoVisita(ruta, siguiente);
+            } catch (RestClientException | IllegalArgumentException e) {
+                log.warn("No se pudo informar que no se pasó por la parada {} de la ruta {}: {}", parada, id, e.getMessage());
+                return error(redirect, "No pudimos registrar el aviso. Intentá de nuevo.");
+            }
+            redirect.addFlashAttribute("mensaje", "Registramos que no pasaste por " + siguiente.nombre
+                    + ". La entrega quedó como fallida.");
+            return MIS_RUTAS;
+        }
         try {
             servicio.registrarLlegada(ruta, siguiente);
         } catch (RestClientException | IllegalArgumentException e) {

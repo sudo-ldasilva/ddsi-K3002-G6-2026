@@ -653,6 +653,8 @@ public final class Modelos {
         public boolean visitada;
         /** Hora en que el chofer informó la llegada (HH:mm), si ya llegó. */
         public String horaVisita;
+        /** El chofer informó que no pasó (queda resuelta, pero no visitada). */
+        public boolean omitida;
 
         public ParadaRuta(String id, int orden, String nombre, String direccion, boolean deposito, List<String> bienes) {
             this.id = id;
@@ -664,11 +666,12 @@ public final class Modelos {
         }
 
         public String getEtiquetaEstado() {
+            if (omitida) return "No pasó";
             return visitada ? "Visitada" : "Pendiente";
         }
 
         public String getClaseEstado() {
-            return visitada ? "border-primario-borde bg-primario text-white"
+            return visitada && !omitida ? "border-primario-borde bg-primario text-white"
                     : "border-borde-medio bg-fondo-tabla text-tinta-suave";
         }
     }
@@ -713,7 +716,7 @@ public final class Modelos {
         }
 
         public long getEntidadesVisitadas() {
-            return paradas.stream().filter(p -> !p.deposito && p.visitada).count();
+            return paradas.stream().filter(p -> !p.deposito && p.visitada && !p.omitida).count();
         }
 
         /** Paradas que quedan después de la siguiente (no se muestran: el chofer solo ve la próxima). */

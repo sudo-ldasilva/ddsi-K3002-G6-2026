@@ -55,6 +55,12 @@ public class LogisticaClient {
         public boolean esDeposito() {
             return entregas == null || entregas.isEmpty();
         }
+
+        /** El chofer informó que no pasó: parada resuelta, sin fecha de visita y con sus entregas fallidas. */
+        public boolean noVisitada() {
+            return visitada && fechaVisita == null && !esDeposito()
+                    && entregas.stream().allMatch(e -> e != null && "NO_RECIBIDA".equals(e.estado()));
+        }
     }
 
     /**
@@ -186,6 +192,11 @@ public class LogisticaClient {
     /** POST /rutas/{uuid}/paradas/{parada}/visitada: el chofer llegó a la siguiente parada de la ruta. */
     public void registrarParadaVisitada(UUID ruta, UUID parada) {
         restClient.post().uri("/rutas/{uuid}/paradas/{parada}/visitada", ruta, parada).retrieve().toBodilessEntity();
+    }
+
+    /** POST /rutas/{uuid}/paradas/{parada}/no_visitada: el chofer no pasó; las entregas quedan fallidas. */
+    public void registrarParadaNoVisitada(UUID ruta, UUID parada) {
+        restClient.post().uri("/rutas/{uuid}/paradas/{parada}/no_visitada", ruta, parada).retrieve().toBodilessEntity();
     }
 
     /** POST /rutas/{uuid}/camion/disponibilidad: de vuelta en el depósito, si el camión queda disponible. */

@@ -5,7 +5,7 @@
     <div class="mx-auto max-w-[980px]">
         <p class="text-xs font-bold uppercase tracking-etiqueta text-primario" th:text="${patente != null and !patente.isBlank()} ? 'Camión ' + ${patente} : 'Chofer'">Chofer</p>
         <h1 class="mt-3 font-display text-4xl font-semibold tracking-titulo text-tinta sm:text-5xl">Mis rutas</h1>
-        <div th:replace="~{fragments/panel :: pista('ruta-chofer', '¿Cómo hago mi recorrido?', 'Antes de salir del depósito tocá “Inicié mi recorrido”. Vas a ver solo la próxima parada y cómo llegar: cuando llegues, tocá “Llegué a esta parada” y se te muestra la siguiente. La recepción de las donaciones la confirma la entidad, no vos. Al volver al depósito, contanos si el camión queda disponible para nuevas entregas.')}"></div>
+        <div th:replace="~{fragments/panel :: pista('ruta-chofer', '¿Cómo hago mi recorrido?', 'Antes de salir del depósito tocá “Inicié mi recorrido”. Vas a ver solo la próxima parada y cómo llegar: cuando llegues, tocá “Llegué a esta parada” y se te muestra la siguiente. Si no pudiste pasar, tocá “No pasé por esta parada”. La recepción de las donaciones la confirma la entidad, no vos. Al volver al depósito, contanos si el camión queda disponible para nuevas entregas.')}"></div>
 
         <!-- Sin ruta asignada -->
         <section th:if="${ruta == null}" class="mt-8 rounded-lg border border-borde-medio bg-fondo px-5 py-14 text-center">
@@ -59,6 +59,13 @@
                                     th:text="${siguiente.deposito} ? 'Llegué al depósito' : 'Llegué a esta parada'">Llegué a esta parada</button>
                         </form>
                     </div>
+                    <form th:unless="${siguiente.deposito}" method="post" class="mt-4 border-t border-borde pt-4"
+                          th:action="@{/chofer/rutas/{id}/paradas/{parada}/visitada(id=${ruta.id},parada=${siguiente.id})}"
+                          data-confirmar-titulo="No pasé por esta parada" data-confirmar-boton="No pasé" data-cargando="Registrando…"
+                          th:attr="data-confirmar='¿Confirmás que NO vas a pasar por ' + ${siguiente.nombre} + '? La entrega queda como fallida y no se puede deshacer.'">
+                        <input type="hidden" name="paso" value="false">
+                        <button type="submit" class="h-12 w-full rounded-lg border border-borde-fuerte bg-white px-5 text-base font-bold text-primario sm:w-auto">No pasé por esta parada</button>
+                    </form>
                 </div>
                 <p th:if="${ruta.restantesDespuesDeLaSiguiente > 0}" class="mt-3 text-xs text-tinta-tenue"
                    th:text="'Después de esta te ' + (${ruta.restantesDespuesDeLaSiguiente == 1} ? 'queda 1 parada más.' : 'quedan ' + ${ruta.restantesDespuesDeLaSiguiente} + ' paradas más.')">Quedan paradas</p>
