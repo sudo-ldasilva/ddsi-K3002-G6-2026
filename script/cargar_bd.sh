@@ -9,11 +9,11 @@ docker compose -f $DOCKER_COMPOSE_FILE down donaciones incentivos
 cd datos_de_prueba
 
 cd donaciones
-psql postgresql://localhost:5432/ postgres -v ON_ERROR_STOP=1 -f ddsi-donaciones.sql
+PGPASSWORD="Clave123*" psql postgresql://localhost:5432/ postgres -v ON_ERROR_STOP=1 -f ddsi-donaciones.sql
 cd ..
 
 cd incentivos
-psql postgresql://localhost:5433/ postgres -v ON_ERROR_STOP=1 -f ddsi-incentivos.sql
+PGPASSWORD="Clave123*" psql postgresql://localhost:5433/ postgres -v ON_ERROR_STOP=1 -f ddsi-incentivos.sql
 cd ..
 
 cd notificaciones

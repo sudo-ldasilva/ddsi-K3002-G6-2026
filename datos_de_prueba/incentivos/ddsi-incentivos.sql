@@ -106,10 +106,10 @@ CREATE TABLE "insignia" (
 );
 
 INSERT INTO "insignia" ("fecha_completada", "id_mision", "id_donante", "uuid") VALUES
-('2026-12-09',	1,	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'e3e14e9d-a8bf-4bec-acab-fe9cac34ea36'),
-('2026-12-09',	3,	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'30000000-0000-4000-8000-000000000001'),
-('2026-12-03',	1,	'af39665c-f53b-4d82-ac11-a460f8138617',	'30000000-0000-4000-8000-000000000002'),
-('2026-12-09',	3,	'af39665c-f53b-4d82-ac11-a460f8138617',	'30000000-0000-4000-8000-000000000003');
+('2026-11-09',	1,	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'e3e14e9d-a8bf-4bec-acab-fe9cac34ea36'),
+('2026-11-09',	3,	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'30000000-0000-4000-8000-000000000001'),
+('2026-11-03',	1,	'af39665c-f53b-4d82-ac11-a460f8138617',	'30000000-0000-4000-8000-000000000002'),
+('2026-11-09',	3,	'af39665c-f53b-4d82-ac11-a460f8138617',	'30000000-0000-4000-8000-000000000003');
 
 CREATE TABLE "mision" (
     "cantidad_necesaria" integer,
@@ -153,7 +153,8 @@ CREATE TABLE "ranking_donante" (
 );
 
 INSERT INTO "ranking_donante" ("posicion", "donante_id", "ranking_uuid") VALUES
-(0,	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'6f4d09ea-9f91-4e6c-a595-d58c024c4452');
+(0,	'3c400e4e-6bfa-432e-affb-c0300ca939f5',	'6f4d09ea-9f91-4e6c-a595-d58c024c4452'),
+(1,	'af39665c-f53b-4d82-ac11-a460f8138617',	'6f4d09ea-9f91-4e6c-a595-d58c024c4452');
 
 ALTER TABLE ONLY "categoria" ADD CONSTRAINT "fk8oh8a0eh9ypo2a0sgy5n3hhq6" FOREIGN KEY (categoria_siguiente_id) REFERENCES "categoria"(id);
 

@@ -40,7 +40,7 @@
     "uuidDonante": {
       "$uuid": "3c400e4e-6bfa-432e-affb-c0300ca939f5"
     },
-    "estado": "EN_TRASLADO",
+    "estado": "ENTREGADA",
     "direccionEntidad": {
       "$ref": "direcciones",
       "$id": {
@@ -53,11 +53,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "722fec3d-159b-4277-913a-3187ccfc3968"
+        "$uuid": "3cdf3639-1f47-4cca-b02e-9ff1eb331270"
       }
+    },
+    "paradaId": {
+      "$uuid": "722fec3d-159b-4277-913a-3187ccfc3968"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   },
@@ -115,11 +118,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "b1000000-0000-4000-8000-000000000022"
+        "$uuid": "a1000000-0000-4000-8000-000000000002"
       }
+    },
+    "paradaId": {
+      "$uuid": "b1000000-0000-4000-8000-000000000022"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   },
@@ -177,11 +183,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "b1000000-0000-4000-8000-000000000032"
+        "$uuid": "a1000000-0000-4000-8000-000000000003"
       }
+    },
+    "paradaId": {
+      "$uuid": "b1000000-0000-4000-8000-000000000032"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   },
@@ -239,11 +248,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "b1000000-0000-4000-8000-000000000042"
+        "$uuid": "a1000000-0000-4000-8000-000000000004"
       }
+    },
+    "paradaId": {
+      "$uuid": "b1000000-0000-4000-8000-000000000042"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   },
@@ -301,11 +313,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "b1000000-0000-4000-8000-000000000052"
+        "$uuid": "a1000000-0000-4000-8000-000000000005"
       }
+    },
+    "paradaId": {
+      "$uuid": "b1000000-0000-4000-8000-000000000052"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   },
@@ -363,11 +378,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "b1000000-0000-4000-8000-000000000062"
+        "$uuid": "a1000000-0000-4000-8000-000000000006"
       }
+    },
+    "paradaId": {
+      "$uuid": "b1000000-0000-4000-8000-000000000062"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   },
@@ -412,7 +430,7 @@
     "uuidDonante": {
       "$uuid": "3c400e4e-6bfa-432e-affb-c0300ca939f5"
     },
-    "estado": "EN_TRASLADO",
+    "estado": "ENTREGADA",
     "direccionEntidad": {
       "$ref": "direcciones",
       "$id": {
@@ -425,11 +443,14 @@
         "$uuid": "1c0e51db-09d8-4571-818a-3db30773ee14"
       }
     },
-    "parada": {
-      "$ref": "paradas",
+    "ruta": {
+      "$ref": "ruta",
       "$id": {
-        "$uuid": "b1000000-0000-4000-8000-000000000072"
+        "$uuid": "a1000000-0000-4000-8000-000000000007"
       }
+    },
+    "paradaId": {
+      "$uuid": "b1000000-0000-4000-8000-000000000072"
     },
     "_class": "com.ddsi.logistica.domain.Entregas.Entrega"
   }

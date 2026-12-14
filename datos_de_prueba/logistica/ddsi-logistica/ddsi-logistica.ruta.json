@@ -36,8 +36,10 @@
             "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
           }
         },
-        "visitada": false,
-        "fechaVisita": null
+        "visitada": true,
+        "fechaVisita": {
+          "$date": "2026-12-09T22:30:00.000Z"
+        }
       },
       {
         "_id": {
@@ -428,8 +430,10 @@
             "$uuid": "52bb5ede-59e7-4198-93f7-f4d951378bdd"
           }
         },
-        "visitada": false,
-        "fechaVisita": null
+        "visitada": true,
+        "fechaVisita": {
+          "$date": "2026-12-13T12:00:00.000Z"
+        }
       },
       {
         "_id": {
