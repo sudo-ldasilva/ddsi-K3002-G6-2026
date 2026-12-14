@@ -701,3 +701,5 @@ SELECT setval(pg_get_serial_sequence('provincia', 'id'),             COALESCE(MA
 SELECT setval(pg_get_serial_sequence('ranking', 'id'),               COALESCE(MAX(id), 0) + 1, false) FROM ranking;
 SELECT setval(pg_get_serial_sequence('representante', 'id'),         COALESCE(MAX(id), 0) + 1, false) FROM representante;
 SELECT setval(pg_get_serial_sequence('subcategoria', 'id'),          COALESCE(MAX(id), 0) + 1, false) FROM subcategoria;
+
+SELECT setval(pg_get_serial_sequence('estado_donacion', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM estado_donacion;
