@@ -87,6 +87,14 @@ public class GestorCamion {
     }
 
     public boolean entraEnAlgunCamion(double peso, double volumen) {
-        return camionRepository.existsByActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(peso, volumen);
+        if (camionRepository.existsByActivoTrueAndCapacidadCargaGreaterThanEqualAndCapacidadVolumenGreaterThanEqual(peso, volumen)) {
+            return true;
+        }
+        if (!camionRepository.findByActivoTrue().isEmpty()) {
+            return false;
+        }
+        // Sin camiones activos se evalúa contra toda la flota, para no separar las donaciones de a una
+        List<Camion> flota = camionRepository.findAll();
+        return flota.isEmpty() || flota.stream().anyMatch(c -> c.soportaEntrega(peso, volumen));
     }
 }

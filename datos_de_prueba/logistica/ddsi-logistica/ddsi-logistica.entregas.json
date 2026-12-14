@@ -164,7 +164,7 @@
     "uuidDonante": {
       "$uuid": "af39665c-f53b-4d82-ac11-a460f8138617"
     },
-    "estado": "PENDIENTE",
+    "estado": "NO_RECIBIDA",
     "direccionEntidad": {
       "$ref": "direcciones",
       "$id": {

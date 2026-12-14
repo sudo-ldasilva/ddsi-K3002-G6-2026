@@ -77,17 +77,13 @@ public class ArmadorDeEntregas {
         ArrayList<ArrayList<DonacionIndependiente>> listasDonaciones = new ArrayList<>(); //Lista con las listas de donaciones que forman parte de cada entrega
         listasDonaciones.add(donaciones);
 
-        while (listasDonaciones.stream().anyMatch(ld -> !this.entraEnAlgunCamion(ld))) { //Mientras haya listas de donaciones que no entren en un camion, las divide en dos (solo las que no pueden entrar en un camion)
-            if (listasDonaciones.size() == donaciones.size()) { // En caso que ninguna donación entre en ningún camión
-                return listasDonaciones;
-            }
-
+        while (listasDonaciones.stream().anyMatch(ld -> ld.size() > 1 && !this.entraEnAlgunCamion(ld))) { //Mientras haya listas de donaciones que no entren en un camion, las divide en dos (solo las que no pueden entrar en un camion)
             ArrayList<ArrayList<DonacionIndependiente>> entran = listasDonaciones.stream()
-                    .filter(this::entraEnAlgunCamion)
+                    .filter(ld -> ld.size() == 1 || this.entraEnAlgunCamion(ld))
                     .collect(Collectors.toCollection(ArrayList::new));
 
             ArrayList<ArrayList<DonacionIndependiente>> noEntran = listasDonaciones.stream()
-                    .filter(ld -> !this.entraEnAlgunCamion(ld))
+                    .filter(ld -> ld.size() > 1 && !this.entraEnAlgunCamion(ld))
                     .collect(Collectors.toCollection(ArrayList::new));
 
             listasDonaciones.clear(); // Vacio la lista para armar la nueva (donde posiblemente entren todas las listas en algun camion)
