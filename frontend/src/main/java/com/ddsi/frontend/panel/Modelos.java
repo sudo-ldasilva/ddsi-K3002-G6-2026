@@ -693,6 +693,8 @@ public final class Modelos {
         public String mapaTramoUrl;
         /** Lo que informó el chofer al volver al depósito (null si todavía no lo informó). */
         public Boolean camionDisponible;
+        /** Depósito donde el chofer retira las entregas antes de iniciar el recorrido. */
+        public String direccionDeposito;
 
         public RutaChofer(String id, java.time.LocalDate fecha, String patente, List<ParadaRuta> paradas) {
             this.id = id;

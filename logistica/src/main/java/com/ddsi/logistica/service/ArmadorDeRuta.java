@@ -15,6 +15,7 @@ import com.ddsi.logistica.repository.RutaRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Primary
@@ -42,6 +43,12 @@ public class ArmadorDeRuta {
             double pesoTotal = 0;
             double volumenTotal = 0;
             for (Entrega entrega : entregasPendientes) {
+                // El camión carga en un solo depósito: el de la primera entrega que se le asigna
+                if (!entregasDelCamion.isEmpty() && !Objects.equals(
+                        entregasDelCamion.getFirst().getDireccionDeposito(), entrega.getDireccionDeposito())) {
+                    continue;
+                }
+
                 double pesoNuevo = pesoTotal + entrega.getPeso();
                 double volumenNuevo = volumenTotal + entrega.getVolumen();
 

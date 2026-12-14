@@ -168,6 +168,7 @@ public class ChoferService {
 
         RutaChofer ruta = new RutaChofer(r.uuid().toString(), r.fecha(), r.camion().patente, paradas);
         ruta.real = true;
+        ruta.direccionDeposito = textoDeposito;
         ruta.iniciada = r.iniciada();
         ruta.camionDisponible = r.camionDisponibleAlFinalizar();
         // Solo se muestra cómo llegar a la próxima parada, y una vez iniciado el recorrido

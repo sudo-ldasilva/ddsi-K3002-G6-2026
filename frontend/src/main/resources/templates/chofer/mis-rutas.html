@@ -24,18 +24,24 @@
                     <p class="mt-1 text-base text-tinta-suave"
                        th:text="${!ruta.iniciada} ? 'Todavía no iniciaste el recorrido.' : (${ruta.finalizada} ? 'Volviste al depósito.' : 'Recorrido en curso: visitaste ' + ${ruta.entidadesVisitadas} + ' de ' + ${ruta.cantidadEntidades} + '.')">En curso</p>
                 </div>
-                <form th:unless="${ruta.iniciada}" method="post" th:action="@{/chofer/rutas/{id}/iniciar(id=${ruta.id})}"
-                      data-confirmar-titulo="Iniciar recorrido" data-confirmar-boton="Inicié mi recorrido" data-cargando="Avisando…"
-                      data-confirmar="Vamos a avisar a logística que saliste del depósito con el camión. Las donaciones de la ruta pasan a estar en traslado.">
-                    <button type="submit" class="h-12 whitespace-nowrap rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Inicié mi recorrido</button>
-                </form>
+                <div th:unless="${ruta.iniciada}" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                    <div th:if="${ruta.direccionDeposito}" class="sm:max-w-[280px] sm:text-right">
+                        <p class="text-micro font-bold uppercase tracking-etiqueta text-tinta-tenue">Retirá las entregas en</p>
+                        <p class="mt-1 text-base font-bold text-tinta-fuerte" th:text="${ruta.direccionDeposito}">Depósito</p>
+                    </div>
+                    <form method="post" th:action="@{/chofer/rutas/{id}/iniciar(id=${ruta.id})}"
+                          data-confirmar-titulo="Iniciar recorrido" data-confirmar-boton="Inicié mi recorrido" data-cargando="Avisando…"
+                          data-confirmar="Vamos a avisar a logística que saliste del depósito con el camión. Las donaciones de la ruta pasan a estar en traslado.">
+                        <button type="submit" class="h-12 whitespace-nowrap rounded-lg border border-acento-oscuro bg-acento px-5 text-base font-bold text-white hover:bg-acento-oscuro">Inicié mi recorrido</button>
+                    </form>
+                </div>
                 <span th:if="${ruta.iniciada and !ruta.finalizada}" class="pill border-primario-borde bg-primario-suave text-primario">Recorrido iniciado</span>
                 <span th:if="${ruta.finalizada}" class="pill border-primario-borde bg-primario text-white">En el depósito</span>
             </div>
 
             <!-- Antes de salir: no se muestran las paradas -->
             <div th:unless="${ruta.iniciada}" class="p-5 sm:p-7">
-                <p class="text-base text-tinta-suave">Estás en el depósito. Cuando inicies el recorrido vas a ver tu primera parada y cómo llegar.</p>
+                <p class="text-base text-tinta-suave">Andá al depósito indicado y cargá las entregas en el camión. Cuando inicies el recorrido vas a ver tu primera parada y cómo llegar.</p>
             </div>
 
             <!-- Próxima parada: lo único que se muestra del recorrido pendiente -->
@@ -44,9 +50,6 @@
                 <div class="mt-3 rounded-lg border border-primario-borde bg-white p-5">
                     <p class="font-display text-2xl font-semibold text-tinta-fuerte" th:text="${siguiente.deposito} ? 'Volver al depósito' : ${siguiente.nombre}">Entidad</p>
                     <p class="mt-1 text-base text-tinta-suave" th:text="${siguiente.direccion}">Dirección</p>
-                    <ul th:unless="${#lists.isEmpty(siguiente.bienes)}" class="mt-3 space-y-1 text-sm text-tinta-suave">
-                        <li th:each="b : ${siguiente.bienes}" th:text="${b}">Bien</li>
-                    </ul>
                     <p th:unless="${siguiente.deposito}" class="mt-3 text-xs text-tinta-tenue">Dejá las donaciones en la entidad: la recepción la confirma la propia entidad.</p>
                     <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <a th:if="${ruta.mapaTramoUrl}" th:href="${ruta.mapaTramoUrl}" target="_blank" rel="noopener"
