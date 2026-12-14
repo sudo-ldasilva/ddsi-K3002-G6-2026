@@ -424,11 +424,11 @@ INSERT INTO "estado_donacion" ("tipo_estado", "fecha_inicio", "id", "id_donacion
 (0,	'2026-12-02 00:00:00',	44,	'20000000-0000-4000-8000-000000000012',	'Superó la fecha de vencimiento',	'VENCIDA'),
 (0,	'2026-12-09 22:30:00',	45,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'ENTREGADA'),
 (0,	'2026-12-13 12:00:00',	46,	'20000000-0000-4000-8000-000000000007',	NULL,	'ENTREGADA'),
-(0,	'2026-12-09 22:30:00',	45,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'ENTREGADA'),
-(0,	'2026-12-10 08:30:00',	46,	'20000000-0000-4000-8000-000000000005',	NULL,	'EN_TRASLADO'),
-(0,	'2026-12-10 10:00:00',	47,	'20000000-0000-4000-8000-000000000005',	NULL,	'ENTREGADA'),
-(0,	'2026-12-13 11:00:00',	48,	'20000000-0000-4000-8000-000000000007',	NULL,	'ENTREGADA'),
-(0,	'2026-12-08 17:00:00',	49,	'20000000-0000-4000-8000-000000000002',	NULL,	'EN_DEPOSITO');
+(0,	'2026-12-09 22:30:00',	47,	'53cfdf47-4015-4af8-aa5a-31db22a1e19b',	NULL,	'ENTREGADA'),
+(0,	'2026-12-10 08:30:00',	48,	'20000000-0000-4000-8000-000000000005',	NULL,	'EN_TRASLADO'),
+(0,	'2026-12-10 10:00:00',	49,	'20000000-0000-4000-8000-000000000005',	NULL,	'ENTREGADA'),
+(0,	'2026-12-13 11:00:00',	50,	'20000000-0000-4000-8000-000000000007',	NULL,	'ENTREGADA'),
+(0,	'2026-12-08 17:00:00',	51,	'20000000-0000-4000-8000-000000000002',	NULL,	'EN_DEPOSITO');
 
 CREATE TABLE "foto_comprobante" (
     "comprobante_id" bigint NOT NULL,
@@ -701,3 +701,5 @@ SELECT setval(pg_get_serial_sequence('provincia', 'id'),             COALESCE(MA
 SELECT setval(pg_get_serial_sequence('ranking', 'id'),               COALESCE(MAX(id), 0) + 1, false) FROM ranking;
 SELECT setval(pg_get_serial_sequence('representante', 'id'),         COALESCE(MAX(id), 0) + 1, false) FROM representante;
 SELECT setval(pg_get_serial_sequence('subcategoria', 'id'),          COALESCE(MAX(id), 0) + 1, false) FROM subcategoria;
+
+SELECT setval(pg_get_serial_sequence('estado_donacion', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM estado_donacion;
