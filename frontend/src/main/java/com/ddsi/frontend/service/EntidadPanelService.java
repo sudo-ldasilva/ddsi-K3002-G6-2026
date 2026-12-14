@@ -207,18 +207,18 @@ public class EntidadPanelService {
         return lista;
     }
 
-    /**
-     * Historial de estados con las fechas y horas reales. Lo ideal es el historial que guarda el servicio de
-     * donaciones (cada estado con el momento en que empezó). Si la respuesta no lo trae, se arma solo con lo que se
-     * sabe: ingreso desde el servicio de donaciones, salida en la ruta de logística y entrega desde el comprobante.
-     * Nunca se muestran fechas de ejemplo.
+    /*
+     Historial de estados con las fechas reales que guarda el servicio de donaciones.
+     Si la respuesta no lo trae, se arma solo con lo que se sabe: ingreso desde el
+     servicio de donaciones, salida en la ruta de logística y entrega desde el comprobante.
+     Ya no hay fechas mockeadas!!
      */
     private static List<EventoEstado> historialDe(DonacionIndependiente d, InfoTraslado t) {
         if (d.historial() != null) {
             List<EventoEstado> real = d.historial().stream()
                     .filter(c -> c.estado() != null && c.fechaInicio() != null)
                     .sorted(Comparator.comparing(CambioDeEstado::fechaInicio))
-                    .map(c -> new EventoEstado(estado(c.estado()), DatosPanel.formatear(c.fechaInicio().toLocalDate()), hora(c.fechaInicio())))
+                    .map(c -> new EventoEstado(estado(c.estado()), DatosPanel.formatear(c.fechaInicio().toLocalDate()), null))
                     .toList();
             if (!real.isEmpty()) return real;
         }
@@ -231,13 +231,9 @@ public class EntidadPanelService {
         }
         LocalDateTime entrega = d.comprobante() == null ? null : d.comprobante().fechaHora();
         if (entrega != null) {
-            historial.add(new EventoEstado(EstadoDonacionVista.ENTREGADA, DatosPanel.formatear(entrega.toLocalDate()), hora(entrega)));
+            historial.add(new EventoEstado(EstadoDonacionVista.ENTREGADA, DatosPanel.formatear(entrega.toLocalDate()), null));
         }
         return historial;
-    }
-
-    private static String hora(LocalDateTime momento) {
-        return String.format("%02d:%02d", momento.getHour(), momento.getMinute());
     }
 
     /**
