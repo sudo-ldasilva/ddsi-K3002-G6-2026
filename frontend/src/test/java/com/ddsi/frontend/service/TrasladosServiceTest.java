@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -55,18 +56,21 @@ class TrasladosServiceTest {
                 List.of(a, b, c, depositoVuelta), camion, LocalDate.now())));
     }
 
+    /** "OMITIDA": el chofer informó que no pasó (entrega NO_RECIBIDA y parada resuelta sin fecha de visita). */
     private Parada parada(UUID donacion, String entidad, DireccionLogistica destino, String estado) {
+        boolean omitida = "OMITIDA".equals(estado);
         Entrega entrega = new Entrega(
             UUID.randomUUID(),
             List.of(new DonacionEnEntrega(donacion, entidad, UUID.randomUUID(), destino, DEPOSITO)),
             entidad,
             destino,
-            estado,
+            omitida ? "NO_RECIBIDA" : estado,
             null,
             null
         );
-        boolean visitada = "ENTREGADA".equals(estado) || "NO_RECIBIDA".equals(estado);
-        return new Parada(UUID.randomUUID(), List.of(entrega), destino, null, visitada, null);
+        boolean resuelta = omitida || "ENTREGADA".equals(estado) || "NO_RECIBIDA".equals(estado);
+        LocalDateTime fechaVisita = resuelta && !omitida ? LocalDateTime.now() : null;
+        return new Parada(UUID.randomUUID(), List.of(entrega), destino, null, resuelta, fechaVisita);
     }
 
     private static DireccionLogistica direccion(String calle, double lat, double lon) {
@@ -121,5 +125,12 @@ class TrasladosServiceTest {
         rutaConEstados("ENTREGADA", "NO_RECIBIDA", "EN_TRASLADO");
 
         assertEquals("Hogar B", servicio.porDonacion().get(donacionC).posicionCamion().nombre());
+    }
+
+    @Test
+    void unaParadaOmitidaPorElChoferNoCuentaComoVisitada() {
+        rutaConEstados("ENTREGADA", "OMITIDA", "EN_TRASLADO");
+
+        assertEquals("Comedor A", servicio.porDonacion().get(donacionC).posicionCamion().nombre());
     }
 }
