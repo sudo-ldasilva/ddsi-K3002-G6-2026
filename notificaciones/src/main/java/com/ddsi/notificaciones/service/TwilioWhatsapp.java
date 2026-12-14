@@ -60,7 +60,7 @@ public class TwilioWhatsapp implements EnvioWhatsAppAdapter {
         }
 
         String messageSid = creator.create().getSid();
-        System.out.println("WhatsApp Message SID: " + messageSid); // TODO Borrar
+        // System.out.println("WhatsApp Message SID: " + messageSid);
         return messageSid;
     }
 
@@ -73,7 +73,7 @@ public class TwilioWhatsapp implements EnvioWhatsAppAdapter {
 
         Message.Status status = message.getStatus();
 
-        System.out.println("WhatsApp status: " + status); // TODO Borrar
+        // System.out.println("WhatsApp status: " + status);
 
         return switch (status) {
             case QUEUED, ACCEPTED, SCHEDULED, SENDING ->

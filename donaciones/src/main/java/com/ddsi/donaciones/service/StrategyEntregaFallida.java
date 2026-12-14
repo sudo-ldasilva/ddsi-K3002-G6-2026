@@ -47,7 +47,8 @@ public class StrategyEntregaFallida implements StrategyNotificacionLogistica{
                         "Su donación no se pudo entregar Justificación: " + notificacionLogisticaDTO.getJustificacion(),
                         donacionInd.getNecesidad().getCampania().getEntidadBeneficiaria().getUuid());
             });
-            // TODO Notificar al usuario Administrador también
+
+            // Habría que notificar al usuario Administrador también?
 
             if (gestorDonaciones.puedeReasignarse(notificacionLogisticaDTO.getJustificacion())) {
                 donacionInd.cambiarEstado(new EstadoDonacion(EstadoDeDonacion.EN_DEPOSITO, LocalDateTime.now()));

@@ -22,7 +22,7 @@ public class NotificadorEmail implements NotificadorStrategy {
             contacto.setIdExternal(id);
             contacto.setEstado(EstadoNotificacion.ENVIADA);
         } catch (Exception e) {
-            e.printStackTrace(); // TODO Borrar
+            // e.printStackTrace();
             contacto.setEstado(EstadoNotificacion.FALLIDA);
         }
     }

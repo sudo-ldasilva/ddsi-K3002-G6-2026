@@ -4,7 +4,6 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import com.ddsi.incentivos.domain.Donante.DonacionIndependiente;
 import com.ddsi.incentivos.domain.Incentivos.*;

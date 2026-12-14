@@ -22,7 +22,7 @@ public class TestController {
     @PostMapping("/enviarDonacionesAsignadas")
     public ResponseEntity<String> nada() {
         gestorDonaciones.enviarDonacionesAsignadas();
-        return ResponseEntity.status(200).body("Todo joyita");
+        return ResponseEntity.status(200).body("Donaciones enviadas a logística correctamente");
     }
 
 }

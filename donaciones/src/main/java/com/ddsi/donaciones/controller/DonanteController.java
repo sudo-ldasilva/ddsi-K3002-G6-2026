@@ -43,14 +43,14 @@ public class DonanteController {
 
     @PostMapping("/humanos")
     public ResponseEntity<PersonaHumanaResponseDTO> crearHumano(@RequestBody PersonaHumanaRequestPostDTO donante) {
-        // TODO gestorDonantes.registrarDonante(donante);
-        return ResponseEntity.status(201).body((PersonaHumanaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
+        // return ResponseEntity.status(201).body((PersonaHumanaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
+        return ResponseEntity.status(201).body((PersonaHumanaResponseDTO) gestorDonantes.registrarDonante(donante));
     }
 
     @PostMapping("/juridicos")
     public ResponseEntity<PersonaJuridicaResponseDTO> crearJuridico(@RequestBody PersonaJuridicaRequestDTO donante) {
-        // TODO gestorDonantes.registrarDonante(pj);
-        return ResponseEntity.status(201).body((PersonaJuridicaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
+        // return ResponseEntity.status(201).body((PersonaJuridicaResponseDTO) gestorDonantes.registrarDonanteSinNotificar(donante));
+        return ResponseEntity.status(201).body((PersonaJuridicaResponseDTO) gestorDonantes.registrarDonante(donante));
     }
 
     @PutMapping("/humanos/{uuid}")

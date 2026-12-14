@@ -55,7 +55,7 @@ public class TextBeeSMS implements EnvioSMSAdapter {
 
         if (resp != null && resp.data() != null) {
             String smsBatchId = resp.data().smsBatchId();
-            System.out.println("SMS Batch ID: " + smsBatchId); // TODO Borrar
+            // System.out.println("SMS Batch ID: " + smsBatchId); // TODO Borrar
             return smsBatchId;
         }
 

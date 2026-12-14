@@ -68,11 +68,12 @@ public class GestorDonantes {
     }
 
     //POST
-    public void registrarDonante(DonanteRequestDTO dto) {
+    public DonanteResponseDTO registrarDonante(DonanteRequestDTO dto) {
         DonanteResponseDTO donante = this.registrarDonanteSinNotificar(dto);
         ArrayList<Contacto> contactosDonante = new ArrayList<>();
         contactosDonante.add(new Contacto(donante.getMail(), TipoContacto.MAIL));
         notificacionDispatcherService.notificar(contactosDonante, "Bienvenido/a: Gracias por unirte a la iniciativa", donante.getUuid());
+        return donante;
     }
 
     private DonanteResponseDTO reactivarDonante(Donante d, DonanteRequestDTO dto) {
