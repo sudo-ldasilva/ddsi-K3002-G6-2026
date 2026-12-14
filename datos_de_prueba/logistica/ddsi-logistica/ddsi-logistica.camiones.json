@@ -3,7 +3,7 @@
   "capacidadVolumen": 100,
   "capacidadCarga": 1800,
   "altura": 5,
-  "disponible": false,
+  "disponible": true,
   "activo": true,
   "_class": "com.ddsi.logistica.domain.Camion.Camion"
 }]

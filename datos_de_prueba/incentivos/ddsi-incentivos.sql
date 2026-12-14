@@ -143,7 +143,7 @@ INSERT INTO "ranking_donante" ("posicion", "donante_id", "ranking_uuid") VALUES
 ALTER TABLE ONLY "categoria" ADD CONSTRAINT "fk8oh8a0eh9ypo2a0sgy5n3hhq6" FOREIGN KEY (categoria_siguiente_id) REFERENCES "categoria"(id);
 
 ALTER TABLE ONLY "categoria_misiones" ADD CONSTRAINT "fkp6xkm4ebb41nwltc538sjapbm" FOREIGN KEY (categoria_id) REFERENCES "categoria"(id);
-ALTER TABLE ONLY "categoria_misiones" ADD CONSTRAINT "fkr2kxdbu3jqjcj12g0qws5wqop" FOREIGN KEY (misionesacompletar_id) REFERENCES "mision"(id);
+ALTER TABLE ONLY "categoria_misiones" ADD CONSTRAINT "fkr2kxdbu3jqjcj12g0qws5wqop" FOREIGN KEY (mision_id) REFERENCES "mision"(id);
 
 ALTER TABLE ONLY "contacto" ADD CONSTRAINT "fklmyptwmr9npq2nvhq0ner31wk" FOREIGN KEY (id_donante) REFERENCES "donante"(uuid);
 
