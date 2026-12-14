@@ -50,7 +50,7 @@
                            th:attr="aria-current=${elegida ? 'true' : null}"
                            th:classappend="${elegida ? 'border-primario bg-white' : 'border-borde-medio bg-fondo'}"
                            class="block h-full rounded-lg border p-4 hover:border-primario">
-                            <span class="block text-base font-bold text-tinta-fuerte" th:text="'Entrega ' + ${primero.codigoEntrega} + (${elegida} ? ' (seleccionada)' : '')">Entrega</span>
+                            <span class="block text-base font-bold text-tinta-fuerte" th:text="${elegida} ? 'Entrega (seleccionada)' : 'Entrega'">Entrega</span>
                             <span class="mt-1 block text-xs text-tinta-suave" th:text="${#strings.listJoin(entrega.![cantidad + ' de ' + bien], ', ')}">Bienes</span>
                             <span th:if="${primero.confirmarHasta}" class="mt-1 block text-xs text-tinta-tenue" th:text="'Confirmar hasta el ' + ${primero.confirmarHasta}">Plazo</span>
                         </a>
