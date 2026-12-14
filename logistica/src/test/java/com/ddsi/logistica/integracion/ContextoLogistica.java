@@ -28,7 +28,6 @@ import com.ddsi.logistica.domain.Rutas.Ruta;
 import com.ddsi.logistica.mapper.Mapper;
 import com.ddsi.logistica.repository.CamionRepository;
 import com.ddsi.logistica.repository.DireccionRepository;
-import com.ddsi.logistica.repository.DonacionIndependienteRepository;
 import com.ddsi.logistica.repository.EntregaRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
 import com.ddsi.logistica.repository.RutaRepository;
@@ -50,7 +49,6 @@ final class ContextoLogistica {
     final CamionRepository camionRepository = mock(CamionRepository.class);
     final EntregaRepository entregaRepository = mock(EntregaRepository.class);
     final DireccionRepository direccionRepository = mock(DireccionRepository.class);
-    final DonacionIndependienteRepository donacionRepository = mock(DonacionIndependienteRepository.class);
     final RutaRepository rutaRepository = mock(RutaRepository.class);
     final NotificacionesRepository notificacionesRepository = mock(NotificacionesRepository.class);
     final Mapper mapper = new Mapper();
@@ -77,7 +75,7 @@ final class ContextoLogistica {
         armadorDeEntregas = new ArmadorDeEntregas(gestorCamion, entregaRepository);
         optimizador = new OptimizadorRutaService();
         armadorDeRuta = new ArmadorDeRuta(optimizador, rutaRepository, entregaRepository, camionRepository);
-        gestorRuta = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion, donacionRepository,
+        gestorRuta = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion,
                 notificacionesRepository, rutaRepository, mapper, armadorDeEntregas, armadorDeRuta, entregaRepository);
         ReflectionTestUtils.setField(gestorEntrega, "gestorRuta", gestorRuta);
 

@@ -11,7 +11,6 @@ import com.ddsi.logistica.dto.EntregaDTO;
 import com.ddsi.logistica.errors.*;
 import com.ddsi.logistica.mapper.Mapper;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;

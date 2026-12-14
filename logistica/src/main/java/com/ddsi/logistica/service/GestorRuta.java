@@ -28,7 +28,6 @@ public class GestorRuta {
 
     private GestorCamion gestorCamion;
     private GestorEntrega gestorEntrega;
-    private DonacionIndependienteRepository donacionIndependienteRepository;
     private NotificacionesRepository notificacionesRepository;
     private RutaRepository rutaRepository;
     private GestorDireccion gestorDireccion;
@@ -37,8 +36,7 @@ public class GestorRuta {
     private ArmadorDeEntregas armadorDeEntregas;
     private ArmadorDeRuta armadorDeRuta;
 
-    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, DonacionIndependienteRepository donacionIndependienteRepository, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, Mapper mapper, ArmadorDeEntregas armadorDeEntregas, ArmadorDeRuta armadorDeRuta, EntregaRepository entregaRepository) {
-        this.donacionIndependienteRepository = donacionIndependienteRepository;
+    public GestorRuta(GestorCamion gestorCamion, GestorEntrega gestorEntrega, GestorDireccion gestorDireccion, NotificacionesRepository notificacionesRepository, RutaRepository rutaRepository, Mapper mapper, ArmadorDeEntregas armadorDeEntregas, ArmadorDeRuta armadorDeRuta, EntregaRepository entregaRepository) {
         this.gestorDireccion = gestorDireccion;
         this.notificacionesRepository = notificacionesRepository;
         this.rutaRepository = rutaRepository;
@@ -68,7 +66,6 @@ public class GestorRuta {
                         gestorDireccion.getDireccion(d.getDireccionDeposito())
                 ))
                 .collect(Collectors.toCollection(ArrayList::new));
-        donacionIndependienteRepository.saveAll(donaciones);
 
         List<Camion> camionesDisponibles = gestorCamion.getCamionesDisponibles();
 
@@ -164,7 +161,7 @@ public class GestorRuta {
 
                 LocalDateTime.now(),
 
-                null, 
+                null,
                 null
         );
 

@@ -52,7 +52,7 @@ class FiltrosDinamicosTest {
         gestorEntrega = new GestorEntrega(null, entregaRepository, mock(NotificacionesRepository.class), mapper);
         gestorRuta = new GestorRuta(
                 gestorCamion, gestorEntrega, mock(GestorDireccion.class),
-                mock(DonacionIndependienteRepository.class), mock(NotificacionesRepository.class),
+                mock(NotificacionesRepository.class),
                 rutaRepository, mapper, mock(ArmadorDeEntregas.class), mock(ArmadorDeRuta.class), entregaRepository);
     }
 

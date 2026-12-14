@@ -39,7 +39,6 @@ import com.ddsi.logistica.dto.DonacionIndependienteDTO;
 import com.ddsi.logistica.dto.RutaDTO;
 import com.ddsi.logistica.errors.RutaNotFoundException;
 import com.ddsi.logistica.mapper.Mapper;
-import com.ddsi.logistica.repository.DonacionIndependienteRepository;
 import com.ddsi.logistica.repository.NotificacionesRepository;
 import com.ddsi.logistica.repository.RutaRepository;
 import com.ddsi.logistica.repository.EntregaRepository;
@@ -53,7 +52,6 @@ class GestorRutaTest {
     @Mock private GestorCamion gestorCamion;
     @Mock private GestorEntrega gestorEntrega;
     @Mock private GestorDireccion gestorDireccion;
-    @Mock private DonacionIndependienteRepository donacionIndependienteRepository;
     @Mock private NotificacionesRepository notificacionesRepository;
     @Mock private RutaRepository rutaRepository;
     @Mock private EntregaRepository entregaRepository;
@@ -69,7 +67,7 @@ class GestorRutaTest {
 
     @BeforeEach
     void setUp() {
-        gestor = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion, donacionIndependienteRepository,
+        gestor = new GestorRuta(gestorCamion, gestorEntrega, gestorDireccion,
                 notificacionesRepository, rutaRepository, mapper, armadorDeEntregas, armadorDeRuta, entregaRepository);
         deposito = new Direccion(UUID.randomUUID(), "Mercedes 1951", "CABA", "Argentina");
         dirA = new Direccion(UUID.randomUUID(), "Av. Medrano 951", "CABA", "Argentina");
@@ -111,19 +109,17 @@ class GestorRutaTest {
 
         assertEquals(List.of(rutaDTO), resultado);
 
-        // Se guardaron las 2 donaciones independientes con los datos del DTO
+        // Las 2 donaciones independientes llegan al armador de entregas con los datos del DTO
         @SuppressWarnings("unchecked")
-        ArgumentCaptor<Iterable<DonacionIndependiente>> guardadas = ArgumentCaptor.forClass(Iterable.class);
-        verify(donacionIndependienteRepository).saveAll(guardadas.capture());
-        List<DonacionIndependiente> donaciones = new ArrayList<>();
-        guardadas.getValue().forEach(donaciones::add);
+        ArgumentCaptor<ArrayList<DonacionIndependiente>> captor = ArgumentCaptor.forClass(ArrayList.class);
+        verify(armadorDeEntregas).armarEntregas(captor.capture());
+        List<DonacionIndependiente> donaciones = captor.getValue();
         assertEquals(2, donaciones.size());
         assertEquals(dto1.getUuid(), donaciones.get(0).getUuid());
         assertEquals(20f, donaciones.get(1).getPeso());
 
         // Las entregas se arman ANTES de pedir las pendientes, y recién después se calculan las rutas
-        InOrder orden = inOrder(donacionIndependienteRepository, armadorDeEntregas, gestorEntrega, armadorDeRuta);
-        orden.verify(donacionIndependienteRepository).saveAll(any());
+        InOrder orden = inOrder(armadorDeEntregas, gestorEntrega, armadorDeRuta);
         orden.verify(armadorDeEntregas).armarEntregas(any());
         orden.verify(gestorEntrega).obtenerEntregasPendientes();
         orden.verify(armadorDeRuta).crearRuta(pendientes, disponibles);

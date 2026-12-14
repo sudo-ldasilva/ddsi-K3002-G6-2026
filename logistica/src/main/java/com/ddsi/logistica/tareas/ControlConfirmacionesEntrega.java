@@ -1,7 +1,5 @@
 package com.ddsi.logistica.tareas;
 
-import java.time.LocalDate;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
