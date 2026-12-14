@@ -1,6 +1,11 @@
 #!/bin/bash
 
-docker compose -f docker-compose-nube.yml down donaciones incentivos
+if [[ -z $DOCKER_COMPOSE_FILE ]]; then
+    echo "Hay que especificar la variable DOCKER_COMPOSE_FILE"
+    exit 1
+fi
+
+docker compose -f $DOCKER_COMPOSE_FILE down donaciones incentivos
 cd datos_de_prueba
 
 cd donaciones
@@ -11,5 +16,13 @@ cd incentivos
 psql postgresql://localhost:5433/ postgres -v ON_ERROR_STOP=1 -f ddsi-incentivos.sql
 cd ..
 
+cd notificaciones
+MONGODB_URI="mongodb://localhost:27017" node importar_datos.js
 cd ..
-docker compose -f docker-compose-nube.yml up donaciones incentivos -d
+
+cd logistica
+MONGODB_URI="mongodb://localhost:27018" node importar_datos.js
+cd ..
+
+cd ..
+docker compose -f $DOCKER_COMPOSE_FILE up -d
