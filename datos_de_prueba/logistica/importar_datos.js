@@ -13,7 +13,6 @@ const DATA_DIRECTORY = path.join(__dirname, "ddsi-logistica");
 const COLLECTIONS = [
     { name: "camiones", file: "ddsi-logistica.camiones.json" },
     { name: "direcciones", file: "ddsi-logistica.direcciones.json" },
-    { name: "donacionIndependiente", file: "ddsi-logistica.donacionIndependiente.json" },
     { name: "entregas", file: "ddsi-logistica.entregas.json" },
     { name: "notificaciones", file: "ddsi-logistica.notificaciones.json" },
     { name: "ruta", file: "ddsi-logistica.ruta.json" }
