@@ -44,9 +44,6 @@
                 <div class="mt-3 rounded-lg border border-primario-borde bg-white p-5">
                     <p class="font-display text-2xl font-semibold text-tinta-fuerte" th:text="${siguiente.deposito} ? 'Volver al depósito' : ${siguiente.nombre}">Entidad</p>
                     <p class="mt-1 text-base text-tinta-suave" th:text="${siguiente.direccion}">Dirección</p>
-                    <ul th:unless="${#lists.isEmpty(siguiente.bienes)}" class="mt-3 space-y-1 text-sm text-tinta-suave">
-                        <li th:each="b : ${siguiente.bienes}" th:text="${b}">Bien</li>
-                    </ul>
                     <p th:unless="${siguiente.deposito}" class="mt-3 text-xs text-tinta-tenue">Dejá las donaciones en la entidad: la recepción la confirma la propia entidad.</p>
                     <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <a th:if="${ruta.mapaTramoUrl}" th:href="${ruta.mapaTramoUrl}" target="_blank" rel="noopener"
