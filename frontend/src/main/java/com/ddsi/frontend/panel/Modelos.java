@@ -407,10 +407,21 @@ public final class Modelos {
             this.entregadaEl = entregadaEl;
         }
 
+        /** Agrupa los bienes que viajan en la misma entrega. */
+        public String getClaveEntrega() {
+            return entregaId != null ? entregaId : id;
+        }
+
+        /** Código corto de la entrega, para distinguirla de las demás. */
+        public String getCodigoEntrega() {
+            String clave = getClaveEntrega();
+            return clave == null || clave.length() <= 8 ? clave : clave.substring(0, 8).toUpperCase();
+        }
+
         /** Con datos reales: true si la donación está en una entrega de logística que se puede confirmar. */
         public Boolean confirmable;
 
-        /** Fecha y hora límite para confirmar (24 h desde la llegada del camión), ya formateada. */
+        /** Día límite para confirmar, ya formateado. */
         public String confirmarHasta;
 
         /** Historial real (servicio de logística/donaciones). Si es null se usa el historial de ejemplo. */

@@ -27,6 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.io.IOException;
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Panel de la entidad beneficiaria (siempre con datos reales de la entidad logueada).
@@ -292,6 +293,12 @@ public class EntidadPanelController {
                 .findFirst()
                 .orElseGet(() -> donaciones.stream().filter(DonacionEntidad::isPendienteDeConfirmar).findFirst().orElse(null));
         model.addAttribute("donacion", donacion);
+        // Una opción por entrega pendiente, cada una con todos sus bienes
+        model.addAttribute("entregas", donaciones.stream()
+                .filter(DonacionEntidad::isPendienteDeConfirmar)
+                .collect(Collectors.groupingBy(DonacionEntidad::getClaveEntrega, LinkedHashMap::new, Collectors.toList()))
+                .values());
+        model.addAttribute("bienes", donacion == null ? List.of() : bienesDeLaEntrega(donaciones, donacion));
         model.addAttribute("confirmada", false);
         model.addAttribute("rechazada", false);
         migaAsignaciones(model);
@@ -308,10 +315,12 @@ public class EntidadPanelController {
             model.addAttribute("mensajeError", true);
             return confirmarRecepcion(id, model);
         }
-        DonacionEntidad donacion = asignadas(model).stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
+        List<DonacionEntidad> donaciones = asignadas(model);
+        DonacionEntidad donacion = donaciones.stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
         if (donacion == null) {
             return confirmarRecepcion(null, model);
         }
+        List<DonacionEntidad> bienes = bienesDeLaEntrega(donaciones, donacion);
         try {
             servicio.confirmarRecepcion(donacion, fotos);
         } catch (IllegalArgumentException e) {
@@ -320,7 +329,7 @@ public class EntidadPanelController {
             return confirmarRecepcion(id, model);
         } catch (HttpClientErrorException.Conflict e) {
             log.warn("Logística rechazó la confirmación de la recepción: {}", e.getMessage());
-            model.addAttribute("mensaje", "Esta entrega ya no se puede confirmar: hay 24 horas desde que llega el camión para confirmarla.");
+            model.addAttribute("mensaje", "Esta entrega ya no se puede confirmar: venció el plazo para hacerlo.");
             model.addAttribute("mensajeError", true);
             return confirmarRecepcion(id, model);
         } catch (RestClientException | IOException e) {
@@ -329,7 +338,8 @@ public class EntidadPanelController {
             model.addAttribute("mensajeError", true);
             return confirmarRecepcion(id, model);
         }
-        donacion.recepcionConfirmada = true;
+        bienes.forEach(b -> b.recepcionConfirmada = true);
+        model.addAttribute("bienes", bienes);
         model.addAttribute("mensaje", "Recepción confirmada.");
         model.addAttribute("donacion", donacion);
         model.addAttribute("confirmada", true);
@@ -341,10 +351,12 @@ public class EntidadPanelController {
     public String procesarNoRecepcion(@RequestParam String id,
                                       @RequestParam(required = false) String motivo,
                                       Model model) {
-        DonacionEntidad donacion = asignadas(model).stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
+        List<DonacionEntidad> donaciones = asignadas(model);
+        DonacionEntidad donacion = donaciones.stream().filter(d -> d.id.equals(id)).findFirst().orElse(null);
         if (donacion == null) {
             return confirmarRecepcion(null, model);
         }
+        List<DonacionEntidad> bienes = bienesDeLaEntrega(donaciones, donacion);
         try {
             servicio.informarNoRecibida(donacion, motivo);
         } catch (IllegalArgumentException e) {
@@ -364,6 +376,7 @@ public class EntidadPanelController {
         }
         model.addAttribute("mensaje", "Registramos que la entrega no se recibió correctamente.");
         model.addAttribute("donacion", donacion);
+        model.addAttribute("bienes", bienes);
         model.addAttribute("confirmada", false);
         model.addAttribute("rechazada", true);
         migaAsignaciones(model);
@@ -379,6 +392,13 @@ public class EntidadPanelController {
     }
 
     // ---------- Auxiliares ----------
+
+    /** Todos los bienes pendientes que viajan en la misma entrega que la donación elegida. */
+    private static List<DonacionEntidad> bienesDeLaEntrega(List<DonacionEntidad> donaciones, DonacionEntidad elegida) {
+        return donaciones.stream()
+                .filter(d -> d.isPendienteDeConfirmar() && d.getClaveEntrega().equals(elegida.getClaveEntrega()))
+                .toList();
+    }
 
     private List<DonacionEntidad> asignadas(Model model) {
         return cargar(model, () -> servicio.asignadas(entidadId(model)), List.of());
