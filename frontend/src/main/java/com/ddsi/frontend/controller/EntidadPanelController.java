@@ -149,13 +149,15 @@ public class EntidadPanelController {
         /** Identificador del bloque en el listado (la paginación cuenta por este id). */
         public String getId() { return getCampania() != null ? getCampania() : primera().id; }
         public boolean isRecurrente() { return primera().isRecurrente(); }
+        /** Con la suscripción activa se ofrece "Desuscribirme" en lugar de "Desactivar campaña". */
+        public boolean isSuscripta() { return primera().suscripta; }
         public String getTipo() { return primera().getTipo(); }
         public String getDetalleTipo() { return primera().getDetalleTipo(); }
         public String getDescripcion() { return primera().descripcion; }
 
         /**
          * True si alguna de sus necesidades ya recibió una asignación (está "Parcialmente cubierta" o "Cubierta").
-         * Una campaña así no se puede desactivar.
+         * Una campaña así no se puede desactivar (la suscripción de la que viene sí se puede cancelar).
          */
         public boolean isConAsignaciones() {
             return necesidades.stream().anyMatch(n -> !"Abierta".equals(n.estado));
@@ -172,8 +174,7 @@ public class EntidadPanelController {
             String que = necesidades.size() == 1
                     ? "La necesidad de " + n.bien + " (" + n.cantidad + ")"
                     : "La campaña con sus " + necesidades.size() + " necesidades";
-            return que + " dejará de estar publicada"
-                    + (isRecurrente() ? " y no se volverá a publicar en los próximos períodos." : " para las personas donantes.");
+            return que + " dejará de estar publicada para las personas donantes.";
         }
     }
 
@@ -208,16 +209,14 @@ public class EntidadPanelController {
 
     /**
      * La entidad da por terminada una campaña de necesidad activa (no hay fecha límite: se desactiva a mano).
-     * Elimina la campaña en el servicio de donaciones (y, si es recurrente, deja de repetirla).
+     * Elimina la campaña en el servicio de donaciones. Las de una suscripción activa no se desactivan: ver desuscribir.
      * Una campaña que ya tiene donaciones asignadas no se puede desactivar.
      */
     @PostMapping("/entidad/mis-necesidades/{id}/desactivar")
     public String desactivarNecesidad(@PathVariable String id, @RequestParam(required = false) String campania,
-                                      @RequestParam(required = false) String campaniaRecurrente,
                                       Model model, RedirectAttributes redirect) {
         if (campania != null && !campania.isBlank()) {
             try {
-                UUID recurrente = campaniaRecurrente == null || campaniaRecurrente.isBlank() ? null : UUID.fromString(campaniaRecurrente);
                 // Se vuelve a consultar el estado actual: el botón puede estar desactualizado (la asignación pudo ocurrir
                 // después de cargar la página) y el servicio de donaciones no valida esto por su cuenta.
                 boolean conAsignaciones = agruparPorCampania(servicio.necesidades(entidadId(model))).stream()
@@ -227,9 +226,8 @@ public class EntidadPanelController {
                     redirect.addFlashAttribute("mensajeError", true);
                     return "redirect:/entidad/mis-necesidades";
                 }
-                servicio.desactivarNecesidad(UUID.fromString(campania), recurrente);
-                redirect.addFlashAttribute("mensaje", recurrente == null ? "La campaña quedó desactivada."
-                        : "La campaña quedó desactivada y no se va a volver a publicar.");
+                servicio.desactivarNecesidad(UUID.fromString(campania));
+                redirect.addFlashAttribute("mensaje", "La campaña quedó desactivada.");
             } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
                 log.warn("No se pudo desactivar la campaña: {}", e.getMessage());
                 redirect.addFlashAttribute("mensaje", "No pudimos desactivar la campaña. Intentá de nuevo.");
@@ -237,6 +235,20 @@ public class EntidadPanelController {
             }
         } else {
             redirect.addFlashAttribute("mensaje", "No pudimos identificar la campaña. Actualizá la página e intentá de nuevo.");
+            redirect.addFlashAttribute("mensajeError", true);
+        }
+        return "redirect:/entidad/mis-necesidades";
+    }
+
+    /** Cancela la suscripción a una campaña recurrente, tenga o no donaciones asignadas. No elimina necesidades. */
+    @PostMapping("/entidad/mis-necesidades/suscripciones/{campaniaRecurrente}/desuscribir")
+    public String desuscribir(@PathVariable String campaniaRecurrente, Model model, RedirectAttributes redirect) {
+        try {
+            servicio.desuscribir(entidadId(model), UUID.fromString(campaniaRecurrente));
+            redirect.addFlashAttribute("mensaje", "Te desuscribiste: no se van a publicar períodos nuevos.");
+        } catch (RestClientException | IllegalStateException | IllegalArgumentException e) {
+            log.warn("No se pudo cancelar la suscripción: {}", e.getMessage());
+            redirect.addFlashAttribute("mensaje", "No pudimos desuscribirte. Intentá de nuevo.");
             redirect.addFlashAttribute("mensajeError", true);
         }
         return "redirect:/entidad/mis-necesidades";

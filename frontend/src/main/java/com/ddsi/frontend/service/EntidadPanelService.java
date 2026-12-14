@@ -115,8 +115,6 @@ public class EntidadPanelService {
             if (c.necesidades() == null) continue;
             CampaniaRecurrente recurrente = c.esDePeriodo() && c.campaniaRecurrente() != null
                     ? recurrentes.get(c.campaniaRecurrente()) : null;
-            // Una recurrente desactivada ya no se muestra aunque su último período siga abierto
-            if (recurrente != null && Boolean.FALSE.equals(recurrente.activo())) continue;
             for (NecesidadIndividual n : c.necesidades()) {
                 int recibido = n.donaciones() == null ? 0
                         : n.donaciones().stream().mapToInt(d -> cantidadPorDonacion.getOrDefault(d, 0)).sum();
@@ -131,6 +129,8 @@ public class EntidadPanelService {
                 if (c.esDePeriodo()) {
                     vista.campaniaRecurrente = c.campaniaRecurrente() == null ? null : c.campaniaRecurrente().toString();
                     vista.periodo = recurrente != null && recurrente.periodo() != null ? recurrente.periodo() : "";
+                    // El servicio de donaciones solo lista las recurrentes activas: si no vino, la entidad se desuscribió
+                    vista.suscripta = recurrente != null && !Boolean.FALSE.equals(recurrente.activo());
                 }
                 lista.add(vista);
             }
@@ -156,18 +156,23 @@ public class EntidadPanelService {
                 necesidades, true));
     }
 
-    /**
-     * La entidad da por terminada la necesidad: DELETE /campaniasNecesidad/{uuid} la saca de la lista.
-     * Si es recurrente, además se desactiva la campaña recurrente (PUT /campaniasNecesidadRecurrente/{uuid} con
-     * activo=false, conservando el resto de sus datos) para que no se vuelva a publicar en el próximo período.
-     */
-    public void desactivarNecesidad(UUID campania, UUID campaniaRecurrente) {
-        if (campaniaRecurrente != null) {
-            CampaniaRecurrente actual = donaciones.campaniaRecurrente(campaniaRecurrente);
-            donaciones.actualizarCampaniaRecurrente(campaniaRecurrente, new CampaniaRecurrentePedido(actual.periodo(),
-                    actual.descripcion(), actual.necesidadesBase() == null ? List.of() : actual.necesidadesBase(), false));
-        }
+    /** La entidad da por terminada una necesidad: DELETE /campaniasNecesidad/{uuid} la saca de la lista. */
+    public void desactivarNecesidad(UUID campania) {
         donaciones.eliminarCampania(campania);
+    }
+
+    /**
+     * La entidad se desuscribe de una campaña recurrente: PUT /campaniasNecesidadRecurrente/{uuid} con activo=false,
+     * conservando el resto de sus datos, para que no se publiquen períodos nuevos. Las necesidades de los períodos ya
+     * publicados no se tocan.
+     */
+    public void desuscribir(UUID entidad, UUID campaniaRecurrente) {
+        CampaniaRecurrente actual = donaciones.campaniaRecurrente(campaniaRecurrente);
+        if (actual == null || !entidad.equals(actual.entidadBeneficiaria())) {
+            throw new IllegalArgumentException("La campaña recurrente no pertenece a la entidad");
+        }
+        donaciones.actualizarCampaniaRecurrente(campaniaRecurrente, new CampaniaRecurrentePedido(actual.periodo(),
+                actual.descripcion(), actual.necesidadesBase() == null ? List.of() : actual.necesidadesBase(), false));
     }
 
     // ---------- Asignaciones, recepción y entregas ----------

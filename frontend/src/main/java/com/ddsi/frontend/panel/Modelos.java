@@ -315,6 +315,8 @@ public final class Modelos {
         public String campaniaRecurrente;
         /** Período de repetición (SEMANAL, MENSUAL, ...) si es recurrente; null si es extraordinaria. */
         public String periodo;
+        /** True si es recurrente y la suscripción sigue activa (se va a volver a publicar). */
+        public boolean suscripta;
         /** Cuántas necesidades tiene la campaña de esta fila. Desactivar una desactiva la campaña entera. */
         public int necesidadesEnCampania = 1;
 
@@ -348,7 +350,8 @@ public final class Modelos {
         }
 
         public String getDetalleTipo() {
-            return isRecurrente() ? "Se repite " + textoPeriodo(periodo) : "Una sola vez";
+            if (!isRecurrente()) return "Una sola vez";
+            return suscripta ? "Se repite " + textoPeriodo(periodo) : "Ya no se repite";
         }
 
         public static String textoPeriodo(String periodo) {

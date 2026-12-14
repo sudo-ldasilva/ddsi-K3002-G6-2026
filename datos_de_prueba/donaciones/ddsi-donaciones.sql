@@ -119,7 +119,7 @@ INSERT INTO "bien_donado" ("cantidad", "es_usado", "fecha_vencimiento", "id", "i
 (10,	't',	NULL,	3,	1,	'Usable',	'4aad1772-9b01-4ed2-8b72-e6215d055ea9',	'c3f1fecf-29ab-4f79-80c4-9e2ca6eb4405',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
 (10,	't',	NULL,	4,	1,	'Usable',	'b271e51a-2d49-493e-a787-fd53e21bc938',	'32859cc5-f6e7-4e88-ae9d-eed1452b1e1a',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
 (10,	't',	NULL,	5,	1,	'Usable',	'42f526f8-f818-4eb9-9ea1-b29624724f64',	'f3d285ad-fed4-4740-bedf-c621fbf6ccba',	'https://www.sumitate.com.ar/img/articulos/2024/12/imagen3_campera_compressport_hurricane_waterproof_10_10_hombre_imagen3.webp'),
-(20,    NULL, '2027-08-01',  6, 11, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', NULL),
+(20,    NULL, '2027-08-01',  6, 11, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'https://files.catbox.moe/cciajw.webp'),
 (10,    NULL, '2027-06-15',  7, 14, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', NULL),
 (6,     NULL, '2027-10-01',  8, 22, 'Perecedero', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', NULL),
 (10,    NULL, '2027-05-20',  9, 12, 'Perecedero', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000004', NULL),
@@ -130,7 +130,7 @@ INSERT INTO "bien_donado" ("cantidad", "es_usado", "fecha_vencimiento", "id", "i
 (3,     't',    NULL,  14, 66,  'Usable','10000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000009', 'https://files.catbox.moe/hvj310.webp'),
 (1,     'f',    NULL,  15, 60,  'Usable','10000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000010', NULL),
 (4,     'f',    NULL,  16, 63,  'Usable','10000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000011', NULL),
-(25,    't',    NULL,  17,  4,  'Usable','10000000-0000-4000-8000-000000000005', NULL, NULL),
+(25,    't',    NULL,  17,  4,  'Usable','10000000-0000-4000-8000-000000000005', NULL, 'https://files.catbox.moe/vo4oyr.webp'),
 (30,    NULL, '2027-03-10', 18, 24, 'Perecedero', '10000000-0000-4000-8000-000000000006', NULL, NULL),
 (12,    NULL, '2027-04-22', 19, 18, 'Perecedero', '10000000-0000-4000-8000-000000000006', NULL, NULL),
 (8,     NULL, '2026-12-01', 20, 20, 'Perecedero', '10000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000012', NULL);
