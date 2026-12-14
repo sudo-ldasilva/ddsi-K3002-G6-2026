@@ -1,9 +1,38 @@
-[{
-  "_id": "ABC123",
-  "capacidadVolumen": 100,
-  "capacidadCarga": 1800,
-  "altura": 5,
-  "disponible": true,
-  "activo": true,
-  "_class": "com.ddsi.logistica.domain.Camion.Camion"
-}]
+[
+  {
+    "_id": "ABC123",
+    "capacidadVolumen": 100,
+    "capacidadCarga": 1800,
+    "altura": 5,
+    "disponible": true,
+    "activo": true,
+    "_class": "com.ddsi.logistica.domain.Camion.Camion"
+  },
+  {
+    "_id": "AF123BD",
+    "capacidadVolumen": 80,
+    "capacidadCarga": 1500,
+    "altura": 3.5,
+    "disponible": true,
+    "activo": true,
+    "_class": "com.ddsi.logistica.domain.Camion.Camion"
+  },
+  {
+    "_id": "AE456CF",
+    "capacidadVolumen": 60,
+    "capacidadCarga": 1200,
+    "altura": 3,
+    "disponible": true,
+    "activo": true,
+    "_class": "com.ddsi.logistica.domain.Camion.Camion"
+  },
+  {
+    "_id": "AD789GH",
+    "capacidadVolumen": 120,
+    "capacidadCarga": 2500,
+    "altura": 4,
+    "disponible": true,
+    "activo": true,
+    "_class": "com.ddsi.logistica.domain.Camion.Camion"
+  }
+]
