@@ -559,10 +559,10 @@ public final class Modelos {
         public final String condicion;
         /**
          * Entidades que aparecieron en la ejecución de ambos algoritmos (ranking "final" del servicio), en orden de
-         * prioridad. Si no está vacía, es lo que la persona administradora confirma.
+         * prioridad.
          */
         public final List<Sugerencia> coincidencias;
-        /** Ejecución de cada algoritmo, en orden de prioridad. Solo se muestra cuando no hubo coincidencias. */
+        /** Ejecución de cada algoritmo, en orden de prioridad. Puede venir vacía. */
         public final java.util.Map<String, List<Sugerencia>> porAlgoritmo;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
@@ -595,7 +595,21 @@ public final class Modelos {
             return id == null || id.length() <= 8 ? id : id.substring(0, 8).toUpperCase();
         }
 
-        /** True si ambos algoritmos coincidieron en al menos una entidad (se muestra un único ranking). */
+        /** Opciones del desplegable: el ranking final (intersección) y luego cada algoritmo. */
+        public java.util.Map<String, List<Sugerencia>> getVistas() {
+            java.util.Map<String, List<Sugerencia>> vistas = new java.util.LinkedHashMap<>();
+            vistas.put("Final", coincidencias);
+            vistas.putAll(porAlgoritmo);
+            return vistas;
+        }
+
+        /** El final si hubo coincidencias; si no, el primer algoritmo con resultados. */
+        public String getVistaInicial() {
+            return getVistas().entrySet().stream().filter(v -> !v.getValue().isEmpty())
+                    .map(java.util.Map.Entry::getKey).findFirst().orElse("Final");
+        }
+
+        /** True si ambos algoritmos coincidieron en al menos una entidad. */
         public boolean hayCoincidencias() {
             return coincidencias != null && !coincidencias.isEmpty();
         }
