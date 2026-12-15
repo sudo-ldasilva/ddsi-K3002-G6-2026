@@ -22,7 +22,7 @@ public interface CampaniaNecesidadRepository extends JpaRepository<CampaniaNeces
             JOIN di.bienes b
             WHERE di.necesidad = ni
         )
-    ORDER BY cn.fechaInicio DESC
+    ORDER BY cn.fechaInicio ASC, cn.uuid
     """)
     List<CampaniaNecesidad> buscarCampaniasCompatibilidadSemantica(@Param("subcategoria")Subcategoria subcategoria, Pageable pageable);
 
