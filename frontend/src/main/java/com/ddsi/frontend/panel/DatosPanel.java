@@ -120,36 +120,40 @@ public class DatosPanel {
             new DonacionDeposito("DEP-2764", "Lavandina", "Higiene · Limpieza", "8 l", "Mariano Rossi", "21 may 2025", (LocalDate) null, EN_DEPOSITO)));
 
 
-    /** Donaciones en el depósito sin asignar, con las entidades que sugiere cada algoritmo (en orden de prioridad). */
+    /**
+     * Donaciones en el depósito sin asignar. Las tres primeras tienen entidades que coincidieron en ambos algoritmos
+     * (ranking final); la última no tuvo coincidencias y muestra la ejecución de cada algoritmo.
+     */
     public final List<AsignacionPendiente> asignaciones = new CopyOnWriteArrayList<>(List.of(
-            new AsignacionPendiente("DEP-2841", "Fideos secos", "12 kg", "Alimentos · No perecederos", "18 jun 2025", "14 mar 2026", porAlgoritmo(
+            new AsignacionPendiente("DEP-2841", "Fideos secos", "12 kg", "Alimentos · No perecederos", "18 jun 2025", "14 mar 2026",
                     List.of(new Sugerencia("Comedor Los Pibes de Lugano", List.of("Necesidad abierta por 18 kg de fideos secos")),
                             new Sugerencia("Merendero Rayito de Sol", List.of("Necesidad abierta de alimentos no perecederos")),
                             new Sugerencia("Centro Comunitario El Ceibo", List.of("Categoría compatible: alimentos"))),
-                    List.of(new Sugerencia("Merendero Rayito de Sol", List.of("Recibió menos donaciones en los últimos meses")),
-                            new Sugerencia("Centro Comunitario El Ceibo", List.of("Sin entregas de alimentos este mes")),
-                            new Sugerencia("Comedor Los Pibes de Lugano", List.of("Necesidad abierta por 18 kg de fideos secos"))))),
-            new AsignacionPendiente("DEP-2808", "Camperas para adultos", "14 kg", "Indumentaria · Abrigo", "6 jun 2025", null, porAlgoritmo(
+                    sinEjecuciones()),
+            new AsignacionPendiente("DEP-2808", "Camperas para adultos", "14 kg", "Indumentaria · Abrigo", "6 jun 2025", null,
                     List.of(new Sugerencia("Asociación Puertas Abiertas", List.of("Necesidad abierta de camperas para adultos")),
                             new Sugerencia("Hogar San José", List.of("Necesidad de abrigo compatible"))),
-                    List.of(new Sugerencia("Hogar San José", List.of("Recibió menos donaciones en los últimos meses")),
-                            new Sugerencia("Asociación Puertas Abiertas", List.of("Necesidad abierta de camperas para adultos"))))),
-            new AsignacionPendiente("DEP-2782", "Cuadernos rayados", "9 kg", "Útiles escolares · Cuadernos", "27 may 2025", null, porAlgoritmo(
+                    sinEjecuciones()),
+            new AsignacionPendiente("DEP-2782", "Cuadernos rayados", "9 kg", "Útiles escolares · Cuadernos", "27 may 2025", null,
                     List.of(new Sugerencia("Escuela Primaria N.º 17", List.of("Necesidad exacta de cuadernos rayados")),
                             new Sugerencia("Casa del Niño Esperanza", List.of("Necesidad de útiles escolares"))),
-                    List.of(new Sugerencia("Casa del Niño Esperanza", List.of("No recibió útiles escolares este año")),
-                            new Sugerencia("Escuela Primaria N.º 17", List.of("Necesidad exacta de cuadernos rayados"))))),
-            new AsignacionPendiente("DEP-2764", "Lavandina", "8 l", "Higiene · Limpieza", "21 may 2025", "30 jul 2025", porAlgoritmo(
-                    List.of(new Sugerencia("Hogar San José", List.of("Necesidad de productos de limpieza activa")),
-                            new Sugerencia("Club Social Estrella del Oeste", List.of("Categoría compatible: higiene"))),
-                    List.of(new Sugerencia("Club Social Estrella del Oeste", List.of("Recibió menos donaciones en los últimos meses")),
-                            new Sugerencia("Hogar San José", List.of("Necesidad de productos de limpieza activa")))))));
+                    sinEjecuciones()),
+            new AsignacionPendiente("DEP-2764", "Lavandina", "8 l", "Higiene · Limpieza", "21 may 2025", "30 jul 2025",
+                    List.of(),
+                    porAlgoritmo(
+                            List.of(new Sugerencia("Hogar San José", List.of("Necesidad de productos de limpieza activa"))),
+                            List.of(new Sugerencia("Club Social Estrella del Oeste", List.of("Recibió menos donaciones en los últimos meses")))))));
 
     private static Map<String, List<Sugerencia>> porAlgoritmo(List<Sugerencia> semantica, List<Sugerencia> subatendidos) {
         Map<String, List<Sugerencia>> mapa = new LinkedHashMap<>();
         mapa.put(AsignacionPendiente.ALGORITMOS.get(0), semantica);
         mapa.put(AsignacionPendiente.ALGORITMOS.get(1), subatendidos);
         return mapa;
+    }
+
+    /** Sin ejecuciones por separado: hubo coincidencias, así que el servicio devuelve solo el ranking final. */
+    private static Map<String, List<Sugerencia>> sinEjecuciones() {
+        return porAlgoritmo(List.of(), List.of());
     }
 
     public final Map<String, List<PosicionRanking>> rankings = new LinkedHashMap<>();

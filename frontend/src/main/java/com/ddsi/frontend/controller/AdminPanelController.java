@@ -551,25 +551,19 @@ public class AdminPanelController {
 
     // ---------- Asignaciones pendientes (ranking de necesidades + asignación) ----------
 
-    /** Donaciones que están en el depósito sin asignar, con las entidades que propone el algoritmo elegido. */
+    /** Donaciones que están en el depósito sin asignar, con las entidades que proponen los algoritmos de selección. */
     @GetMapping("/admin/asignaciones-pendientes")
-    public String asignaciones(@RequestParam(required = false) String seleccionada,
-                               @RequestParam(required = false) String algoritmo, Model model) {
+    public String asignaciones(@RequestParam(required = false) String seleccionada, Model model) {
         List<AsignacionPendiente> asignaciones = conRespaldo(model, DONACIONES, servicio::asignacionesPendientes,
                 () -> datos.asignaciones);
         model.addAttribute("asignaciones", asignaciones);
         model.addAttribute("seleccionada", seleccionada);
-        model.addAttribute("algoritmos", AsignacionPendiente.ALGORITMOS);
-        model.addAttribute("algoritmo", algoritmo != null && AsignacionPendiente.ALGORITMOS.contains(algoritmo)
-                ? algoritmo : AsignacionPendiente.ALGORITMOS.getFirst());
         return "admin/asignaciones-pendientes";
     }
 
     @PostMapping("/admin/asignaciones-pendientes/{id}")
     public String asignar(@PathVariable String id, @RequestParam String entidad,
-                          @RequestParam(required = false) String campania,
-                          @RequestParam(required = false) String algoritmo, RedirectAttributes redirect) {
-        if (algoritmo != null) redirect.addAttribute("algoritmo", algoritmo);
+                          @RequestParam(required = false) String campania, RedirectAttributes redirect) {
         if (campania != null && !campania.isBlank() && esUuid(id)) {
             try {
                 servicio.asignar(UUID.fromString(campania), UUID.fromString(id));

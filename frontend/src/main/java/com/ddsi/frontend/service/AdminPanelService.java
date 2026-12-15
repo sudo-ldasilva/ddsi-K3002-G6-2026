@@ -310,7 +310,8 @@ public class AdminPanelService {
 
     /**
      * Donaciones sin asignar (GET /donaciones/independientes?asignadas=false) con las campañas sugeridas
-     * por los algoritmos de selección (GET /rankingNecesidades/{donación}).
+     * por los algoritmos de selección (GET /rankingNecesidades/{donación}): las que coinciden en ambos o, si no
+     * hubo coincidencias, la ejecución de cada algoritmo.
      */
     public List<AsignacionPendiente> asignacionesPendientes() {
         Catalogo cat = catalogo.cargar();
@@ -324,10 +325,11 @@ public class AdminPanelService {
         List<AsignacionPendiente> lista = new ArrayList<>();
         for (DonacionIndependiente d : donaciones.donacionesIndependientes(false)) {
             if (estado(d.estadoActual()) != EstadoDonacionVista.EN_DEPOSITO) continue;
-            // Cada algoritmo devuelve sus campañas en orden de prioridad. Si coinciden, el servicio
-            // devuelve un único ranking "final", que vale para los dos algoritmos.
-            Map<String, List<Sugerencia>> sugerencias = new LinkedHashMap<>();
-            AsignacionPendiente.ALGORITMOS.forEach(a -> sugerencias.put(a, new ArrayList<>()));
+            // El servicio ya ejecutó los algoritmos: si coincidieron en alguna campaña devuelve un único ranking "final"
+            // (algoritmo sin nombre conocido); si no, devuelve la ejecución de cada algoritmo por separado.
+            List<Sugerencia> coincidencias = new ArrayList<>();
+            Map<String, List<Sugerencia>> porAlgoritmo = new LinkedHashMap<>();
+            AsignacionPendiente.ALGORITMOS.forEach(a -> porAlgoritmo.put(a, new ArrayList<>()));
             try {
                 for (Ranking r : donaciones.rankingNecesidades(d.uuid())) {
                     if (r.necesidades() == null) continue;
@@ -348,8 +350,8 @@ public class AdminPanelService {
                         ordenadas.add(s);
                     }
                     String algoritmo = algoritmo(r.algoritmo());
-                    if (algoritmo == null) AsignacionPendiente.ALGORITMOS.forEach(a -> sugerencias.put(a, ordenadas));
-                    else sugerencias.put(algoritmo, ordenadas);
+                    if (algoritmo == null) coincidencias = ordenadas;
+                    else porAlgoritmo.put(algoritmo, ordenadas);
                 }
             } catch (RestClientException e) {
                 log.warn("No se pudo calcular el ranking de la donación {}: {}", d.uuid(), e.getMessage());
@@ -369,7 +371,7 @@ public class AdminPanelService {
             lista.add(new AsignacionPendiente(d.uuid().toString(), cat.nombreSubcategoria(d.subcategoria()),
                     cat.cantidad(cantidadDe(d, bienes), d.subcategoria()),
                     cat.nombreCategoria(d.subcategoria()) + " · " + cat.nombreSubcategoria(d.subcategoria()),
-                    DatosPanel.formatear(d.fecha()), vencimiento, condicion, sugerencias));
+                    DatosPanel.formatear(d.fecha()), vencimiento, condicion, coincidencias, porAlgoritmo));
         }
         return lista;
     }

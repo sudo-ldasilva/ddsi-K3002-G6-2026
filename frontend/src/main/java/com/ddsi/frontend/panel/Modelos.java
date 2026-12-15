@@ -546,7 +546,7 @@ public final class Modelos {
 
     /** Donación que está en el depósito esperando que se le asigne una entidad. */
     public static class AsignacionPendiente {
-        /** Algoritmos de asignación del servicio de donaciones (AlgoritmoSeleccion). */
+        /** Etiquetas de los algoritmos del servicio de donaciones (AlgoritmoSeleccion), tal como los nombra el servicio. */
         public static final List<String> ALGORITMOS = List.of("Compatibilidad Semántica", "Prioridad Subatendidos");
 
         public final String id;
@@ -557,12 +557,17 @@ public final class Modelos {
         public final String vencimiento;
         /** Condición del bien (usado/nuevo) cuando es usable; null si no corresponde. */
         public final String condicion;
-        /** Entidades sugeridas por cada algoritmo, en orden de prioridad. */
-        public final java.util.Map<String, List<Sugerencia>> sugerencias;
+        /**
+         * Entidades que aparecieron en la ejecución de ambos algoritmos (ranking "final" del servicio), en orden de
+         * prioridad. Si no está vacía, es lo que la persona administradora confirma.
+         */
+        public final List<Sugerencia> coincidencias;
+        /** Ejecución de cada algoritmo, en orden de prioridad. Solo se muestra cuando no hubo coincidencias. */
+        public final java.util.Map<String, List<Sugerencia>> porAlgoritmo;
 
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, String condicion,
-                                   java.util.Map<String, List<Sugerencia>> sugerencias) {
+                                   String vencimiento, String condicion, List<Sugerencia> coincidencias,
+                                   java.util.Map<String, List<Sugerencia>> porAlgoritmo) {
             this.id = id;
             this.bien = bien;
             this.cantidad = cantidad;
@@ -570,13 +575,15 @@ public final class Modelos {
             this.ingreso = ingreso;
             this.vencimiento = vencimiento;
             this.condicion = condicion;
-            this.sugerencias = sugerencias;
+            this.coincidencias = coincidencias;
+            this.porAlgoritmo = porAlgoritmo;
         }
 
         /** Sin condición (datos de ejemplo de DatosPanel). */
         public AsignacionPendiente(String id, String bien, String cantidad, String categoria, String ingreso,
-                                   String vencimiento, java.util.Map<String, List<Sugerencia>> sugerencias) {
-            this(id, bien, cantidad, categoria, ingreso, vencimiento, null, sugerencias);
+                                   String vencimiento, List<Sugerencia> coincidencias,
+                                   java.util.Map<String, List<Sugerencia>> porAlgoritmo) {
+            this(id, bien, cantidad, categoria, ingreso, vencimiento, null, coincidencias, porAlgoritmo);
         }
 
         public EstadoDonacionVista getEstado() {
@@ -588,8 +595,14 @@ public final class Modelos {
             return id == null || id.length() <= 8 ? id : id.substring(0, 8).toUpperCase();
         }
 
-        public List<Sugerencia> sugeridas(String algoritmo) {
-            return sugerencias.getOrDefault(algoritmo, List.of());
+        /** True si ambos algoritmos coincidieron en al menos una entidad (se muestra un único ranking). */
+        public boolean hayCoincidencias() {
+            return coincidencias != null && !coincidencias.isEmpty();
+        }
+
+        /** True si ningún algoritmo encontró entidades con necesidades compatibles. */
+        public boolean sinSugerencias() {
+            return !hayCoincidencias() && porAlgoritmo.values().stream().allMatch(List::isEmpty);
         }
     }
 
