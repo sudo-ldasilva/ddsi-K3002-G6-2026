@@ -26,6 +26,8 @@
     - Autenticación: 8085
     - Keycloak: 8180
     - n8n: 5678
+    - Grafana: 3000
+    - Adminer: 8090
 
 ### Stack tecnológico
 - Java con Spring, Thymeleaf, Bucket4J, GraphQL (para logística) y JUnit
